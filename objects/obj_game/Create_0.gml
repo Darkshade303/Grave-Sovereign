@@ -72,6 +72,20 @@ gui_update = function() {
 // so the runtime's own start-up window sizing cannot override it.
 gui_update();
 
+// ---------- 1x1 white pixel sprite ----------
+// Filled draw_rectangle() with x1 == x2 or y1 == y2 has zero area and draws nothing, so 1-px lines
+// are drawn by stretching this pixel instead (exact pixel coverage). Owner: obj_game; freed in Clean Up.
+// TODO(step-05): the asset system may take ownership of this helper sprite.
+px_sprite = -1;
+var _px_surf = surface_create(1, 1);
+if (surface_exists(_px_surf)) {
+    surface_set_target(_px_surf);
+    draw_clear_alpha(c_white, 1);
+    surface_reset_target();
+    px_sprite = sprite_create_from_surface(_px_surf, 0, 0, 1, 1, false, false, 0, 0);
+    surface_free(_px_surf);
+}
+
 // ---------- Boot splash ----------
 splash_lines = [];
 splash_timer = 0;                 // rebuild the strings at most 4x per second (every 15 Steps)

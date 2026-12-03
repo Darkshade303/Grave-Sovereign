@@ -10,9 +10,9 @@ Boot the game into the single persistent controller `obj_game`, run the top-leve
 | `objects/obj_boot/Create_0.gml` | creates `obj_game` if missing, then `room_goto(rm_game)` |
 | `objects/obj_game/Create_0.gml` | single-instance guard, state machine, window/GUI sizing helpers, splash builder, datafiles probe |
 | `objects/obj_game/Step_0.gml` | state transitions, GUI resize check, window centring, splash rebuild (every 15 Steps) |
-| `objects/obj_game/Draw_0.gml` | 1-px lime frame on the view edges (world space) |
+| `objects/obj_game/Draw_0.gml` | 1-px lime frame on the view edges (world space), drawn with the stretched 1×1 `px_sprite` |
 | `objects/obj_game/Draw_64.gml` | splash text (GUI space), draw state saved and restored |
-| `objects/obj_game/CleanUp_0.gml` | logs `obj_game: cleanup` |
+| `objects/obj_game/CleanUp_0.gml` | deletes `px_sprite`, logs `obj_game: cleanup` |
 | `rooms/rm_boot`, `rooms/rm_game` | 480×270, viewport 0 visible 480×270; `rm_boot` holds one `obj_boot`; `rm_game` is empty |
 
 ## Boot flow
@@ -45,4 +45,5 @@ Per frame: one GUI size comparison, up to 9 `draw_text` calls, 4 rectangles. Spl
 ## Limits / TODO
 - `TODO(step-03)`: real camera, letterboxing, window resize and GUI scale override replace `window_fit` / `gui_update`.
 - `TODO(step-02)`: replace `show_debug_message` with `log_*`; delete the boot probe if desired.
+- `px_sprite`: 1×1 white sprite made from a surface in Create (`sprite_create_from_surface`), freed in Clean Up. Filled `draw_rectangle` with zero width/height draws nothing, so 1-px lines use this. `TODO(step-05)`: asset system may own it.
 - Splash uses GameMaker's built-in font (ASCII only) until the Step 17 text engine.

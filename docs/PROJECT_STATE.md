@@ -1,18 +1,18 @@
 # PROJECT STATE — Grave Sovereign (project `GraveSovereign`, pack name "NM")
 > **Claude: keep this file under ~600 lines.** One line per fact; details go to `docs/systems/<system>.md`; update at the end of every step, part, fix and content pack; chat mode = output the complete file in one code block.
 
-Last updated: `2026-12-03` · after `Step 01 (code written; IDE run pending)` · written by `Claude Code`
+Last updated: `2026-12-03` · after `Step 01 (Done)` · written by `Claude Code`
 
 ## 1. Project meta
 | Item | Value |
 |---|---|
 | Names | working title `Grave Sovereign`; GameMaker project `GraveSovereign` (renamed from `NM` at Step 01, see §16); prompt pack still says "NM" |
-| GameMaker | IDE `2026.1.1.34` (LTS 2026) · runtime `2026.1.1.30` (from install folders; confirm on the splash) · built-ins are checked against this |
+| GameMaker | IDE `2026.1.1.34` (LTS 2026) · runtime `2026.1.1.30` (confirmed on the splash) · built-ins are checked against this |
 | Work mode | file-capable (Claude Code); Brief §10 file mode |
 | Build mode | Debug (`run` from IDE) · VM · target Windows |
 | Tooling | Windows 10 Pro 22H2 (build 19045.6466) · Python 3.15.2 · pillow 13.0.0 · numpy 2.5.5 · git 2.32 |
-| Paths | project `D:\Dev\Necro\Necro Project creation space\GraveSovereign` · prompt pack `D:\Dev\Necro` · git yes, branch `main`, remote `origin` = `https://github.com/Darkshade303/Grave-Sovereign` · save/log directory `<from splash "Save dir" line — not yet seen>` |
-| Pipeline | Step 01 Included Files probe: `datafiles/data/boot_probe.json` written on disk, not via IDE → `<OK or MISSING: pending first run>` · regenerate/reload workflow: `docs/DEV_GUIDE.md` |
+| Paths | project `D:\Dev\Necro\Necro Project creation space\GraveSovereign` · prompt pack `D:\Dev\Necro` · git yes, branch `main`, remote `origin` = `https://github.com/Darkshade303/Grave-Sovereign` · save/log directory `C:\Users\Theo\AppData\Local\GraveSovereign\` |
+| Pipeline | Step 01 Included Files probe: `datafiles/data/boot_probe.json` written on disk, not via IDE → OK: the IDE auto-registers files found in `datafiles/` as Included Files when the project is opened (it rewrites the `.yyp`; commit that change). No extra IDE steps needed. · regenerate/reload workflow: `docs/DEV_GUIDE.md` |
 | Versions | `SAVE_VERSION` 1 · world seed n/a (Step 10) · world baseline hash n/a · art/data manifest versions n/a |
 
 ## 2. Locked decisions
@@ -21,7 +21,7 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 ## 3. Step progress
 | Step | Status | Date | Notes (what exists, selftests, caveats) |
 |---|---|---|---|
-| `01 project-bootstrap` | `In progress` | 2026-12-03 | All files written; `check_env.py` ENV OK; IDE assets added by Claude via `.yy` edits (user request). Waiting for first F5 run + acceptance tests. |
+| `01 project-bootstrap` | `Done` | 2026-12-03 | Acceptance tests 1–10 pass: boots at 3× (1440×810), splash correct, 60/60 FPS, LOADING→MENU, 1-px green view frame crisp (fixed: zero-height filled rects drew nothing → stretched `px_sprite`), datafiles OK, Alt+Enter OK, `obj_game: cleanup`, `check_env.py` ENV OK + FAIL path, `tools/out/` ignored. IDE assets added by Claude via `.yy` edits (user request). |
 
 ## 4. File inventory
 | Path | Purpose | Owner step |
@@ -89,13 +89,14 @@ No `balance.json` yet (Step 02). Macros in `scr_config` (`TIME_SCALE`); `obj_gam
 | Tag | What is stubbed or missing | Where (`file::function`) | Raised in |
 |---|---|---|---|
 | `TODO(step-03)` | temporary window sizing and GUI scale; real camera/letterbox/resize/GUI override | `obj_game::window_fit`, `obj_game::gui_update`, `obj_game Step` | 01 |
+| `TODO(step-05)` | `px_sprite` 1×1 helper sprite owned by obj_game | `obj_game Create/CleanUp` | 01 |
 | `TODO(step-02)` | `show_debug_message` instead of `log_*`; boot probe may be deleted | `obj_game` events | 01 |
 
 ## 15. Known issues
 Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 | ID | Sev | System / step | Symptom (one line) | Status | Workaround |
 |---|---|---|---|---|---|
-| `KI-001` | S3 | bootstrap / 01 | IDE assets were written by hand into `.yy` files, not by the IDE; first project open may reformat them | Open (verify on first open) | if the IDE reports a load error: `git checkout 0c660da -- .` and create the assets in the IDE |
+| `KI-001` | S3 | bootstrap / 01 | IDE assets were written by hand into `.yy` files, not by the IDE; first project open may reformat them | Fixed 2026-12-03 (project opened and ran cleanly; IDE only added Included Files) | if the IDE reports a load error: `git checkout 0c660da -- .` and create the assets in the IDE |
 
 ## 16. Decisions log
 | Date | Decision (tag `[LOCKED]` if it changes Master Brief §3) | Reason |
@@ -110,4 +111,4 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 | 2026-12-03 | Git: commit after every step; **commit before any step that touches `.yyp`/`.yy`**; GameMaker closed while Claude edits project files | Step 01 item 11 |
 
 ## 17. Next step
-Next: `Step 02 — core-services` (after Step 01 acceptance tests pass) · Blockers: Step 01 first run · First action: run F5 and report the splash · Notes for the next chat: project name is `GraveSovereign`; Copy-on-Write arrays OFF.
+Next: `Step 02 — core-services` · Blockers: none · First action: plan the core services (log, RNG, events, scheduler, data registry, text) · Notes for the next chat: project name is `GraveSovereign`; Copy-on-Write arrays OFF.
