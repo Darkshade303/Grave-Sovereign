@@ -1,0 +1,47 @@
+// scr_config (IDE folder Core) — global macros, enums and tiny core helpers.
+// Owner: Step 01. Later steps may ADD macros and APPEND enum values; never rename or reorder.
+
+// ---------- Display ----------
+#macro TILE         16          // px per world tile (locked, Master Brief §3)
+#macro VIEW_W       480         // world view width in world px (locked)
+#macro VIEW_H       270         // world view height in world px (locked)
+#macro GUI_REF_W    960         // GUI reference/design width in GUI px; real logical GUI size comes from Step 03
+#macro GUI_REF_H    540         // GUI reference/design height in GUI px
+
+// ---------- World ----------
+#macro CHUNK_TILES  32          // tiles per chunk side (locked)
+#macro WORLD_TILES  2048        // overworld tiles per side = 64 chunks (locked)
+
+// ---------- Timing ----------
+#macro DT           (1/60)      // seconds per simulation Step; sim code never uses variable delta (locked)
+#macro TIME_SCALE   1           // game minutes per real second (1 => 24 real min = 1 game day). Step 12 owns the live value.
+
+// ---------- Save ----------
+#macro SAVE_VERSION 1           // save format version; Step 06 owns the save system and its migrations
+
+// ---------- Build ----------
+#macro DEBUG        ((GM_build_type == "run") || debug_mode)   // true when run from the IDE, false in an exported exe
+#macro GAME_TITLE   "Grave Sovereign"                          // player-facing title (project asset: GraveSovereign)
+
+/// Top-level game states. Later steps only APPEND values (e.g. ART_TEST in Step 05).
+enum GameState {
+    BOOT,
+    MENU,
+    LOADING,
+    PLAYING,
+    PAUSED
+}
+
+/// @function util_state_name(state)
+/// @param {Real} state A GameState value
+/// @returns {String} Readable name, or "STATE_<n>" for values this function does not know yet
+function util_state_name(_state) {
+    switch (_state) {
+        case GameState.BOOT:    return "BOOT";
+        case GameState.MENU:    return "MENU";
+        case GameState.LOADING: return "LOADING";
+        case GameState.PLAYING: return "PLAYING";
+        case GameState.PAUSED:  return "PAUSED";
+    }
+    return "STATE_" + string(_state);
+}

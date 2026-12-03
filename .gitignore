@@ -60,3 +60,9 @@ Temporary Items
 
 # GMRT build directory
 Build
+# Grave Sovereign (Step 01)
+tools/out/
+__pycache__/
+*.pyc
+.venv/
+# NOTE: datafiles/ is NOT ignored: generated art/world/data are committed as the source of truth.
