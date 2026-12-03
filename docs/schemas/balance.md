@@ -14,7 +14,8 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
   },
   "rng": { "master_seed": 12345 },
   "camera": { "follow_k": 10, "shake_decay": 1.5, "shake_max_px": 6 },
-  "render": { "rq_capacity": 4096, "rq_margin": 160 }
+  "render": { "rq_capacity": 4096, "rq_margin": 160 },
+  "art": { "preload_budget_mib": 96, "max_resident_mib": 256, "load_ms": 4, "unload_after_min": 10 }
 }
 ```
 
@@ -31,6 +32,10 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `camera.shake_max_px` | number | 6 | ≥ 0 | obj_game → `cam_init` | shake offset at trauma 1 (× trauma²) |
 | `render.rq_capacity` | number | 4096 | ≥ 1 | obj_game → `render_init` | y-sort queue entries per frame |
 | `render.rq_margin` | number | 160 | ≥ 0 | obj_game → `render_init` | px above/below the view still sorted (taller sprites) |
+| `art.preload_budget_mib` | number | 96 *(tunable)* | 1–2048 | `tools/art/build.py`, `validate.py` | the art build fails when all `preload: true` sets together exceed this (MiB of w×h×4 pages) |
+| `art.max_resident_mib` | number | 256 *(tunable)* | 1–8192 | obj_game → `asset_init` | lazy art above this is evicted oldest-first (referenced groups never) |
+| `art.load_ms` | number | 4 *(tunable)* | 0.1–100 | obj_game → `asset_init` | lazy page load budget per frame (one page per frame at most; a slower page is counted as over budget) |
+| `art.unload_after_min` | number | 10 *(tunable)* | ≥ 0 | obj_game → `asset_init` | game minutes an unreferenced lazy group stays resident (console `art unload_after` overrides) |
 
 ## Rules
 - Later steps add their own top-level section (`combat.*`, `magic.*`, …) and a row per key here **and** in `BALANCE_KEYS` of `tools/validate_data.py` (unknown keys are reported as WARN).
@@ -41,3 +46,4 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 |---|---|---|
 | 1 | 02 | created (`core.log`, `core.sched`, `rng`) |
 | 1 | 03 | added `camera.*`, `render.*` (no format change) |
+| 1 | 05 | added `art.*` (no format change) |

@@ -1,7 +1,7 @@
 # PROJECT STATE — Grave Sovereign (project `GraveSovereign`, pack name "NM")
 > **Claude: keep this file under ~600 lines.** One line per fact; details go to `docs/systems/<system>.md`; update at the end of every step, part, fix and content pack; chat mode = output the complete file in one code block.
 
-Last updated: `2026-12-03` · after `Step 04 (boots, 66/66; interactive tests pending)` · written by `Claude Code`
+Last updated: `2026-12-03` · after `Step 05 (Done)` · written by `Claude Code`
 
 ## 1. Project meta
 | Item | Value |
@@ -13,7 +13,7 @@ Last updated: `2026-12-03` · after `Step 04 (boots, 66/66; interactive tests pe
 | Tooling | Windows 10 Pro 22H2 (build 19045.6466) · Python 3.15.2 · pillow 13.0.0 · numpy 2.5.5 · git 2.32 |
 | Paths | project `D:\Dev\Necro\Necro Project creation space\GraveSovereign` · prompt pack `D:\Dev\Necro` · git yes, branch `main`, remote `origin` = `https://github.com/Darkshade303/Grave-Sovereign` · save/log directory `C:\Users\Theo\AppData\Local\GraveSovereign\` |
 | Pipeline | Step 01 Included Files probe: `datafiles/data/boot_probe.json` written on disk, not via IDE → OK: the IDE auto-registers files found in `datafiles/` as Included Files when the project is opened (it rewrites the `.yyp`; commit that change). No extra IDE steps needed. · regenerate/reload workflow: `docs/DEV_GUIDE.md` |
-| Versions | `SAVE_VERSION` 1 · world seed n/a (Step 10) · world baseline hash n/a · art/data manifest versions n/a |
+| Versions | `SAVE_VERSION` 1 · world seed n/a (Step 10) · world baseline hash n/a · art manifest `version` 1 (index + per set), art seed 1009 · data manifest versions n/a |
 
 ## 2. Locked decisions
 Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the project name). Approved changes since Step 01: project/asset name `GraveSovereign` instead of `NM` (§16). Extra GM objects or rooms beyond `obj_boot`, `obj_game`, `rm_boot`, `rm_game`: none.
@@ -25,6 +25,7 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `02 core-services` | `Done (2b/3 pending)` | 2026-12-03 | util, log/assert, rng (xoshiro128**), events, scheduler, data registry + balance, text `T()`. First run: 42/42 selftests PASS in 741 ms, no compile errors, no unexpected WARN/ERROR; GML RNG outputs match `tools/core_ref.py`; bench rng 2.6 µs, emit(10) 10.7 µs, emit(0) 1.2 µs. Two compile fixes: `LogLevel.DEBUG`→`DBG` (macro clash), `1e-9`→`0.000000001`. Still to tick: 2b (`nm.prev.log` after a 2nd run), 3 (forced fail). |
 | `03 input-camera-render` | `Done` | 2026-12-03 | input actions + context stack + buffers/repeat/chords + hot-plug + rebinding model (`input.json`, 30 actions, 0 conflicts); integer world scale + letterbox via Post Draw; integer GUI scale via `display_set_gui_maximise`; camera follow/bounds/shake/pixel snap; 7 render passes; counting-sort y-queue; DEBUG test scene `RENDER_TEST`; 15 new selftests. First F5 (2026-12-03): compiles, scene renders at 3× 1440×810, 60 FPS, mouse readouts correct; v1 budgets missed (input 0.330 ms, rq sort 0.504 ms/59) → v2: rq sort 0.008 ms ✓, cam ≤ 0.018 ms ✓, input 0.24–0.26 ms (still > 0.1, reported, KI-004); fps_real ~600. Verified by screenshots: 2× and 3× layouts, shake, UI context blocks gameplay. Boot: **57 passed, 0 failed (822 ms)**, no unexpected WARN/ERROR, no GUI-maximise warning; bench rq 500 sort+dispatch 0.488 ms ✓; binding conflicts 0. 470 squares: 60 FPS (fps_real 172). ui_accept counts in the UI context. Not checked by the user: F11/Alt+Enter, 4× window, gamepad (none connected). |
 | `04 dev-console-and-checks` | `Runs; acceptance in progress` | 2026-12-03 | console (registry, two-word names, typed args, quotes, `;`, aliases, exec, autoexec, recursion limit 4, history, Tab completion, log lines), 16 built-in commands, F3 overlay (FPS/1% low, per-system ms, leak counters, memory estimate, selftest badge), profiler, selftest runner (`module.case`, prefix runs, manual-only `demo.fail`, `dev/selftest_last.txt`), 10 new selftests (66 + 1 manual); Python `gml_lint.py` (L01–L09 + `--selftest` 18/18), `validate_data.py`, `check_all.py` → ALL OK. Step 02/03 tests renamed to `module.case`; boot hook and every `TODO(step-04)` removed. First F5 (2026-12-03): compiles, **SELFTEST: 66 passed, 0 failed (0.86 s)**, no unexpected WARN/ERROR, console font `consola.ttf` loaded, bench unchanged (rq sort+dispatch 0.485 ms). Interactive checklist (console, overlay, aliases, tools) not reported yet (KI-005). |
+| `05 art-pipeline-and-asset-runtime` | `Done` | 2026-12-03 | Python `tools/art/` (palette 62 colours/34 ramps, canvas primitives, shelf packer, validators, previews, build with preload budget gate, 10 Python selftests); sets `test` (orb anim 8 f, 8 tiles + 4 season variants, tint humanoid shape, mirrored arrow) and `test_lazy` (sigil 16 f, lazy group); `docs/ART_BIBLE.md` synced with `palette.json`; GML runtime (handles, variants, mirror/anchors/tint, AnimPlayer, ref-counted lazy groups via the job queue, eviction, `reload art`, F3 `art:` lines), ART_TEST scene, 8 `art`/`reload art` commands, 13 GML selftests (79 + 1 manual). Verified: build deterministic (identical SHA-256 twice), `--plant-oversized` fails and writes nothing, `check_all` ALL OK, `-W error::DeprecationWarning` clean. First F5 (2026-12-03, after 2 compile fixes: `_sk` scope warning, `fps` built-in field GM1008): **SELFTEST: 79 passed, 0 failed (0.91 s)**, asset init 2 sets / 38 frames / 1 of 2 pages (lazy not loaded) in 3.8 ms, no unexpected WARN/ERROR. ART_TEST verified by the user (2026-12-03): tiles seamless, orb anim, grey + 4 tints, R/L mirror, magenta placeholder + one WARN, lazy sigil request (1.77 ms load) / release / unload, seasons, orb speed, `reload art`; F3: asset 0.005 ms, FPS 60 (1% low 58). Two scene fixes after first look: readout moved clear of the F3 overlay; sigil drawn only while held (a draw counts as use). |
 
 ## 4. File inventory
 | Path | Purpose | Owner step |
@@ -51,6 +52,11 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `scr_dev_prof`, `scr_dev_console`, `scr_dev_commands`, `scr_dev_selftest`, `scr_dev_selftests` (scripts, folder Debug) | profiler/counters/overlay; console; built-in commands; selftest runner; Step 04 tests | 04 |
 | `tools/gml_lint.py`, `tools/validate_data.py`, `tools/check_all.py`, `tools/fixtures/lint/L01..L09/{bad,good}` | static checks + linter fixtures | 04 |
 | `docs/systems/dev_tools.md`, `docs/DEV_GUIDE.md` (full) | dev tools reference; everyday how-to, hotkeys, what to paste | 04 |
+| `scr_asset`, `scr_asset_groups`, `scr_asset_anim`, `scr_asset_selftests` (scripts, folder Assets) | asset runtime: handles/draw/variants; groups/loader/eviction/reload/commands; AnimPlayer; Step 05 tests | 05 |
+| `scr_dev_art_test` (script, folder Debug) | ART_TEST scene | 05 |
+| `tools/art/{palette.json,palette.py,canvas.py,atlas.py,validate.py,preview.py,build.py,selftest.py}`, `tools/art/sets/{__init__,test,test_lazy}.py` | art pipeline (see `docs/systems/art.md`) | 05 |
+| `datafiles/art/index.json`, `{test,test_lazy}_manifest.json`, `{test,test_lazy}_atlas_0.png` | generated art (committed; source of truth) | 05 |
+| `docs/ART_BIBLE.md`, `docs/systems/art.md`, `docs/schemas/art_manifest.md` | art rules, system doc, manifest schema | 05 |
 | `datafiles/{art,world,audio}/.gitkeep`, `docs/schemas/.gitkeep` | empty folder placeholders | 01 |
 | `CLAUDE.md` | Master Brief copy + project-name note | 01 |
 | `design/GAME_DESIGN.md` | design bible copy (canonical numbers) | 01 |
@@ -85,6 +91,13 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 - cam: `cam_init(k,decay,max_px)`, `cam_update`, `cam_step(C)`, `cam_set_target`, `cam_snap`, `cam_set_bounds`, `cam_clear_bounds`, `cam_set_smoothing|get_smoothing`, `cam_shake`, `cam_trauma`, `cam_view_x|y`, `cam_center_x|y`, `cam_update_us`
 - dev: `dev_rtest_start|stop|update|post_cam`, `dev_bench_render`; selftests `selftest_register_input_render`
 
+**Assets / art** → `docs/systems/art.md` (Step 05)
+- lifecycle: `asset_init(max_resident_mib,load_ms,unload_after_min)`, `asset_update`, `asset_shutdown`, `asset_reload` → stats, `asset_register_commands`
+- frames: `asset_frame(key)` → handle, `asset_frame_variant(key,variant)`, `asset_frame_exists`, `asset_frame_key(h)`, `asset_frame_status(h)` (0 ready/1 pending/2 missing), `asset_frame_w|h(h)`, `asset_frame_tint(h)`, `asset_anchor_dx(h,name,[flip])`, `asset_anchor_dy(h,name)`, `asset_draw(h,x,y,[flip],[col],[alpha],[scale])`, `asset_tint_colour(hex)`
+- variants: `asset_set_variant(group,variant)`, `asset_get_variant`, `asset_variants`; groups: `asset_group_request|release|ready|refs(group)`, `asset_pending()`; `asset_manifest_validate(doc)`
+- anim: `asset_anim(key)`, `asset_anim_exists|length|fps`; constructor `AnimPlayer()` (`play(anim,[once],[restart])`, `update`, `advance(steps)`, `frame`, `draw`; fields `rate`, `index`, `finished`, `looping`, `on_event`)
+- dev: `dev_arttest_start|stop|update`, `dev_overlay_add_section(name,fn)` (Step 05 addition to Step 04 overlay); selftests `selftest_register_asset`
+
 **Debug / dev tools** → `docs/systems/dev_tools.md` (Step 04)
 - console: `con_init|update|draw|shutdown|autoexec`, `con_register(name,help,fn,[args])`, `con_unregister`, `con_exists`, `con_command_names|help`, `con_print(text,[ConLine])`, `con_ok|warn|error`, `con_clear`, `con_output_count`, `con_exec(line,[depth])` → errors, `con_exec_file(name,depth)`, `con_exec_depth`, `con_submit`, `con_tokenize`, `con_split_commands`, `con_quote`, `con_resolve`, `con_parse_args`, `con_complete`, `con_complete_candidates`, `con_open|close|is_open`, `con_input_line`, `con_alias_set(name,line,[save])|get|names`, `con_register_builtins`
 - profiler/counters/overlay: `dev_prof_init`, `dev_prof_begin|end(name)`, `dev_prof_avg_ms|max_ms|last_us(name)`, `dev_prof_depth|unmatched|names`, `dev_frame_begin|end|stats`, `dev_count_create|destroy(kind,[bytes])`, `dev_count_alive|peak|created|bytes|name(kind)`, `dev_pool_watch|unwatch`, `dev_mem_estimate`, `dev_overlay_init|update|draw|set|visible|badge`
@@ -109,12 +122,16 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `DevRes` (POOL, BUFFER, SURFACE, SPRITE, DS, PARTICLE, TIMESOURCE, VBUFFER, FONT, COUNT), `ConLine` (DBG, INFO, WARN, ERROR, CMD, OK) | enum | append only | 04 |
 | `DEV_PROF_WINDOW` (120), `DEV_PROF_MAX` (48), `DEV_PROF_DEPTH` (32), `DEV_FPS_WINDOW` (600), `DEV_OVERLAY_FRAMES` (15), `DEV_BADGE_FRAMES` (600), `DEV_GUI_ORDER` (900), `CON_*` (`CON_LINES` 500, `CON_HISTORY_MAX` 100, `CON_RECURSION_MAX` 4, `CON_DEV_DIR` "dev/", `CON_GUI_ORDER` 1000, …), `SELFTEST_REPORT_FILE` | macro | dev tool limits/paths | 04 |
 | `global.__dev`, `global.__con`, `global.__selftests` (now `{names, fns, manual, index, last, running}`) | global | Step 04 module state | 04 |
+| `GameState.ART_TEST` (05), `AssetGroupState` (UNLOADED, LOADING, READY) | enum | append only | 05 |
+| `ASSET_INDEX_FILE` (`art/index.json`), `ASSET_PH_SIZE` (16), `ASSET_EPS`, `ATEST_OWNER` | macro | asset paths/limits; test-scene owner | 05 |
+| `global.__asset`, `global.__atest` | global | Step 05 module state | 05 |
 | `global.idgen`, `global.rng` (+ `.world/.loot/.combat/.ai/.sim/.quest/.cosmetic`), `global.rng_stream_names`, `global.rng_master_seed`, `global.sched`, `global.__log`, `global.__evt`, `global.__data`, `global.__text`, `global.__sched_callables`, `global.__selftests` | global | core singletons (`__` = module-private) | 02 |
 
 ## 7. Data files and schemas
 | File | Schema doc | Rows | Owner step |
 |---|---|---|---|
-| `datafiles/data/balance.json` | `docs/schemas/balance.md` | nested (9 keys; `camera.*`, `render.*` added in 03) | 02 |
+| `datafiles/data/balance.json` | `docs/schemas/balance.md` | nested (13 keys; `camera.*`, `render.*` added in 03; `art.*` in 05) | 02 |
+| `datafiles/art/index.json` + `<set>_manifest.json` + `<set>_atlas_N.png` (generated) | `docs/schemas/art_manifest.md` | 2 sets, 38 frames, 3 anims | 05 |
 | `datafiles/data/input.json` (type `input_actions`) | `docs/schemas/input.md` | 30 actions + `settings` | 03 |
 | `datafiles/data/text/en.json` | `docs/schemas/text.md` | 6 keys (`debug.*`) | 02 |
 | `datafiles/data/selftest/{bad_rows,broken,text_dup}.json` | test fixtures (deliberately invalid) | — | 02 |
@@ -124,13 +141,13 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 `SAVE_VERSION` = 1. No modules yet (Step 06). Export/import ready for Step 06: `rng_export_all/import_all`, `sched_export/import`, `util_idgen_export/import(global.idgen)`.
 
 ## 9. Event names registry
-Event bus exists (Step 02). Authoritative list: `docs/systems/events.md` (naming rules, payload lifetime rule). Game events: 2 — `input_device_changed`, `render_scale_changed` (Step 03).
+Event bus exists (Step 02). Authoritative list: `docs/systems/events.md` (naming rules, payload lifetime rule). Game events: 5 — `input_device_changed`, `render_scale_changed` (Step 03); `asset_reloaded`, `asset_group_loaded`, `asset_group_unloaded` (Step 05).
 
 ## 10. Console commands
-Console: backtick/F2 (DEBUG). Built-ins (Step 04, `scr_dev_commands`): `help [cmd]`, `echo`, `clear`, `alias [name] [line]`, `exec <file>`, `fps`, `scale [1-4]`, `reload data`, `log tail [n]`, `log level <lv> [cat]`, `log path`, `log copy [n]`, `selftest [filter]`, `overlay [on|off]`, `counters`, `rtest [on|off]`. Save-dir files: `dev/history.txt`, `dev/aliases.txt`, `dev/autoexec.txt` (optional), `dev/selftest_last.txt`. Hotkeys: F3 overlay, F11 fullscreen. Step 03 test scene keys: hotbar 1 shake, 2 smoothing, 3 window 2x/3x/4x, 4 UI context (pop: Esc/Backspace/B), 5 +200 squares, 6 clear.
+Console: backtick/F2 (DEBUG). Built-ins (Step 04, `scr_dev_commands`): `help [cmd]`, `echo`, `clear`, `alias [name] [line]`, `exec <file>`, `fps`, `scale [1-4]`, `reload data`, `log tail [n]`, `log level <lv> [cat]`, `log path`, `log copy [n]`, `selftest [filter]`, `overlay [on|off]`, `counters`, `rtest [on|off]`. Step 05 (`scr_asset_groups`): `reload art`, `art list`, `art groups`, `art request <g>`, `art release <g>`, `art unload_after <min>`, `art variant [g] [v]`, `art test [on|off]`; ART_TEST keys: hotbar 1 season, 2 request/release `test_lazy`, 3 orb speed, 4 reload art. Save-dir files: `dev/history.txt`, `dev/aliases.txt`, `dev/autoexec.txt` (optional), `dev/selftest_last.txt`. Hotkeys: F3 overlay, F11 fullscreen. Step 03 test scene keys: hotbar 1 shake, 2 smoothing, 3 window 2x/3x/4x, 4 UI context (pop: Esc/Backspace/B), 5 +200 squares, 6 clear.
 
 ## 11. Selftests
-Runner: `scr_dev_selftest` (Step 04); names `module.case`; all run at DEBUG boot and with `selftest` in the console. 66 tests + 1 manual-only: Step 02 (41: `util.*` 9, `log.*` 2, `rng.*` 11, `evt.*` 6, `sched.*` 6, `data.*` 4, `text.*` 3; `selftest_meta_force_fail` replaced by manual `demo.fail`), Step 03 (15: `render.scale_math`, `render.conversions`, `rq.stability`, `rq.random_order`, `rq.capacity_and_cull`, `cam.follow_bounds_shake`, `input.ctx_token_depth`, `input.ctx_consumed_press`, `input.ctx_held_reset`, `input.system_passthrough`, `input.buffer_consume`, `input.diagonal`, `input.repeat`, `input.chord`, `input.rebind_conflicts`), Step 04 (10: `con.tokenize_quotes`, `con.split_commands`, `con.two_word_match`, `con.type_errors`, `con.alias_recursion`, `con.completion`, `prof.nesting`, `prof.unmatched`, `dev.counters`, `selftest.runner`; manual `demo.fail`). Python: `gml_lint.py --selftest` 18/18. Last full GML run: 2026-12-03 (Step 03 code), 57 passed, 0 failed, 822 ms; Step 04 boot: 66 passed, 0 failed, 0.86 s.
+Runner: `scr_dev_selftest` (Step 04); names `module.case`; all run at DEBUG boot and with `selftest` in the console. 66 tests + 1 manual-only: Step 02 (41: `util.*` 9, `log.*` 2, `rng.*` 11, `evt.*` 6, `sched.*` 6, `data.*` 4, `text.*` 3; `selftest_meta_force_fail` replaced by manual `demo.fail`), Step 03 (15: `render.scale_math`, `render.conversions`, `rq.stability`, `rq.random_order`, `rq.capacity_and_cull`, `cam.follow_bounds_shake`, `input.ctx_token_depth`, `input.ctx_consumed_press`, `input.ctx_held_reset`, `input.system_passthrough`, `input.buffer_consume`, `input.diagonal`, `input.repeat`, `input.chord`, `input.rebind_conflicts`), Step 04 (10: `con.tokenize_quotes`, `con.split_commands`, `con.two_word_match`, `con.type_errors`, `con.alias_recursion`, `con.completion`, `prof.nesting`, `prof.unmatched`, `dev.counters`, `selftest.runner`; manual `demo.fail`), Step 05 (13: `asset.manifest_validate`, `asset.lookup`, `asset.variants`, `asset.mirror_anchor`, `asset.tint`, `anim.timing`, `anim.hit_once`, `anim.once_ends`, `asset.group_refcount`, `asset.evict_oldest`, `asset.cap_referenced`, `asset.revive`, `asset.handle_stable`) → 79 + 1 manual. Python: `tools/art/selftest.py` 10/10; `gml_lint.py --selftest` 18/18. Last full GML run: 2026-12-03 (Step 03 code), 57 passed, 0 failed, 822 ms; Step 04 boot: 66 passed, 0 failed, 0.86 s.
 
 ## 12. Manual IDE assets
 Created in the IDE by the user: the blank project (Blank Game, GML Code) and its Game Options. Created by Claude by editing `.yy`/`.yyp` files at the user's request (shapes copied from an IDE 2026.1.1.34 project):
@@ -143,17 +160,22 @@ Created in the IDE by the user: the blank project (Blank Game, GML Code) and its
 | Included Files | `balance.json`, `text/en.json`, `selftest/*.json` (yyp entries written by Claude; `boot_probe.json` removed) | datafiles/data | 02 |
 | Script | `scr_input` (Input); `scr_render`, `scr_render_rq`, `scr_cam`, `scr_render_selftests` (Render); `scr_dev_render_test` (Debug) | Scripts/… | 03 (by Claude via `.yy`) |
 | Script | `scr_dev_prof`, `scr_dev_console`, `scr_dev_commands`, `scr_dev_selftest`, `scr_dev_selftests` | Scripts/Debug | 04 (by Claude via `.yy`) |
+| Script | `scr_asset`, `scr_asset_groups`, `scr_asset_anim`, `scr_asset_selftests` (Assets); `scr_dev_art_test` (Debug) | Scripts/… | 05 (by Claude via `.yy`) |
+| Included Files | `art/index.json`, `art/test_manifest.json`, `art/test_atlas_0.png`, `art/test_lazy_manifest.json`, `art/test_lazy_atlas_0.png` | datafiles/art | 05 (yyp entries written by Claude) |
 | Object events | `obj_game` Post Draw (type 8, num 76), Async – System (type 7, num 75) | obj_game | 03 (by Claude via `.yy`) |
 | Included File | `input.json` | datafiles/data | 03 |
 | Folders | Scripts + Core, Data, Input, Render, Assets, Save, Debug, World, Time, Nav, Actors, Combat, Magic, Items, UI, Sim, AI, Society, Economy, Quests, Story, Audio, Home | Scripts | 01 |
 
 ## 13. Tuning knobs
-`datafiles/data/balance.json` (schema `docs/schemas/balance.md`): `core.log.ring_size` 500, `core.sched.budget_ms` 1.5, `core.sched.catchup_cap` 100, `rng.master_seed` 12345. Macros in `scr_config` (`TIME_SCALE`); `obj_game.loading_frames` = 30 (placeholder). Step 03: `camera.follow_k` 10, `camera.shake_decay` 1.5, `camera.shake_max_px` 6, `render.rq_capacity` 4096, `render.rq_margin` 160; `input.json` settings (dead zone 0.25, trigger 0.5, repeat 350/80 ms, mouse_move_px 3). Last balance change: Step 03 (added keys).
+`datafiles/data/balance.json` (schema `docs/schemas/balance.md`): `core.log.ring_size` 500, `core.sched.budget_ms` 1.5, `core.sched.catchup_cap` 100, `rng.master_seed` 12345. Macros in `scr_config` (`TIME_SCALE`); `obj_game.loading_frames` = 30 (placeholder). Step 03: `camera.follow_k` 10, `camera.shake_decay` 1.5, `camera.shake_max_px` 6, `render.rq_capacity` 4096, `render.rq_margin` 160; `input.json` settings (dead zone 0.25, trigger 0.5, repeat 350/80 ms, mouse_move_px 3). Step 05: `art.preload_budget_mib` 96, `art.max_resident_mib` 256, `art.load_ms` 4, `art.unload_after_min` 10; art global seed 1009 (`tools/art/build.py --seed`). Last balance change: Step 05 (added `art.*`).
 
 ## 14. Debt / TODO
 | Tag | What is stubbed or missing | Where (`file::function`) | Raised in |
 |---|---|---|---|
-| `TODO(step-05)` | 1×1 helper sprite now owned by render (`render_px_sprite`); the asset system may take it over | `scr_render::render_init/render_shutdown` | 01 (moved 03) |
+| `TODO(step-12)` | art eviction clock = real seconds × `TIME_SCALE` until the game clock runs | `scr_asset_groups::asset_update` | 05 |
+| `TODO(step-08)` | chunk renderer must re-bake chunks after `asset_set_variant` | `scr_asset::asset_set_variant` | 05 |
+| `TODO(step-07)` | art manifest `tiles` slot (tile metadata) empty | `tools/art/atlas.py`, schema | 05 |
+| `TODO(step-15/21/45)` | actors request/release their `art_group`; spawner and Near-tier prefetch | not yet wired | 05 |
 | `TODO(step-12)` | LIGHTING render pass is an empty stub | `scr_render::render_draw_world` | 03 |
 | `TODO(step-79)` | rebinding UI; GUI scale override setting (`render_set_gui_scale_override`) | `scr_input` bind API, `scr_render` | 03 |
 | — | `data_reload_all()` reloads input rows but does not recompile bindings (restart after editing input.json) | `scr_input` | 03 |
@@ -168,6 +190,7 @@ Created in the IDE by the user: the blank project (Blank Game, GML Code) and its
 Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 | ID | Sev | System / step | Symptom (one line) | Status | Workaround |
 |---|---|---|---|---|---|
+| `KI-006` | S3 | assets / 05 | Step 05 GML written without running GameMaker; unverified: compile, `sprite_add` page loading + `draw_sprite_part_ext` mirror/origin maths, 13 selftests, ART_TEST FPS ≥ 58, lazy load ≤ 1 page/frame, `reload art` from the run copy | Fixed 2026-12-03 (79/79 selftests, ART_TEST checklist passed) | — |
 | `KI-005` | S3 | dev tools / 04 | Step 04 code written without running GameMaker; unverified: compile, `font_add` with a system font name, `keyboard_string` behaviour (Tab/Enter characters), overlay cost ≤ 0.3 ms, FPS unchanged with console/overlay off | Open | run F5, follow the Step 04 test checklist, report `SELFTEST:` line + overlay screenshot |
 | `KI-004` | S3 | input / 03 | `input_update` 0.24–0.26 ms in the VM vs 0.1 ms budget (rq sort fixed: 0.008 ms) | Accepted (≈1.5 % of a frame); revisit if a profile shows it matters: per-action state as parallel arrays (SoA) or YYC | none needed |
 | `KI-003` | S3 | input+render / 03 | Step 03 code written without running GameMaker | Fixed 2026-12-03 (compiles, 57/57, layouts and GUI scale correct); gamepad hot-plug untested (no pad) | test when a pad is available |
@@ -190,7 +213,7 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 | 2026-12-03 | Weighted-pick boot test uses 50,000 draws (acceptance text says 100,000) | §11 budget: distribution tests ≤ 50,000 draws; ±0.01 is still > 7σ |
 | 2026-12-03 | `balance.json` keys: `core.log.*`, `core.sched.*`, top-level `rng.master_seed` | Step 02 §5 |
 | 2026-12-03 | Selftest registry is explicit (`selftest_register_core`), not discovered by name | GML cannot enumerate functions reliably |
-| 2026-12-03 | GML rules learned: never reuse a macro name (e.g. `DEBUG`) as an enum value or identifier; no `1e-9` literals; write constants > 2^31 in decimal | Step 02 compile errors |
+| 2026-12-03 | GML rules learned: never reuse a macro name (e.g. `DEBUG`) as an enum value or identifier; no `1e-9` literals; write constants > 2^31 in decimal; struct fields named like read-only built-ins (`fps`, …) only via `s[$ "fps"]`, never `s.fps` or a literal key (GM1008, Step 05) | Step 02 compile errors |
 | 2026-12-03 | GUI scale applied with `display_set_gui_maximise(gs, gs, 0, 0)` instead of `display_set_gui_size` | exact integer GUI pixels even when W is not divisible by gs; GUI covers the bars |
 | 2026-12-03 | Context change latches only buttons pressed on/after the request frame; other held inputs resume from the device | Step 03 §3.3 "consumed press" + "held resumes" both hold |
 | 2026-12-03 | Hotbar actions are gameplay-only; the test scene pops its UI context with `ui_back` (Esc/Backspace/B), not key 4 | D-pad is both hotbar 1–4 (gameplay) and ui_nav (ui): sharing contexts would conflict |
@@ -205,7 +228,13 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 | 2026-12-03 | Lint L07: parameters may be documented by the `/// @function name(args)` signature (arg count must match) instead of one `@param` per argument; test-case functions in `*selftests` scripts exempt | house doc style since Step 02; strict @param would flag ~250 existing functions |
 | 2026-12-03 | `input__test_begin/end` save and restore the context stack | `selftest` from the open console must not destroy the CONSOLE context |
 | 2026-12-03 | RENDER_TEST is still entered automatically in DEBUG; `rtest on|off` toggles it | Step 04 acceptance test 1 uses the test square |
+| 2026-12-03 | Art runtime indirection key → stable handle → record → page; missing = magenta placeholder + one log line per key, pending lazy page = draws nothing (counted) | Step 05 design (art.md); reload/variants/eviction never invalidate handles |
+| 2026-12-03 | Per-asset art seed `rng_hash(string_hash(asset_id), 0, global_seed)`; global art seed 1009; packer picks the smallest, squarest power-of-two page; variant default = first declared | adding an asset never changes another; deterministic pages |
+| 2026-12-03 | `reload art` reads the run copy (`working_directory`), like `reload data` | file sandbox ON (Step 02 decision) |
+| 2026-12-03 | Lazy groups load one page per Step through job `asset_load` (never in Draw); eviction after `art.unload_after_min` unused minutes or oldest-first over `art.max_resident_mib`; referenced groups never evicted | Step 05 req; `sprite_add` cannot be split |
+| 2026-12-03 | 1×1 pixel sprite stays owned by render (`render_px_sprite`), not the asset system | it is a draw primitive, not art; no reason to move it |
+| 2026-12-03 | `AnimPlayer` speed field named `rate` (not `speed`: built-in) | Brief §7.1 |
 | 2026-12-03 | Git: commit after every step; **commit before any step that touches `.yyp`/`.yy`**; GameMaker closed while Claude edits project files | Step 01 item 11 |
 
 ## 17. Next step
-Next: first run of Step 04 (F5, test checklist), then `Step 05 — Art pipeline, ART_BIBLE and runtime asset system` · Blockers: Step 04 acceptance (KI-005) · Notes: project name `GraveSovereign`; Copy-on-Write arrays OFF; dev tools `docs/systems/dev_tools.md`; Step 05 plugs its art checks into `tools/check_all.py` (entry `art` already present) and wires `dev_count_*` for `sprite_add`.
+Next: commit Step 05; Step 04 interactive checklist still unreported (KI-005); then `Step 06 — Save/load` · Notes: art docs `docs/systems/art.md`, `docs/ART_BIBLE.md`; Step 06 registers save modules for rng/sched/idgen (TODO(step-06)); art state (refs, variants) is runtime-only and not saved.

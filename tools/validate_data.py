@@ -70,6 +70,10 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "camera.shake_max_px": ("number", 0, None),
     "render.rq_capacity": ("number", 1, 65535),
     "render.rq_margin": ("number", 0, None),
+    "art.preload_budget_mib": ("number", 1, 2048),
+    "art.max_resident_mib": ("number", 1, 8192),
+    "art.load_ms": ("number", 0.1, 100),
+    "art.unload_after_min": ("number", 0, None),
 }
 
 

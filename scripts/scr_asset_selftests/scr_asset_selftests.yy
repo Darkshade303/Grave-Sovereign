@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_asset_selftests",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_asset_selftests",
+  "parent":{
+    "name":"Assets",
+    "path":"folders/Scripts/Assets.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

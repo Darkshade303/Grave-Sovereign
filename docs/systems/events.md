@@ -29,5 +29,8 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 |---|---|---|---|
 | `input_device_changed` | `scr_input` (03) | `device` ("kbm"/"pad"), `pad_index` | UI prompts (Step 17) |
 | `render_scale_changed` | `scr_render` (03) | `scale`, `off_x`, `off_y`, `win_w`, `win_h`, `gui_scale`, `gui_w`, `gui_h` | UI layout (Step 17) |
+| `asset_reloaded` | `scr_asset_groups` (05), once per set after `reload art` | `set`, `ms` (whole reload), `frames`, `missing` (pages that failed to load) | renderers that cache baked art (Step 08 chunks) |
+| `asset_group_loaded` | `scr_asset_groups` (05) | `group`, `ms` (request → ready) | actor spawner (Step 21), debug |
+| `asset_group_unloaded` | `scr_asset_groups` (05) | `group` | debug, caches of that group's art |
 
 Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev_bench_none`.

@@ -10,6 +10,11 @@ dev_prof_begin("sched");
 sched_update();
 dev_prof_end("sched");
 
+// Step 05: art groups (game-minute clock, eviction, pending stats); lazy pages load inside sched_update's job queue.
+dev_prof_begin("asset");
+asset_update();
+dev_prof_end("asset");
+
 // Step 03: read devices first, then window size / fullscreen (F11) / pending windowed size.
 dev_prof_begin("input");
 input_update();
@@ -38,6 +43,10 @@ switch (state) {
 
     case GameState.RENDER_TEST:
         dev_rtest_update();
+        break;
+
+    case GameState.ART_TEST:
+        dev_arttest_update();
         break;
 
     case GameState.MENU:

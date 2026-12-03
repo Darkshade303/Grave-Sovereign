@@ -1,0 +1,224 @@
+{
+ "animations": [
+  {
+   "events": [],
+   "fps": 8,
+   "frames": [
+    "fx/test_sigil/spin_0",
+    "fx/test_sigil/spin_1",
+    "fx/test_sigil/spin_2",
+    "fx/test_sigil/spin_3",
+    "fx/test_sigil/spin_4",
+    "fx/test_sigil/spin_5",
+    "fx/test_sigil/spin_6",
+    "fx/test_sigil/spin_7",
+    "fx/test_sigil/spin_8",
+    "fx/test_sigil/spin_9",
+    "fx/test_sigil/spin_10",
+    "fx/test_sigil/spin_11",
+    "fx/test_sigil/spin_12",
+    "fx/test_sigil/spin_13",
+    "fx/test_sigil/spin_14",
+    "fx/test_sigil/spin_15"
+   ],
+   "hit_frames": [],
+   "key": "fx/test_sigil/spin",
+   "loop": true
+  }
+ ],
+ "frames": [
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_0",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_1",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 50,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_10",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 99,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_11",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 148,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_12",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 197,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_13",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 1,
+   "y": 50
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_14",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 50,
+   "y": 50
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_15",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 99,
+   "y": 50
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_2",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 148,
+   "y": 50
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_3",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 197,
+   "y": 50
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_4",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 1,
+   "y": 99
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_5",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 50,
+   "y": 99
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_6",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 99,
+   "y": 99
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_7",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 148,
+   "y": 99
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_8",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 197,
+   "y": 99
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/test_sigil/spin_9",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "w": 48,
+   "x": 1,
+   "y": 148
+  }
+ ],
+ "group": "test_lazy",
+ "pages": [
+  {
+   "file": "art/test_lazy_atlas_0.png",
+   "h": 256,
+   "w": 256
+  }
+ ],
+ "preload": false,
+ "schema": "art_manifest",
+ "seed": 1009,
+ "set": "test_lazy",
+ "set_version": 1,
+ "tiles": {},
+ "tint_slots": [],
+ "variant_groups": {},
+ "version": 1
+}

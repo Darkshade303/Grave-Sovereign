@@ -43,7 +43,7 @@ function render_init(_rq_capacity, _rq_margin) {
     render__ensure_app_surface();
 
     // 1x1 white pixel: filled draw_rectangle() with zero width/height draws nothing, so exact 1-px lines and
-    // rectangles stretch this sprite. Owner: render; freed in render_shutdown. TODO(step-05): asset system.
+    // rectangles stretch this sprite. Owner: render; freed in render_shutdown. Stays with render (Step 05 decision).
     var _surf = surface_create(1, 1);
     if (surface_exists(_surf)) {
         dev_count_create(DevRes.SURFACE, 4);

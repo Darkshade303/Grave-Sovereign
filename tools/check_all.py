@@ -3,7 +3,7 @@
 Usage (PowerShell, any folder):
     python tools\\check_all.py                 all checks
     python tools\\check_all.py --only lint     one check (repeat --only or use commas: --only lint,data)
-    python tools\\check_all.py --fast          skip the slow checks (linter selftest, art)
+    python tools\\check_all.py --fast          skip the slow checks (linter selftest, art selftest)
     python tools\\check_all.py -v              print every check's full output
 Prints `PASS|FAIL|SKIP  <check>  <last line of its output>` per check, then `ALL OK` or `FAILED: n`.
 Exit code 0 only when every check that ran passed.
@@ -23,10 +23,9 @@ TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 
 
-def _art_checks() -> list[str]:
-    art = TOOLS / "art"
-    found = sorted(p for p in art.glob("check_*.py")) if art.is_dir() else []
-    return [str(found[0])] if found else []
+def _art_tool(name: str) -> list[str]:
+    p = TOOLS / "art" / name
+    return [str(p)] if p.exists() else []
 
 
 # (name, argv after the interpreter, slow, condition -> bool)
@@ -35,8 +34,9 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
     ("lint", lambda: [str(TOOLS / "gml_lint.py")], False, lambda: True),
     ("lint-selftest", lambda: [str(TOOLS / "gml_lint.py"), "--selftest"], True, lambda: True),
     ("data", lambda: [str(TOOLS / "validate_data.py")], False, lambda: True),
-    # Step 05 adds tools/art/check_*.py (art manifest validation); skipped until then.
-    ("art", _art_checks, True, lambda: bool(_art_checks())),
+    # Step 05: art validator (palette adherence, sizes, manifests, index, preload budget, ART_BIBLE palette sync)
+    ("art", lambda: _art_tool("validate.py"), False, lambda: bool(_art_tool("validate.py"))),
+    ("art-selftest", lambda: _art_tool("selftest.py"), True, lambda: bool(_art_tool("selftest.py"))),
 ]
 
 

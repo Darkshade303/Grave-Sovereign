@@ -1,0 +1,342 @@
+{
+ "animations": [
+  {
+   "events": [
+    {
+     "frame": 0,
+     "name": "land"
+    }
+   ],
+   "fps": 10,
+   "frames": [
+    "fx/test_orb/bounce_0",
+    "fx/test_orb/bounce_1",
+    "fx/test_orb/bounce_2",
+    "fx/test_orb/bounce_3",
+    "fx/test_orb/bounce_4",
+    "fx/test_orb/bounce_5",
+    "fx/test_orb/bounce_6",
+    "fx/test_orb/bounce_7"
+   ],
+   "hit_frames": [
+    0
+   ],
+   "key": "fx/test_orb/bounce",
+   "loop": true
+  }
+ ],
+ "frames": [
+  {
+   "anchors": {
+    "cast_point": [
+     -7,
+     1
+    ]
+   },
+   "flip": true,
+   "h": 16,
+   "key": "fx/test_arrow/left",
+   "mirror_of": "fx/test_arrow/right",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 1
+  },
+  {
+   "anchors": {
+    "cast_point": [
+     7,
+     1
+    ]
+   },
+   "flip": false,
+   "h": 16,
+   "key": "fx/test_arrow/right",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/test_orb/bounce_0",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/test_orb/bounce_1",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/test_orb/bounce_2",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/test_orb/bounce_3",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/test_orb/bounce_4",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/test_orb/bounce_5",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/test_orb/bounce_6",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/test_orb/bounce_7",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 26
+  },
+  {
+   "anchors": {
+    "cast_point": [
+     5,
+     -11
+    ],
+    "feet": [
+     0,
+     0
+    ],
+    "hand_main": [
+     4,
+     -9
+    ],
+    "hand_off": [
+     -5,
+     -9
+    ],
+    "head": [
+     0,
+     -17
+    ]
+   },
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/test_cloak/idle_down_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "tint": "cloth_primary",
+   "w": 16,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/test_dirt/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/test_grass/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "variant": "autumn",
+   "variant_group": "season",
+   "w": 16,
+   "x": 69,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/test_grass/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "variant": "spring",
+   "variant_group": "season",
+   "w": 16,
+   "x": 86,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/test_grass/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "variant": "summer",
+   "variant_group": "season",
+   "w": 16,
+   "x": 103,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/test_grass/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 1,
+   "y": 43
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/test_lava/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 43
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/test_sand/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 43
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/test_snow/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 43
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/test_stone/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 43
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/test_water/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 43
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/test_wood/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 43
+  }
+ ],
+ "group": "test",
+ "pages": [
+  {
+   "file": "art/test_atlas_0.png",
+   "h": 64,
+   "w": 128
+  }
+ ],
+ "preload": true,
+ "schema": "art_manifest",
+ "seed": 1009,
+ "set": "test",
+ "set_version": 1,
+ "tiles": {},
+ "tint_slots": [
+  "cloth_primary"
+ ],
+ "variant_groups": {
+  "season": [
+   "spring",
+   "summer",
+   "autumn",
+   "winter"
+  ]
+ },
+ "version": 1
+}

@@ -40,12 +40,18 @@ cam_init(data_bal("camera.follow_k", 10), data_bal("camera.shake_decay", 1.5), d
 // panel, the F3 overlay, the selftests and autoexec exist in DEBUG only. Failures never block startup.
 con_init();
 con_register_builtins();
+
+// ---------- Art / asset runtime (Step 05) ----------
+// After con_init (it registers `reload art`, `art *`) and render_init (placeholder sprite). Preload groups load
+// here synchronously; lazy groups load later through the job queue (docs/systems/art.md).
+asset_init(data_bal("art.max_resident_mib", 256), data_bal("art.load_ms", 4), data_bal("art.unload_after_min", 10));
 dev_overlay_init();
 selftest_init();
 if (DEBUG) {
     selftest_register_core();
     selftest_register_input_render();
     selftest_register_dev();
+    selftest_register_asset();
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();
@@ -62,12 +68,14 @@ loading_frames = 30;              // placeholder LOADING duration (~0.5 s); real
 state_enter = function(_s) {
     log_info("game", "enter " + util_state_name(_s));
     if (_s == GameState.RENDER_TEST) dev_rtest_start();
+    if (_s == GameState.ART_TEST) dev_arttest_start();
 };
 
 /// Hook run when a state is left.
 state_exit = function(_s) {
     log_info("game", "exit " + util_state_name(_s));
     if (_s == GameState.RENDER_TEST) dev_rtest_stop();
+    if (_s == GameState.ART_TEST) dev_arttest_stop();
 };
 
 /// Change state: exit hook, swap, reset the frame counter, enter hook.
@@ -115,7 +123,7 @@ splash_build = function() {
 
 /// Draws the splash (GUI pass). Registered once; a method of this instance, not a per-frame closure.
 splash_draw = function() {
-    if (state == GameState.RENDER_TEST) return;
+    if (state == GameState.RENDER_TEST || state == GameState.ART_TEST) return;
     var _font   = draw_get_font();
     var _col    = draw_get_colour();
     var _alpha  = draw_get_alpha();

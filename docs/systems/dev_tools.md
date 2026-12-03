@@ -73,10 +73,10 @@ Step: **`dev_frame_begin()`** → `sched` → `input` → **`con_update()` → `
 - `dev_count_create(DevRes.kind, [bytes])` right after a successful create, `dev_count_destroy(kind, [bytes])` right before/after the free. Kinds (`enum DevRes`, append only): `POOL, BUFFER, SURFACE, SPRITE, DS, PARTICLE, TIMESOURCE, VBUFFER, FONT`. Going below 0 → WARN once.
 - Query: `dev_count_alive|peak|created|bytes(kind)`, `dev_count_name(kind)`. Struct pools: `dev_pool_watch(name, pool)` / `dev_pool_unwatch(name)` (overlay shows in use / peak / free).
 - `dev_mem_estimate()` → `{buffers, surfaces, sprites, total, gc_objects}`: tracked bytes only (buffers + vertex buffers, surfaces w×h×4, added sprites w×h×4×frames) + `gc_get_stats().num_objects_in_generation` summed. Allocates — overlay rebuild only.
-- Wired now: `rq_create/rq_destroy` (DS), render's 1×1 surface (SURFACE, freed at once) and pixel sprite (SPRITE), input overrides save/load buffers (BUFFER), console font (FONT). Every later step wires its own creates.
+- Wired now: `rq_create/rq_destroy` (DS), render's 1×1 surface (SURFACE, freed at once) and pixel sprite (SPRITE), input overrides save/load buffers (BUFFER), console font (FONT); Step 05: every art page `sprite_add` and the placeholder (SPRITE, w×h×4 bytes). Every later step wires its own creates.
 
 ## Overlay (F3, DEBUG)
-Top-left, small, built-in font: FPS (current, real, average, 1 % low), frame ms avg/max + CPU ms, one line per profiler scope (avg / max ms, `overlay` turns orange above 0.3 ms), unmatched profiler calls (red), alive/peak per resource kind, watched pools, memory estimate, `tiers A/N/F 0/0/0` (`TODO(step-45)`), log WARN/ERROR counts + unexpected asserts, last selftest result (green/red with names). Strings are rebuilt every 15 Steps (4 Hz) only while visible; hidden = one action check per Step. API: `dev_overlay_init`, `dev_overlay_update`, `dev_overlay_draw`, `dev_overlay_set(on)`, `dev_overlay_visible()`, `dev_overlay_badge(text, colour, frames)`.
+Top-left, small, built-in font: FPS (current, real, average, 1 % low), frame ms avg/max + CPU ms, one line per profiler scope (avg / max ms, `overlay` turns orange above 0.3 ms), unmatched profiler calls (red), alive/peak per resource kind, watched pools, memory estimate, `tiers A/N/F 0/0/0` (`TODO(step-45)`), log WARN/ERROR counts + unexpected asserts, last selftest result (green/red with names). Strings are rebuilt every 15 Steps (4 Hz) only while visible; hidden = one action check per Step. API: `dev_overlay_init`, `dev_overlay_update`, `dev_overlay_draw`, `dev_overlay_set(on)`, `dev_overlay_visible()`, `dev_overlay_badge(text, colour, frames)`, `dev_overlay_add_section(name, fn)` (Step 05: systems add lines; `fn(lines, cols)` runs at the 4 Hz rebuild, before the memory line; the asset system adds two `art:` lines).
 **Selftest badge** (top-right, also when the overlay is hidden): green `N pass` for 10 s after a clean run; red `M fail` stays until the next run.
 
 ## Selftest runner (`scr_dev_selftest`)
@@ -115,7 +115,7 @@ Parses every `datafiles/data/**/*.json` (skips `selftest/`), UTF-8 with or witho
 - `--file x.json` validates one file, schema by name (`balance.json`, `input.json`, `text/*.json`) or `--schema`.
 
 ### `tools/check_all.py` (`--only a,b`, `--fast`, `-v`)
-Checks: `env` (check_env.py), `lint`, `lint-selftest` (slow), `data`, `art` (slow; runs `tools/art/check_*.py` once Step 05 creates it, else SKIP). Prints `PASS|FAIL|SKIP name <last output line> (s)`; a failing check also prints its last 25 lines. Final `ALL OK` (exit 0) or `FAILED: n` (exit 1).
+Checks: `env` (check_env.py), `lint`, `lint-selftest` (slow), `data`, `art` (`tools/art/validate.py`, Step 05), `art-selftest` (slow, `tools/art/selftest.py`). Prints `PASS|FAIL|SKIP name <last output line> (s)`; a failing check also prints its last 25 lines. Final `ALL OK` (exit 0) or `FAILED: n` (exit 1).
 
 ## Extension recipes
 - **Command:** in your system's init (after `con_init`), `con_register("name sub", "help ≤ 80 chars", my__cmd_fn, [{name: "n", type: "int", optional: true, def: 1}])`; `my__cmd_fn(_a)` uses `_a.n` and prints with `con_ok("what changed")`.

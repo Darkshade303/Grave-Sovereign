@@ -1,0 +1,95 @@
+# Schema: art manifest + art index
+
+**Files:** `datafiles/art/<set>_manifest.json` (one per art set), `datafiles/art/index.json` (list of manifests) · **Written by:** `tools/art/build.py` (never by hand) · **Read by:** `asset_init` / `asset_reload` in `scr_asset` through `data_load_json` · **Owner step:** 05 · **Schema version:** 1
+
+Generated outputs are committed and are the source of truth. Hand-made art may replace a set later if it writes the same manifest shape. Determinism: keys sorted, no timestamps, page PNGs saved with fixed settings (`optimize=False`, `compress_level=9`, no metadata); the Pillow/NumPy/zlib versions are recorded in `tools/out/art_build_report.md`, not in the manifest.
+
+## index.json
+```json
+{ "schema": "art_index", "version": 1,
+  "sets": [ { "set": "test", "manifest": "art/test_manifest.json", "group": "test", "preload": true,
+              "pages": ["art/test_atlas_0.png"], "mib": 0.0313 } ] }
+```
+| Field | Type | Meaning |
+|---|---|---|
+| `set` | string | set name (= `tools/art/sets/<set>.py`) |
+| `manifest` | string | path relative to `datafiles/` |
+| `group` | string | load group (default: the set name); several sets may share a group |
+| `preload` | bool | `true`: loaded at boot; `false`: loaded on `asset_group_request(group)` |
+| `pages` | string[] | page PNG paths relative to `datafiles/` |
+| `mib` | number | resident page memory, Σ w·h·4 / 2²⁰, rounded to 4 decimals |
+
+## <set>_manifest.json
+```json
+{
+ "schema": "art_manifest", "version": 1, "set": "test", "set_version": 1, "group": "test", "preload": true, "seed": 1009,
+ "pages": [ { "file": "art/test_atlas_0.png", "w": 128, "h": 64 } ],
+ "frames": [
+  { "key": "fx/test_arrow/right", "page": 0, "x": 18, "y": 1, "w": 16, "h": 16, "ox": 8, "oy": 8, "flip": false,
+    "anchors": { "cast_point": [7, 1] } },
+  { "key": "fx/test_arrow/left", "page": 0, "x": 18, "y": 1, "w": 16, "h": 16, "ox": 8, "oy": 8, "flip": true,
+    "mirror_of": "fx/test_arrow/right", "anchors": { "cast_point": [-7, 1] } },
+  { "key": "humanoid/test_cloak/idle_down_0", "...": "...", "tint": "cloth_primary" },
+  { "key": "tile/test_grass/base", "...": "...", "variant_group": "season", "variant": "spring" }
+ ],
+ "animations": [ { "key": "fx/test_orb/bounce", "frames": ["fx/test_orb/bounce_0", "..."], "fps": 10, "loop": true,
+                   "hit_frames": [0], "events": [ { "frame": 0, "name": "land" } ] } ],
+ "tint_slots": ["cloth_primary"],
+ "variant_groups": { "season": ["spring", "summer", "autumn", "winter"] },
+ "tiles": {}
+}
+```
+
+### Top level
+| Field | Type | Rule |
+|---|---|---|
+| `schema`, `version` | `"art_manifest"`, 1 | other values: the whole manifest is skipped (ERROR) |
+| `set`, `set_version` | string, int | set name; bump `set_version` when a set's keys change meaning |
+| `group`, `preload` | string, bool | must equal the index entry |
+| `seed` | int | global art seed the set was built with (default 1009) |
+| `pages[]` | `{file, w, h}` | 1 ≤ w, h ≤ 2048; page index = position |
+| `tint_slots` | string[] | slots a frame's `tint` may name |
+| `variant_groups` | `{group: [variant…]}` | first variant = default active variant |
+| `tiles` | object | **reserved** for tile metadata (Step 07 fills it); empty in Step 05 |
+
+### Frame table (`frames[]`, sorted by key, then variant)
+| Field | Type | Rule |
+|---|---|---|
+| `key` | string | `category/name/anim_dir` (+ `_n` frame index), lowercase `[a-z0-9_]`; unique per variant |
+| `page`, `x`, `y`, `w`, `h` | int | rect inside the page; size must follow the category rule (ART_BIBLE §4) |
+| `ox`, `oy` | int | origin in the *displayed* frame (feet centre for characters, top-left for tiles, centre for fx) |
+| `flip` | bool | `true` = this frame displays its rect mirrored (left = mirror of right) |
+| `mirror_of` | string | with `flip`: the source key (same variant); rect must equal the source's |
+| `anchors` | `{name: [dx, dy]}` | offsets from the origin; must lie inside the frame; mirrored frames store `-dx` |
+| `tint` | string | tint slot; the pixels are tint-grey (ART_BIBLE §7) |
+| `variant_group`, `variant` | string, string | both or neither; the variant must be listed in `variant_groups` |
+
+### Animation table (`animations[]`, sorted by key)
+| Field | Type | Rule |
+|---|---|---|
+| `key` | string | `category/name/anim_dir` (unique) |
+| `frames` | string[] | frame keys, in play order (variants resolve at runtime) |
+| `fps` | number | 0 < fps ≤ 60 (ART_BIBLE §6 timings) |
+| `loop` | bool | `false` = plays once and holds the last frame |
+| `hit_frames` | int[] | frame indices that fire the `hit` event exactly once per pass |
+| `events` | `{frame, name}[]` | named frame events, fired once per pass |
+
+## Failure modes (runtime, never a crash)
+| Problem | Result |
+|---|---|
+| `index.json` missing or invalid | WARN, no art: every key draws the magenta placeholder |
+| manifest listed but missing/invalid/wrong schema | ERROR (file name), that set's keys are missing |
+| bad frame or animation row (validator) | ERROR `file :: key :: message`, row skipped, valid rows load |
+| page PNG missing or `sprite_add` fails | WARN once for the page; its frames draw the placeholder, one log line per key on first draw |
+| page size differs from the manifest | WARN, the page is used anyway (frames outside it are skipped) |
+| duplicate key (same variant) across sets | ERROR, the first set to load wins |
+| `mirror_of` missing / not the same rect | ERROR, frame skipped |
+| key asked for but not in any manifest | magenta 16×16 placeholder, one log line per key |
+| key in a lazy group that is not loaded yet | **pending**: draws nothing, logs nothing, counted (`asset_pending`) |
+
+Offline, `tools/art/validate.py` reports the same problems before the game sees them (plus palette adherence and the ART_BIBLE palette sync).
+
+## Changelog
+| Version | Step | Change |
+|---|---|---|
+| 1 | 05 | created |

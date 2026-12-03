@@ -1,0 +1,26 @@
+{
+ "schema": "art_index",
+ "sets": [
+  {
+   "group": "test",
+   "manifest": "art/test_manifest.json",
+   "mib": 0.0312,
+   "pages": [
+    "art/test_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "test"
+  },
+  {
+   "group": "test_lazy",
+   "manifest": "art/test_lazy_manifest.json",
+   "mib": 0.25,
+   "pages": [
+    "art/test_lazy_atlas_0.png"
+   ],
+   "preload": false,
+   "set": "test_lazy"
+  }
+ ],
+ "version": 1
+}

@@ -64,6 +64,7 @@ function dev_prof_init() {
         c_destroyed: array_create(DevRes.COUNT, 0),
         c_bytes: array_create(DevRes.COUNT, 0),
         pools: [],                                           // watched pools {name, pool}
+        sections: [],                                        // overlay sections {name, fn(lines, cols)} (Step 05)
         // overlay (DEBUG)
         overlay_on: false,
         overlay_ready: false,
@@ -405,6 +406,16 @@ function dev_overlay_update() {
     dev_prof_end("overlay");
 }
 
+/// @function dev_overlay_add_section(name, fn)
+/// @description Adds (or replaces) an overlay section: fn(lines, cols) pushes text lines and their colours. Called at
+///              the 4 Hz rebuild only (may allocate). Systems register from their own init (Step 05: "asset").
+function dev_overlay_add_section(_name, _fn) {
+    if (!variable_global_exists("__dev")) return;
+    var _secs = global.__dev.sections;
+    for (var _i = array_length(_secs) - 1; _i >= 0; _i--) if (_secs[_i].name == _name) array_delete(_secs, _i, 1);
+    array_push(_secs, { name: _name, fn: _fn });
+}
+
 /// @function dev_overlay_set(on)
 /// @description Shows or hides the overlay (prints nothing; the console command reports).
 function dev_overlay_set(_on) {
@@ -479,6 +490,9 @@ function dev__overlay_build(_D) {
             + ", free " + string(util_pool_free_count(_pool)));
         array_push(_C, c_white);
     }
+
+    var _ns = array_length(_D.sections);
+    for (var _q = 0; _q < _ns; _q++) _D.sections[_q].fn(_L, _C);
 
     var _m = dev_mem_estimate();
     array_push(_L, "mem est " + string_format(_m.total / 1048576, 1, 2) + " MB (buf " + string(_m.buffers div 1024)

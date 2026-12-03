@@ -1,0 +1,479 @@
+{
+  "schema": "art_palette",
+  "version": 1,
+  "notes": "Master palette (canonical copy: docs/ART_BIBLE.md section 2, kept in sync by tools/art/validate.py). Index = position in colors. Ramps = [dark, mid, light, highlight] indices; ramps may share colours.",
+  "colors": [
+    {
+      "name": "outline",
+      "hex": "#0d0a11"
+    },
+    {
+      "name": "shade_1",
+      "hex": "#1e1a25"
+    },
+    {
+      "name": "shade_2",
+      "hex": "#36313f"
+    },
+    {
+      "name": "shade_3",
+      "hex": "#565061"
+    },
+    {
+      "name": "shade_4",
+      "hex": "#807a89"
+    },
+    {
+      "name": "shade_5",
+      "hex": "#b0abb5"
+    },
+    {
+      "name": "skin_0",
+      "hex": "#2f1d19"
+    },
+    {
+      "name": "skin_1",
+      "hex": "#4d2e24"
+    },
+    {
+      "name": "skin_2",
+      "hex": "#7a4a35"
+    },
+    {
+      "name": "skin_3",
+      "hex": "#a5694a"
+    },
+    {
+      "name": "skin_4",
+      "hex": "#cf9467"
+    },
+    {
+      "name": "skin_5",
+      "hex": "#e8bb93"
+    },
+    {
+      "name": "skin_6",
+      "hex": "#f7dcc0"
+    },
+    {
+      "name": "brown_0",
+      "hex": "#261a15"
+    },
+    {
+      "name": "brown_1",
+      "hex": "#45301f"
+    },
+    {
+      "name": "brown_2",
+      "hex": "#6b4a2d"
+    },
+    {
+      "name": "brown_3",
+      "hex": "#93683d"
+    },
+    {
+      "name": "brown_4",
+      "hex": "#bb8f55"
+    },
+    {
+      "name": "linen_0",
+      "hex": "#5c5446"
+    },
+    {
+      "name": "linen_1",
+      "hex": "#8c826b"
+    },
+    {
+      "name": "linen_2",
+      "hex": "#bab095"
+    },
+    {
+      "name": "linen_3",
+      "hex": "#e6dfcb"
+    },
+    {
+      "name": "sand_0",
+      "hex": "#cfae73"
+    },
+    {
+      "name": "sand_1",
+      "hex": "#ead08f"
+    },
+    {
+      "name": "cool_0",
+      "hex": "#172338"
+    },
+    {
+      "name": "cool_1",
+      "hex": "#213d5b"
+    },
+    {
+      "name": "cool_2",
+      "hex": "#345f86"
+    },
+    {
+      "name": "cool_3",
+      "hex": "#538cb3"
+    },
+    {
+      "name": "cool_4",
+      "hex": "#8bbcd6"
+    },
+    {
+      "name": "cool_5",
+      "hex": "#c9e0ec"
+    },
+    {
+      "name": "cool_6",
+      "hex": "#f3f8fb"
+    },
+    {
+      "name": "green_0",
+      "hex": "#132519"
+    },
+    {
+      "name": "green_1",
+      "hex": "#1f3d22"
+    },
+    {
+      "name": "green_2",
+      "hex": "#335c2b"
+    },
+    {
+      "name": "green_3",
+      "hex": "#4f8235"
+    },
+    {
+      "name": "green_4",
+      "hex": "#7ba845"
+    },
+    {
+      "name": "green_5",
+      "hex": "#b2cf66"
+    },
+    {
+      "name": "gold_0",
+      "hex": "#47320f"
+    },
+    {
+      "name": "gold_1",
+      "hex": "#79591b"
+    },
+    {
+      "name": "gold_2",
+      "hex": "#ad8628"
+    },
+    {
+      "name": "gold_3",
+      "hex": "#dcb744"
+    },
+    {
+      "name": "gold_4",
+      "hex": "#fbeea0"
+    },
+    {
+      "name": "fire_0",
+      "hex": "#521210"
+    },
+    {
+      "name": "fire_1",
+      "hex": "#922814"
+    },
+    {
+      "name": "fire_2",
+      "hex": "#cd5619"
+    },
+    {
+      "name": "fire_3",
+      "hex": "#ee9530"
+    },
+    {
+      "name": "rust",
+      "hex": "#84461c"
+    },
+    {
+      "name": "frost_moss",
+      "hex": "#4c5c58"
+    },
+    {
+      "name": "red_0",
+      "hex": "#3a1119"
+    },
+    {
+      "name": "red_1",
+      "hex": "#681d25"
+    },
+    {
+      "name": "red_2",
+      "hex": "#993030"
+    },
+    {
+      "name": "red_3",
+      "hex": "#c65a43"
+    },
+    {
+      "name": "necro_0",
+      "hex": "#10351f"
+    },
+    {
+      "name": "necro_1",
+      "hex": "#1c6638"
+    },
+    {
+      "name": "necro_2",
+      "hex": "#37a457"
+    },
+    {
+      "name": "necro_3",
+      "hex": "#9aee89"
+    },
+    {
+      "name": "poison_0",
+      "hex": "#5c7618"
+    },
+    {
+      "name": "poison_1",
+      "hex": "#98b72b"
+    },
+    {
+      "name": "void_0",
+      "hex": "#1d1130"
+    },
+    {
+      "name": "void_1",
+      "hex": "#38205e"
+    },
+    {
+      "name": "void_2",
+      "hex": "#643897"
+    },
+    {
+      "name": "void_3",
+      "hex": "#9f6fcc"
+    }
+  ],
+  "ramps": {
+    "bone": [
+      18,
+      19,
+      20,
+      21
+    ],
+    "cloth_black": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "cloth_blue": [
+      24,
+      25,
+      26,
+      27
+    ],
+    "cloth_brown": [
+      13,
+      14,
+      15,
+      16
+    ],
+    "cloth_green": [
+      31,
+      32,
+      33,
+      34
+    ],
+    "cloth_linen": [
+      18,
+      19,
+      20,
+      21
+    ],
+    "cloth_ochre": [
+      37,
+      38,
+      39,
+      40
+    ],
+    "cloth_purple": [
+      58,
+      59,
+      60,
+      61
+    ],
+    "cloth_red": [
+      48,
+      49,
+      50,
+      51
+    ],
+    "dirt": [
+      14,
+      15,
+      16,
+      22
+    ],
+    "fire": [
+      43,
+      44,
+      45,
+      41
+    ],
+    "ghost_blue": [
+      26,
+      27,
+      28,
+      30
+    ],
+    "grass_autumn": [
+      14,
+      46,
+      39,
+      40
+    ],
+    "grass_spring": [
+      33,
+      34,
+      35,
+      36
+    ],
+    "grass_summer": [
+      32,
+      33,
+      34,
+      35
+    ],
+    "grass_winter": [
+      2,
+      47,
+      4,
+      29
+    ],
+    "holy_gold": [
+      38,
+      39,
+      40,
+      41
+    ],
+    "ichor": [
+      1,
+      48,
+      49,
+      50
+    ],
+    "lava": [
+      42,
+      43,
+      44,
+      45
+    ],
+    "leather": [
+      13,
+      14,
+      15,
+      16
+    ],
+    "metal": [
+      2,
+      3,
+      4,
+      29
+    ],
+    "necro_green": [
+      52,
+      53,
+      54,
+      55
+    ],
+    "poison": [
+      32,
+      56,
+      57,
+      36
+    ],
+    "sand": [
+      16,
+      22,
+      23,
+      21
+    ],
+    "skin_brown": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "skin_deep": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "skin_pale": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "skin_tan": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "snow_ice": [
+      27,
+      28,
+      29,
+      30
+    ],
+    "stone": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "ui": [
+      0,
+      1,
+      3,
+      21
+    ],
+    "void_purple": [
+      58,
+      59,
+      60,
+      61
+    ],
+    "water": [
+      24,
+      25,
+      26,
+      27
+    ],
+    "wood": [
+      14,
+      15,
+      16,
+      17
+    ]
+  },
+  "ui_roles": {
+    "bg": "outline",
+    "panel": "shade_1",
+    "border": "shade_3",
+    "text": "linen_3",
+    "accent": "gold_3",
+    "good": "necro_2",
+    "bad": "red_2",
+    "warn": "fire_3",
+    "mana": "cool_3"
+  },
+  "tint_grey": [
+    "#303030",
+    "#6c6c6c",
+    "#a4a4a4",
+    "#d4d4d4",
+    "#ffffff"
+  ]
+}

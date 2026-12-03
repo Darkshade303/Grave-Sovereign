@@ -1,6 +1,6 @@
 # DEV GUIDE — Grave Sovereign
 
-Everyday how-to. Technical details of the dev tools: `docs/systems/dev_tools.md`. Later steps add: regenerate/reload workflow for art (Step 05).
+Everyday how-to. Technical details of the dev tools: `docs/systems/dev_tools.md`; art pipeline: `docs/systems/art.md` and `docs/ART_BIBLE.md`.
 
 ## Folders
 - Project: `D:\Dev\Necro\Necro Project creation space\GraveSovereign` (contains `GraveSovereign.yyp`).
@@ -66,6 +66,15 @@ Reports: `tools\out\todo_inventory.md` (all TODOs grouped by step; `tools\out\` 
 
 ## Editing data
 JSON lives in `datafiles/data/` (schemas in `docs/schemas/`). After editing a file, run `python tools\validate_data.py`, then re-run the game (F5): the IDE copies `datafiles/` into the run folder each time, and `reload data` in a running game re-reads that copy. `datafiles/data/selftest/` holds deliberately broken test fixtures — leave them as they are (the validator skips them).
+
+## Art: regenerate and reload (Step 05)
+1. Build: `python tools\art\build.py` (all sets) or `python tools\art\build.py --set test`. It prints one SHA-256 per file; run it twice and the hashes must match.
+2. Look at the previews in `tools\out\`: `art_<set>_contact.png` (4×, labelled, magenta + = origin) and the GIFs (`art_test_orb.gif`). Report anything ugly.
+3. Check: `python tools\art\validate.py` (or `python tools\check_all.py`) → 0 errors.
+4. See it in the game: F5, open the console, `art test`. After a rebuild either press F5 again, or copy the new files from `datafiles\art\` into the run folder printed by `reload art` and type `reload art` (the running game reads that copy, never the project folder).
+Console: `art list`, `art groups`, `art request test_lazy`, `art release test_lazy`, `art unload_after 0.1`, `art variant season winter`, `reload art`, `art test off`.
+In `art test`: **1** next season, **2** load/unload the lazy test group, **3** orb speed, **4** reload art.
+Never hand-edit files in `datafiles\art\`: they are generated (`tools\art\sets\*.py` is the source). `--seed N` writes datafiles too: rebuild without `--seed` before committing.
 
 ## Python reference for hashes/RNG
 `python tools\core_ref.py` prints the pinned values the GML selftests check (same algorithms as `scr_core_rng`). World/art tools import it so Python and the game agree.

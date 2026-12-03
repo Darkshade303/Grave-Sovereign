@@ -2,7 +2,9 @@
 /// Frees everything obj_game created. Systems are shut down in reverse init order.
 if (!is_duplicate) {
     if (state == GameState.RENDER_TEST) dev_rtest_stop();
+    if (state == GameState.ART_TEST) dev_arttest_stop();
     con_shutdown();         // Step 04: history file, console font
+    asset_shutdown();       // Step 05: every page sprite + the placeholder (before render: uses nothing from it)
     render_shutdown();      // frees the 1x1 pixel sprite (moved here from obj_game in Step 03)
     input_shutdown();
     log_info("game", "obj_game: cleanup");

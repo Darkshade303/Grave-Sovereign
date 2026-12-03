@@ -20,5 +20,11 @@
   "render": {
     "rq_capacity": 4096,
     "rq_margin": 160
+  },
+  "art": {
+    "preload_budget_mib": 96,
+    "max_resident_mib": 256,
+    "load_ms": 4,
+    "unload_after_min": 10
   }
 }
