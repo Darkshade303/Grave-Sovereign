@@ -27,6 +27,7 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 ## Registry
 | Event | Emitter (step) | Payload fields | Consumers |
 |---|---|---|---|
-| _(none yet — Step 02 builds the bus only)_ | | | |
+| `input_device_changed` | `scr_input` (03) | `device` ("kbm"/"pad"), `pad_index` | UI prompts (Step 17) |
+| `render_scale_changed` | `scr_render` (03) | `scale`, `off_x`, `off_y`, `win_w`, `win_h`, `gui_scale`, `gui_w`, `gui_h` | UI layout (Step 17) |
 
 Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev_bench_none`.

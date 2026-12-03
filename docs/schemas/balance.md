@@ -12,7 +12,9 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
     "log":   { "ring_size": 500 },
     "sched": { "budget_ms": 1.5, "catchup_cap": 100 }
   },
-  "rng": { "master_seed": 12345 }
+  "rng": { "master_seed": 12345 },
+  "camera": { "follow_k": 10, "shake_decay": 1.5, "shake_max_px": 6 },
+  "render": { "rq_capacity": 4096, "rq_margin": 160 }
 }
 ```
 
@@ -24,6 +26,11 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `core.sched.budget_ms` | number | 1.5 | > 0 (min 0.05) | obj_game → `sched_init` | time-sliced job budget per Step |
 | `core.sched.catchup_cap` | number | 100 | ≥ 1 | obj_game → `sched_init` | max fires of one repeating timer per clock advance |
 | `rng.master_seed` | number | 12345 | masked to 32 bits | obj_game → `rng_init` | default seed before a game exists; Step 06 re-seeds every stream from the per-game `world_seed` |
+| `camera.follow_k` | number | 10 | > 0 | obj_game → `cam_init` | follow stiffness k in `c += (t − c)(1 − e^(−k·DT))` |
+| `camera.shake_decay` | number | 1.5 | > 0 | obj_game → `cam_init` | trauma lost per second |
+| `camera.shake_max_px` | number | 6 | ≥ 0 | obj_game → `cam_init` | shake offset at trauma 1 (× trauma²) |
+| `render.rq_capacity` | number | 4096 | ≥ 1 | obj_game → `render_init` | y-sort queue entries per frame |
+| `render.rq_margin` | number | 160 | ≥ 0 | obj_game → `render_init` | px above/below the view still sorted (taller sprites) |
 
 ## Rules
 - Later steps add their own top-level section (`combat.*`, `magic.*`, …) and a row per key here.
@@ -33,3 +40,4 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | Schema | Step | Change |
 |---|---|---|
 | 1 | 02 | created (`core.log`, `core.sched`, `rng`) |
+| 1 | 03 | added `camera.*`, `render.*` (no format change) |

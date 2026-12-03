@@ -27,10 +27,13 @@ Boot the game into the single persistent controller `obj_game`, run the top-leve
 `state`, `state_prev`, `state_frames` (Steps in current state). `state_change` runs exit hook → swap → `state_frames = 0` → enter hook (both hooks log).
 Step 01 flow: BOOT → (1 Step) LOADING → (`loading_frames` = 30 Steps ≈ 0.5 s) → MENU. PLAYING/PAUSED unused yet. Later steps only APPEND `GameState` values.
 
-## Window and GUI (temporary — TODO(step-03))
-- Window: on LOADING frame 2, `window_fit()` sets the largest integer multiple of 480×270 that fits 90% of the desktop (1–4×), skipped in fullscreen; `window_center()` 2 Steps later (size changes apply at end of frame).
-- GUI: `gui_scale = max(1, floor(min(W/960, H/540)))`, `display_set_gui_size(W div gui_scale, H div gui_scale)`, recomputed only when the window size changes (and skipped while minimised).
-- Alt+Enter fullscreen comes from Game Options → Windows → "Allow Fullscreen Switching" (no input code yet).
+## Window and GUI
+Owned by `scr_render` since Step 03 (`docs/systems/camera_render.md`). obj_game only calls `render_window_set_multiple(render_window_best_multiple())` on LOADING frame 2. The Step 01 helpers `window_fit`, `gui_update`, `center_wait`, `gui_scale/gui_w/gui_h` and the lime view frame were removed; the `px_sprite` moved to `scr_render` (`render_px_sprite()`).
+
+## Since Step 03
+- obj_game events: Create (composition root), Step, Draw → `render_draw_world()`, Post Draw → `render_present()`, Draw GUI → `render_draw_gui()`, Async – System → `input_on_async_system()`, Clean Up.
+- Flow: BOOT → LOADING → (DEBUG) `RENDER_TEST` test scene / (release) MENU. `GameState.RENDER_TEST` appended.
+- The splash is a GUI-pass callback (`splash_draw`, owner `"splash"`), hidden during RENDER_TEST.
 
 ## Data / save / events
 - Data: the Step 01 boot probe was deleted in Step 02; the splash now shows `data: balance.json OK|MISSING` (`data_balance_ok()`) and the selftest summary line.

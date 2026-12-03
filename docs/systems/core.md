@@ -26,7 +26,8 @@ Rule: rng/evt/sched/data **never read balance.json themselves**. `obj_game` Crea
 7. `sched_init(data_bal("core.sched.budget_ms", 1.5), data_bal("core.sched.catchup_cap", 100))`
 8. `data_text_init("en")`
 9. boot line (master seed, build type, save dir)
-10. DEBUG only: `selftest_register_core()`, `selftest_run_all()`, `dev_bench_core()` — `TODO(step-04)` replaced by the selftest runner.
+9b. Step 03: `input_init()`, `render_init(rq_capacity, rq_margin)`, `cam_init(k, decay, max_px)` (see `input.md`, `camera_render.md`)
+10. DEBUG only: `selftest_register_core()`, `selftest_register_input_render()`, `selftest_run_all()`, `dev_bench_core()`, `dev_bench_render()` — `TODO(step-04)` replaced by the selftest runner.
 
 Per Step (obj_game Step): `sched_update()` first (real clock += `DT`, real timers, jobs within budget) → state machine → `evt_flush()` → `log_update()` last. Clean Up: `log_shutdown()`.
 

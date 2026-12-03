@@ -1,10 +1,9 @@
 /// obj_game — Clean Up
-/// Frees everything obj_game created. Later steps destroy their systems here (or through their own shutdown functions).
+/// Frees everything obj_game created. Systems are shut down in reverse init order.
 if (!is_duplicate) {
-    if (sprite_exists(px_sprite)) {
-        sprite_delete(px_sprite);
-        px_sprite = -1;
-    }
+    if (state == GameState.RENDER_TEST) dev_rtest_stop();
+    render_shutdown();      // frees the 1x1 pixel sprite (moved here from obj_game in Step 03)
+    input_shutdown();
     log_info("game", "obj_game: cleanup");
-    log_shutdown();   // final flush of logs/nm.log
+    log_shutdown();         // final flush of logs/nm.log
 }

@@ -5,7 +5,7 @@
 #macro TILE         16          // px per world tile (locked, Master Brief §3)
 #macro VIEW_W       480         // world view width in world px (locked)
 #macro VIEW_H       270         // world view height in world px (locked)
-#macro GUI_REF_W    960         // GUI reference/design width in GUI px; real logical GUI size comes from Step 03
+#macro GUI_REF_W    960         // GUI reference/design width in GUI px; real logical size: render_gui_w() (Step 03)
 #macro GUI_REF_H    540         // GUI reference/design height in GUI px
 
 // ---------- World ----------
@@ -29,7 +29,8 @@ enum GameState {
     MENU,
     LOADING,
     PLAYING,
-    PAUSED
+    PAUSED,
+    RENDER_TEST     // Step 03 test scene (DEBUG only, entered after LOADING; TODO(step-04): console command)
 }
 
 /// @function util_state_name(state)
@@ -42,6 +43,7 @@ function util_state_name(_state) {
         case GameState.LOADING: return "LOADING";
         case GameState.PLAYING: return "PLAYING";
         case GameState.PAUSED:  return "PAUSED";
+        case GameState.RENDER_TEST: return "RENDER_TEST";
     }
     return "STATE_" + string(_state);
 }

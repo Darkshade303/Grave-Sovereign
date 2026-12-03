@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "settings": {
+    "stick_deadzone": 0.25,
+    "trigger_threshold": 0.5,
+    "repeat_delay_ms": 350,
+    "repeat_interval_ms": 80,
+    "mouse_move_px": 3
+  },
+  "rows": [
+    { "id": "move", "type": "axis2", "contexts": ["gameplay"],
+      "kbm": { "left": ["key:a"], "right": ["key:d"], "up": ["key:w"], "down": ["key:s"] },
+      "pad": { "stick": "left" } },
+    { "id": "aim", "type": "axis2", "contexts": ["gameplay"], "pointer": true,
+      "kbm": {},
+      "pad": { "stick": "right" } },
+    { "id": "primary", "type": "button", "contexts": ["gameplay"], "buffer_ms": 120,
+      "kbm": ["mouse:left"], "pad": ["pad:rt"] },
+    { "id": "secondary", "type": "button", "contexts": ["gameplay"],
+      "kbm": ["mouse:right"], "pad": ["pad:lt"] },
+    { "id": "hotbar_1", "type": "button", "contexts": ["gameplay"], "kbm": ["key:1"], "pad": ["pad:dup"] },
+    { "id": "hotbar_2", "type": "button", "contexts": ["gameplay"], "kbm": ["key:2"], "pad": ["pad:dright"] },
+    { "id": "hotbar_3", "type": "button", "contexts": ["gameplay"], "kbm": ["key:3"], "pad": ["pad:ddown"] },
+    { "id": "hotbar_4", "type": "button", "contexts": ["gameplay"], "kbm": ["key:4"], "pad": ["pad:dleft"] },
+    { "id": "hotbar_5", "type": "button", "contexts": ["gameplay"], "kbm": ["key:5"], "pad": ["pad:lb+pad:dup"] },
+    { "id": "hotbar_6", "type": "button", "contexts": ["gameplay"], "kbm": ["key:6"], "pad": ["pad:lb+pad:dright"] },
+    { "id": "hotbar_7", "type": "button", "contexts": ["gameplay"], "kbm": ["key:7"], "pad": ["pad:lb+pad:ddown"] },
+    { "id": "hotbar_8", "type": "button", "contexts": ["gameplay"], "kbm": ["key:8"], "pad": ["pad:lb+pad:dleft"] },
+    { "id": "dodge", "type": "button", "contexts": ["gameplay"], "buffer_ms": 120,
+      "kbm": ["key:space"], "pad": ["pad:b"] },
+    { "id": "interact", "type": "button", "contexts": ["gameplay"], "buffer_ms": 120,
+      "kbm": ["key:e"], "pad": ["pad:a"] },
+
+    { "id": "inventory", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:i"], "pad": ["pad:back"] },
+    { "id": "character", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:c"], "pad": [] },
+    { "id": "skill_tree", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:k"], "pad": [] },
+    { "id": "skill_book", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:b"], "pad": [] },
+    { "id": "legion", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:l"], "pad": [] },
+    { "id": "map", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:m"], "pad": [] },
+    { "id": "journal", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:j"], "pad": [] },
+    { "id": "pause", "type": "button", "contexts": ["gameplay"], "kbm": ["key:escape"], "pad": ["pad:start"] },
+    { "id": "console", "type": "button", "contexts": ["gameplay", "ui", "dialogue", "console", "cutscene"],
+      "kbm": ["key:backtick", "key:f2"], "pad": [] },
+
+    { "id": "ui_nav", "type": "axis2", "contexts": ["ui", "dialogue"], "repeat": true,
+      "kbm": { "left": ["key:left", "key:a"], "right": ["key:right", "key:d"], "up": ["key:up", "key:w"], "down": ["key:down", "key:s"] },
+      "pad": { "stick": "left", "left": ["pad:dleft"], "right": ["pad:dright"], "up": ["pad:dup"], "down": ["pad:ddown"] } },
+    { "id": "ui_accept", "type": "button", "contexts": ["ui", "dialogue"], "kbm": ["key:enter", "key:space"], "pad": ["pad:a"] },
+    { "id": "ui_back", "type": "button", "contexts": ["ui", "dialogue"], "kbm": ["key:escape", "key:backspace"], "pad": ["pad:b"] },
+    { "id": "ui_tab_prev", "type": "button", "contexts": ["ui"], "repeat": true, "kbm": ["key:q"], "pad": ["pad:lb"] },
+    { "id": "ui_tab_next", "type": "button", "contexts": ["ui"], "repeat": true, "kbm": ["key:e"], "pad": ["pad:rb"] },
+
+    { "id": "fullscreen", "type": "button", "contexts": ["system"], "kbm": ["key:f11"], "pad": [] },
+    { "id": "overlay", "type": "button", "contexts": ["system"], "kbm": ["key:f3"], "pad": [] }
+  ]
+}

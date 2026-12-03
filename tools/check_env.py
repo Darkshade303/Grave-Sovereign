@@ -43,6 +43,12 @@ REQUIRED_PATHS = [
     "datafiles/data/text/en.json",
     "docs/systems/core.md",
     "docs/systems/events.md",
+    "datafiles/data/input.json",            # Step 03
+    "docs/systems/input.md",
+    "docs/systems/camera_render.md",
+    "docs/schemas/input.md",
+    "objects/obj_game/Draw_76.gml",         # Post Draw: render_present
+    "objects/obj_game/Other_75.gml",        # Async - System: gamepad hot-plug
     "tools/requirements.txt",
     ".gitignore",
 ]

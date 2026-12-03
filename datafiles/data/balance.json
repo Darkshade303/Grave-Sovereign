@@ -11,5 +11,14 @@
   },
   "rng": {
     "master_seed": 12345
+  },
+  "camera": {
+    "follow_k": 10,
+    "shake_decay": 1.5,
+    "shake_max_px": 6
+  },
+  "render": {
+    "rq_capacity": 4096,
+    "rq_margin": 160
   }
 }
