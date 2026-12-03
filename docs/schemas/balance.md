@@ -1,0 +1,35 @@
+# Schema: balance
+
+**File:** `datafiles/data/balance.json` · **Loaded by:** `data_balance_load()` in `scr_core_data` (boot, and `data_reload_all()`) · **Owner step:** 02 · **Schema version:** 1
+
+Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", default)`; a missing path or a value of a different type than the default returns the default (WARN once for a type mismatch). Hot paths read once at init/reload and cache.
+
+## Shape
+```json
+{
+  "schema": 1,
+  "core": {
+    "log":   { "ring_size": 500 },
+    "sched": { "budget_ms": 1.5, "catchup_cap": 100 }
+  },
+  "rng": { "master_seed": 12345 }
+}
+```
+
+## Keys
+| Path | Type | Default | Range | Read by | Meaning |
+|---|---|---|---|---|---|
+| `schema` | number | 1 | — | — | file version |
+| `core.log.ring_size` | number | 500 | 16–10000 | obj_game → `log_set_ring_size` | log lines kept in memory for the Step 04 console |
+| `core.sched.budget_ms` | number | 1.5 | > 0 (min 0.05) | obj_game → `sched_init` | time-sliced job budget per Step |
+| `core.sched.catchup_cap` | number | 100 | ≥ 1 | obj_game → `sched_init` | max fires of one repeating timer per clock advance |
+| `rng.master_seed` | number | 12345 | masked to 32 bits | obj_game → `rng_init` | default seed before a game exists; Step 06 re-seeds every stream from the per-game `world_seed` |
+
+## Rules
+- Later steps add their own top-level section (`combat.*`, `magic.*`, …) and a row per key here.
+- Never change a number from `design/GAME_DESIGN.md` silently: put it here and note it in `PROJECT_STATE.md` §13.
+
+## Changelog
+| Schema | Step | Change |
+|---|---|---|
+| 1 | 02 | created (`core.log`, `core.sched`, `rng`) |

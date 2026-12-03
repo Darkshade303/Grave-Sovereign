@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "debug": {
+    "boot": {
+      "title": "Grave Sovereign",
+      "line": "Boot: master seed {seed}, build {build}, save dir {save_dir}",
+      "selftests": "Selftests: {0} passed, {1} failed"
+    },
+    "selftest": {
+      "plain": "Plain text",
+      "named": "Hello, {name}!",
+      "indexed": "{0} of {1}"
+    }
+  }
+}

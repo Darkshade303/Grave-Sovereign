@@ -4,11 +4,37 @@
 // ---------- Single-instance guard ----------
 if (instance_number(obj_game) > 1) {
     is_duplicate = true;
-    show_debug_message("obj_game: duplicate instance destroyed");
+    show_debug_message("obj_game: duplicate instance destroyed");   // log_* may not exist yet for a duplicate
     instance_destroy();
     exit;
 }
 is_duplicate = false;
+
+// ---------- Core services (Step 02) ----------
+// Init order matters (docs/systems/core.md). Modules never read balance.json themselves:
+// this composition root reads the tunables and passes them in.
+util_init();
+log_init(500);
+data_init();
+data_balance_load();
+log_set_ring_size(data_bal("core.log.ring_size", 500));
+rng_init(data_bal("rng.master_seed", 12345));   // pre-game default; Step 06 re-seeds from each game's world_seed
+evt_init();
+sched_init(data_bal("core.sched.budget_ms", 1.5), data_bal("core.sched.catchup_cap", 100));
+data_text_init("en");
+log_info("boot", T("debug.boot.line", {
+    seed: string(global.rng_master_seed),
+    build: GM_build_type + (DEBUG ? " (DEBUG)" : " (release)"),
+    save_dir: game_save_id
+}));
+
+// TODO(step-04): temporary debug-only boot hook; Step 04's selftest runner + console replace it.
+selftest_result = undefined;
+if (DEBUG) {
+    selftest_register_core();
+    selftest_result = selftest_run_all();
+    dev_bench_core();
+}
 
 // ---------- State machine ----------
 state        = GameState.BOOT;
@@ -18,12 +44,12 @@ loading_frames = 30;              // placeholder LOADING duration (~0.5 s); real
 
 /// Hook run when a state is entered.
 state_enter = function(_s) {
-    show_debug_message("obj_game: enter " + util_state_name(_s));
+    log_info("game", "enter " + util_state_name(_s));
 };
 
 /// Hook run when a state is left.
 state_exit = function(_s) {
-    show_debug_message("obj_game: exit " + util_state_name(_s));
+    log_info("game", "exit " + util_state_name(_s));
 };
 
 /// Change state: exit hook, swap, reset the frame counter, enter hook.
@@ -90,9 +116,10 @@ if (surface_exists(_px_surf)) {
 splash_lines = [];
 splash_timer = 0;                 // rebuild the strings at most 4x per second (every 15 Steps)
 
-// Pipeline probe: is a file written to datafiles/ on disk (not through the IDE) visible at runtime?
-datafiles_ok = file_exists("data/boot_probe.json");
-show_debug_message("obj_game: datafiles probe " + (datafiles_ok ? "OK" : "MISSING"));
+// Data line for the splash (the Step 01 boot probe was replaced by balance.json in Step 02).
+datafiles_ok = data_balance_ok();
+selftest_line = (selftest_result == undefined) ? "Selftests: not run (release build)"
+    : T("debug.boot.selftests", [selftest_result.passed, selftest_result.failed]);
 
 /// Rebuild the splash text (called from Step, never from Draw).
 splash_build = function() {
@@ -111,9 +138,10 @@ splash_build = function() {
             + " | Window " + string(_ww) + "x" + string(_wh)
             + " | world scale " + string_format(_world_scale, 1, 2) + "x"
             + " | GUI scale " + string(gui_scale) + ", logical " + string(gui_w) + "x" + string(gui_h),
-        "datafiles: " + (datafiles_ok ? "OK" : "MISSING")
+        "data: balance.json " + (datafiles_ok ? "OK" : "MISSING"),
+        selftest_line
     ];
 };
 
-show_debug_message("obj_game: created");
+log_info("game", "obj_game created");
 state_enter(state);

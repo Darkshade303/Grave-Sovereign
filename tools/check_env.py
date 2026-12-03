@@ -39,7 +39,10 @@ REQUIRED_PATHS = [
     "datafiles/art",
     "datafiles/world",
     "datafiles/audio",
-    "datafiles/data/boot_probe.json",
+    "datafiles/data/balance.json",          # Step 02 (replaced the Step 01 boot probe)
+    "datafiles/data/text/en.json",
+    "docs/systems/core.md",
+    "docs/systems/events.md",
     "tools/requirements.txt",
     ".gitignore",
 ]

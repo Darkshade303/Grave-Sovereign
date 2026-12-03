@@ -5,5 +5,6 @@ if (!is_duplicate) {
         sprite_delete(px_sprite);
         px_sprite = -1;
     }
-    show_debug_message("obj_game: cleanup");
+    log_info("game", "obj_game: cleanup");
+    log_shutdown();   // final flush of logs/nm.log
 }

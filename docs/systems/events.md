@@ -1,0 +1,32 @@
+# Events — naming, rules and registry
+
+Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event adds a row to the registry below in the same step.**
+
+## Naming
+- `snake_case`, starting with the emitting system's prefix from Master Brief §6, past tense for things that happened: `actor_spawned`, `item_picked_up`, `town_raided`, `clock_day_started`.
+- Payload = a struct with **fixed, documented fields** (ids and primitives, not live references). No payload → pass `undefined`.
+
+## API
+`evt_on(event, owner, fn, [priority=0])` · `evt_off(event, owner)` · `evt_off_owner(owner)` · `evt_emit(event, payload)` (immediate) · `evt_post(event, payload)` (deferred to `evt_flush()` at the end of `obj_game` Step) · `evt_scratch()`.
+
+## Rules
+1. **Order:** higher priority first; equal priority in subscription order.
+2. **Re-entrancy:** subscribing during an emit takes effect after the outermost emit ends (the new handler does not receive the event being dispatched). Unsubscribing during an emit marks the handler dead at once; lists are compacted after the outermost emit. No handler is skipped or called twice.
+3. **Depth:** nested emits ≤ 8 (`EVT_MAX_DEPTH`), else assert.
+4. **Errors:** a throwing handler is caught and logged with event + owner; the other handlers still run.
+5. **Owners** are strings (e.g. `"hud"`, `"quest_q12"`). Systems unsubscribe with `evt_off_owner(owner)` on shutdown.
+6. **Posts:** `evt_flush()` runs once per frame. Posts made while a flush runs are delivered at the next flush (next frame).
+7. **Cost:** `evt_emit` with no subscribers = one struct lookup; no allocation per emit.
+
+## Payload lifetime rule
+- A payload is valid **only while its dispatch runs**. Listeners copy the fields they need and never keep the struct.
+- An emitter may reuse one payload struct only for events that can neither nest nor be posted twice before dispatch. Otherwise use `evt_scratch()`: a small pool indexed by the current emit depth, so a handler emitting another event gets a different struct. The emitter sets **every** documented field before each emit (old fields are not cleared).
+- `evt_post` stores a shallow snapshot per queued event, so posting the same struct twice with different values delivers both values correctly.
+- Covered by `selftest_evt_payloads` (nested emits + three queued posts of one event).
+
+## Registry
+| Event | Emitter (step) | Payload fields | Consumers |
+|---|---|---|---|
+| _(none yet — Step 02 builds the bus only)_ | | | |
+
+Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev_bench_none`.

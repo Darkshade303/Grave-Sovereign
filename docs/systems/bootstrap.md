@@ -8,7 +8,7 @@ Boot the game into the single persistent controller `obj_game`, run the top-leve
 |---|---|
 | `scripts/scr_config/scr_config.gml` (IDE folder Core) | macros (`TILE`, `VIEW_W/H`, `GUI_REF_W/H`, `CHUNK_TILES`, `WORLD_TILES`, `DT`, `TIME_SCALE`, `SAVE_VERSION`, `DEBUG`, `GAME_TITLE`), `enum GameState`, `util_state_name()` |
 | `objects/obj_boot/Create_0.gml` | creates `obj_game` if missing, then `room_goto(rm_game)` |
-| `objects/obj_game/Create_0.gml` | single-instance guard, state machine, window/GUI sizing helpers, splash builder, datafiles probe |
+| `objects/obj_game/Create_0.gml` | single-instance guard, core-services init order + DEBUG selftest hook (Step 02, see `core.md`), state machine, window/GUI sizing helpers, splash builder |
 | `objects/obj_game/Step_0.gml` | state transitions, GUI resize check, window centring, splash rebuild (every 15 Steps) |
 | `objects/obj_game/Draw_0.gml` | 1-px lime frame on the view edges (world space), drawn with the stretched 1×1 `px_sprite` |
 | `objects/obj_game/Draw_64.gml` | splash text (GUI space), draw state saved and restored |
@@ -33,17 +33,17 @@ Step 01 flow: BOOT → (1 Step) LOADING → (`loading_frames` = 30 Steps ≈ 0.5
 - Alt+Enter fullscreen comes from Game Options → Windows → "Allow Fullscreen Switching" (no input code yet).
 
 ## Data / save / events
-- Data: `datafiles/data/boot_probe.json` (`{"probe":"ok"}`), checked once with `file_exists("data/boot_probe.json")` → splash line `datafiles: OK|MISSING`. Step 02 may delete it.
+- Data: the Step 01 boot probe was deleted in Step 02; the splash now shows `data: balance.json OK|MISSING` (`data_balance_ok()`) and the selftest summary line.
 - Save: none (`SAVE_VERSION` is a constant until Step 06). Events: none (bus arrives in Step 02).
 
 ## Console / selftests
-None yet (console Step 04, selftest runner Step 02/04). Diagnostics = the splash + `show_debug_message` lines in the IDE Output panel.
+Console arrives in Step 04. Since Step 02 all obj_game output goes through `log_*` (IDE Output + `logs/nm.log`); Step 02 selftests run at boot in DEBUG.
 
 ## Budget
 Per frame: one GUI size comparison, up to 9 `draw_text` calls, 4 rectangles. Splash strings are rebuilt every 15 Steps (≈ 9 short strings), not every frame. Negligible (< 0.1 ms).
 
 ## Limits / TODO
 - `TODO(step-03)`: real camera, letterboxing, window resize and GUI scale override replace `window_fit` / `gui_update`.
-- `TODO(step-02)`: replace `show_debug_message` with `log_*`; delete the boot probe if desired.
+- Step 02 done: `show_debug_message` replaced by `log_*` (except the duplicate-instance line, which runs before the log exists); boot probe deleted.
 - `px_sprite`: 1×1 white sprite made from a surface in Create (`sprite_create_from_surface`), freed in Clean Up. Filled `draw_rectangle` with zero width/height draws nothing, so 1-px lines use this. `TODO(step-05)`: asset system may own it.
 - Splash uses GameMaker's built-in font (ASCII only) until the Step 17 text engine.

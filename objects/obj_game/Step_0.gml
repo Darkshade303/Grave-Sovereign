@@ -2,6 +2,9 @@
 
 state_frames += 1;
 
+// Core services (Step 02): real clock + timers + time-sliced jobs.
+sched_update();
+
 // Temporary window handling. TODO(step-03)
 gui_update();
 if (center_wait > 0) {
@@ -33,3 +36,7 @@ if (splash_timer <= 0) {
     splash_timer = 15;
     splash_build();
 }
+
+// Core services (Step 02), end of Step: deliver posted events (posts made now arrive next frame), then the log.
+evt_flush();
+log_update();

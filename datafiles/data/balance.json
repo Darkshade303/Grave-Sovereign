@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "core": {
+    "log": {
+      "ring_size": 500
+    },
+    "sched": {
+      "budget_ms": 1.5,
+      "catchup_cap": 100
+    }
+  },
+  "rng": {
+    "master_seed": 12345
+  }
+}

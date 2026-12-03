@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "st": {
+    "top": "Top",
+    "group": {
+      "inner": "Inner"
+    }
+  }
+}

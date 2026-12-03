@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "rows": [
+    {"id": "alpha", "value": 1, "label": "First alpha"},
+    {"id": "beta", "value": "two", "label": "Wrong type"},
+    {"id": "alpha", "value": 3, "label": "Duplicate id"},
+    {"id": "Bad-Id", "value": 4, "label": "Bad id"},
+    {"value": 5, "label": "No id"},
+    {"id": "gamma", "value": 6, "label": "Valid"},
+    {"id": "delta", "value": 7}
+  ]
+}

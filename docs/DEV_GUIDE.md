@@ -17,6 +17,18 @@ Stub created in Step 01. Later steps add: regenerate/reload workflow for art and
 ## Running the game
 Open `GraveSovereign.yyp` in GameMaker LTS 2026, press F5 (green ▶). Debug text appears in the IDE Output panel.
 
+## Log file and selftests (Step 02)
+- Log: `C:\Users\<you>\AppData\Local\GraveSovereign\logs\nm.log` (first line = its full path); the previous run is `nm.prev.log`. Same lines as the IDE Output panel.
+- In a run from the IDE (DEBUG) every selftest prints `PASS`/`FAIL`, then `selftest summary: N passed, M failed`. The splash shows the same totals.
+- Lines marked `(expected)` are errors the selftests provoke on purpose — not bugs.
+- To prove a failure is reported: in `scr_core_selftests` set `#macro SELFTEST_FORCE_FAIL true`, run, see `1 failed :: selftest_meta_force_fail`, set it back to `false`.
+
+## Editing data
+JSON lives in `datafiles/data/` (schemas in `docs/schemas/`). After editing a file, re-run the game (F5): the IDE copies `datafiles/` into the run folder each time. `datafiles/data/selftest/` holds deliberately broken test fixtures — leave them as they are.
+
+## Python reference for hashes/RNG
+`python tools\core_ref.py` prints the pinned values the GML selftests check (same algorithms as `scr_core_rng`). World/art tools import it so Python and the game agree.
+
 ## Git
 - Commit after every finished step (`git add -A`, then `git commit -m "Step NN: ..."`).
 - **Commit before any step that touches `.yyp` / `.yy` files**, and close GameMaker while Claude edits them; re-open the project afterwards.
