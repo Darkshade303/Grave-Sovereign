@@ -41,6 +41,7 @@ function data_read_text(_rel) {
         _buf = buffer_load(_path);
         if (_buf < 0) throw ("buffer_load failed");
         var _size = buffer_get_size(_buf);
+        dev_count_create(DevRes.BUFFER, _size);
         if (_size == 0) throw ("file is empty");
         if (_size >= 3
             && buffer_peek(_buf, 0, buffer_u8) == 0xEF
@@ -53,7 +54,10 @@ function data_read_text(_rel) {
         log_error("data", _rel + " :: - :: - :: cannot read: " + log_exception_text(_ex));
         _text = undefined;
     }
-    if (_buf >= 0 && buffer_exists(_buf)) buffer_delete(_buf);
+    if (_buf >= 0 && buffer_exists(_buf)) {
+        dev_count_destroy(DevRes.BUFFER, buffer_get_size(_buf));
+        buffer_delete(_buf);
+    }
     return _text;
 }
 

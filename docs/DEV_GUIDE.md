@@ -1,30 +1,71 @@
 # DEV GUIDE — Grave Sovereign
 
-Stub created in Step 01. Later steps add: regenerate/reload workflow for art and data (Step 05), console commands (Step 04), check tools (Step 04).
+Everyday how-to. Technical details of the dev tools: `docs/systems/dev_tools.md`. Later steps add: regenerate/reload workflow for art (Step 05).
 
 ## Folders
 - Project: `D:\Dev\Necro\Necro Project creation space\GraveSovereign` (contains `GraveSovereign.yyp`).
 - Prompt pack: `D:\Dev\Necro` (`prompts\`, `design\`, `ROADMAP.md`).
+- Save directory (logs, console files, settings): `C:\Users\<you>\AppData\Local\GraveSovereign\` — `logs\nm.log`, `dev\` (console history, aliases, scripts, selftest report), `settings\`.
 
 ## Python setup (Windows PowerShell 5.1)
 1. Install Python 3.11–3.15 from python.org (tick "Add python.exe to PATH"). Check: `python --version`. If that opens the Microsoft Store, Python is not on PATH.
 2. Install the two dependencies: `python -m pip install -r tools\requirements.txt` (run in the project folder).
 3. If pip starts *compiling* a package (no wheel for your Python), stop: install Python 3.13 alongside and use a venv: `py -3.13 -m venv .venv`, then `.venv\Scripts\python -m pip install -r tools\requirements.txt`.
 
-## Environment check
-`python tools\check_env.py` (works from any folder). One PASS/WARN/FAIL line per check, a fix hint per FAIL, last line `ENV OK`; exit code 1 on any failure.
-
 ## Running the game
-Open `GraveSovereign.yyp` in GameMaker LTS 2026, press F5 (green ▶). Debug text appears in the IDE Output panel.
+Open `GraveSovereign.yyp` in GameMaker LTS 2026, press F5 (green ▶). In a run from the IDE (DEBUG build) the game boots into the Step 03 render test scene; debug text appears in the IDE Output panel and in the console.
 
-## Log file and selftests (Step 02)
-- Log: `C:\Users\<you>\AppData\Local\GraveSovereign\logs\nm.log` (first line = its full path); the previous run is `nm.prev.log`. Same lines as the IDE Output panel.
-- In a run from the IDE (DEBUG) every selftest prints `PASS`/`FAIL`, then `selftest summary: N passed, M failed`. The splash shows the same totals.
+## Hotkeys (DEBUG)
+| Key | Does |
+|---|---|
+| `` ` `` (backtick) or **F2** | open / close the console (Esc also closes) |
+| **F3** | debug overlay (FPS, per-system ms, counters, memory, selftest result) |
+| **F11** | fullscreen on/off (Alt+Enter works too) |
+| In the console | Enter run · ↑/↓ history · Tab complete (again = next match) · PageUp/PageDown or mouse wheel scroll |
+
+## Console commands
+Type `help` for the list, `help <command>` for one command's usage. Built-ins: `help`, `echo`, `clear`, `alias`, `exec`, `fps`, `scale [1-4]`, `reload data`, `log tail [n]`, `log level <debug|info|warn|error|default> [category]`, `log path`, `log copy [n]`, `selftest [name|prefix]`, `overlay [on|off]`, `counters`, `rtest [on|off]`.
+- Quotes group words: `echo "two  spaces"`; `;` runs several commands: `fps; scale`.
+- `alias hi "echo hello"` then `hi`; `alias hi ""` removes it; aliases are saved in `dev\aliases.txt`.
+- Scripts: put a text file in the save directory's `dev\` folder (one command per line, `#` comments) and run `exec myfile`. `dev\autoexec.txt` runs automatically at every DEBUG start (e.g. `overlay on`).
+- After editing JSON: `reload data` re-reads the run copy (see "Editing data"); values the game caches at boot (camera, render, input bindings) still need F5.
+
+## Selftests
+- Every DEBUG start runs all selftests once: one `PASS`/`FAIL` line each, then `SELFTEST: N passed, M failed (x s)`. The splash, the overlay and a badge (top-right: green "N pass" for 10 s, red "M fail" until the next run) show the result; the full report is `dev\selftest_last.txt`. Failures never stop the game from starting.
+- In the console: `selftest` (all), `selftest util` (one module), `selftest util.math` (one test).
+- `selftest demo.fail` proves failure reporting: it always fails (red badge, FAIL line with its message). Run `selftest` afterwards → green again.
 - Lines marked `(expected)` are errors the selftests provoke on purpose — not bugs.
-- To prove a failure is reported: in `scr_core_selftests` set `#macro SELFTEST_FORCE_FAIL true`, run, see `1 failed :: selftest_meta_force_fail`, set it back to `false`.
+
+## Static checks (Python; run from any folder)
+| Command | Checks | Good result |
+|---|---|---|
+| `python tools\check_all.py` | everything below + environment | last line `ALL OK` |
+| `python tools\check_all.py --only lint` / `--only data` / `--fast` | one check / skip slow ones | `ALL OK` |
+| `python tools\gml_lint.py` | GML rules L01–L09 (braces, duplicate names, undefined calls, deprecated functions, built-in names, raw `random()`, docs, untagged TODOs, file length) | `lint: 0 errors, …` |
+| `python tools\gml_lint.py --selftest` | the linter's own rules against `tools\fixtures\lint\` | `lint selftest: 18 passed, 0 failed` |
+| `python tools\validate_data.py` | every JSON in `datafiles\data\` (types, ranges, ids, bindings, text keys) | `validate_data: 3 files, 0 errors, 0 warnings` |
+| `python tools\validate_data.py --file <path>` | one file (schema chosen by its name, or `--schema balance`) | — |
+| `python tools\check_env.py` | Python, pillow, numpy, project files | `ENV OK` |
+Reports: `tools\out\todo_inventory.md` (all TODOs grouped by step; `tools\out\` is git-ignored).
+
+## What to paste to Claude
+1. **Something went wrong in the game:** open the console, type `log copy 50` (copies the last 50 log lines), paste them into the chat. Add what you did and what you saw.
+2. **Selftests failed:** paste the red `FAIL …` lines and the `SELFTEST:` line (or the contents of `dev\selftest_last.txt`).
+3. **Performance:** press F3 and send a screenshot, or type `fps` and `counters` and paste the lines (`log copy` does not include command output: copy those from a screenshot or type them out).
+4. **A Python check failed:** paste the whole output of `python tools\check_all.py`.
+5. **The game crashed:** the crash box names the log file; paste the last ~40 lines of `logs\nm.log` (the log path is also printed by `log path`).
+
+## Conventions for later steps (Claude)
+- Each system registers its console commands from its own init (`con_register`), lowercase, at most two words, help ≤ 80 characters; a command that changes state prints what changed (`con_ok`). Never `show_debug_message` in commands; never fake commands for systems that do not exist yet.
+- Each step registers its selftests in one `selftest_register_<x>()` function (names `module.case`) called from obj_game's DEBUG block.
+- Wrap each per-frame system in `dev_prof_begin/end("<name>")`; count every created resource with `dev_count_create/destroy`.
+- New data files get a schema in `tools\validate_data.py`; new checks get one entry in `tools\check_all.py`. Recipes: `docs/systems/dev_tools.md` § Extension recipes.
+
+## Log file
+`C:\Users\<you>\AppData\Local\GraveSovereign\logs\nm.log` (first line = its full path); the previous run is `nm.prev.log`. Same lines as the IDE Output panel and the console.
 
 ## Editing data
-JSON lives in `datafiles/data/` (schemas in `docs/schemas/`). After editing a file, re-run the game (F5): the IDE copies `datafiles/` into the run folder each time. `datafiles/data/selftest/` holds deliberately broken test fixtures — leave them as they are.
+JSON lives in `datafiles/data/` (schemas in `docs/schemas/`). After editing a file, run `python tools\validate_data.py`, then re-run the game (F5): the IDE copies `datafiles/` into the run folder each time, and `reload data` in a running game re-reads that copy. `datafiles/data/selftest/` holds deliberately broken test fixtures — leave them as they are (the validator skips them).
 
 ## Python reference for hashes/RNG
 `python tools\core_ref.py` prints the pinned values the GML selftests check (same algorithms as `scr_core_rng`). World/art tools import it so Python and the game agree.

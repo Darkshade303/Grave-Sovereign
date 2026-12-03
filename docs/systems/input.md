@@ -26,7 +26,7 @@ Contexts `InputCtx.GAMEPLAY, UI, DIALOGUE, CONSOLE, CUTSCENE` (append only). Bas
 2. `input_ctx_push(ctx, owner)` / `input_ctx_pop(owner)` are **queued** and applied at the start of the next `input_update()` (takes effect next frame). Pop with a token that does not own the (pending) top asserts; depth > 8 (`INPUT_CTX_MAX_DEPTH`, base included) asserts; popping the base asserts.
 3. On apply: every action's buffer/repeat is cleared; buttons whose press began on/after the request frame are **latched** until physically released — the press that caused the change never leaks (`interact` on pad A opening a dialogue does not fire `ui_accept`). Latched releases are silent.
 4. Actions of a context that is no longer on top are cleared **silently** (no `released`). When their context returns, `held`/axes resume from the real device state with no fake `pressed`.
-5. CONSOLE swallows all keyboard input: only the `console` toggle and system actions fire (Step 04 reads typed text via `keyboard_string`).
+5. CONSOLE swallows all keyboard input: only the `console` toggle and system actions fire (the Step 04 console reads typed text via `keyboard_string` and its own keys raw).
 
 ## Devices
 - Active device = last one with activity (`kbm`: bound key/mouse press, any key, mouse moved ≥ `mouse_move_px`; `pad`: bound pad press or a stick outside the dead zone). Change emits `input_device_changed {device:"kbm"|"pad", pad_index}`.
@@ -38,7 +38,7 @@ Contexts `InputCtx.GAMEPLAY, UI, DIALOGUE, CONSOLE, CUTSCENE` (append only). Bas
 - Contexts: `input_ctx_push(ctx, owner)` → Bool, `input_ctx_pop(owner)` → Bool, `input_ctx_top()`, `input_ctx_depth()`, `input_ctx_name(ctx)`, `input_ctx_describe()` (allocates; readouts only).
 - Devices: `input_device_active()` → `InputDevice.KBM|PAD`, `input_device_name()`, `input_pad_index()`, `input_pad_last_event()`.
 - Rebinding data model (UI: `TODO(step-79)`): `input_bind_get(id, dev, slot)` → copy, `input_bind_set(id, dev, slot, list)` → `{ok, error, conflicts:[{binding, actions}]}` (applied even with conflicts; the UI decides), `input_bind_conflicts(id, binding)` → ids sharing a context and the same binding text, `input_bind_reset(id)`, `input_bind_reset_all()`, `input_overrides_save()` → Bool, `input_overrides_load()` → count, `input_overrides_path()`. `dev` = `"kbm"|"pad"`; `slot` = `"btn"` (button), `"neg"/"pos"` (axis1), `"left"/"right"/"up"/"down"` (axis2).
-- Test hooks (selftests only): `input__test_begin/end()`, `input__test_set(source, down)`, `input__test_first_binding(id, dev)`, `input__step()`, `input__ctx_reset()`.
+- Test hooks (selftests only): `input__test_begin/end()` (begin saves the context stack, end restores it — tests can run while the console is open), `input__test_cleanup()` (runner safety net), `input__test_set(source, down)`, `input__test_first_binding(id, dev)`, `input__step()`, `input__ctx_reset()`.
 
 ## Persistence
 Overrides (only what differs from input.json) are a settings file, not a save slot: `game_save_id + "settings/input_overrides.json"` = `{"schema":1,"overrides":{"<action>":{"kbm":{"btn":["key:f"]}}}}`. Written atomically (temp + rename). On load, unknown actions/invalid lists are dropped with a WARN; a corrupt file is ignored. Not loaded/saved by the Step 06 save system.
@@ -49,13 +49,12 @@ Overrides (only what differs from input.json) are a settings file, not a save sl
 | `input_device_changed` | `device` ("kbm"/"pad"), `pad_index` | active device changes (also when the active pad is unplugged) |
 
 ## Selftests
-`selftest_input_ctx_token_depth`, `selftest_input_ctx_consumed_press`, `selftest_input_ctx_held_reset`, `selftest_input_system_passthrough`, `selftest_input_buffer_consume`, `selftest_input_diagonal`, `selftest_input_repeat`, `selftest_input_chord`, `selftest_input_rebind_conflicts`.
+`input.ctx_token_depth`, `input.ctx_consumed_press`, `input.ctx_held_reset`, `input.system_passthrough`, `input.buffer_consume`, `input.diagonal`, `input.repeat`, `input.chord`, `input.rebind_conflicts` (functions `selftest_input_*` in `scr_render_selftests`; run `selftest input`).
 
 ## Budget
 `input_update` ≤ **0.1 ms** (VM). Cost = one built-in call per distinct source (~50), one pass over the flat binding table (`b_src/b_mod/b_sup/b_nsup/b_val`), 30 action evaluations with no function calls inside the loops; actions that are up, were up and have nothing pending take an idle fast path. No allocation per frame (context ops allocate only when pushed/popped). v1 (one function call per binding) measured 0.330 ms; numbers in `camera_render.md` § Budgets.
 
 ## Limits / TODO
 - `TODO(step-79)`: rebinding screen; GUI scale override setting.
-- `TODO(step-04)`: the two `show_debug_message` hot-plug lines (temporary, requested by Step 03) go to the console.
 - `data_reload_all()` reloads the `input_actions` rows but does not recompile bindings; restart (F5) after editing input.json.
 - OEM keys (`backtick`, `minus`, …) use Windows virtual-key codes (US layout positions); other platforms revisit in Step 85.

@@ -51,7 +51,7 @@ Bad values: ERROR `data/input.json :: settings :: <key> :: …`, default used.
 Gameplay: `move` (WASD / left stick), `aim` (pointer / right stick), `primary` (LMB / RT, buffer 120), `secondary` (RMB / LT), `hotbar_1`–`hotbar_8` (1–8 / D-pad up, right, down, left; LB + D-pad for 5–8), `dodge` (Space / B, buffer 120), `interact` (E / A, buffer 120).
 Panels (gameplay + ui, so the same key closes the panel): `inventory` (I / Back), `character` (C), `skill_tree` (K), `skill_book` (B), `legion` (L), `map` (M), `journal` (J); `pause` (Esc / Start, gameplay); `console` (backtick, F2; every context except system).
 UI (ui + dialogue): `ui_nav` (arrows + WASD / left stick + D-pad, repeat), `ui_accept` (Enter, Space / A), `ui_back` (Esc, Backspace / B), `ui_tab_prev` (Q / LB, ui), `ui_tab_next` (E / RB, ui).
-System: `fullscreen` (F11), `overlay` (F3, used by Step 04).
+System: `fullscreen` (F11), `overlay` (F3, debug overlay).
 
 ## Changelog
 | Schema | Step | Change |

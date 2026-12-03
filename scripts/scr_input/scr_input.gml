@@ -603,8 +603,6 @@ function input__pad_discovered(_pad) {
     gamepad_set_axis_deadzone(_pad, 0);     // the radial dead zone is ours (input.json settings)
     _I.pad_last_event = "discovered " + string(_pad) + " (" + gamepad_get_description(_pad) + ")";
     if (_I.pad_index < 0) _I.pad_index = _pad;   // first connected pad wins
-    // TODO(step-04): temporary hot-plug trace requested by Step 03; the console replaces it.
-    show_debug_message("input: gamepad " + _I.pad_last_event + " -> using " + string(_I.pad_index));
     log_info("input", "gamepad " + _I.pad_last_event + ", using pad " + string(_I.pad_index));
 }
 
@@ -627,7 +625,6 @@ function input__pad_lost(_pad) {
             evt_emit("input_device_changed", _pl);
         }
     }
-    show_debug_message("input: gamepad " + _I.pad_last_event + " -> using " + string(_I.pad_index));   // TODO(step-04)
     log_info("input", "gamepad " + _I.pad_last_event + ", using pad " + string(_I.pad_index));
 }
 
@@ -1181,6 +1178,7 @@ function input_overrides_save() {
         if (!directory_exists(_dir)) directory_create(_dir);
         var _text = json_stringify({ schema: 1, overrides: global.__input.overrides });
         _buf = buffer_create(string_byte_length(_text) + 1, buffer_fixed, 1);
+        dev_count_create(DevRes.BUFFER, string_byte_length(_text) + 1);
         buffer_write(_buf, buffer_text, _text);
         buffer_save_ext(_buf, _tmp, 0, string_byte_length(_text));
         if (file_exists(_path)) file_delete(_path);
@@ -1189,7 +1187,10 @@ function input_overrides_save() {
         log_error("input", "cannot save " + _path + ": " + log_exception_text(_ex));
         _ok = false;
     }
-    if (_buf >= 0 && buffer_exists(_buf)) buffer_delete(_buf);
+    if (_buf >= 0 && buffer_exists(_buf)) {
+        dev_count_destroy(DevRes.BUFFER, buffer_get_size(_buf));
+        buffer_delete(_buf);
+    }
     if (_ok) log_info("input", "overrides saved: " + _path); else log_error("input", "overrides NOT saved: " + _path);
     return _ok;
 }
@@ -1208,13 +1209,17 @@ function input_overrides_load() {
     try {
         _buf = buffer_load(_path);
         if (_buf < 0) throw ("buffer_load failed");
+        dev_count_create(DevRes.BUFFER, buffer_get_size(_buf));
         if (buffer_get_size(_buf) >= 3 && buffer_peek(_buf, 0, buffer_u8) == 0xEF) buffer_seek(_buf, buffer_seek_start, 3);
         _doc = json_parse(buffer_read(_buf, buffer_string));
     } catch (_ex) {
         log_warn("input", "overrides file ignored (" + _path + "): " + log_exception_text(_ex));
         _doc = undefined;
     }
-    if (_buf >= 0 && buffer_exists(_buf)) buffer_delete(_buf);
+    if (_buf >= 0 && buffer_exists(_buf)) {
+        dev_count_destroy(DevRes.BUFFER, buffer_get_size(_buf));
+        buffer_delete(_buf);
+    }
     var _ov = is_struct(_doc) ? _doc[$ "overrides"] : undefined;
     if (!is_struct(_ov)) return 0;
     var _count = 0;
@@ -1257,20 +1262,42 @@ function input_overrides_load() {
 // =====================================================================================
 
 /// @function input__test_begin()
-/// @description Enters test mode: hardware polling off, all states and the context stack reset.
+/// @description Enters test mode: hardware polling off, all states reset, context stack saved and reset to the
+///              base (so a test run from the open console does not lose the console's context).
 function input__test_begin() {
     var _I = global.__input;
+    if (!_I.test_mode) {
+        _I.test_saved = {
+            ctx: util_deep_copy(_I.ctx_stack), owner: util_deep_copy(_I.owner_stack),
+            pend_ctx: util_deep_copy(_I.pend_ctx), pend_owner: util_deep_copy(_I.pend_owner)
+        };
+    }
     _I.test_mode = true;
     input__ctx_reset();
     input_reset_states();
 }
 
 /// @function input__test_end()
+/// @description Leaves test mode: states reset, the saved context stack restored.
 function input__test_end() {
     var _I = global.__input;
     input__ctx_reset();
+    var _sv = _I[$ "test_saved"];
+    if (is_struct(_sv)) {
+        _I.ctx_stack = _sv.ctx;
+        _I.owner_stack = _sv.owner;
+        _I.pend_ctx = _sv.pend_ctx;
+        _I.pend_owner = _sv.pend_owner;
+        _I.test_saved = undefined;
+    }
     input_reset_states();
     _I.test_mode = false;
+}
+
+/// @function input__test_cleanup()
+/// @description Selftest runner safety net: leaves test mode if a test threw inside it.
+function input__test_cleanup() {
+    if (variable_global_exists("__input") && global.__input.test_mode) input__test_end();
 }
 
 /// Sets a source ("key:e", "pad:a", ...) down/up for the next input__step (test mode). Returns false if unbound.

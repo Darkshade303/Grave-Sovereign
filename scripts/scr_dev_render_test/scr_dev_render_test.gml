@@ -1,7 +1,7 @@
 // scr_dev_render_test (IDE folder Debug) — Step 03 test scene: coloured squares steered by input, followed by
 // the camera, drawn through the render passes and the y-sort queue, with live readouts.
-// Owner: Step 03. Entered automatically after LOADING in DEBUG builds (GameState.RENDER_TEST).
-// TODO(step-04): a console command enters/leaves it instead.
+// Owner: Step 03. Entered automatically after LOADING in DEBUG builds (GameState.RENDER_TEST); the console
+// command `rtest on|off` (Step 04) enters and leaves it.
 //
 // Keys (gameplay context): WASD move, mouse / right stick aim, LMB / RT primary (flash), Space / B dodge (dash),
 // E / A interact (counter); hotbar 1 shake, 2 smoothing on/off, 3 window 2x -> 3x -> 4x, 4 push UI context,
@@ -238,6 +238,8 @@ function dev_rtest__build_lines(_T) {
 // Render callbacks (Draw / Draw GUI only; no state changes)
 // =====================================================================================
 
+/// @function dev_rtest_draw_ground()
+/// @description GROUND pass: checkered map.
 function dev_rtest_draw_ground() {
     var _vx = cam_view_x();
     var _vy = cam_view_y();
@@ -255,6 +257,8 @@ function dev_rtest_draw_ground() {
     render_rect_outline(0, 0, RTEST_MAP_W, RTEST_MAP_H, make_colour_rgb(90, 90, 110), 1);
 }
 
+/// @function dev_rtest_draw_shadows()
+/// @description SHADOWS pass: one shadow per square.
 function dev_rtest_draw_shadows() {
     var _T = global.__rtest;
     var _vx0 = cam_view_x() - 24;
@@ -270,7 +274,8 @@ function dev_rtest_draw_shadows() {
     }
 }
 
-/// ENTITIES pass: submit only, in id-ascending order (id = index + 1).
+/// @function dev_rtest_submit()
+/// @description ENTITIES pass: submit only, in id-ascending order (id = index + 1).
 function dev_rtest_submit() {
     var _T = global.__rtest;
     var _q = render_rq();
@@ -278,7 +283,8 @@ function dev_rtest_submit() {
     for (var _i = 0; _i < _T.n; _i++) rq_submit(_q, _T.sy[_i], _i + 1, _d, _i);
 }
 
-/// rq drawer: one square (outline, fill, darker front face), feet at (x, y).
+/// @function dev_rtest_draw_square(i)
+/// @description rq drawer: one square (outline, fill, darker front face), feet at (x, y).
 function dev_rtest_draw_square(_i) {
     var _T = global.__rtest;
     var _x = floor(_T.sx[_i] + 0.5);
@@ -293,12 +299,16 @@ function dev_rtest_draw_square(_i) {
     render_rect(_l + 1, _y - 4, _w - 2, 3, _T.sdark[_i], 1);
 }
 
+/// @function dev_rtest_draw_above()
+/// @description ABOVE pass: translucent canopy.
 function dev_rtest_draw_above() {
     // a translucent "canopy" that is always drawn over entities (ABOVE pass)
     render_rect(140, 120, 160, 48, make_colour_rgb(40, 90, 50), 0.55);
     render_rect_outline(140, 120, 160, 48, make_colour_rgb(70, 140, 80), 0.8);
 }
 
+/// @function dev_rtest_draw_world_ui()
+/// @description WORLD_UI pass: aim line and crosshair.
 function dev_rtest_draw_world_ui() {
     var _T = global.__rtest;
     if (!_T.aim_ok) return;
@@ -314,6 +324,8 @@ function dev_rtest_draw_world_ui() {
     render_rect(_ax, _ay - 3, 1, 7, c_white, 1);
 }
 
+/// @function dev_rtest_draw_gui()
+/// @description GUI pass: readouts.
 function dev_rtest_draw_gui() {
     var _T = global.__rtest;
     var _font = draw_get_font();

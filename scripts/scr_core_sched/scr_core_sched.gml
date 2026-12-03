@@ -15,7 +15,8 @@ enum SchedClock {
     GAME
 }
 
-/// The scheduler state. The game uses one instance in global.sched; tests may create private ones.
+/// @function Scheduler(budget_ms, catchup_cap)
+/// @description The scheduler state. The game uses one instance in global.sched; tests may create private ones.
 /// @param {Real} _budget_ms Job time budget per Step in ms
 /// @param {Real} _catchup_cap Max fires of one repeating timer per clock advance
 function Scheduler(_budget_ms = 1.5, _catchup_cap = 100) constructor {

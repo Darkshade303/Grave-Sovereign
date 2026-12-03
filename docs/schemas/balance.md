@@ -22,7 +22,7 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | Path | Type | Default | Range | Read by | Meaning |
 |---|---|---|---|---|---|
 | `schema` | number | 1 | — | — | file version |
-| `core.log.ring_size` | number | 500 | 16–10000 | obj_game → `log_set_ring_size` | log lines kept in memory for the Step 04 console |
+| `core.log.ring_size` | number | 500 | 16–10000 | obj_game → `log_set_ring_size` | log lines kept in memory (console, `log tail`, `log copy`) |
 | `core.sched.budget_ms` | number | 1.5 | > 0 (min 0.05) | obj_game → `sched_init` | time-sliced job budget per Step |
 | `core.sched.catchup_cap` | number | 100 | ≥ 1 | obj_game → `sched_init` | max fires of one repeating timer per clock advance |
 | `rng.master_seed` | number | 12345 | masked to 32 bits | obj_game → `rng_init` | default seed before a game exists; Step 06 re-seeds every stream from the per-game `world_seed` |
@@ -33,7 +33,7 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `render.rq_margin` | number | 160 | ≥ 0 | obj_game → `render_init` | px above/below the view still sorted (taller sprites) |
 
 ## Rules
-- Later steps add their own top-level section (`combat.*`, `magic.*`, …) and a row per key here.
+- Later steps add their own top-level section (`combat.*`, `magic.*`, …) and a row per key here **and** in `BALANCE_KEYS` of `tools/validate_data.py` (unknown keys are reported as WARN).
 - Never change a number from `design/GAME_DESIGN.md` silently: put it here and note it in `PROJECT_STATE.md` §13.
 
 ## Changelog

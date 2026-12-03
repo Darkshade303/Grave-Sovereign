@@ -22,6 +22,7 @@ function rq_create(_capacity, _margin) {
     _capacity = clamp(floor(_capacity), 1, RQ_INDEX_BITS - 1);
     _margin = max(0, floor(_margin));
     var _keys = ds_list_create();
+    dev_count_create(DevRes.DS);
     for (var _i = 0; _i < _capacity; _i++) ds_list_add(_keys, 0);   // grow the storage once, up front
     ds_list_clear(_keys);
     return {
@@ -36,7 +37,10 @@ function rq_create(_capacity, _margin) {
 /// @function rq_destroy(q)
 /// @description Frees the queue's ds_list. Safe to call twice.
 function rq_destroy(_q) {
-    if (_q.keys >= 0 && ds_exists(_q.keys, ds_type_list)) ds_list_destroy(_q.keys);
+    if (_q.keys >= 0 && ds_exists(_q.keys, ds_type_list)) {
+        ds_list_destroy(_q.keys);
+        dev_count_destroy(DevRes.DS);
+    }
     _q.keys = -1;
     _q.n = 0;
 }

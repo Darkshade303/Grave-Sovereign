@@ -57,7 +57,7 @@ Fixed order (`enum RenderPass`, append only before `COUNT`):
 - API: `rq_create`, `rq_destroy`, `rq_begin`, `rq_submit`, `rq_sort`, `rq_dispatch`, `rq_drawer_register`, `rq_count`, `rq_sorted_entry`, `rq_entry_y`, `rq_entry_id`; game queue: `render_rq()`, last-frame timings `render_rq_us()` → `{submit, sort, dispatch}` µs.
 
 ## Test scene (DEBUG, `GameState.RENDER_TEST`)
-Entered automatically after LOADING in DEBUG builds (`TODO(step-04)`: console command). 1280×720 checkered map, player square, orbiting square around a 4-square cluster, 64 random squares (private RNG stream), translucent canopy (ABOVE), aim line + crosshair (WORLD_UI), readouts (GUI). Keys: hotbar 1 shake, 2 smoothing, 3 window 2×/3×/4×, 4 push UI context (pop with Esc/Backspace/B), 5 +200 squares, 6 clear; LMB flash, Space dash, E counter.
+Entered automatically after LOADING in DEBUG builds; console `rtest off` leaves it (state MENU), `rtest on` re-enters. 1280×720 checkered map, player square, orbiting square around a 4-square cluster, 64 random squares (private RNG stream), translucent canopy (ABOVE), aim line + crosshair (WORLD_UI), readouts (GUI). Keys: hotbar 1 shake, 2 smoothing, 3 window 2×/3×/4×, 4 push UI context (pop with Esc/Backspace/B), 5 +200 squares, 6 clear; LMB flash, Space dash, E counter.
 
 ## Events
 | Event | Payload | When |

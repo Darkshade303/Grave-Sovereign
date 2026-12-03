@@ -15,6 +15,7 @@ is_duplicate = false;
 // this composition root reads the tunables and passes them in.
 util_init();
 log_init(500);
+dev_prof_init();         // Step 04: profiler + leak counters first, so every later create is counted
 data_init();
 data_balance_load();
 log_set_ring_size(data_bal("core.log.ring_size", 500));
@@ -34,14 +35,21 @@ input_init();
 render_init(data_bal("render.rq_capacity", 4096), data_bal("render.rq_margin", 160));
 cam_init(data_bal("camera.follow_k", 10), data_bal("camera.shake_decay", 1.5), data_bal("camera.shake_max_px", 6));
 
-// TODO(step-04): temporary debug-only boot hook; Step 04's selftest runner + console replace it.
-selftest_result = undefined;
+// ---------- Dev tools (Step 04) ----------
+// The command registry exists in every build (systems register their commands from their own init); the console
+// panel, the F3 overlay, the selftests and autoexec exist in DEBUG only. Failures never block startup.
+con_init();
+con_register_builtins();
+dev_overlay_init();
+selftest_init();
 if (DEBUG) {
     selftest_register_core();
     selftest_register_input_render();
-    selftest_result = selftest_run_all();
+    selftest_register_dev();
+    selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();
+    con_autoexec();          // dev/autoexec.txt, after every command is registered
 }
 
 // ---------- State machine ----------
@@ -82,8 +90,9 @@ splash_timer = 0;                 // rebuild the strings at most 4x per second (
 
 // Data line for the splash (the Step 01 boot probe was replaced by balance.json in Step 02).
 datafiles_ok = data_balance_ok();
-selftest_line = (selftest_result == undefined) ? "Selftests: not run (release build)"
-    : T("debug.boot.selftests", [selftest_result.passed, selftest_result.failed]);
+var _st_res = selftest_last();
+selftest_line = (_st_res == undefined) ? "Selftests: not run (release build)"
+    : T("debug.boot.selftests", [_st_res.passed, _st_res.failed]);
 
 /// Rebuild the splash text (called from Step, never from Draw).
 splash_build = function() {

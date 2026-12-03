@@ -27,7 +27,8 @@ Rule: rng/evt/sched/data **never read balance.json themselves**. `obj_game` Crea
 8. `data_text_init("en")`
 9. boot line (master seed, build type, save dir)
 9b. Step 03: `input_init()`, `render_init(rq_capacity, rq_margin)`, `cam_init(k, decay, max_px)` (see `input.md`, `camera_render.md`)
-10. DEBUG only: `selftest_register_core()`, `selftest_register_input_render()`, `selftest_run_all()`, `dev_bench_core()`, `dev_bench_render()` — `TODO(step-04)` replaced by the selftest runner.
+1b. Step 04: `dev_prof_init()` right after `log_init` (profiler + leak counters, so later creates are counted).
+10. Step 04: `con_init()`, `con_register_builtins()`, `dev_overlay_init()`, `selftest_init()`; DEBUG only: `selftest_register_core()`, `selftest_register_input_render()`, `selftest_register_dev()`, `selftest_run()`, `dev_bench_core()`, `dev_bench_render()`, `con_autoexec()` (see `dev_tools.md`).
 
 Per Step (obj_game Step): `sched_update()` first (real clock += `DT`, real timers, jobs within budget) → state machine → `evt_flush()` → `log_update()` last. Clean Up: `log_shutdown()`.
 
@@ -64,7 +65,8 @@ Per Step (obj_game Step): `sched_update()` first (real clock += `DT`, real timer
 - `enum LogLevel { DBG, INFO, WARN, ERROR }`; `log_debug/info/warn/error(category, msg)`, `log_write(level, category, msg)`, `log_once(key, level, category, msg)` → Bool.
 - Line format: `[  12.345] INFO  category: message` (seconds since start). WARN+ flushes immediately; otherwise ≥ once per second (`LOG_FLUSH_FRAMES` = 60).
 - `log_init(ring)`, `log_set_ring_size(n)` (16..10000, clears), `log_set_min_level(level)` (default DEBUG in DEBUG builds, INFO in release), `log_update()`, `log_flush()`, `log_shutdown()`.
-- For Step 04: `log_recent(n)` → newest n lines oldest-first, `log_count(level)`, `log_file_path()`, `log_exception_text(ex)`.
+- `log_recent(n)` → newest n lines oldest-first, `log_count(level)`, `log_file_path()`, `log_exception_text(ex)`.
+- Step 04 (console): `log_seq()` → lines written since boot/resize, `log_ring_line(seq)` → line or undefined once it left the ring, `log_ring_level(seq)`; `log_get_min_level()`, `log_set_category_level(cat, level)` (−1 removes; replaces the global minimum for that category), `log_level_from_name("debug"|"info"|"warn"|"error")` → LogLevel or −1.
 - `log_set_expected(flag)`: prefixes lines with `(expected)` and counts asserts as expected (selftests only).
 - Asserts: `assert_true(cond,msg)`, `assert_eq(a,b,msg)` (numbers numerically, else same type and `==`), `assert_near(a,b,eps,msg)`, `assert_fail(msg)`, `assert_failure_count()`, `assert_expected_count()`.
 
@@ -102,7 +104,7 @@ All values are unsigned 32-bit; `M = 0xFFFFFFFF`; every operation is masked; `mu
 `data_text_init(lang)`, `data_text_load_files(files)` → errors, `T(key, [args])`, `data_text_has(key)`, `data_text_format(str, args, [key])`. Schema: `docs/schemas/text.md`.
 
 ## Selftests (Step 02) — `scr_core_selftests`
-42 tests registered by `selftest_register_core()` and run at boot in DEBUG by `selftest_run_all()` (one PASS/FAIL line each + `selftest summary: N passed, M failed (X ms)`). `SELFTEST_FORCE_FAIL` macro = true makes `selftest_meta_force_fail` fail (acceptance test 3). Test fixtures: `datafiles/data/selftest/` (`bad_rows.json`, `broken.json`, `text_dup.json`) — deliberately invalid; Step 04's `validate_data.py` must skip this folder.
+41 tests registered by `selftest_register_core()` as `module.case` (`util.math`, `rng.determinism`, `evt.reentrancy`, `sched.jobs`, `data.registry`, `text.format`, …) and run by the Step 04 runner (`docs/systems/dev_tools.md`); the Step 02 force-fail switch was replaced by the manual-only `demo.fail`. Test fixtures: `datafiles/data/selftest/` (`bad_rows.json`, `broken.json`, `text_dup.json`) — deliberately invalid; `tools/validate_data.py` skips this folder.
 
 ## Budget
 | Operation | Cost target | Measured (VM, `dev_bench_core` line) |
@@ -115,7 +117,6 @@ All values are unsigned 32-bit; `M = 0xFFFFFFFF`; every operation is masked; `mu
 Allocation notes: `evt_post` allocates a shallow payload copy per post; `data_bal` and `T(key, args)` allocate strings — not for hot paths.
 
 ## Limits / TODO
-- `TODO(step-04)`: boot selftest hook in `obj_game` Create → selftest runner + console; `log_recent` feeds the console.
 - `TODO(step-06)`: save modules for `rng_export_all`, `sched_export`, `global.idgen`; new-game hook calls `rng_seed_all(world_seed)`.
 - JSON precision: integers < 2^32 survive `json_stringify`/`json_parse` (verified 2026-12-03 by `selftest_rng_state_restore` and `selftest_rng_export_import_all`).
 - GML gotchas found in Step 02: a macro name cannot be reused as an enum value (`LogLevel.DBG`, not `DEBUG`); no scientific-notation literals (`1e-9` → `0.000000001`); large hex literals written in decimal to be safe.

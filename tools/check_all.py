@@ -1,0 +1,100 @@
+"""check_all.py — run every project check in one go (Step 04). Standard library only.
+
+Usage (PowerShell, any folder):
+    python tools\\check_all.py                 all checks
+    python tools\\check_all.py --only lint     one check (repeat --only or use commas: --only lint,data)
+    python tools\\check_all.py --fast          skip the slow checks (linter selftest, art)
+    python tools\\check_all.py -v              print every check's full output
+Prints `PASS|FAIL|SKIP  <check>  <last line of its output>` per check, then `ALL OK` or `FAILED: n`.
+Exit code 0 only when every check that ran passed.
+
+Extending: later steps append one entry to CHECKS (name, command, slow, run-condition).
+"""
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Callable
+
+TOOLS = Path(__file__).resolve().parent
+ROOT = TOOLS.parent
+
+
+def _art_checks() -> list[str]:
+    art = TOOLS / "art"
+    found = sorted(p for p in art.glob("check_*.py")) if art.is_dir() else []
+    return [str(found[0])] if found else []
+
+
+# (name, argv after the interpreter, slow, condition -> bool)
+CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
+    ("env", lambda: [str(TOOLS / "check_env.py")], False, lambda: True),
+    ("lint", lambda: [str(TOOLS / "gml_lint.py")], False, lambda: True),
+    ("lint-selftest", lambda: [str(TOOLS / "gml_lint.py"), "--selftest"], True, lambda: True),
+    ("data", lambda: [str(TOOLS / "validate_data.py")], False, lambda: True),
+    # Step 05 adds tools/art/check_*.py (art manifest validation); skipped until then.
+    ("art", _art_checks, True, lambda: bool(_art_checks())),
+]
+
+
+def run_check(name: str, argv: list[str], verbose: bool) -> tuple[bool, str, float]:
+    t0 = time.perf_counter()
+    try:
+        proc = subprocess.run([sys.executable, *argv], cwd=str(ROOT), capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=600)
+    except (OSError, subprocess.TimeoutExpired) as ex:
+        return False, f"could not run: {ex}", time.perf_counter() - t0
+    out = (proc.stdout or "") + (proc.stderr or "")
+    lines = [ln for ln in out.splitlines() if ln.strip()]
+    last = lines[-1] if lines else "(no output)"
+    ok = proc.returncode == 0
+    if verbose or not ok:
+        shown = lines if verbose else lines[-25:]
+        for ln in shown:
+            print(f"      {ln}")
+    return ok, last, time.perf_counter() - t0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Grave Sovereign: run all checks (Step 04)")
+    ap.add_argument("--only", action="append", default=[], help="run only these checks (names or comma lists)")
+    ap.add_argument("--fast", action="store_true", help="skip slow checks")
+    ap.add_argument("-v", "--verbose", action="store_true", help="print full output of every check")
+    args = ap.parse_args(argv)
+
+    names = [c[0] for c in CHECKS]
+    only = {n.strip() for item in args.only for n in item.split(",") if n.strip()}
+    unknown = sorted(only - set(names))
+    if unknown:
+        print(f"unknown check(s): {', '.join(unknown)} (known: {', '.join(names)})")
+        return 2
+
+    failed = 0
+    ran = 0
+    for name, argv_fn, slow, cond in CHECKS:
+        if only and name not in only:
+            continue
+        if args.fast and slow and name not in only:
+            print(f"SKIP  {name:<14} --fast")
+            continue
+        if not cond():
+            print(f"SKIP  {name:<14} not available yet")
+            continue
+        ran += 1
+        print(f"....  {name:<14} running", flush=True)
+        ok, last, secs = run_check(name, argv_fn(), args.verbose)
+        print(f"{'PASS' if ok else 'FAIL'}  {name:<14} {last} ({secs:.1f} s)")
+        if not ok:
+            failed += 1
+    if ran == 0:
+        print("nothing ran")
+        return 2
+    print("ALL OK" if failed == 0 else f"FAILED: {failed}")
+    return 0 if failed == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

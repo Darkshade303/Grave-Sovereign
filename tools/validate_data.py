@@ -1,0 +1,381 @@
+"""validate_data.py — validate every JSON file under datafiles/data/ (Step 04). Standard library only.
+
+Usage (PowerShell, any folder):
+    python tools\\validate_data.py                      every file in datafiles/data/ (selftest/ fixtures skipped)
+    python tools\\validate_data.py --file <path>        one file; schema picked by name (balance.json, input.json,
+                                                       text/<lang>.json) or forced with --schema balance|input|text
+Output: one line per problem in the GML loader's format `file :: id :: field :: message` (prefixed ERROR/WARN),
+then `validate_data: N files, E errors, W warnings`. Exit code 1 on any error.
+
+Extending (later steps): add a schema function + an entry in SCHEMAS for each new content file, and a line in
+CROSS_REFS for every field that names ids of another file (docs/systems/dev_tools.md).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any, Callable
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "datafiles" / "data"
+SKIP_DIRS = {"selftest"}                     # deliberately broken fixtures of the GML selftests
+
+ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
+TEXT_KEY_RE = re.compile(r"^[a-z0-9_]+$")
+
+
+class Report:
+    def __init__(self) -> None:
+        self.errors = 0
+        self.warns = 0
+        self.lines: list[str] = []
+
+    def error(self, file: str, rid: str, fld: str, msg: str) -> None:
+        self.errors += 1
+        self.lines.append(f"ERROR {file} :: {rid} :: {fld} :: {msg}")
+
+    def warn(self, file: str, rid: str, fld: str, msg: str) -> None:
+        self.warns += 1
+        self.lines.append(f"WARN  {file} :: {rid} :: {fld} :: {msg}")
+
+
+def type_name(v: Any) -> str:
+    if isinstance(v, bool):
+        return "bool"
+    if isinstance(v, (int, float)):
+        return "number"
+    if isinstance(v, str):
+        return "string"
+    if isinstance(v, list):
+        return "array"
+    if isinstance(v, dict):
+        return "object"
+    return "null"
+
+
+# ------------------------------------------------------------------------------------------- balance.json
+
+# path -> (type, min, max). Later steps add their keys here (and in docs/schemas/balance.md).
+BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
+    "schema": ("number", 1, None),
+    "core.log.ring_size": ("number", 16, 10000),
+    "core.sched.budget_ms": ("number", 0.05, None),
+    "core.sched.catchup_cap": ("number", 1, None),
+    "rng.master_seed": ("number", 0, None),
+    "camera.follow_k": ("number", 0.0001, None),
+    "camera.shake_decay": ("number", 0.0001, None),
+    "camera.shake_max_px": ("number", 0, None),
+    "render.rq_capacity": ("number", 1, 65535),
+    "render.rq_margin": ("number", 0, None),
+}
+
+
+def flatten(node: Any, prefix: str = "") -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    if isinstance(node, dict):
+        for k, v in node.items():
+            p = f"{prefix}.{k}" if prefix else k
+            if isinstance(v, dict):
+                out.update(flatten(v, p))
+            else:
+                out[p] = v
+    return out
+
+
+def schema_balance(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    if not isinstance(doc, dict):
+        rep.error(rel, "-", "-", "root must be an object")
+        return
+    flat = flatten(doc)
+    for path, (typ, lo, hi) in BALANCE_KEYS.items():
+        if path not in flat:
+            rep.error(rel, "-", path, "missing (the game falls back to its default)")
+            continue
+        v = flat[path]
+        if type_name(v) != typ:
+            rep.error(rel, "-", path, f"expected {typ}, got {type_name(v)} ({json.dumps(v)})")
+            continue
+        if lo is not None and v < lo:
+            rep.error(rel, "-", path, f"{v} is below the minimum {lo}")
+        if hi is not None and v > hi:
+            rep.error(rel, "-", path, f"{v} is above the maximum {hi}")
+    for path in sorted(set(flat) - set(BALANCE_KEYS)):
+        rep.warn(rel, "-", path, "not in the validator's key table (add it to BALANCE_KEYS in tools/validate_data.py)")
+
+
+# ------------------------------------------------------------------------------------------- rows helper
+
+FieldRule = tuple[str, bool]                 # (type name or "id"/"any", required)
+
+
+def check_rows(rel: str, doc: Any, rep: Report, fields: dict[str, FieldRule],
+               row_check: Callable[[str, str, dict, Report], None] | None = None) -> set[str]:
+    """Generic {"schema": n, "rows": [...]} checks: id pattern, unique ids, required fields, types, unknown fields."""
+    found: set[str] = set()
+    if not isinstance(doc, dict) or not isinstance(doc.get("rows"), list):
+        rep.error(rel, "-", "rows", 'root must be {"schema": n, "rows": [...]}')
+        return found
+    if type_name(doc.get("schema")) != "number":
+        rep.error(rel, "-", "schema", "missing or not a number")
+    for i, row in enumerate(doc["rows"]):
+        label = f"#{i}"
+        if not isinstance(row, dict):
+            rep.error(rel, label, "-", "row is not an object")
+            continue
+        rid = row.get("id")
+        if rid is None:
+            rep.error(rel, label, "id", "missing id")
+            continue
+        if not isinstance(rid, str) or not ID_RE.match(rid):
+            rep.error(rel, str(rid), "id", "id must match ^[a-z][a-z0-9_]*$")
+            continue
+        if rid in found:
+            rep.error(rel, rid, "id", f"duplicate id (row {label})")
+            continue
+        found.add(rid)
+        for fld, (typ, req) in fields.items():
+            if fld == "id":
+                continue
+            if fld not in row:
+                if req:
+                    rep.error(rel, rid, fld, "required field missing")
+                continue
+            if typ != "any" and type_name(row[fld]) != typ:
+                rep.error(rel, rid, fld, f"expected {typ}, got {type_name(row[fld])}")
+        for fld in row:
+            if fld not in fields:
+                rep.warn(rel, rid, fld, "unknown field (typo?)")
+        if row_check:
+            row_check(rel, rid, row, rep)
+    return found
+
+
+# ------------------------------------------------------------------------------------------- input.json
+
+INPUT_TYPES = {"button", "axis1", "axis2"}
+INPUT_CONTEXTS = {"gameplay", "ui", "dialogue", "console", "cutscene", "system"}
+BIND_RE = re.compile(r"^(key|mouse|pad):[a-z0-9]+(\+(key|mouse|pad):[a-z0-9]+)?$")
+INPUT_SETTINGS = {
+    "stick_deadzone": (0, 0.9), "trigger_threshold": (0.05, 0.95), "repeat_delay_ms": (50, 2000),
+    "repeat_interval_ms": (16, 1000), "mouse_move_px": (1, 100),
+}
+
+
+def _check_binding_list(rel: str, rid: str, fld: str, lst: Any, device: str, rep: Report) -> None:
+    if not isinstance(lst, list):
+        rep.error(rel, rid, fld, f"expected array of binding strings, got {type_name(lst)}")
+        return
+    for b in lst:
+        if not isinstance(b, str) or not BIND_RE.match(b):
+            rep.error(rel, rid, fld, f"bad binding '{b}' (device:name or mod+main)")
+            continue
+        devs = {part.split(":")[0] for part in b.split("+")}
+        if len(devs) != 1:
+            rep.error(rel, rid, fld, f"chord '{b}' mixes devices")
+            continue
+        dev = devs.pop()
+        if device == "kbm" and dev == "pad" or device == "pad" and dev != "pad":
+            rep.error(rel, rid, fld, f"'{b}' does not belong in the {device} list")
+
+
+def _input_row(rel: str, rid: str, row: dict, rep: Report) -> None:
+    typ = row.get("type")
+    if typ not in INPUT_TYPES:
+        rep.error(rel, rid, "type", f"must be one of {sorted(INPUT_TYPES)}")
+        return
+    ctx = row.get("contexts")
+    if isinstance(ctx, list):
+        if not ctx:
+            rep.error(rel, rid, "contexts", "must not be empty")
+        for c in ctx:
+            if c not in INPUT_CONTEXTS:
+                rep.error(rel, rid, "contexts", f"unknown context '{c}'")
+    bms = row.get("buffer_ms")
+    if isinstance(bms, (int, float)) and not isinstance(bms, bool) and not 0 <= bms <= 2000:
+        rep.error(rel, rid, "buffer_ms", "must be 0..2000")
+    slots = {"button": None, "axis1": ("neg", "pos"), "axis2": ("left", "right", "up", "down")}[typ]
+    for dev in ("kbm", "pad"):
+        if dev not in row:
+            continue
+        val = row[dev]
+        if slots is None:
+            _check_binding_list(rel, rid, dev, val, dev, rep)
+            continue
+        if not isinstance(val, dict):
+            rep.error(rel, rid, dev, f"{typ} bindings must be an object with {', '.join(slots)}")
+            continue
+        for k, v in val.items():
+            if k in slots:
+                _check_binding_list(rel, rid, f"{dev}.{k}", v, dev, rep)
+            elif dev == "pad" and typ == "axis2" and k == "stick":
+                if v not in ("left", "right"):
+                    rep.error(rel, rid, "pad.stick", "must be left or right")
+            elif dev == "pad" and typ == "axis1" and k == "axis":
+                if v not in ("lx", "ly", "rx", "ry"):
+                    rep.error(rel, rid, "pad.axis", "must be lx, ly, rx or ry")
+            else:
+                rep.error(rel, rid, f"{dev}.{k}", "unknown binding slot")
+
+
+def schema_input(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    fields = {
+        "id": ("id", True), "type": ("string", True), "contexts": ("array", True), "buffer_ms": ("number", False),
+        "repeat": ("bool", False), "pointer": ("bool", False), "kbm": ("any", False), "pad": ("any", False),
+    }
+    ids[rel] = check_rows(rel, doc, rep, fields, _input_row)
+    st = doc.get("settings") if isinstance(doc, dict) else None
+    if st is None:
+        rep.warn(rel, "settings", "-", "missing (defaults used)")
+        return
+    if not isinstance(st, dict):
+        rep.error(rel, "settings", "-", "must be an object")
+        return
+    for k, v in st.items():
+        if k not in INPUT_SETTINGS:
+            rep.warn(rel, "settings", k, "unknown setting")
+            continue
+        lo, hi = INPUT_SETTINGS[k]
+        if type_name(v) != "number":
+            rep.error(rel, "settings", k, f"expected number, got {type_name(v)}")
+        elif not lo <= v <= hi:
+            rep.error(rel, "settings", k, f"{v} outside {lo}..{hi}")
+
+
+# ------------------------------------------------------------------------------------------- text/<lang>.json
+
+PLACEHOLDER_RE = re.compile(r"\{([^{}]*)\}")
+
+
+def schema_text(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    if not isinstance(doc, dict):
+        rep.error(rel, "-", "-", "root must be an object")
+        return
+    keys: set[str] = set()
+
+    def walk(node: Any, prefix: str) -> None:
+        for k, v in node.items():
+            if prefix == "" and k == "schema":
+                continue
+            full = f"{prefix}.{k}" if prefix else k
+            if not TEXT_KEY_RE.match(k):
+                rep.error(rel, full, "-", "key segments are lowercase a-z, 0-9, _")
+            if isinstance(v, dict):
+                walk(v, full)
+            elif isinstance(v, str):
+                keys.add(full)
+                for ph in PLACEHOLDER_RE.findall(v):
+                    if not (ph.isdigit() or ID_RE.match(ph)):
+                        rep.warn(rel, full, "-", f"odd placeholder '{{{ph}}}'")
+            else:
+                rep.error(rel, full, "-", f"leaves must be strings, got {type_name(v)}")
+
+    walk(doc, "")
+    ids[rel] = keys
+
+
+# ------------------------------------------------------------------------------------------- registry
+
+SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
+    "balance": schema_balance,
+    "input": schema_input,
+    "text": schema_text,
+}
+
+# Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
+# array of strings) must be an id of `target` (rows) or a key of it (text). Later steps add entries, e.g.
+#   ("data/items.json", "name", "data/text/en.json"), ("data/monsters.json", "loot", "data/loot.json").
+CROSS_REFS: list[tuple[str, str, str]] = []
+
+
+def schema_for(rel: str) -> str | None:
+    p = Path(rel)
+    if p.name == "balance.json":
+        return "balance"
+    if p.name == "input.json":
+        return "input"
+    if p.parent.name == "text" or re.match(r"^[a-z]{2}(_[a-z]{2})?\.json$", p.name):
+        return "text"
+    return None
+
+
+def load_json(path: Path, rel: str, rep: Report) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except UnicodeDecodeError as ex:
+        rep.error(rel, "-", "-", f"not valid UTF-8: {ex}")
+    except json.JSONDecodeError as ex:
+        rep.error(rel, "-", "-", f"invalid JSON: {ex.msg} (line {ex.lineno}, column {ex.colno})")
+    except OSError as ex:
+        rep.error(rel, "-", "-", f"cannot read: {ex}")
+    return None
+
+
+def check_cross_refs(docs: dict[str, Any], ids: dict[str, set[str]], rep: Report) -> None:
+    for src, fld, target in CROSS_REFS:
+        doc = docs.get(src)
+        if doc is None:
+            continue
+        if target not in ids:
+            rep.error(src, "-", fld, f"cross-reference target {target} was not loaded")
+            continue
+        for row in doc.get("rows", []) if isinstance(doc, dict) else []:
+            if not isinstance(row, dict) or fld not in row:
+                continue
+            vals = row[fld] if isinstance(row[fld], list) else [row[fld]]
+            for v in vals:
+                if v not in ids[target]:
+                    rep.error(src, str(row.get("id")), fld, f"'{v}' is not an id in {target}")
+
+
+def validate(files: list[tuple[Path, str]], forced: str | None, rep: Report) -> int:
+    docs: dict[str, Any] = {}
+    ids: dict[str, set[str]] = {}
+    for path, rel in files:
+        doc = load_json(path, rel, rep)
+        if doc is None:
+            continue
+        docs[rel] = doc
+        name = forced or schema_for(rel)
+        if name is None:
+            rep.warn(rel, "-", "-", "no schema registered in tools/validate_data.py (only JSON syntax checked)")
+            continue
+        SCHEMAS[name](rel, doc, rep, ids)
+    check_cross_refs(docs, ids, rep)
+    return len(files)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Grave Sovereign data validator (Step 04)")
+    ap.add_argument("--file", type=Path, help="validate one file instead of datafiles/data/")
+    ap.add_argument("--schema", choices=sorted(SCHEMAS), help="schema for --file (default: by file name)")
+    args = ap.parse_args(argv)
+    rep = Report()
+    if args.file:
+        p = args.file.resolve()
+        if not p.is_file():
+            print(f"ERROR {p} :: - :: - :: file not found")
+            return 1
+        try:
+            rel = "data/" + p.relative_to(DATA).as_posix()
+        except ValueError:
+            rel = p.name if p.parent.name != "text" else "text/" + p.name
+        n = validate([(p, rel)], args.schema, rep)
+    else:
+        files = []
+        for p in sorted(DATA.rglob("*.json")):
+            relp = p.relative_to(DATA)
+            if relp.parts and relp.parts[0] in SKIP_DIRS:
+                continue
+            files.append((p, "data/" + relp.as_posix()))
+        n = validate(files, None, rep)
+    for line in rep.lines:
+        print(line)
+    print(f"validate_data: {n} files, {rep.errors} errors, {rep.warns} warnings")
+    return 1 if rep.errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

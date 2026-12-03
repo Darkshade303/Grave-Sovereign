@@ -6,21 +6,21 @@
 
 /// @function selftest_register_input_render()
 function selftest_register_input_render() {
-    selftest_register("selftest_render_scale_math", selftest_render_scale_math);
-    selftest_register("selftest_render_conversions", selftest_render_conversions);
-    selftest_register("selftest_rq_stability", selftest_rq_stability);
-    selftest_register("selftest_rq_random_order", selftest_rq_random_order);
-    selftest_register("selftest_rq_capacity_and_cull", selftest_rq_capacity_and_cull);
-    selftest_register("selftest_cam_follow_bounds_shake", selftest_cam_follow_bounds_shake);
-    selftest_register("selftest_input_ctx_token_depth", selftest_input_ctx_token_depth);
-    selftest_register("selftest_input_ctx_consumed_press", selftest_input_ctx_consumed_press);
-    selftest_register("selftest_input_ctx_held_reset", selftest_input_ctx_held_reset);
-    selftest_register("selftest_input_system_passthrough", selftest_input_system_passthrough);
-    selftest_register("selftest_input_buffer_consume", selftest_input_buffer_consume);
-    selftest_register("selftest_input_diagonal", selftest_input_diagonal);
-    selftest_register("selftest_input_repeat", selftest_input_repeat);
-    selftest_register("selftest_input_chord", selftest_input_chord);
-    selftest_register("selftest_input_rebind_conflicts", selftest_input_rebind_conflicts);
+    selftest_register("render.scale_math", selftest_render_scale_math);
+    selftest_register("render.conversions", selftest_render_conversions);
+    selftest_register("rq.stability", selftest_rq_stability);
+    selftest_register("rq.random_order", selftest_rq_random_order);
+    selftest_register("rq.capacity_and_cull", selftest_rq_capacity_and_cull);
+    selftest_register("cam.follow_bounds_shake", selftest_cam_follow_bounds_shake);
+    selftest_register("input.ctx_token_depth", selftest_input_ctx_token_depth);
+    selftest_register("input.ctx_consumed_press", selftest_input_ctx_consumed_press);
+    selftest_register("input.ctx_held_reset", selftest_input_ctx_held_reset);
+    selftest_register("input.system_passthrough", selftest_input_system_passthrough);
+    selftest_register("input.buffer_consume", selftest_input_buffer_consume);
+    selftest_register("input.diagonal", selftest_input_diagonal);
+    selftest_register("input.repeat", selftest_input_repeat);
+    selftest_register("input.chord", selftest_input_chord);
+    selftest_register("input.rebind_conflicts", selftest_input_rebind_conflicts);
 }
 
 /// Runs input__step n times.

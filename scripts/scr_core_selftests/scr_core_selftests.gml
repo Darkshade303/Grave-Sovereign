@@ -1,116 +1,60 @@
-// scr_core_selftests (IDE folder Core) — selftests for the Step 02 core services + temporary boot runner + micro-benchmark.
-// Owner: Step 02. TODO(step-04): the selftest runner and `selftest` console command replace selftest_run_all's boot hook.
+// scr_core_selftests (IDE folder Core) — selftests for the Step 02 core services + micro-benchmark.
+// Owner: Step 02. The runner lives in scr_dev_selftest (Step 04); names are "module.case".
 //
 // Rules: each selftest_<module>_<case>() is pure logic, returns true, and fails through assert_* (DEBUG: throws).
 // Tests never advance the global RNG streams or leave subscribers/timers/types behind. Errors provoked on purpose
 // are wrapped in log_set_expected(true/false) so their log lines read "(expected)".
 
-/// Set to true to check acceptance test 3 (the summary must report 1 failed: selftest_meta_force_fail). Revert after.
-#macro SELFTEST_FORCE_FAIL false
-
-/// @function selftest_register(name, fn)
-function selftest_register(_name, _fn) {
-    if (!variable_global_exists("__selftests")) global.__selftests = { names: [], fns: [] };
-    array_push(global.__selftests.names, _name);
-    array_push(global.__selftests.fns, _fn);
-}
-
 /// @function selftest_register_core()
-/// @description Registers every Step 02 selftest and the scheduler callables they use.
+/// @description Registers every Step 02 selftest and the scheduler callables they use (after selftest_init).
 function selftest_register_core() {
-    global.__selftests = { names: [], fns: [] };
     global.__st_rec = [];
     global.__st_count = 0;
     sched_register("selftest_cb_record", selftest__cb_record);
     sched_register("selftest_cb_selfcancel", selftest__cb_selfcancel);
     sched_register("selftest_job_count", selftest__job_count);
 
-    selftest_register("selftest_util_math", selftest_util_math);
-    selftest_register("selftest_util_ease", selftest_util_ease);
-    selftest_register("selftest_util_grid", selftest_util_grid);
-    selftest_register("selftest_util_swap_remove", selftest_util_swap_remove);
-    selftest_register("selftest_util_lower_bound", selftest_util_lower_bound);
-    selftest_register("selftest_util_idgen", selftest_util_idgen);
-    selftest_register("selftest_util_pool", selftest_util_pool);
-    selftest_register("selftest_util_strings", selftest_util_strings);
-    selftest_register("selftest_util_deep_copy", selftest_util_deep_copy);
-    selftest_register("selftest_log_ring_and_once", selftest_log_ring_and_once);
-    selftest_register("selftest_log_assert_behaviour", selftest_log_assert_behaviour);
-    selftest_register("selftest_rng_mul32_fmix", selftest_rng_mul32_fmix);
-    selftest_register("selftest_rng_xoshiro_reference", selftest_rng_xoshiro_reference);
-    selftest_register("selftest_rng_determinism", selftest_rng_determinism);
-    selftest_register("selftest_rng_state_restore", selftest_rng_state_restore);
-    selftest_register("selftest_rng_export_import_all", selftest_rng_export_import_all);
-    selftest_register("selftest_rng_ranges", selftest_rng_ranges);
-    selftest_register("selftest_rng_weighted_distribution", selftest_rng_weighted_distribution);
-    selftest_register("selftest_rng_shuffle", selftest_rng_shuffle);
-    selftest_register("selftest_rng_gauss", selftest_rng_gauss);
-    selftest_register("selftest_rng_hash_pinned", selftest_rng_hash_pinned);
-    selftest_register("selftest_rng_string_hash_pinned", selftest_rng_string_hash_pinned);
-    selftest_register("selftest_evt_priority_order", selftest_evt_priority_order);
-    selftest_register("selftest_evt_reentrancy", selftest_evt_reentrancy);
-    selftest_register("selftest_evt_throwing_handler", selftest_evt_throwing_handler);
-    selftest_register("selftest_evt_payloads", selftest_evt_payloads);
-    selftest_register("selftest_evt_post_next_frame", selftest_evt_post_next_frame);
-    selftest_register("selftest_evt_depth_limit", selftest_evt_depth_limit);
-    selftest_register("selftest_sched_export_import", selftest_sched_export_import);
-    selftest_register("selftest_sched_unknown_callable", selftest_sched_unknown_callable);
-    selftest_register("selftest_sched_cancel", selftest_sched_cancel);
-    selftest_register("selftest_sched_real_clock", selftest_sched_real_clock);
-    selftest_register("selftest_sched_catchup_cap", selftest_sched_catchup_cap);
-    selftest_register("selftest_sched_jobs", selftest_sched_jobs);
-    selftest_register("selftest_data_bad_rows", selftest_data_bad_rows);
-    selftest_register("selftest_data_broken_files", selftest_data_broken_files);
-    selftest_register("selftest_data_getters", selftest_data_getters);
-    selftest_register("selftest_data_registry", selftest_data_registry);
-    selftest_register("selftest_text_lookup", selftest_text_lookup);
-    selftest_register("selftest_text_format", selftest_text_format);
-    selftest_register("selftest_text_duplicates", selftest_text_duplicates);
-    selftest_register("selftest_meta_force_fail", selftest_meta_force_fail);
-}
-
-/// @function selftest_run_all()
-/// @description Runs every registered selftest; one PASS/FAIL line each + a summary line. TODO(step-04)
-/// @returns {Struct} {passed, failed, failed_names, ms}
-function selftest_run_all() {
-    var _names = global.__selftests.names;
-    var _fns = global.__selftests.fns;
-    var _n = array_length(_names);
-    var _passed = 0;
-    var _failed_names = [];
-    var _t_all = get_timer();
-    for (var _i = 0; _i < _n; _i++) {
-        var _a0 = assert_failure_count();
-        var _ok = false;
-        var _why = "";
-        var _t0 = get_timer();
-        try {
-            _ok = (_fns[_i]() == true);
-            if (!_ok) _why = "did not return true";
-        } catch (_ex) {
-            _ok = false;
-            _why = log_exception_text(_ex);
-        }
-        log_set_expected(false);   // in case a test threw while provoking errors
-        if (assert_failure_count() != _a0) {
-            if (_ok) _why = "an assert failed";
-            _ok = false;
-        }
-        var _ms = string_format((get_timer() - _t0) / 1000, 1, 2);
-        if (_ok) {
-            _passed += 1;
-            log_info("selftest", "PASS " + _names[_i] + " (" + _ms + " ms)");
-        } else {
-            array_push(_failed_names, _names[_i]);
-            log_error("selftest", "FAIL " + _names[_i] + " :: " + _why);
-        }
-    }
-    var _total_ms = (get_timer() - _t_all) / 1000;
-    var _failed = array_length(_failed_names);
-    var _summary = "selftest summary: " + string(_passed) + " passed, " + string(_failed) + " failed ("
-        + string_format(_total_ms, 1, 0) + " ms)" + (_failed > 0 ? (" :: " + util_str_join(_failed_names, ", ")) : "");
-    if (_failed > 0) log_error("selftest", _summary); else log_info("selftest", _summary);
-    return { passed: _passed, failed: _failed, failed_names: _failed_names, ms: _total_ms };
+    selftest_register("util.math", selftest_util_math);
+    selftest_register("util.ease", selftest_util_ease);
+    selftest_register("util.grid", selftest_util_grid);
+    selftest_register("util.swap_remove", selftest_util_swap_remove);
+    selftest_register("util.lower_bound", selftest_util_lower_bound);
+    selftest_register("util.idgen", selftest_util_idgen);
+    selftest_register("util.pool", selftest_util_pool);
+    selftest_register("util.strings", selftest_util_strings);
+    selftest_register("util.deep_copy", selftest_util_deep_copy);
+    selftest_register("log.ring_and_once", selftest_log_ring_and_once);
+    selftest_register("log.assert_behaviour", selftest_log_assert_behaviour);
+    selftest_register("rng.mul32_fmix", selftest_rng_mul32_fmix);
+    selftest_register("rng.xoshiro_reference", selftest_rng_xoshiro_reference);
+    selftest_register("rng.determinism", selftest_rng_determinism);
+    selftest_register("rng.state_restore", selftest_rng_state_restore);
+    selftest_register("rng.export_import_all", selftest_rng_export_import_all);
+    selftest_register("rng.ranges", selftest_rng_ranges);
+    selftest_register("rng.weighted_distribution", selftest_rng_weighted_distribution);
+    selftest_register("rng.shuffle", selftest_rng_shuffle);
+    selftest_register("rng.gauss", selftest_rng_gauss);
+    selftest_register("rng.hash_pinned", selftest_rng_hash_pinned);
+    selftest_register("rng.string_hash_pinned", selftest_rng_string_hash_pinned);
+    selftest_register("evt.priority_order", selftest_evt_priority_order);
+    selftest_register("evt.reentrancy", selftest_evt_reentrancy);
+    selftest_register("evt.throwing_handler", selftest_evt_throwing_handler);
+    selftest_register("evt.payloads", selftest_evt_payloads);
+    selftest_register("evt.post_next_frame", selftest_evt_post_next_frame);
+    selftest_register("evt.depth_limit", selftest_evt_depth_limit);
+    selftest_register("sched.export_import", selftest_sched_export_import);
+    selftest_register("sched.unknown_callable", selftest_sched_unknown_callable);
+    selftest_register("sched.cancel", selftest_sched_cancel);
+    selftest_register("sched.real_clock", selftest_sched_real_clock);
+    selftest_register("sched.catchup_cap", selftest_sched_catchup_cap);
+    selftest_register("sched.jobs", selftest_sched_jobs);
+    selftest_register("data.bad_rows", selftest_data_bad_rows);
+    selftest_register("data.broken_files", selftest_data_broken_files);
+    selftest_register("data.getters", selftest_data_getters);
+    selftest_register("data.registry", selftest_data_registry);
+    selftest_register("text.lookup", selftest_text_lookup);
+    selftest_register("text.format", selftest_text_format);
+    selftest_register("text.duplicates", selftest_text_duplicates);
 }
 
 /// @function dev_bench_core()
@@ -1049,7 +993,3 @@ function selftest_text_duplicates() {
 // meta
 // =====================================================================================
 
-/// Fails only when SELFTEST_FORCE_FAIL is true (acceptance test 3).
-function selftest_meta_force_fail() {
-    return !SELFTEST_FORCE_FAIL;
-}

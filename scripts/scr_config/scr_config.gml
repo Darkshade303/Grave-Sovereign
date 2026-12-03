@@ -30,7 +30,7 @@ enum GameState {
     LOADING,
     PLAYING,
     PAUSED,
-    RENDER_TEST     // Step 03 test scene (DEBUG only, entered after LOADING; TODO(step-04): console command)
+    RENDER_TEST     // Step 03 test scene (DEBUG only, entered after LOADING; console `rtest on|off`)
 }
 
 /// @function util_state_name(state)

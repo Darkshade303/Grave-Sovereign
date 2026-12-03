@@ -49,6 +49,12 @@ REQUIRED_PATHS = [
     "docs/schemas/input.md",
     "objects/obj_game/Draw_76.gml",         # Post Draw: render_present
     "objects/obj_game/Other_75.gml",        # Async - System: gamepad hot-plug
+    "tools/gml_lint.py",                    # Step 04
+    "tools/validate_data.py",
+    "tools/check_all.py",
+    "tools/fixtures/lint",
+    "docs/systems/dev_tools.md",
+    "scripts/scr_dev_console/scr_dev_console.gml",
     "tools/requirements.txt",
     ".gitignore",
 ]

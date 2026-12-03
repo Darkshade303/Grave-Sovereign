@@ -40,7 +40,7 @@ Owned by `scr_render` since Step 03 (`docs/systems/camera_render.md`). obj_game 
 - Save: none (`SAVE_VERSION` is a constant until Step 06). Events: none (bus arrives in Step 02).
 
 ## Console / selftests
-Console arrives in Step 04. Since Step 02 all obj_game output goes through `log_*` (IDE Output + `logs/nm.log`); Step 02 selftests run at boot in DEBUG.
+Since Step 02 all obj_game output goes through `log_*` (IDE Output + `logs/nm.log` + console since Step 04); all selftests run at boot in DEBUG through the Step 04 runner (`docs/systems/dev_tools.md`).
 
 ## Budget
 Per frame: one GUI size comparison, up to 9 `draw_text` calls, 4 rectangles. Splash strings are rebuilt every 15 Steps (≈ 9 short strings), not every frame. Negligible (< 0.1 ms).

@@ -46,11 +46,14 @@ function render_init(_rq_capacity, _rq_margin) {
     // rectangles stretch this sprite. Owner: render; freed in render_shutdown. TODO(step-05): asset system.
     var _surf = surface_create(1, 1);
     if (surface_exists(_surf)) {
+        dev_count_create(DevRes.SURFACE, 4);
         surface_set_target(_surf);
         draw_clear_alpha(c_white, 1);
         surface_reset_target();
         _R.px_sprite = sprite_create_from_surface(_surf, 0, 0, 1, 1, false, false, 0, 0);
+        if (sprite_exists(_R.px_sprite)) dev_count_create(DevRes.SPRITE, 4);
         surface_free(_surf);
+        dev_count_destroy(DevRes.SURFACE, 4);
     }
     render_update_window();
     log_info("render", "init: rq capacity " + string(_rq_capacity) + ", margin " + string(_rq_margin));
@@ -61,7 +64,10 @@ function render_init(_rq_capacity, _rq_margin) {
 function render_shutdown() {
     var _R = global.__render;
     rq_destroy(_R.rq);
-    if (sprite_exists(_R.px_sprite)) sprite_delete(_R.px_sprite);
+    if (sprite_exists(_R.px_sprite)) {
+        sprite_delete(_R.px_sprite);
+        dev_count_destroy(DevRes.SPRITE, 4);
+    }
     _R.px_sprite = -1;
     application_surface_draw_enable(true);
     log_info("render", "shutdown");

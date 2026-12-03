@@ -28,7 +28,10 @@ function log_init(_ring_size = 500) {
         level_names: ["DEBUG", "INFO ", "WARN ", "ERROR"],
         counts: [0, 0, 0, 0],
         ring: [],
+        ring_lv: [],           // LogLevel of each ring line (console colours)
         ring_size: 0,
+        seq: 0,                // lines written since boot (the console pulls lines it has not seen yet)
+        cat_min: {},           // per-category minimum level overrides (console `log level <lv> <cat>`)
         ring_head: 0,          // next write slot
         ring_count: 0,
         pending: [],           // lines waiting to be appended to the file
@@ -79,7 +82,9 @@ function log_set_ring_size(_n) {
     var _size = clamp(floor(is_numeric(_n) ? _n : 500), 16, 10000);
     if (_size == _L.ring_size) return;
     _L.ring = array_create(_size, "");
+    _L.ring_lv = array_create(_size, LogLevel.INFO);
     _L.ring_size = _size;
+    _L.seq = 0;
     _L.ring_head = 0;
     _L.ring_count = 0;
 }
@@ -88,6 +93,61 @@ function log_set_ring_size(_n) {
 /// @description Lines below this LogLevel are dropped (not counted, not written).
 function log_set_min_level(_level) {
     global.__log.min_level = clamp(_level, LogLevel.DBG, LogLevel.ERROR);
+}
+
+/// @function log_get_min_level()
+/// @returns {Real} Global minimum LogLevel
+function log_get_min_level() {
+    return global.__log.min_level;
+}
+
+/// @function log_set_category_level(category, level)
+/// @description Per-category minimum level; it replaces the global minimum for that category.
+/// @param {String} _cat Category, e.g. "data"
+/// @param {Real} _level LogLevel, or -1 to remove the override
+function log_set_category_level(_cat, _level) {
+    var _L = global.__log;
+    if (_level < 0) {
+        if (variable_struct_exists(_L.cat_min, _cat)) variable_struct_remove(_L.cat_min, _cat);
+        return;
+    }
+    _L.cat_min[$ _cat] = clamp(_level, LogLevel.DBG, LogLevel.ERROR);
+}
+
+/// @function log_level_from_name(name)
+/// @param {String} _name "debug", "info", "warn" or "error" (any case)
+/// @returns {Real} LogLevel, or -1 if unknown
+function log_level_from_name(_name) {
+    switch (string_lower(string(_name))) {
+        case "debug": case "dbg": return LogLevel.DBG;
+        case "info": return LogLevel.INFO;
+        case "warn": case "warning": return LogLevel.WARN;
+        case "error": return LogLevel.ERROR;
+    }
+    return -1;
+}
+
+/// @function log_seq()
+/// @returns {Real} Lines written since boot (or since the last ring resize); pair with log_ring_line
+function log_seq() {
+    return global.__log.seq;
+}
+
+/// @function log_ring_line(seq)
+/// @description Line number `seq` (0-based, < log_seq()) if it is still in the ring buffer.
+/// @returns {String|Undefined}
+function log_ring_line(_seq) {
+    var _L = global.__log;
+    if (_seq < 0 || _seq >= _L.seq || _seq < _L.seq - _L.ring_count) return undefined;
+    return _L.ring[_seq mod _L.ring_size];
+}
+
+/// @function log_ring_level(seq)
+/// @returns {Real} LogLevel of line `seq` (INFO if it left the ring)
+function log_ring_level(_seq) {
+    var _L = global.__log;
+    if (_seq < 0 || _seq >= _L.seq || _seq < _L.seq - _L.ring_count) return LogLevel.INFO;
+    return _L.ring_lv[_seq mod _L.ring_size];
 }
 
 /// @function log_set_expected(flag)
@@ -103,7 +163,8 @@ function log_set_expected(_flag) {
 /// @param {String} _msg Message
 function log_write(_level, _cat, _msg) {
     var _L = global.__log;
-    if (_level < _L.min_level) return;
+    var _cm = _L.cat_min[$ _cat];
+    if (_level < (_cm ?? _L.min_level)) return;
     var _lv = clamp(_level, LogLevel.DBG, LogLevel.ERROR);
     _L.counts[_lv] += 1;
     var _line = "[" + string_format(current_time / 1000, 7, 3) + "] " + _L.level_names[_lv] + " "
@@ -111,6 +172,8 @@ function log_write(_level, _cat, _msg) {
     show_debug_message(_line);
 
     _L.ring[_L.ring_head] = _line;
+    _L.ring_lv[_L.ring_head] = _lv;
+    _L.seq += 1;
     _L.ring_head = (_L.ring_head + 1) mod _L.ring_size;
     if (_L.ring_count < _L.ring_size) _L.ring_count += 1;
 
