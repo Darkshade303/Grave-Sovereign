@@ -39,6 +39,11 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
     ("art-selftest", lambda: _art_tool("selftest.py"), True, lambda: bool(_art_tool("selftest.py"))),
     # Step 07: terrain/nature tile metadata, blob-47 completeness, borders, seamless wrap, season-atlas equality
     ("art-tiles", lambda: _art_tool("tile_checks.py"), False, lambda: bool(_art_tool("tile_checks.py"))),
+    # Step 10: committed world outputs (header, hashes, meta schema, test file) — no regeneration
+    ("world", lambda: [str(TOOLS / "worldgen" / "validate.py"), "--fast"], False,
+     lambda: (TOOLS / "worldgen" / "validate.py").exists()),
+    ("world-selftest", lambda: [str(TOOLS / "worldgen" / "selftest.py"), "--fast"], True,
+     lambda: (TOOLS / "worldgen" / "selftest.py").exists()),
 ]
 
 

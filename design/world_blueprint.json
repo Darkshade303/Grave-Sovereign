@@ -1,0 +1,352 @@
+{
+  "schema": 1,
+  "seed": 1337,
+  "size": 2048,
+  "regions_cfg": {
+    "border_warp": 12,
+    "border_warp_cell": 48,
+    "macro_warp": 90,
+    "macro_warp_cell": 320,
+    "min_area": 20000
+  },
+  "noise": {
+    "height_cell": 320, "height_octaves": 6, "height_persistence": 0.5,
+    "moisture_cell": 256, "moisture_octaves": 5,
+    "patch_cell": 64, "patch_octaves": 4,
+    "detail_cell": 12, "detail_octaves": 2,
+    "warp_amp": 48, "warp_cell": 200,
+    "region_blur": 64,
+    "drain_rise": 0.22,
+    "drain_radius": 700
+  },
+  "sea": {
+    "level": 0.0,
+    "shallow_depth": 0.07,
+    "depth": 0.6,
+    "coast_warp": 100,
+    "coast_warp_cell": 240,
+    "coast_blur": 40,
+    "polygons": [
+      [[1880, 400], [2048, 380], [2048, 2048], [1100, 2048], [1180, 2000], [1480, 1990], [1700, 1930],
+       [1820, 1760], [1880, 1450], [1920, 1050], [1890, 720]]
+    ]
+  },
+  "lakes": { "min_depth": 0.035, "deep_depth": 0.08, "min_area": 150, "max_area": 14000, "max_count": 14 },
+  "rivers": {
+    "count": 16, "min_length": 70, "source_h_min": 0.33, "source_m_min": 0.5, "spacing": 140,
+    "width2_after": 90, "width3_after": 220, "ford_spacing": 36, "ford_len": 3, "jitter": 1.4
+  },
+  "cliffs": {
+    "slope": 0.0042, "terrace_step": 0.09, "ramp_spacing": 24, "ramp_width": 3, "ramp_warp": 10, "min_height": 0.12
+  },
+  "border": { "width": 24, "jitter": 5 },
+  "connect": { "breach_terrain": "rock", "min_pocket": 60, "min_reachable": 0.9 },
+  "tiers": {
+    "1": { "name": "hamlet", "radius": 20, "spacing": 110 },
+    "2": { "name": "village", "radius": 35, "spacing": 140 },
+    "3": { "name": "town", "radius": 55, "spacing": 190 },
+    "4": { "name": "city", "radius": 80, "spacing": 240 },
+    "5": { "name": "capital", "radius": 110, "spacing": 300 }
+  },
+  "named_settlements": [
+    { "id": "solenne", "name": "Solenne", "tier": 5, "region": "aurelian_heartlands" },
+    { "id": "halvern", "name": "Halvern", "tier": 3, "region": "aurelian_heartlands" },
+    { "id": "mournvale", "name": "Mournvale", "tier": 2, "region": "greymoor_marches" }
+  ],
+  "start": {
+    "mournvale": "mournvale",
+    "gallows_hill_dist": [8, 20],
+    "hollow_crypt_dist": [140, 260],
+    "halvern": "halvern",
+    "halvern_road_dist": [500, 1000],
+    "halvern_min_straight": 300,
+    "first_zone_dist": [60, 150],
+    "first_zone_levels": [1, 3]
+  },
+  "regions": [
+    {
+      "id": "greymoor_marches", "name": "Greymoor Marches", "macro": "SW", "theme": "moors, cairns, farms",
+      "levels": [1, 10], "climate": "temperate_wet", "start": true,
+      "elevation": 0.24, "relief": 0.12, "moisture": 0.08, "cliff_scale": 1.3, "rivers": true,
+      "coast": "sand", "border": "cliff",
+      "polygon": [[0, 1460], [500, 1480], [520, 1760], [520, 2048], [0, 2048]],
+      "seeds": [[260, 1740, 1.0], [180, 1560, 0.8], [380, 1920, 0.8]],
+      "biome": [
+        { "t": "rock", "d": [0.9, 1.01] },
+        { "t": "shallow_water", "m": [0.9, 1.01], "p": [0.8, 1.01] },
+        { "t": "mud_swamp", "m": [0.78, 1.01] },
+        { "t": "farmland", "p": [0.0, 0.13], "h": [0.0, 0.3] },
+        { "t": "dirt", "d": [0.0, 0.05] },
+        { "t": "moor_heather", "m": [0.44, 0.78] },
+        { "t": "grass_dry" }
+      ],
+      "counts": { "capital": 0, "city": 0, "town": 0, "village": 2, "hamlet": 2,
+                  "dungeons": 4, "camps": 1, "shrines": 3, "nests": 6, "spawn_zones": 30 }
+    },
+    {
+      "id": "thornwood", "name": "Thornwood", "macro": "S", "theme": "dense forest, goblin tribes",
+      "levels": [5, 14], "climate": "temperate",
+      "elevation": 0.22, "relief": 0.1, "moisture": 0.12, "cliff_scale": 1.2, "rivers": true,
+      "coast": "sand", "border": "cliff",
+      "polygon": [[560, 1500], [860, 1460], [880, 1760], [900, 2048], [560, 2048], [540, 1760]],
+      "seeds": [[720, 1760, 1.0], [700, 1960, 0.8]],
+      "biome": [
+        { "t": "rock", "d": [0.94, 1.01] },
+        { "t": "mud_swamp", "m": [0.86, 1.01] },
+        { "t": "grass_lush", "p": [0.0, 0.16] },
+        { "t": "forest_floor" }
+      ],
+      "counts": { "capital": 0, "city": 0, "town": 1, "village": 1, "hamlet": 0,
+                  "dungeons": 4, "camps": 1, "shrines": 3, "nests": 6, "spawn_zones": 26 }
+    },
+    {
+      "id": "brookfen", "name": "Brookfen", "macro": "S-centre", "theme": "marsh, bog hags, rats, mosquito swarms",
+      "levels": [8, 16], "climate": "wet",
+      "elevation": 0.08, "relief": 0.05, "moisture": 0.3, "cliff_scale": 2.0, "rivers": true,
+      "coast": "mud_swamp", "border": "cliff",
+      "polygon": [[900, 1420], [1240, 1420], [1260, 1700], [1180, 1840], [920, 1820], [880, 1620]],
+      "seeds": [[1070, 1620, 1.0]],
+      "biome": [
+        { "t": "shallow_water", "m": [0.82, 1.01], "p": [0.72, 1.01] },
+        { "t": "mud_swamp", "m": [0.56, 1.01] },
+        { "t": "meadow", "p": [0.0, 0.2] },
+        { "t": "grass_lush" }
+      ],
+      "counts": { "capital": 0, "city": 0, "town": 1, "village": 1, "hamlet": 1,
+                  "dungeons": 3, "camps": 1, "shrines": 2, "nests": 5, "spawn_zones": 24 }
+    },
+    {
+      "id": "saltcoast", "name": "Saltcoast", "macro": "SE coast", "theme": "fishing towns, smugglers, crabs",
+      "levels": [12, 24], "climate": "maritime",
+      "elevation": 0.1, "relief": 0.08, "moisture": 0.0, "cliff_scale": 1.4, "rivers": true,
+      "coast": "sand", "border": "cliff",
+      "polygon": [[940, 1880], [1300, 1840], [1640, 1800], [1800, 1700], [2048, 1500], [2048, 2048], [920, 2048]],
+      "seeds": [[1220, 1930, 1.0], [1520, 1880, 1.0], [1760, 1780, 0.7]],
+      "biome": [
+        { "t": "rock", "d": [0.94, 1.01] },
+        { "t": "sand", "p": [0.0, 0.12] },
+        { "t": "grass_dry", "m": [0.0, 0.36] },
+        { "t": "meadow", "p": [0.76, 1.01] },
+        { "t": "grass_lush" }
+      ],
+      "counts": { "capital": 0, "city": 1, "town": 1, "village": 1, "hamlet": 0,
+                  "dungeons": 4, "camps": 2, "shrines": 3, "nests": 5, "spawn_zones": 24 }
+    },
+    {
+      "id": "aurelian_heartlands", "name": "Aurelian Heartlands", "macro": "centre",
+      "theme": "rich farmland, holy cities, capital Solenne; heavily patrolled",
+      "levels": [15, 50], "climate": "temperate", "ambient_monsters": false,
+      "elevation": 0.2, "relief": 0.07, "moisture": 0.02, "cliff_scale": 2.5, "rivers": true,
+      "coast": "sand", "border": "cliff",
+      "polygon": [[880, 820], [1300, 820], [1360, 1000], [1320, 1320], [1080, 1380], [880, 1340], [860, 1100]],
+      "seeds": [[1100, 1080, 1.2], [960, 1300, 0.8]],
+      "biome": [
+        { "t": "forest_floor", "p": [0.0, 0.09] },
+        { "t": "farmland", "p": [0.36, 0.74] },
+        { "t": "meadow", "p": [0.86, 1.01] },
+        { "t": "grass_lush" }
+      ],
+      "counts": { "capital": 1, "city": 2, "town": 3, "village": 2, "hamlet": 0,
+                  "dungeons": 3, "camps": 2, "shrines": 4, "nests": 0, "spawn_zones": 16 }
+    },
+    {
+      "id": "stonemark_foothills", "name": "Stonemark Foothills", "macro": "centre-W", "theme": "hills, quarries, ogres",
+      "levels": [14, 24], "climate": "temperate_dry",
+      "elevation": 0.42, "relief": 0.2, "moisture": -0.05, "cliff_scale": 0.9, "rivers": true,
+      "coast": "rock", "border": "cliff",
+      "polygon": [[560, 840], [820, 820], [860, 1060], [820, 1300], [560, 1340], [500, 1080]],
+      "seeds": [[680, 1080, 1.0]],
+      "biome": [
+        { "t": "rock", "h": [0.62, 9.0] },
+        { "t": "rock", "d": [0.86, 1.01] },
+        { "t": "dirt", "p": [0.0, 0.18] },
+        { "t": "grass_dry", "m": [0.0, 0.46] },
+        { "t": "grass_lush" }
+      ],
+      "counts": { "capital": 0, "city": 1, "town": 0, "village": 1, "hamlet": 0,
+                  "dungeons": 4, "camps": 1, "shrines": 3, "nests": 5, "spawn_zones": 24 }
+    },
+    {
+      "id": "hollow_forest", "name": "Hollow Forest", "macro": "W", "theme": "ancient forest, treants, trolls, ghouls",
+      "levels": [22, 35], "climate": "temperate_wet",
+      "elevation": 0.3, "relief": 0.12, "moisture": 0.15, "cliff_scale": 1.3, "rivers": true,
+      "coast": "dirt", "border": "cliff",
+      "polygon": [[0, 1020], [440, 1040], [520, 1240], [440, 1440], [0, 1420]],
+      "seeds": [[230, 1230, 1.0]],
+      "biome": [
+        { "t": "mud_swamp", "m": [0.86, 1.01] },
+        { "t": "grass_lush", "p": [0.86, 1.01] },
+        { "t": "forest_floor" }
+      ],
+      "counts": { "capital": 0, "city": 0, "town": 0, "village": 1, "hamlet": 1,
+                  "dungeons": 4, "camps": 0, "shrines": 2, "nests": 6, "spawn_zones": 26 }
+    },
+    {
+      "id": "ironvein_mountains", "name": "Ironvein Mountains", "macro": "centre-N", "theme": "mines, dwarf ruins, golems",
+      "levels": [25, 38], "climate": "alpine",
+      "elevation": 0.68, "relief": 0.3, "moisture": -0.02, "cliff_scale": 0.75, "rivers": true,
+      "coast": "rock", "border": "cliff",
+      "polygon": [[640, 400], [1080, 420], [1280, 460], [1340, 660], [1200, 780], [800, 780], [620, 620]],
+      "seeds": [[960, 600, 1.0]],
+      "biome": [
+        { "t": "snow", "h": [1.16, 9.0] },
+        { "t": "rock", "h": [0.72, 9.0] },
+        { "t": "rock", "d": [0.82, 1.01] },
+        { "t": "dirt", "p": [0.0, 0.2] },
+        { "t": "grass_dry", "m": [0.0, 0.42] },
+        { "t": "forest_floor" }
+      ],
+      "counts": { "capital": 0, "city": 1, "town": 0, "village": 1, "hamlet": 0,
+                  "dungeons": 5, "camps": 1, "shrines": 2, "nests": 5, "spawn_zones": 24 }
+    },
+    {
+      "id": "sunken_marsh", "name": "Sunken Marsh", "macro": "SE", "theme": "drowned ruins, lizardfolk",
+      "levels": [30, 42], "climate": "wet",
+      "elevation": 0.05, "relief": 0.04, "moisture": 0.35, "cliff_scale": 2.5, "rivers": true,
+      "coast": "mud_swamp", "border": "cliff",
+      "polygon": [[1300, 1500], [1680, 1500], [1760, 1620], [1640, 1760], [1300, 1780], [1260, 1660]],
+      "seeds": [[1490, 1640, 1.0]],
+      "biome": [
+        { "t": "shallow_water", "m": [0.7, 1.01], "p": [0.5, 1.01] },
+        { "t": "mud_swamp", "m": [0.46, 1.01] },
+        { "t": "forest_floor", "p": [0.0, 0.15] },
+        { "t": "grass_lush" }
+      ],
+      "counts": { "capital": 0, "city": 0, "town": 1, "village": 0, "hamlet": 0,
+                  "dungeons": 4, "camps": 1, "shrines": 2, "nests": 6, "spawn_zones": 24 }
+    },
+    {
+      "id": "cinder_barrens", "name": "Cinder Barrens", "macro": "E", "theme": "badlands, canyons, fire things",
+      "levels": [35, 50], "climate": "arid",
+      "elevation": 0.4, "relief": 0.24, "moisture": -0.3, "cliff_scale": 0.7, "rivers": false,
+      "coast": "rock", "border": "cliff",
+      "polygon": [[1380, 680], [1760, 620], [1820, 880], [1760, 1080], [1400, 1100], [1360, 900]],
+      "seeds": [[1580, 880, 1.0]],
+      "biome": [
+        { "t": "lava", "d": [0.975, 1.01], "h": [0.45, 9.0] },
+        { "t": "rock", "d": [0.86, 1.01] },
+        { "t": "scorched", "p": [0.72, 1.01] },
+        { "t": "ash", "p": [0.0, 0.22] },
+        { "t": "sand", "m": [0.0, 0.25] },
+        { "t": "dirt" }
+      ],
+      "counts": { "capital": 0, "city": 0, "town": 1, "village": 0, "hamlet": 0,
+                  "dungeons": 4, "camps": 1, "shrines": 2, "nests": 6, "spawn_zones": 24 }
+    },
+    {
+      "id": "frostmarch", "name": "Frostmarch", "macro": "NW", "theme": "tundra, ice giants, wyverns",
+      "levels": [40, 55], "climate": "polar",
+      "elevation": 0.5, "relief": 0.22, "moisture": 0.05, "cliff_scale": 0.9, "rivers": true,
+      "coast": "rock", "border": "cliff",
+      "polygon": [[0, 0], [660, 0], [620, 300], [560, 540], [0, 520]],
+      "seeds": [[300, 260, 1.0]],
+      "biome": [
+        { "t": "ice", "m": [0.84, 1.01], "p": [0.6, 1.01] },
+        { "t": "rock", "d": [0.88, 1.01] },
+        { "t": "rock", "h": [0.85, 9.0] },
+        { "t": "grass_dry", "h": [0.0, 0.42], "p": [0.0, 0.2] },
+        { "t": "snow" }
+      ],
+      "counts": { "capital": 0, "city": 0, "town": 1, "village": 0, "hamlet": 1,
+                  "dungeons": 3, "camps": 0, "shrines": 2, "nests": 5, "spawn_zones": 22 }
+    },
+    {
+      "id": "gloamwood", "name": "Gloamwood", "macro": "W-NW", "theme": "cursed forest, vampires, banshees, werewolves",
+      "levels": [45, 60], "climate": "temperate_wet",
+      "elevation": 0.34, "relief": 0.14, "moisture": 0.15, "cliff_scale": 1.2, "rivers": true,
+      "coast": "dirt", "border": "cliff",
+      "polygon": [[0, 560], [520, 600], [560, 820], [480, 1000], [0, 980]],
+      "seeds": [[250, 780, 1.0]],
+      "biome": [
+        { "t": "cursed_ground", "p": [0.82, 1.01] },
+        { "t": "mud_swamp", "m": [0.86, 1.01] },
+        { "t": "graveyard", "d": [0.97, 1.01] },
+        { "t": "forest_floor" }
+      ],
+      "counts": { "capital": 0, "city": 0, "town": 0, "village": 1, "hamlet": 0,
+                  "dungeons": 4, "camps": 0, "shrines": 2, "nests": 6, "spawn_zones": 24 }
+    },
+    {
+      "id": "bonefields", "name": "Bonefields", "macro": "E-SE", "theme": "ancient battlefield, undead, corpse piles",
+      "levels": [50, 65], "climate": "temperate_dry",
+      "elevation": 0.2, "relief": 0.09, "moisture": -0.12, "cliff_scale": 1.6, "rivers": true,
+      "coast": "dirt", "border": "cliff",
+      "polygon": [[1380, 1140], [1760, 1120], [1800, 1300], [1720, 1440], [1400, 1460], [1360, 1300]],
+      "seeds": [[1580, 1290, 1.0]],
+      "biome": [
+        { "t": "graveyard", "p": [0.88, 1.01] },
+        { "t": "cursed_ground", "p": [0.62, 1.01] },
+        { "t": "scorched", "d": [0.9, 1.01] },
+        { "t": "ash", "m": [0.0, 0.3] },
+        { "t": "grass_dry" }
+      ],
+      "counts": { "capital": 0, "city": 0, "town": 0, "village": 1, "hamlet": 0,
+                  "dungeons": 3, "camps": 1, "shrines": 2, "nests": 6, "spawn_zones": 22 }
+    },
+    {
+      "id": "ashen_wastes", "name": "Ashen Wastes", "macro": "NE", "theme": "volcanic ash desert, demons",
+      "levels": [60, 75], "climate": "volcanic",
+      "elevation": 0.45, "relief": 0.2, "moisture": -0.35, "cliff_scale": 0.9, "rivers": false,
+      "coast": "ash", "border": "cliff",
+      "polygon": [[1340, 0], [1660, 0], [1640, 380], [1700, 600], [1400, 620], [1300, 420], [1320, 250]],
+      "seeds": [[1500, 330, 1.0]],
+      "biome": [
+        { "t": "lava", "d": [0.96, 1.01] },
+        { "t": "scorched", "p": [0.7, 1.01] },
+        { "t": "rock", "d": [0.85, 1.01] },
+        { "t": "ash" }
+      ],
+      "counts": { "capital": 0, "city": 0, "town": 0, "village": 0, "hamlet": 0,
+                  "dungeons": 3, "camps": 0, "shrines": 2, "nests": 6, "spawn_zones": 22 }
+    },
+    {
+      "id": "drowned_coast", "name": "Drowned Coast", "macro": "far E", "theme": "sunken city, leviathans",
+      "levels": [65, 80], "climate": "maritime",
+      "elevation": 0.07, "relief": 0.08, "moisture": 0.2, "cliff_scale": 1.5, "rivers": true,
+      "coast": "rock", "border": "cliff",
+      "polygon": [[1800, 560], [2048, 540], [2048, 1300], [1820, 1300], [1800, 1100], [1860, 880]],
+      "seeds": [[1850, 900, 1.0]],
+      "biome": [
+        { "t": "shallow_water", "m": [0.76, 1.01] },
+        { "t": "mud_swamp", "m": [0.52, 1.01] },
+        { "t": "rock", "d": [0.9, 1.01] },
+        { "t": "sand", "p": [0.0, 0.3] },
+        { "t": "grass_dry" }
+      ],
+      "counts": { "capital": 0, "city": 0, "town": 0, "village": 0, "hamlet": 1,
+                  "dungeons": 2, "camps": 0, "shrines": 2, "nests": 5, "spawn_zones": 20 }
+    },
+    {
+      "id": "wyrmspine_peaks", "name": "Wyrmspine Peaks", "macro": "N", "theme": "dragon mountains",
+      "levels": [75, 90], "climate": "alpine",
+      "elevation": 0.82, "relief": 0.34, "moisture": 0.0, "cliff_scale": 0.65, "rivers": true,
+      "coast": "rock", "border": "cliff",
+      "polygon": [[700, 0], [1300, 0], [1280, 260], [1100, 380], [760, 360], [680, 250]],
+      "seeds": [[990, 180, 1.0]],
+      "biome": [
+        { "t": "snow", "h": [1.08, 9.0] },
+        { "t": "rock", "h": [0.6, 9.0] },
+        { "t": "grass_dry", "h": [0.0, 0.5], "p": [0.0, 0.35] },
+        { "t": "rock" }
+      ],
+      "counts": { "capital": 0, "city": 0, "town": 0, "village": 0, "hamlet": 1,
+                  "dungeons": 3, "camps": 0, "shrines": 2, "nests": 5, "spawn_zones": 22 }
+    },
+    {
+      "id": "void_reach", "name": "Void Reach", "macro": "far NE", "theme": "reality-torn wastes, apex horrors (outback)",
+      "levels": [90, 100], "climate": "void",
+      "elevation": 0.5, "relief": 0.28, "moisture": -0.1, "cliff_scale": 0.8, "rivers": false,
+      "coast": "rock", "border": "void",
+      "polygon": [[1700, 0], [2048, 0], [2048, 500], [1760, 500], [1690, 360]],
+      "seeds": [[1880, 220, 1.0]],
+      "biome": [
+        { "t": "void_abyss", "p": [0.9, 1.01] },
+        { "t": "cursed_ground", "p": [0.55, 1.01] },
+        { "t": "ash", "m": [0.0, 0.3] },
+        { "t": "rock" }
+      ],
+      "counts": { "capital": 0, "city": 0, "town": 0, "village": 0, "hamlet": 1,
+                  "dungeons": 3, "camps": 0, "shrines": 2, "nests": 5, "spawn_zones": 20 }
+    }
+  ]
+}

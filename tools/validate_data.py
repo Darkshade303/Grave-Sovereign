@@ -439,6 +439,29 @@ def validate(files: list[tuple[Path, str]], forced: str | None, rep: Report) -> 
     return len(files)
 
 
+def validate_world_meta(rep: Report) -> int:
+    """Step 10: schema of the generated datafiles/world/world_meta.json (rules in tools/worldgen/validate.py)."""
+    path = ROOT / "datafiles" / "world" / "world_meta.json"
+    if not path.exists():
+        return 0
+    doc = load_json(path, "world/world_meta.json", rep)
+    if doc is None:
+        return 1
+    sys.path.insert(0, str(ROOT / "tools" / "worldgen"))
+    try:
+        from validate import check_meta  # noqa: PLC0415  (worldgen validator; needs numpy)
+    except ImportError as ex:
+        rep.warn("world/world_meta.json", "-", "-", f"worldgen validator not importable ({ex}); schema not checked")
+        return 1
+    errs: list[str] = []
+    check_meta(doc, errs)
+    for e in errs:
+        parts = e.split(" :: ")
+        rep.error("world/world_meta.json", parts[1] if len(parts) > 1 else "-",
+                  parts[2] if len(parts) > 2 else "-", parts[-1])
+    return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Grave Sovereign data validator (Step 04)")
     ap.add_argument("--file", type=Path, help="validate one file instead of datafiles/data/")
@@ -463,6 +486,7 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             files.append((p, "data/" + relp.as_posix()))
         n = validate(files, None, rep)
+        n += validate_world_meta(rep)
     for line in rep.lines:
         print(line)
     print(f"validate_data: {n} files, {rep.errors} errors, {rep.warns} warnings")
