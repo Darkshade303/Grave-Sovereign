@@ -234,6 +234,7 @@ function selftest_map_oob_defaults() {
 
 /// 100×70 -> 4×3 chunks; padding = void; the edge of the real area is writable, the padding is not.
 function selftest_map_padding() {
+    map_pool_trim();                              // Step 11: pooled buffers would be reused instead of created
     var _b0 = dev_count_alive(DevRes.BUFFER);
     var _M = map_create(100, 70, "selftest");
     try {

@@ -61,6 +61,17 @@ bld_init();
 // register their own modules from their own init (docs/systems/save.md). State hooks are set below.
 save_init(data_bal("save.autosave_interval_s", 300), data_bal("save.budget_ms", 50));
 bld_register_save();         // Step 09: `structures` module (loads after world_delta, which carries the placements)
+
+// ---------- World runtime (Step 11) ----------
+// After save_init (it registers world_fog / maps, the terrain_id + location header providers and the load / save
+// refusals) and bld (generated structures). Only state + commands here: the world file loads in LOADING
+// (world_job_boot), time-sliced, then the boot goes to WORLD_DEMO (MAP_DEMO with a banner if the load failed).
+world_init({
+    stream_radius: data_bal("world.stream_radius", 3), loads_per_frame: data_bal("world.loads_per_frame", 2),
+    load_ms: data_bal("world.load_ms", 1.5), region_hysteresis: data_bal("world.region_hysteresis", 4),
+    track_hz: data_bal("world.track_hz", 4), fade_s: data_bal("world.fade_s", 0.25), load_budget_s: data_bal("world.load_budget_s", 2),
+    discover_radius: data_bal("world.discover_radius", 1), warm_radius: data_bal("world.warm_radius", 2)
+});
 dev_overlay_init();
 selftest_init();
 if (DEBUG) {
@@ -71,6 +82,7 @@ if (DEBUG) {
     selftest_register_save();
     selftest_register_map();
     selftest_register_bld();
+    selftest_register_world();   // Step 11 (the tests that need the loaded world run after the boot load)
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();
@@ -81,14 +93,20 @@ if (DEBUG) {
 state        = GameState.BOOT;
 state_prev   = GameState.BOOT;
 state_frames = 0;                 // Steps spent in the current state
+state_next   = GameState.BOOT;    // Step 11: the state being entered, readable by exit hooks (WORLD_DEMO -> LOADING keeps the world)
 loading_frames = 30;              // placeholder LOADING duration (~0.5 s); real loading arrives in later steps
 
 /// Hook run when a state is entered.
 state_enter = function(_s) {
     log_info("game", "enter " + util_state_name(_s));
+    // Step 11: the test scenes own the map system while they run: the world is set aside first (no-op when it is
+    // not loaded or already suspended); PLAYING takes it back (the player arrives in Step 16).
+    if (_s == GameState.RENDER_TEST || _s == GameState.ART_TEST || _s == GameState.MAP_DEMO) { if (world_loaded()) world_suspend(); }
     if (_s == GameState.RENDER_TEST) dev_rtest_start();
     if (_s == GameState.ART_TEST) dev_arttest_start();
     if (_s == GameState.MAP_DEMO) dev_mapdemo_start();
+    if (_s == GameState.WORLD_DEMO) world_dev_start();
+    if (_s == GameState.PLAYING && world_loaded()) world_resume();
 };
 
 /// Hook run when a state is left.
@@ -97,11 +115,13 @@ state_exit = function(_s) {
     if (_s == GameState.RENDER_TEST) dev_rtest_stop();
     if (_s == GameState.ART_TEST) dev_arttest_stop();
     if (_s == GameState.MAP_DEMO) dev_mapdemo_stop();
+    if (_s == GameState.WORLD_DEMO) world_dev_stop(state_next);
 };
 
 /// Change state: exit hook, swap, reset the frame counter, enter hook.
 state_change = function(_new) {
     if (_new == state) return;
+    state_next   = _new;
     state_exit(state);
     state_prev   = state;
     state        = _new;
@@ -148,7 +168,8 @@ splash_build = function() {
 
 /// Draws the splash (GUI pass). Registered once; a method of this instance, not a per-frame closure.
 splash_draw = function() {
-    if (state == GameState.RENDER_TEST || state == GameState.ART_TEST || state == GameState.MAP_DEMO) return;
+    if (state == GameState.RENDER_TEST || state == GameState.ART_TEST || state == GameState.MAP_DEMO || state == GameState.WORLD_DEMO) return;
+    if (state == GameState.LOADING && world_job_active()) return;     // Step 11: the world load readout owns the screen
     var _font   = draw_get_font();
     var _col    = draw_get_colour();
     var _alpha  = draw_get_alpha();

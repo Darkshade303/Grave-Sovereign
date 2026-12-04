@@ -65,10 +65,61 @@ def write_text(path: Path, text: str) -> None:
 
 # ------------------------------------------------------------------------------------------- terrain table
 
-class TerrainTable:
-    """Terrain ids and contract metadata from the summer terrain manifest (ids = blend_priority index)."""
+ART_INDEX = ROOT / "datafiles" / "art" / "index.json"
+FLOOR_COLOUR = (132, 104, 78)
 
-    def __init__(self, manifest_path: Path = TERRAIN_MANIFEST) -> None:
+
+def structure_tiles() -> list[tuple[str, dict]]:
+    """`tiles` of every art manifest whose tiles.kind == "structures", in set-name order — the order the runtime
+    registry (scr_map_defs map__defs_read_all) appends their floors and props. [(set, tiles), …]."""
+    if not ART_INDEX.exists():
+        return []
+    sets = []
+    for e in read_json(ART_INDEX).get("sets", []):
+        if not isinstance(e, dict) or not isinstance(e.get("set"), str) or not isinstance(e.get("manifest"), str):
+            continue
+        p = ROOT / "datafiles" / e["manifest"]
+        if p.exists():
+            sets.append((e["set"], p))
+    out = []
+    for name, p in sorted(sets):
+        t = read_json(p).get("tiles")
+        if isinstance(t, dict) and t.get("kind") == "structures":
+            out.append((name, t))
+    return out
+
+
+def runtime_tables() -> tuple[list[str], list[str], dict, dict]:
+    """Step 11: the id tables of the runtime tile-def registry (Step 08/09), so the generator can write structure
+    pieces into the bin with the ids the game uses (the game still remaps by name: world_meta terrain_ids /
+    object_names). Returns (terrain names, object names with "" at 0, floor rows by name, prop rows by name).
+    Terrains = manifest blend_priority, then each structure set's sorted floors (first wins); props = sorted nature
+    props, then each structure set's sorted props (first wins)."""
+    terr = list(read_json(TERRAIN_MANIFEST).get("tiles", {}).get("blend_priority", [])) if TERRAIN_MANIFEST.exists() else []
+    nat = read_json(NATURE_MANIFEST).get("tiles", {}).get("props", {}) if NATURE_MANIFEST.exists() else {}
+    props: dict = {}
+    objs = [""]
+    for n in sorted(nat):
+        props[n] = nat[n]
+        objs.append(n)
+    floors: dict = {}
+    for _set, t in structure_tiles():
+        for n in sorted((t.get("floors") or {})):
+            if n not in floors and n not in terr:
+                floors[n] = t["floors"][n]
+        for n in sorted((t.get("props") or {})):
+            if n not in props:
+                props[n] = t["props"][n]
+                objs.append(n)
+    terr = terr + [n for n in floors]
+    return terr, objs, floors, props
+
+
+class TerrainTable:
+    """Terrain ids and contract metadata from the summer terrain manifest (ids = blend_priority index). Step 11:
+    structure floors follow (runtime order, see runtime_tables), so generated buildings can be baked into the bin."""
+
+    def __init__(self, manifest_path: Path = TERRAIN_MANIFEST, floors: bool = True) -> None:
         if not manifest_path.exists():
             raise WorldGenError(f"{manifest_path.name} missing: build the terrain art first (Step 07)")
         doc = read_json(manifest_path)
@@ -76,8 +127,12 @@ class TerrainTable:
         self.names: list[str] = list(tiles.get("blend_priority", []))
         if not self.names:
             raise WorldGenError(f"{manifest_path.name} :: tiles.blend_priority missing")
+        self.base_count = len(self.names)
+        fl = runtime_tables()[2] if floors else {}
+        self.names += list(fl)
         self.index = {n: i for i, n in enumerate(self.names)}
-        meta = tiles.get("terrains", {})
+        meta = dict(tiles.get("terrains", {}))
+        meta.update(fl)
         n = len(self.names)
         self.solid = np.zeros(n, dtype=bool)
         self.move_cost = np.ones(n, dtype=np.float32)
@@ -87,9 +142,10 @@ class TerrainTable:
             m = meta.get(name, {})
             self.solid[i] = bool(m.get("solid", False))
             self.move_cost[i] = float(m.get("move_cost", 1.0))
-            self.buildable[i] = bool(m.get("buildable", False))
+            self.buildable[i] = bool(m.get("buildable", False)) and i < self.base_count
             self.water_depth[i] = int(m.get("water_depth", 0))
         self.colours = self._colours(doc, manifest_path)
+        self.colours[self.base_count:] = FLOOR_COLOUR
 
     def id(self, name: str, where: str = "") -> int:
         if name not in self.index:

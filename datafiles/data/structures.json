@@ -102,6 +102,165 @@
       "chimney": [4, 1]
     },
     {
+      "id": "test_house",
+      "culture": "peasant",
+      "tier": 2,
+      "roof_id": "thatch",
+      "mirror": false,
+      "material": "wood",
+      "flammability": 0.8,
+      "hp": 400,
+      "ruin_id": "ruin_wood",
+      "burnt_id": "burnt_wood",
+      "footprint": [
+        "WWWWWWW",
+        "W...v.W",
+        "Wb..t.W",
+        "W..c.rW",
+        "WOWDWOW"
+      ],
+      "legend": {
+        "W": {
+          "wall": "wall"
+        },
+        "O": {
+          "wall": "window"
+        },
+        "D": {
+          "door": "door"
+        },
+        ".": {
+          "floor": "floor_a",
+          "interior": true
+        },
+        "b": {
+          "floor": "floor_a",
+          "furniture": "bed",
+          "interior": true
+        },
+        "v": {
+          "floor": "floor_a",
+          "furniture": "stove",
+          "interior": true
+        },
+        "t": {
+          "floor": "floor_a",
+          "furniture": "table",
+          "interior": true
+        },
+        "c": {
+          "floor": "floor_a",
+          "furniture": "chair",
+          "interior": true
+        },
+        "r": {
+          "floor": "floor_a",
+          "furniture": "barrel",
+          "interior": true
+        }
+      },
+      "doors": [
+        {
+          "at": [
+            3,
+            4
+          ],
+          "facing": "down",
+          "locked": false,
+          "key_id": "",
+          "target_map": "test_interior",
+          "target_entrance": "front"
+        }
+      ],
+      "anchors": [
+        {
+          "type": "bed",
+          "at": [
+            1,
+            2
+          ],
+          "facing": "down"
+        },
+        {
+          "type": "seat",
+          "at": [
+            3,
+            3
+          ],
+          "facing": "up"
+        },
+        {
+          "type": "work",
+          "at": [
+            4,
+            2
+          ],
+          "facing": "up",
+          "job": "cook"
+        },
+        {
+          "type": "storage",
+          "at": [
+            5,
+            3
+          ],
+          "facing": "down"
+        },
+        {
+          "type": "door_in",
+          "at": [
+            2,
+            3
+          ],
+          "facing": "down"
+        },
+        {
+          "type": "door_out",
+          "at": [
+            3,
+            5
+          ],
+          "facing": "down"
+        }
+      ],
+      "lights": [
+        {
+          "type": "hearth",
+          "at": [
+            4,
+            1
+          ],
+          "radius": 48,
+          "colour": "#ee9530",
+          "flicker": 0.35
+        },
+        {
+          "type": "window",
+          "at": [
+            1,
+            4
+          ],
+          "radius": 24,
+          "colour": "#e6c873",
+          "flicker": 0.0
+        },
+        {
+          "type": "window",
+          "at": [
+            5,
+            4
+          ],
+          "radius": 24,
+          "colour": "#e6c873",
+          "flicker": 0.0
+        }
+      ],
+      "chimney": [
+        4,
+        1
+      ]
+    },
+    {
       "id": "barn",
       "culture": "peasant",
       "tier": 2,

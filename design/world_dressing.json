@@ -1,0 +1,67 @@
+{
+ "schema": 1,
+ "names": {
+  "pool_of_region": {
+   "greymoor_marches": "moor", "thornwood": "forest", "brookfen": "marsh", "saltcoast": "coast",
+   "aurelian_heartlands": "imperial", "stonemark_foothills": "hill", "hollow_forest": "forest",
+   "ironvein_mountains": "mountain", "sunken_marsh": "marsh", "cinder_barrens": "waste", "frostmarch": "frost",
+   "gloamwood": "forest", "bonefields": "waste", "ashen_wastes": "waste", "drowned_coast": "coast",
+   "wyrmspine_peaks": "mountain", "void_reach": "waste"
+  },
+  "pools": {
+   "moor": ["Cairnby", "Heathwick", "Greywater", "Lowmarsh", "Barrowden", "Stonehollow", "Mirefield", "Ashby Moor", "Wychcombe", "Kettle Cross", "Sallowmere", "Dunmoor"],
+   "forest": ["Thornholt", "Oakhurst", "Briarwell", "Fernwick", "Elmstead", "Hollins", "Darkleigh", "Ashgrove", "Wolfden", "Mossbrook", "Pinehallow", "Rookwood"],
+   "marsh": ["Fenwick", "Reedmere", "Bogsend", "Marshby", "Sedgeford", "Willowfen", "Eelwater", "Peatmoor", "Rushley", "Mudstead", "Gnatby", "Hagsmere"],
+   "coast": ["Saltmarsh", "Gullhaven", "Brinestead", "Tidewick", "Shellby", "Kelpford", "Netherport", "Wrackholm", "Seabright", "Driftwell", "Anchorage", "Crabsend"],
+   "imperial": ["Aurelford", "Sanctum Vale", "Goldmere", "Candlewick", "Halloway", "Brightwater", "Laurelton", "Crownbridge", "Vellmont", "Saint Oriel", "Highcourt", "Mareth"],
+   "hill": ["Quarrytop", "Ogresford", "Flintby", "Chalkhill", "Slatewick", "Highcairn", "Pebbleford", "Rockhaven", "Cragton", "Hillsend", "Gravelly", "Burrowmere"],
+   "mountain": ["Deepdelve", "Irongate", "Anvil Rest", "Cobaltby", "Hammerfall", "Ore Hollow", "Stonewatch", "Copperpeak", "Bellows End", "Granite Hold", "Silvervein", "Pickhaven"],
+   "waste": ["Cinderwatch", "Ashford", "Emberly", "Scorchmere", "Dustholm", "Bleakstone", "Charwell", "Sulphur Rest", "Last Hope", "Grimstead", "Bonehollow", "Smoke Hill"],
+   "frost": ["Rimeholt", "Frostby", "Icewater", "Snowmere", "Winterhold", "Coldharbor", "Hoarwick", "Glacier End", "Sleetford", "Whitepine", "Northmere", "Bitterwind"]
+  }
+ },
+ "buildings": {
+  "inner_margin": 6,
+  "spacing": 2,
+  "attempts_per_building": 60,
+  "min_fraction": 0.5,
+  "tiers": {
+   "1": {"count": 4, "defs": [["peasant_hut", 3], ["peasant_house", 2], ["haystack", 1], ["well", 1, 1]]},
+   "2": {"count": 8, "defs": [["peasant_hut", 3], ["peasant_house", 3], ["barn", 1, 1], ["well", 1, 1], ["market_stall", 1, 2], ["haystack", 1, 2], ["signpost", 1, 1]]},
+   "3": {"count": 14, "defs": [["peasant_house", 3], ["imperial_house", 2], ["barn", 1, 2], ["chapel", 1, 1], ["well", 1, 2], ["market_stall", 2, 3], ["watchtower", 1, 2], ["signpost", 1, 1]]},
+   "4": {"count": 22, "defs": [["imperial_house", 4], ["peasant_house", 2], ["imperial_tower", 1, 2], ["chapel", 1, 1], ["market_stall", 3, 4], ["well", 2, 3], ["lamppost", 2, 4]]},
+   "5": {"count": 30, "defs": [["imperial_house", 5], ["imperial_tower", 2, 3], ["chapel", 2, 2], ["market_stall", 4, 6], ["well", 2, 3], ["lamppost", 3, 6], ["saint_statue", 1, 2]]}
+  }
+ },
+ "walls": {
+  "inset": 2,
+  "gate_clear": 1,
+  "culture": {"palisade": "frontier", "stone": "imperial"}
+ },
+ "portals": {
+  "ring": [6, 30],
+  "spacing": 8
+ },
+ "scatter": {
+  "block": 3,
+  "road_clear": 1,
+  "poi_clear": 5,
+  "terrains": {
+   "forest_floor": {"density": 0.55, "props": [["oak_1", 3], ["oak_2", 3], ["oak_3", 2], ["pine_1", 2], ["pine_2", 2], ["birch_1", 2], ["birch_2", 1], ["bush_1", 2], ["stump_1", 1], ["log_1", 1], ["giant_mushroom_1", 0.3]]},
+   "grass_lush": {"density": 0.10, "props": [["oak_1", 2], ["birch_1", 1], ["bush_1", 2], ["bush_2", 2], ["flowers_red", 1], ["flowers_yellow", 1], ["flowers_white", 1], ["tall_grass_1", 3], ["tall_grass_2", 2], ["berry_bush", 1], ["boulder_small", 1]]},
+   "meadow": {"density": 0.14, "props": [["flowers_blue", 2], ["flowers_purple", 2], ["flowers_orange", 1], ["flowers_yellow", 1], ["tall_grass_1", 2], ["bush_2", 1], ["oak_2", 1]]},
+   "grass_dry": {"density": 0.08, "props": [["tall_grass_1", 3], ["thorn_plant_1", 2], ["dead_tree_1", 1], ["boulder_small", 2]]},
+   "moor_heather": {"density": 0.10, "props": [["boulder_small", 3], ["boulder_medium", 2], ["bush_2", 2], ["tall_grass_2", 2], ["dead_tree_1", 1], ["thorn_plant_2", 1]]},
+   "mud_swamp": {"density": 0.22, "props": [["swamp_willow_1", 3], ["swamp_willow_2", 2], ["reeds_1", 3], ["reeds_2", 2], ["giant_mushroom_2", 0.5], ["dead_tree_2", 1]]},
+   "shallow_water": {"density": 0.04, "water": true, "props": [["reeds_1", 1], ["reeds_2", 1]]},
+   "sand": {"density": 0.03, "props": [["boulder_small", 2], ["bones_1", 1]]},
+   "dirt": {"density": 0.04, "props": [["boulder_small", 2], ["stump_1", 1], ["thorn_plant_1", 1]]},
+   "rock": {"density": 0.12, "props": [["boulder_small", 3], ["boulder_medium", 2]]},
+   "snow": {"density": 0.07, "props": [["pine_1", 3], ["pine_3", 3], ["boulder_medium", 1], ["boulder_small", 1]]},
+   "ash": {"density": 0.07, "props": [["dead_tree_1", 2], ["dead_tree_2", 2], ["bones_1", 1], ["skull_1", 1], ["boulder_small", 1]]},
+   "scorched": {"density": 0.05, "props": [["dead_tree_2", 2], ["bones_2", 1], ["skull_1", 1]]},
+   "cursed_ground": {"density": 0.10, "props": [["dead_tree_2", 2], ["bones_1", 1], ["skull_1", 1], ["thorn_plant_2", 2]]},
+   "graveyard": {"density": 0.20, "props": [["gravestone_1", 2], ["gravestone_2", 2], ["gravestone_3", 2], ["gravestone_4", 1], ["bones_2", 1]]}
+  }
+ }
+}

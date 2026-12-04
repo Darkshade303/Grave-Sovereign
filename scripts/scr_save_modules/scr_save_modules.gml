@@ -77,11 +77,13 @@ function save__flags_load(_d, _bufs) { }
 /// u16 x, u16 y, u16 value), with the terrain / object name tables in the JSON so ids can be remapped by name.
 /// `buildings` (Step 09) = structure placements (bld_save_buildings: def, uid, position, mirror, state + the "under"
 /// tile ids, remapped by the same name tables); `nodes` stays a u32 0 stub: TODO(step-66) resource nodes.
-/// Absent / new game: journal cleared, no structures. Load fills the journal (applying it to the overworld is
-/// TODO(step-11)) and hands the structures to bld (placed when a map attaches: the demo now, the overworld later).
+/// Absent / new game: journal cleared, no structures. Load fills the journal and hands the structures to bld; the world
+/// (scr_world_maps fix-up of the `maps` module, Step 11) then re-attaches the overworld, whose chunks re-apply their
+/// deltas as they stream in. While a small map is active the overworld's journal / structures are stashed: the save
+/// writes the stash (map_journal_save_source, bld_set_save_source), never the small map's edits.
 function save__world_delta_save() {
     var _names = map_delta_names();
-    var _t = map_delta_write();
+    var _t = map_delta_write(map_journal_save_source());
     var _b = save__buf_create(4, buffer_fixed);
     var _bl = bld_save_buildings();
     var _count = 0;
@@ -117,5 +119,4 @@ function save__world_delta_load(_d, _bufs) {
     if (_tb == undefined) { map_journal_clear(); return; }
     var _r = map_delta_read(_tb, _tn, _on);
     if (_r.dropped > 0) log_warn("save", "world_delta: " + string(_r.dropped) + " tile deltas dropped (unknown terrain / object names)");
-    // TODO(step-11): the overworld applies the journal (map_journal_apply) after it loads.
 }

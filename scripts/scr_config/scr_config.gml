@@ -33,7 +33,8 @@ enum GameState {
     PAUSED,
     RENDER_TEST,    // Step 03 test scene (DEBUG only, entered after LOADING; console `rtest on|off`)
     ART_TEST,       // Step 05 art test scene (console `art test [on|off]`)
-    MAP_DEMO        // Step 08 map + chunk renderer demo (console `map demo [on|off]`)
+    MAP_DEMO,       // Step 08 map + chunk renderer demo (console `map demo [on|off]`)
+    WORLD_DEMO      // Step 11 overworld streaming demo: free camera over the generated world (console `world demo`)
 }
 
 /// @function util_state_name(state)
@@ -49,6 +50,7 @@ function util_state_name(_state) {
         case GameState.RENDER_TEST: return "RENDER_TEST";
         case GameState.ART_TEST: return "ART_TEST";
         case GameState.MAP_DEMO: return "MAP_DEMO";
+        case GameState.WORLD_DEMO: return "WORLD_DEMO";
     }
     return "STATE_" + string(_state);
 }

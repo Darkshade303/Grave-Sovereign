@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "rows": [
+    {
+      "id": "overworld",
+      "kind": "overworld",
+      "source": "world/overworld.bin",
+      "size": [2048, 2048],
+      "indoor": false,
+      "season": "world",
+      "persistent": true,
+      "entrances": [],
+      "placements": [
+        { "id": "test_house", "near": "mournvale", "structure": "test_house" },
+        { "id": "cave_west", "near": "mournvale", "prop": "stairs_down", "kind": "cave", "target_map": "test_dungeon", "target_entrance": "west" },
+        { "id": "cave_east", "near": "mournvale", "prop": "stairs_down", "kind": "cave", "target_map": "test_dungeon", "target_entrance": "east" }
+      ]
+    },
+    {
+      "id": "test_interior",
+      "kind": "interior",
+      "source": "world/maps/test_interior.json",
+      "size": [20, 14],
+      "indoor": true,
+      "season": "none",
+      "persistent": true
+    },
+    {
+      "id": "test_dungeon",
+      "kind": "dungeon",
+      "source": "world/maps/test_dungeon.json",
+      "size": [64, 48],
+      "indoor": true,
+      "season": "none",
+      "persistent": true
+    }
+  ]
+}

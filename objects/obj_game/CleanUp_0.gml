@@ -4,6 +4,7 @@ if (!is_duplicate) {
     if (state == GameState.RENDER_TEST) dev_rtest_stop();
     if (state == GameState.ART_TEST) dev_arttest_stop();
     if (state == GameState.MAP_DEMO) dev_mapdemo_stop();
+    world_shutdown();       // Step 11: world file, overworld map + stashes, fog, passes (before bld / map)
     save_shutdown();        // Step 06: pass-through buffers of unknown save modules
     con_shutdown();         // Step 04: history file, console font
     bld_shutdown();         // Step 09: structure registry (before map_shutdown)

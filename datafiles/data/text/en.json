@@ -11,5 +11,26 @@
       "named": "Hello, {name}!",
       "indexed": "{0} of {1}"
     }
+  },
+  "world": {
+    "load": {
+      "reading": "Reading the world...",
+      "regions": "Mapping the regions...",
+      "warming": "Raising the land around you..."
+    },
+    "region": {
+      "none": "Wilderness"
+    },
+    "zone": {
+      "spawn": "Hunting grounds",
+      "resource_ore": "Ore vein",
+      "resource_herbs": "Herb patch",
+      "resource_fishing": "Fishing spot"
+    },
+    "map": {
+      "overworld": "The Holy Aurelian Empire",
+      "test_interior": "Test house",
+      "test_dungeon": "Test crypt"
+    }
   }
 }

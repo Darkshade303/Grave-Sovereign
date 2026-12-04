@@ -550,6 +550,7 @@ function dev_mapdemo__cmd_debug(_a) {
 
 /// `map stress`: allocation + fill of a 2048² map, 5×5 synchronous bakes with a temporary renderer, then frees it all.
 function dev_mapdemo__cmd_stress(_a) {
+    map_pool_trim();                              // Step 11: the chunk buffer pool would hide (or fake) a leak
     var _b0 = dev_count_alive(DevRes.BUFFER);
     var _s0 = dev_count_alive(DevRes.SURFACE);
     con_print("map stress: before: buffers " + string(_b0) + ", surfaces " + string(_s0));
@@ -586,6 +587,7 @@ function dev_mapdemo__cmd_stress(_a) {
     chunk_renderer_destroy(_R);
     map_destroy(_M);
     map_destroy(_tpl);
+    map_pool_trim();
     con_print("  templates " + string_format(_tgen, 1, 1) + " ms | allocate 4096 chunks " + string_format(_talloc, 1, 1) + " ms | fill "
         + string_format(_tfill, 1, 1) + " ms | data " + string_format(_mb / 1048576, 1, 2) + " MiB");
     con_print("  bakes " + string(_nb) + ": avg " + string_format(_sum / max(1, _nb), 1, 2) + " ms, worst " + string_format(_max, 1, 2)

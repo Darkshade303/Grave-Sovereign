@@ -13,6 +13,10 @@
 //   wall-like cell u = rng_hash(wx, wy, salt) / 2^32: not a door and u < keep -> <piece>_<op>; else u < keep + rubble ->
 //   rubble_props[rng_hash(wx, wy, salt ^ BLD_SALT_PICK) mod n]; else nothing. Floors -> <floor>_<op>; furniture kept
 //   when rng_hash(wx, wy, salt ^ BLD_SALT_FURN) / 2^32 < furniture_keep (-> <prop>_<op>). Doors and roofs are gone.
+// Step 11: generated structures (baked into overworld.bin by the world generator) are registered by bld_attach as
+// instances with `gen` = true and uid BLD_GEN_UID + y·2048 + x: their tiles are already in the map, so they are never
+// stamped on attach, cannot be removed, and are left out of world_delta.buildings; their state / hp / doors are saved in
+// the `structures` module and their tile edits (doors, ruin) persist through the journal like any other edit.
 // Dependency rule: may call util_, log_, assert_, rng_, evt_, data_, asset_, map_, save_ (attach), dev_, con_.
 
 #macro BLD_OWNER        "bld"
@@ -28,6 +32,7 @@
 #macro BLD_ANIM_MAX     64          // doors animating at once
 #macro BLD_MAX_SIDE     16          // footprint ≤ 16×16 cells
 #macro BLD_BUILDINGS_FORMAT 1
+#macro BLD_GEN_UID      2147483648  // Step 11: generated structure uid = BLD_GEN_UID + y * 2048 + x (idgen never gets there)
 
 /// @function bld_init()
 /// @description Boot (obj_game Create, after map_init: piece ids come from the tile-def registry; before save_init).
@@ -35,7 +40,7 @@
 function bld_init() {
     global.__bld = {
         styles: {}, clear: {}, clear_names: {}, comp: {}, comp_builds: -1, id_closed: 0, id_open: 0,
-        R: undefined, pending: undefined,
+        R: undefined, pending: undefined, save_src: undefined,
         bal: { fade_s: 0.25, alpha_in: 0.15, hyst: 4, reach: 24, anim_s: 0.15 },
         tracked_on: false, tracked_x: 0, tracked_y: 0,
         frame: 0, vis: array_create(BLD_VIS_MAX, undefined), vis_n: 0, vis_warned: false,
@@ -310,7 +315,7 @@ function bld__compile(_row, _mir) {
         array_push(_C.doors, { x: _dx, y: _dy, i: _dy * _w + _dx, style: _style, hf: _hf,
             facing: bld__mirror_facing(string(data_get(_dr, "facing", "down")), _mir),
             locked: data_get(_dr, "locked", false) == true, key_id: string(data_get(_dr, "key_id", "")),
-            target_map: string(data_get(_dr, "target_map", "")) });
+            target_map: string(data_get(_dr, "target_map", "")), target_entrance: string(data_get(_dr, "target_entrance", "")) });
     }
     // anchors + lights (tile offsets; mirrored x = w - 1 - x)
     var _an = data_get(_row, "anchors", []);
@@ -434,19 +439,102 @@ function bld__reg_destroy(_R) {
     _R.chunk = [];
 }
 
-/// @function bld_attach(map)
-/// @description The map structures live on (the demo now, the overworld in Step 11). Applies records restored by
-///              a load (or kept from the last detach) with checks skipped and the saved "under" tiles.
-function bld_attach(_M) {
+/// @function bld_attach(map, [gen])
+/// @description The map structures live on (the overworld, a small map, the demo). Applies records restored by a
+///              load (or kept from the last detach) with checks skipped and the saved "under" tiles. Step 11: gen =
+///              array of generated structures [{id, x, y, mirror}] already baked into the map's tiles (overworld.bin):
+///              registered without stamping; saved state / hp / doors (structures module) are applied to them.
+function bld_attach(_M, _gen = undefined) {
     var _G = global.__bld;
     if (_G.R != undefined) bld_detach();
     _G.R = bld__reg_create(_M);
     var _P = _G.pending;
     _G.pending = undefined;
-    if (_P == undefined) return;
-    var _ok = 0;
-    for (var _i = 0; _i < array_length(_P.records); _i++) if (bld__apply_record(_G.R, _P.records[_i], _P.meta)) _ok += 1;
-    if (array_length(_P.records) > 0) log_info("bld", "attach " + _M.name + ": " + string(_ok) + "/" + string(array_length(_P.records)) + " structures restored");
+    var _meta = (_P != undefined) ? _P.meta : undefined;
+    if (_P != undefined) {
+        var _ok = 0;
+        for (var _i = 0; _i < array_length(_P.records); _i++) if (bld__apply_record(_G.R, _P.records[_i], _meta)) _ok += 1;
+        if (array_length(_P.records) > 0) log_info("bld", "attach " + _M.name + ": " + string(_ok) + "/" + string(array_length(_P.records)) + " structures restored");
+    }
+    if (is_array(_gen)) {
+        var _ng = 0;
+        for (var _g = 0; _g < array_length(_gen); _g++) if (bld__add_gen(_G.R, _gen[_g], _meta)) _ng += 1;
+        log_info("bld", "attach " + _M.name + ": " + string(_ng) + "/" + string(array_length(_gen)) + " generated structures registered");
+    }
+}
+
+/// Registers one generated structure (tiles already in the map: no stamp, no "under" snapshot).
+function bld__add_gen(_R, _e, _meta) {
+    var _id = string(data_get(_e, "id", ""));
+    var _C = bld__compiled(_id, data_get(_e, "mirror", false) == true);
+    if (_C == undefined) { log_once("bld_gen_" + _id, LogLevel.WARN, "bld", "generated structure '" + _id + "' is not defined - skipped"); return false; }
+    var _x = floor(data_get(_e, "x", 0)), _y = floor(data_get(_e, "y", 0));
+    var _uid = BLD_GEN_UID + _y * WORLD_TILES + _x;
+    if (ds_map_exists(_R.inst, _uid)) return false;
+    var _under = { ut: array_create(_C.n, -1), uo: array_create(_C.n, 0), ua: array_create(_C.n, 0) };
+    var _I = bld__new_instance(_R, _id, _x, _y, _C.mirror, _uid, _under);
+    _I.gen = true;
+    var _m = (_meta != undefined) ? _meta[$ string(_uid)] : undefined;
+    if (is_struct(_m)) bld__apply_meta(_I, _m);
+    bld__reg_add(_R, _I);
+    return true;
+}
+
+/// Saved hp / door states / state (Step 11) of an instance; tiles are not touched (the journal holds them).
+function bld__apply_meta(_I, _m) {
+    _I.hp = data_get(_m, "hp", _I.hp);
+    var _st = data_get(_m, "state", undefined);
+    if (is_numeric(_st)) _I.state = clamp(floor(_st), 0, 2);
+    var _ds = data_get(_m, "doors", []);
+    if (is_array(_ds)) for (var _d = 0; _d < min(array_length(_ds), array_length(_I.doors)); _d++) {
+        _I.doors[_d].st = clamp(floor(_ds[_d]), 0, 2);
+        _I.doors[_d].p = (_I.doors[_d].st == BLD_DOOR_OPEN) ? 1 : 0;
+    }
+}
+
+/// @function bld_set_save_source(fn)
+/// @description Step 11: while the overworld is stashed (a small map is active), world_delta.buildings and the
+///              structures module must save the overworld's records: fn() -> {records, meta} (undefined = live).
+function bld_set_save_source(_fn) {
+    global.__bld.save_src = _fn;
+}
+
+/// @function bld_take_pending()
+/// @description Step 11: hands the pending records (left by bld_detach / a load) to the caller and clears them, so
+///              a map switch can keep each map's structures apart. Returns undefined when none.
+/// @returns {Struct|Undefined} {records, meta}
+function bld_take_pending() {
+    var _P = global.__bld.pending;
+    global.__bld.pending = undefined;
+    return _P;
+}
+
+/// @function bld_set_pending(snapshot)
+/// @description Step 11: records the next bld_attach applies (a small map's saved structures). undefined = none.
+function bld_set_pending(_P) {
+    global.__bld.pending = _P;
+}
+
+/// @function bld_snapshot_now()
+/// @description Step 11: records of the attached map's structures (allocates; save / map switch only).
+/// @returns {Struct} {records, meta}
+function bld_snapshot_now() {
+    var _R = global.__bld.R;
+    return (_R == undefined) ? { records: [], meta: {} } : bld__snapshot(_R);
+}
+
+/// @function bld_place_unchecked(id, x, y, [mirror])
+/// @description Step 11: places a structure without the placement rules (small-map files place their structures on
+///              the first visit). Stamped, registered, `structure_placed`. Returns the uid, or -1 (unknown id / no map).
+/// @returns {Real}
+function bld_place_unchecked(_id, _x, _y, _mir = false) {
+    var _G = global.__bld;
+    if (_G.R == undefined || data_row("structures", _id) == undefined) return -1;
+    var _I = bld__new_instance(_G.R, _id, floor(_x), floor(_y), _mir, util_idgen_next(global.idgen), undefined);
+    bld__stamp(_G.R, _I, BLD_INTACT);
+    bld__reg_add(_G.R, _I);
+    bld__emit_struct("structure_placed", _I);
+    return _I.uid;
 }
 
 /// @function bld_detach()
@@ -703,7 +791,7 @@ function bld__new_instance(_R, _id, _x, _y, _mir, _uid, _under) {
     var _C = bld__compiled(_id, _mir);
     var _n = _C.n;
     var _I = {
-        uid: _uid, def_id: _id, x: _x, y: _y, w: _C.w, h: _C.h, mirror: _mir, C: _C, hp: _C.hp, state: BLD_INTACT,
+        uid: _uid, def_id: _id, x: _x, y: _y, w: _C.w, h: _C.h, mirror: _mir, C: _C, hp: _C.hp, state: BLD_INTACT, gen: false,
         doors: array_create(array_length(_C.doors), undefined), roof_alpha: 1, inside: false, seen: -1,
         ut: array_create(_n, -1), uo: array_create(_n, 0), ua: array_create(_n, 0), lights: []
     };
@@ -799,6 +887,7 @@ function bld_remove(_uid) {
     var _G = global.__bld;
     var _I = bld_instance(_uid);
     if (_I == undefined) { _G.last_reason = "no structure with uid " + string(_uid); return false; }
+    if (_I.gen) { _G.last_reason = "generated structure (part of the world file): ruin it instead"; return false; }
     var _R = _G.R;
     var _C = _I.C;
     var _ter = _G.scr_ter, _obj = _G.scr_obj;
@@ -1086,22 +1175,28 @@ function bld_update() {
 // Save: world_delta `buildings` section + `structures` module (doors, hp)
 // =====================================================================================
 
-/// Instances -> records (allocates; save / detach only).
+/// Instances -> records (allocates; save / detach only). Generated structures (Step 11) have meta only.
 function bld__snapshot(_R) {
     var _out = { records: [], meta: {} };
     for (var _i = 0; _i < array_length(_R.list); _i++) {
         var _I = _R.list[_i];
         var _ds = array_create(array_length(_I.doors), 0);
         for (var _d = 0; _d < array_length(_I.doors); _d++) _ds[_d] = _I.doors[_d].st;
-        array_push(_out.records, { def: _I.def_id, uid: _I.uid, x: _I.x, y: _I.y, mirror: _I.mirror, state: _I.state,
-            w: _I.w, h: _I.h, ut: util_deep_copy(_I.ut), uo: util_deep_copy(_I.uo), ua: util_deep_copy(_I.ua) });
-        _out.meta[$ string(_I.uid)] = { hp: _I.hp, doors: _ds };
+        if (!_I.gen) {
+            array_push(_out.records, { def: _I.def_id, uid: _I.uid, x: _I.x, y: _I.y, mirror: _I.mirror, state: _I.state,
+                w: _I.w, h: _I.h, ut: util_deep_copy(_I.ut), uo: util_deep_copy(_I.uo), ua: util_deep_copy(_I.ua) });
+        }
+        _out.meta[$ string(_I.uid)] = { hp: _I.hp, doors: _ds, state: _I.state };
     }
     return _out;
 }
 
 function bld__records_now() {
     var _G = global.__bld;
+    if (is_callable(_G.save_src)) {
+        var _S = _G.save_src();
+        if (is_struct(_S)) return _S;
+    }
     if (_G.R != undefined) return bld__snapshot(_G.R);
     return (_G.pending != undefined) ? _G.pending : { records: [], meta: {} };
 }
@@ -1189,8 +1284,8 @@ function bld_load_buildings(_b, _tn, _on) {
     }
 }
 
-/// Places one record (checks skipped, saved "under", saved state + doors + hp). Generated structures get position-hash
-/// ids in Step 11: TODO(step-11).
+/// Places one record (checks skipped, saved "under", saved state + doors + hp). Generated structures are not records:
+/// bld__add_gen registers them (Step 11).
 function bld__apply_record(_R, _rec, _meta) {
     var _row = data_row("structures", _rec.def);
     if (_row == undefined) { log_warn("bld", "restore: structure '" + _rec.def + "' no longer defined - uid " + string(_rec.uid) + " dropped"); return false; }
@@ -1199,14 +1294,7 @@ function bld__apply_record(_R, _rec, _meta) {
     if (_under == undefined) log_warn("bld", "restore: '" + _rec.def + "' footprint changed - uid " + string(_rec.uid) + " re-snapshots the map");
     var _I = bld__new_instance(_R, _rec.def, _rec.x, _rec.y, _rec.mirror, _rec.uid, _under);
     var _m = (_meta != undefined) ? _meta[$ string(_rec.uid)] : undefined;
-    if (is_struct(_m)) {
-        _I.hp = data_get(_m, "hp", _I.hp);
-        var _ds = data_get(_m, "doors", []);
-        if (is_array(_ds)) for (var _d = 0; _d < min(array_length(_ds), array_length(_I.doors)); _d++) {
-            _I.doors[_d].st = clamp(floor(_ds[_d]), 0, 2);
-            _I.doors[_d].p = (_I.doors[_d].st == BLD_DOOR_OPEN) ? 1 : 0;
-        }
-    }
+    if (is_struct(_m)) bld__apply_meta(_I, _m);
     bld__stamp(_R, _I, clamp(_rec.state, 0, 2));
     bld__reg_add(_R, _I);
     return true;
@@ -1220,7 +1308,7 @@ function bld__save_module() {
     array_sort(_keys, true);
     for (var _i = 0; _i < array_length(_keys); _i++) {
         var _m = _P.meta[$ _keys[_i]];
-        array_push(_items, { uid: real(_keys[_i]), hp: _m.hp, doors: util_deep_copy(_m.doors) });
+        array_push(_items, { uid: real(_keys[_i]), hp: _m.hp, doors: util_deep_copy(_m.doors), state: data_get(_m, "state", 0) });
     }
     return { format: 1, items: _items };
 }
@@ -1235,7 +1323,7 @@ function bld__load_module(_d, _bufs) {
     for (var _i = 0; _i < array_length(_items); _i++) {
         var _it = _items[_i];
         if (!is_struct(_it) || !is_numeric(_it[$ "uid"])) continue;
-        _G.pending.meta[$ string(_it.uid)] = { hp: data_get(_it, "hp", 0), doors: data_get(_it, "doors", []) };
+        _G.pending.meta[$ string(_it.uid)] = { hp: data_get(_it, "hp", 0), doors: data_get(_it, "doors", []), state: data_get(_it, "state", undefined) };
     }
 }
 

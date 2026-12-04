@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import binfile  # noqa: E402
+import dressing  # noqa: E402
 import features  # noqa: E402
 import overrides  # noqa: E402
 import overview  # noqa: E402
@@ -61,6 +62,8 @@ def build(seed: int | None = None, part: str = "all", out: Path | None = None, b
         timer.lap("roads")
         features.place_features(W)
         timer.lap("pois+zones")
+        W.dressing = dressing.run(W)          # Step 11: names, baked buildings + walls, placements, nature scatter
+        timer.lap("dressing")
         W.overrides_applied = overrides.apply(W, ov_doc)
         if W.overrides_applied:
             flags |= binfile.FLAG_OVERRIDES
@@ -80,7 +83,15 @@ def build(seed: int | None = None, part: str = "all", out: Path | None = None, b
     timer.lap("write bin")
     vers = versions()
     meta = report.build_meta(W, part, bin_sha, bp_sha.hex(), vers, GENERATOR_VERSION)
+    meta["hashes"]["overworld_bin_sha1"] = hashlib.sha1(data).hexdigest()     # Step 11: the game verifies this one
     write_json(meta_path, meta)
+    if full:
+        if out:
+            write_json(out / "en_world.json", {"schema": 1, "world": {
+                "region": {r["id"]: r["name"] for r in W.regions},
+                "settlement": {s["id"]: s["name"] for s in W.settlements}}})
+        else:
+            dressing.write_text(W)
     meta_sha = hashlib.sha256(meta_path.read_bytes()).hexdigest()
     paths = {"bin": bin_path, "meta": meta_path}
     if png:

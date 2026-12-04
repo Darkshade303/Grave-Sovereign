@@ -1,0 +1,108 @@
+{
+ "schema": 1,
+ "id": "test_interior",
+ "size": [
+  20,
+  14
+ ],
+ "base": "void_abyss",
+ "legend": {
+  "#": {
+   "terrain": "peasant_floor_a",
+   "wall": "peasant"
+  },
+  ".": {
+   "terrain": "peasant_floor_a"
+  },
+  ",": {
+   "terrain": "peasant_floor_b"
+  }
+ },
+ "props": [
+  {
+   "prop": "table_long",
+   "at": [
+    2,
+    3
+   ]
+  },
+  {
+   "prop": "alchemy_table",
+   "at": [
+    16,
+    2
+   ]
+  },
+  {
+   "prop": "candle_stand",
+   "at": [
+    18,
+    5
+   ]
+  },
+  {
+   "prop": "tool_rack",
+   "at": [
+    1,
+    9
+   ]
+  },
+  {
+   "prop": "weapon_rack",
+   "at": [
+    1,
+    10
+   ]
+  },
+  {
+   "prop": "notice_board",
+   "at": [
+    18,
+    9
+   ]
+  }
+ ],
+ "structures": [],
+ "entrances": [
+  {
+   "id": "front",
+   "at": [
+    9,
+    12
+   ],
+   "facing": "up"
+  }
+ ],
+ "portals": [
+  {
+   "id": "front_door",
+   "kind": "door",
+   "rect": [
+    9,
+    13,
+    2,
+    1
+   ],
+   "target_map": "overworld",
+   "target_entrance": "@return",
+   "auto": true
+  }
+ ],
+ "note": "Step 11 test interior: walk out through the front door gap (bottom) to return to the overworld",
+ "rows": [
+  "####################",
+  "#..................#",
+  "#........,,,,,,....#",
+  "#........,,,,,,....#",
+  "#........,,,,,,....#",
+  "#..................#",
+  "#####..#####.......#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#########..#########"
+ ]
+}

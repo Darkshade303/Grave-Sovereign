@@ -86,3 +86,19 @@ Part A < 2 min (≈ 14 s), full build ≤ 5 min (≈ 32 s) on a mid-range PC. Me
 (10 tests; 5 fast: incl. tier counts, start rows, one road network, levels ≥ 3, no props on roads, override lava rect
 applied, unknown terrain names file/index/field, walling Mournvale fails). `check_all` runs `world` (validate --fast)
 and `world-selftest` (--fast, slow group).
+
+## Step 11: dressing stage (`dressing.py`, after the Part B features, before the overrides)
+Config `design/world_dressing.json` (`docs/schemas/world_dressing.md`, hash in `world_meta.dressing_sha256`). Closes the
+three Step 10 `TODO(step-11)` items:
+- **Names**: every generic settlement gets a name from its region's pool (35/35 named); `en_world.json` carries
+  `world.region.<id>` and `world.settlement.<id>` for the runtime.
+- **Buildings and walls baked into the bin** with the Step 09 stamp rules (`tools/structure_defs.py`, same as
+  `scr_bld`): 394 buildings (hamlets 4 each), 7,426 wall pieces (palisade / stone, gaps at roads, water, cliffs),
+  plus the `maps.json` placements near Mournvale (test house with a door portal to `test_interior`, two cave stairs to
+  `test_dungeon`); meta `structures[].baked`, `portals`, `entrances`.
+- **Nature scatter**: ~51,700 trees / bushes / boulders / flowers / reeds / gravestones by terrain, one candidate per
+  3×3 block (lanes stay free; connectivity and the start-area table re-checked). 67,066 objects in total.
+- Meta also gains `object_names` (id → prop name, the runtime remaps by name) and `hashes.overworld_bin_sha1` (whole
+  file check at load).
+- Seed 1337 build 38.2 s (dressing 4.8 s); `overworld.bin` 2,489,059 B, SHA-256 `43a3d8aa…`.
+

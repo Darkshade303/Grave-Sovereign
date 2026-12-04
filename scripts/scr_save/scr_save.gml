@@ -46,14 +46,16 @@ function save_init(_autosave_s, _budget_ms) {
         state_get: undefined,           // obj_game hooks (save_set_state_hooks)
         state_set: undefined,
         enc_ctx: undefined,             // set while a module's save_fn runs (save_attach_buffer)
+        blocker_fn: undefined,          // Step 11: fn() -> "" or why saving is refused now (map transition, ...)
+        header_check_fn: undefined,     // Step 11: fn(header) -> "" or why a load is refused (terrain_id, ...)
         busy: false
     };
     var _dir = game_save_id + SAVE_DIR_REL;
     if (!directory_exists(_dir)) directory_create(_dir);
     save__register_builtin_migrations();
     save_header_provider("level", function() { return 1; });            // TODO(step-18): player level
-    save_header_provider("location", function() { return "test"; });   // TODO(step-11): region/location text key
-    save_header_provider("terrain_id", function() { return "none"; }); // TODO(step-11): terrain seed + blueprint SHA-256
+    save_header_provider("location", function() { return "test"; });   // replaced by world_init (Step 11): region text key
+    save_header_provider("terrain_id", function() { return "none"; }); // replaced by world_init (Step 11): "<seed>:<blueprint sha>"
     save_register_core();
     save_register_commands();
     log_info("save", "init: dir " + _dir + ", SAVE_VERSION " + string(SAVE_VERSION) + ", format " + string(SAVE_FORMAT)
@@ -179,7 +181,26 @@ function save_in_combat() {
 /// True for states in which playtime and the autosave timer run.
 function save__state_counts(_state) {
     if (_state == GameState.PLAYING) return true;
-    return DEBUG && (_state == GameState.RENDER_TEST || _state == GameState.ART_TEST || _state == GameState.MAP_DEMO);
+    return DEBUG && save__is_test_scene(_state);
+}
+
+/// DEBUG test scenes that stand in for gameplay until Step 16 (saving allowed, a load returns to them).
+function save__is_test_scene(_state) {
+    return _state == GameState.RENDER_TEST || _state == GameState.ART_TEST || _state == GameState.MAP_DEMO
+        || _state == GameState.WORLD_DEMO;
+}
+
+/// @function save_set_blocker(fn)
+/// @description Step 11: fn() -> "" if saving is allowed, else the reason (asked by save_can_save after its own rules).
+function save_set_blocker(_fn) {
+    global.__save.blocker_fn = _fn;
+}
+
+/// @function save_set_header_check(fn)
+/// @description Step 11: fn(header) -> "" or the reason a load is refused; asked after the file decoded, before any
+///              module loads (phase 1: nothing changes on refusal).
+function save_set_header_check(_fn) {
+    global.__save.header_check_fn = _fn;
 }
 
 function save__state_now() {
@@ -194,10 +215,13 @@ function save_can_save() {
     if (!_S.session.active) return "no game in progress (newgame or load first)";
     if (_S.busy) return "a save or load is running";
     var _st = save__state_now();
-    if (_st == GameState.PLAYING || _st == GameState.PAUSED) return "";
-    // Step 09: MAP_DEMO saves too (structures / doors round trip before the overworld exists, Step 11)
-    if (DEBUG && (_st == GameState.RENDER_TEST || _st == GameState.ART_TEST || _st == GameState.MAP_DEMO)) return "";
-    return "saving is allowed in PLAYING and PAUSED only (state " + util_state_name(_st) + ")";
+    var _ok = (_st == GameState.PLAYING || _st == GameState.PAUSED) || (DEBUG && save__is_test_scene(_st));
+    if (!_ok) return "saving is allowed in PLAYING and PAUSED only (state " + util_state_name(_st) + ")";
+    if (is_callable(_S.blocker_fn)) {
+        var _why = _S.blocker_fn();
+        if (is_string(_why) && _why != "") return _why;
+    }
+    return "";
 }
 
 // =====================================================================================
@@ -1035,7 +1059,7 @@ function save_load_request(_slot) {
 }
 
 /// @function save_autosave_request(reason)
-/// @description Autosave triggers (timer; shrine activation TODO(step-29), town entry TODO(step-11), rest
+/// @description Autosave triggers (timer; shrine activation TODO(step-29), town entry TODO(step-16), rest
 ///              TODO(step-71)). Never during combat: deferred until the combat flag clears.
 ///              TODO(step-82): Ironman/Hardcore rules.
 /// @returns {Bool} True if queued
@@ -1222,9 +1246,17 @@ function save__do_load(_slot) {
         log_error("save", "load of slot " + _slot + " failed while reading (nothing changed): " + _p.err);
         return false;
     }
+    if (is_callable(_S.header_check_fn)) {
+        var _hw = _S.header_check_fn(_p.header);
+        if (is_string(_hw) && _hw != "") {
+            save__decode_free(_p);
+            log_error("save", "load of slot " + _slot + " refused (nothing changed): " + _hw);
+            return false;
+        }
+    }
     var _from = save__state_now();
     var _ret = GameState.PLAYING;
-    if (DEBUG && (_from == GameState.RENDER_TEST || _from == GameState.ART_TEST || _from == GameState.MAP_DEMO)) _ret = _from;
+    if (DEBUG && save__is_test_scene(_from)) _ret = _from;
     _S.busy = true;
     if (is_callable(_S.state_set)) _S.state_set(GameState.LOADING);
     var _err = "";

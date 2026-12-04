@@ -12,7 +12,7 @@ import cc
 import noise
 import roads
 from blueprint import TIER_KEYS
-from common import NATURE_MANIFEST, WorldGenError, prop_ids, read_json
+from common import WorldGenError, prop_ids, runtime_tables
 
 TIER_NAME = {v: k for k, v in TIER_KEYS.items()}          # 5 -> capital …
 SQUARE = {1: 5, 2: 7, 3: 11, 4: 15, 5: 21}                 # central square side (tiles)
@@ -58,14 +58,14 @@ def prep(W) -> None:
     gx[:, :-1] = np.abs(h[:, 1:] - h[:, :-1])
     gy[:-1, :] = np.abs(h[1:, :] - h[:-1, :])
     W.slope = np.maximum(gx, gy)
-    W.props = prop_ids()
-    if not W.props:
+    if not prop_ids():
         raise WorldGenError("nature_summer_manifest.json missing: build the nature art first (Step 07)")
-    names = sorted(W.props)
-    nat = read_json(NATURE_MANIFEST)["tiles"]["props"]
-    W.prop_solid = np.zeros(len(names) + 1, dtype=bool)
-    for n in names:
-        W.prop_solid[W.props[n]] = bool(nat[n].get("solid", False))
+    # Step 11: the full runtime table (nature props first, ids unchanged; then structure pieces / furniture / outdoor)
+    _terr, W.object_names, _floors, W.prop_meta = runtime_tables()
+    W.props = {n: i for i, n in enumerate(W.object_names) if i > 0}
+    W.prop_solid = np.zeros(len(W.object_names), dtype=bool)
+    for n, i in W.props.items():
+        W.prop_solid[i] = bool(W.prop_meta[n].get("solid", False))
     W.T_obj_solid = W.prop_solid[W.object]
     W.settlements, W.pois, W.shrines, W.resource_zones, W.spawn_zones, W.structures = [], [], [], [], [], []
     W.start_rows, W.overrides_applied = [], []
@@ -162,7 +162,7 @@ def place_settlements(W) -> None:
                     continue
                 if accept is not None and not accept(x, y):
                     continue
-                # generic settlements get name "" (TODO(step-11): names from a data name list)
+                # generic settlements get name "" here; dressing.py (Step 11) names them from design/world_dressing.json
                 s = {"id": sid, "name": name, "tier": tier, "tier_name": TIER_NAME[tier],
                      "region": W.regions[k - 1]["id"], "x": x, "y": y, "radius": int(r), "spacing": sp,
                      "named": named}
@@ -319,7 +319,7 @@ def _road_dist_grid(W, max_tiles: int) -> np.ndarray:
 
 
 def place_features(W) -> None:
-    # TODO(step-11): no nature prop scatter (trees/boulders/cairns) in `object`/`above` yet; only resource props
+    # only resource props here; nature scatter (trees, boulders, ...) is added by dressing.py (Step 11)
     bp = W.bp
     ft = bp["features"]
     st = bp["start"]

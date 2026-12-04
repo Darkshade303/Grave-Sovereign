@@ -43,5 +43,12 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `structure_removed` | `scr_bld` (09), `bld_remove` after the under tiles are restored | same as `structure_placed` | same |
 | `structure_ruined` | `scr_bld` (09), `bld_set_state` to ruin / burnt | same + `state` ("ruin" \| "burnt") | town prosperity (Step 46), chronicle (Step 54/60), quests |
 | `door_changed` | `scr_bld` (09), `bld_door_action` on success | `uid`, `door` (index), `state` ("open" \| "closed" \| "locked") | nav (Step 13), NPC AI (Step 16/21), audio (Step 35) |
+| `chunk_loaded` | `scr_world_stream` (11), once per frame after the frame's loads (also warm-up, map switch) | `cx`, `cy`, `map_id` | nav caches (Step 13), spawners / Near tier (Step 21/45), minimap (Step 36) |
+| `chunk_unloaded` | `scr_world_stream` (11), same timing, before the frame's loads | `cx`, `cy`, `map_id` | same (drop per-chunk caches) |
+| `chunk_discovered` | `scr_world_stream` (11), first time a chunk is within `world.discover_radius` of the focus | `cx`, `cy`, `map_id` | minimap / world map fog (Step 36), chronicle |
+| `region_changed` | `scr_world_stream` (11), 4 Hz tracker, after hysteresis | `kind` ("region"), `id` ("" outside regions), `name_key`, `level_min`, `level_max`, `first_visit` | HUD region banner (Step 17), music (Step 35), autosave (Step 16) |
+| `zone_changed` | `scr_world_stream` (11), 4 Hz tracker | `kind` ("settlement" \| "spawn" \| "resource" \| "none"), `id` ("" for none), `name_key`, `level_min`, `level_max`, `first_visit` (false for none) | HUD (Step 17), town entry autosave (Step 16), spawners (Step 21) |
+| `map_leaving` | `scr_world_maps` (11), `map_enter` start (fade out begins) | `from`, `to`, `entrance` | systems that must stop or save per-map state (actors Step 15+, audio) |
+| `map_entered` | `scr_world_maps` (11), end of the fade in | `map_id`, `from`, `entrance`, `indoor` (bool), `kind` | weather / light / music (Step 12/35), HUD (Step 17) |
 
 Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev_bench_none`.

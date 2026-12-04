@@ -84,6 +84,15 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "structures.roof_hysteresis_px": ("number", 0, 8),
     "structures.door_reach_px": ("number", 4, 64),
     "structures.door_anim_s": ("number", 0.01, 2),
+    "world.stream_radius": ("number", 2, 6),
+    "world.loads_per_frame": ("number", 1, 16),
+    "world.load_ms": ("number", 0.1, 16),
+    "world.region_hysteresis": ("number", 0, 16),
+    "world.track_hz": ("number", 1, 60),
+    "world.fade_s": ("number", 0.01, 5),
+    "world.load_budget_s": ("number", 0.1, 60),
+    "world.discover_radius": ("number", 0, 4),
+    "world.warm_radius": ("number", 0, 4),
 }
 
 
@@ -365,6 +374,147 @@ def schema_structures(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]])
     ids[rel] = check_rows(rel, doc, rep, STRUCT_FIELDS, row_check)
 
 
+# ------------------------------------------------------------------------------------------- maps.json (Step 11)
+
+MAP_KINDS = ("overworld", "interior", "dungeon", "special")
+MAPS_FIELDS: dict[str, FieldRule] = {
+    "id": ("id", True), "kind": ("string", True), "source": ("string", True), "size": ("array", True),
+    "indoor": ("bool", True), "season": ("string", False), "persistent": ("bool", False),
+    "entrances": ("array", False), "placements": ("array", False), "note": ("string", False),
+}
+
+
+def schema_maps(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """Map registry: kinds, sizes, sources; small-map files are checked by validate_small_maps."""
+    def row_check(rel2: str, rid: str, row: dict, rep2: Report) -> None:
+        if row.get("kind") not in MAP_KINDS:
+            rep2.error(rel2, rid, "kind", f"must be one of {', '.join(MAP_KINDS)}")
+        sz = row.get("size")
+        if not (isinstance(sz, list) and len(sz) == 2 and all(type_name(n) == "number" and 1 <= n <= 2048 for n in sz)):
+            rep2.error(rel2, rid, "size", "must be [w, h] with 1..2048 tiles")
+        src = row.get("source")
+        if isinstance(src, str) and not (ROOT / "datafiles" / src).is_file():
+            rep2.error(rel2, rid, "source", f"datafiles/{src} not found")
+        if row.get("kind") == "overworld" and rid != "overworld":
+            rep2.error(rel2, rid, "kind", "only the row 'overworld' may have kind overworld")
+    found = check_rows(rel, doc, rep, MAPS_FIELDS, row_check)
+    if found and "overworld" not in found:
+        rep.error(rel, "-", "rows", "a row with id 'overworld' is required")
+    ids[rel] = found
+
+
+def validate_small_maps(rep: Report) -> int:
+    """Step 11: every non-overworld maps.json row's file (docs/schemas/map_file.md); same rules as
+    world_maps__check_file in GML. Terrain names come from world_meta terrain_ids, prop names from the art manifests."""
+    mp = DATA / "maps.json"
+    if not mp.is_file():
+        return 0
+    doc = load_json(mp, "data/maps.json", rep)
+    if not isinstance(doc, dict):
+        return 0
+    meta_p = ROOT / "datafiles" / "world" / "world_meta.json"
+    terrains: set[str] = set()
+    if meta_p.is_file():
+        meta = load_json(meta_p, "world/world_meta.json", rep)
+        if isinstance(meta, dict):
+            terrains = {t for t in meta.get("terrain_ids", []) if isinstance(t, str)}
+    sys.path.insert(0, str(ROOT / "tools"))
+    import structure_defs as SD
+    props = SD.prop_names()
+    struct_ids: set[str] = set()
+    sdoc = load_json(DATA / "structures.json", "data/structures.json", rep) if (DATA / "structures.json").is_file() else None
+    if isinstance(sdoc, dict):
+        struct_ids = {r.get("id") for r in sdoc.get("rows", []) if isinstance(r, dict)}
+    map_ids = {r.get("id") for r in doc.get("rows", []) if isinstance(r, dict)}
+    n = 0
+    for row in doc.get("rows", []):
+        if not isinstance(row, dict) or row.get("kind") == "overworld" or not isinstance(row.get("source"), str):
+            continue
+        rel = row["source"]
+        path = ROOT / "datafiles" / rel
+        if not path.is_file():
+            continue                                   # reported by schema_maps
+        n += 1
+        F = load_json(path, rel, rep)
+        if not isinstance(F, dict):
+            continue
+        rid = str(row.get("id"))
+        def err(field: str, msg: str) -> None:
+            rep.error(rel, rid, field, msg)
+        sz = F.get("size")
+        if not (isinstance(sz, list) and len(sz) == 2 and all(isinstance(k, int) for k in sz)):
+            err("size", "must be [w, h]")
+            continue
+        if sz != row.get("size"):
+            err("size", f"{sz} differs from maps.json {row.get('size')}")
+        if F.get("id") not in (None, rid):
+            err("id", f"'{F.get('id')}' differs from the maps.json id '{rid}'")
+        rows = F.get("rows")
+        if not (isinstance(rows, list) and len(rows) == sz[1]):
+            err("rows", f"must be {sz[1]} strings")
+            continue
+        leg = F.get("legend")
+        if not isinstance(leg, dict):
+            err("legend", "must be an object")
+            continue
+        base = F.get("base", "void_abyss")
+        if terrains and base not in terrains:
+            err("base", f"unknown terrain '{base}'")
+        for k, e in leg.items():
+            if len(k) != 1 or not isinstance(e, dict):
+                err(f"legend.{k}", "keys are single characters with an object value")
+                continue
+            if isinstance(e.get("terrain"), str) and terrains and e["terrain"] not in terrains:
+                err(f"legend.{k}.terrain", f"unknown terrain '{e['terrain']}'")
+            if isinstance(e.get("prop"), str) and props and e["prop"] not in props:
+                err(f"legend.{k}.prop", f"unknown prop '{e['prop']}'")
+            if isinstance(e.get("wall"), str) and props and f"{e['wall']}_wall_m0" not in props:
+                err(f"legend.{k}.wall", f"no wall pieces for culture '{e['wall']}'")
+        for y, r in enumerate(rows):
+            if not isinstance(r, str) or len(r) != sz[0]:
+                err(f"rows[{y}]", f"must be {sz[0]} characters")
+                continue
+            bad = sorted({c for c in r if c != " " and c not in leg})
+            if bad:
+                err(f"rows[{y}]", f"characters not in the legend: {''.join(bad)}")
+
+        def inside(at: Any) -> bool:
+            return isinstance(at, list) and len(at) == 2 and 0 <= at[0] < sz[0] and 0 <= at[1] < sz[1]
+        for i, q in enumerate(F.get("props", [])):
+            if props and q.get("prop") not in props:
+                err(f"props[{i}].prop", f"unknown prop '{q.get('prop')}'")
+            if not inside(q.get("at")):
+                err(f"props[{i}].at", "outside the map")
+        for i, q in enumerate(F.get("structures", [])):
+            if struct_ids and q.get("id") not in struct_ids:
+                err(f"structures[{i}].id", f"'{q.get('id')}' is not a structures.json id")
+            if not inside(q.get("at")):
+                err(f"structures[{i}].at", "outside the map")
+        ens = F.get("entrances")
+        if not isinstance(ens, list) or not ens:
+            err("entrances", "at least one entrance")
+            ens = []
+        eids = set()
+        for i, q in enumerate(ens):
+            if not isinstance(q.get("id"), str):
+                err(f"entrances[{i}].id", "missing")
+            elif q["id"] in eids:
+                err(f"entrances[{i}].id", f"duplicate '{q['id']}'")
+            eids.add(q.get("id"))
+            if not inside(q.get("at")):
+                err(f"entrances[{i}].at", "outside the map")
+            if q.get("facing", "down") not in ("down", "up", "left", "right"):
+                err(f"entrances[{i}].facing", "down, up, left or right")
+        for i, q in enumerate(F.get("portals", [])):
+            if q.get("target_map") not in map_ids:
+                err(f"portals[{i}].target_map", f"unknown map '{q.get('target_map')}'")
+            rc = q.get("rect")
+            if not (isinstance(rc, list) and len(rc) == 4 and rc[2] >= 1 and rc[3] >= 1
+                    and 0 <= rc[0] and 0 <= rc[1] and rc[0] + rc[2] <= sz[0] and rc[1] + rc[3] <= sz[1]):
+                err(f"portals[{i}].rect", "must be [x, y, w, h] inside the map")
+    return n
+
+
 # ------------------------------------------------------------------------------------------- registry
 
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
@@ -372,6 +522,7 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "input": schema_input,
     "text": schema_text,
     "structures": schema_structures,
+    "maps": schema_maps,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
@@ -388,6 +539,8 @@ def schema_for(rel: str) -> str | None:
         return "input"
     if p.name == "structures.json":
         return "structures"
+    if p.name == "maps.json":
+        return "maps"
     if p.parent.name == "text" or re.match(r"^[a-z]{2}(_[a-z]{2})?\.json$", p.name):
         return "text"
     return None
@@ -487,6 +640,7 @@ def main(argv: list[str] | None = None) -> int:
             files.append((p, "data/" + relp.as_posix()))
         n = validate(files, None, rep)
         n += validate_world_meta(rep)
+        n += validate_small_maps(rep)
     for line in rep.lines:
         print(line)
     print(f"validate_data: {n} files, {rep.errors} errors, {rep.warns} warnings")

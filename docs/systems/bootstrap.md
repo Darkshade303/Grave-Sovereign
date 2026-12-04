@@ -34,6 +34,7 @@ Owned by `scr_render` since Step 03 (`docs/systems/camera_render.md`). obj_game 
 - obj_game events: Create (composition root), Step, Draw → `render_draw_world()`, Post Draw → `render_present()`, Draw GUI → `render_draw_gui()`, Async – System → `input_on_async_system()`, Clean Up.
 - Flow: BOOT → LOADING → (DEBUG) `RENDER_TEST` test scene / (release) MENU. `GameState.RENDER_TEST` appended.
 - The splash is a GUI-pass callback (`splash_draw`, owner `"splash"`), hidden during RENDER_TEST.
+- Step 11: DEBUG flow is BOOT → LOADING (world load job with a progress bar) → `WORLD_DEMO` (`GameState.WORLD_DEMO` appended); MAP_DEMO + a red banner if the world fails to load. `rtest on` still opens RENDER_TEST. `obj_game.state_next` = the state being entered (exit hooks read it). The window-size pass on LOADING frame 2 runs only on the first LOADING after BOOT.
 
 ## Data / save / events
 - Data: the Step 01 boot probe was deleted in Step 02; the splash now shows `data: balance.json OK|MISSING` (`data_balance_ok()`) and the selftest summary line.

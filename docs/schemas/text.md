@@ -1,6 +1,6 @@
 # Schema: text
 
-**Files:** `datafiles/data/text/<lang>.json` (now: `en.json`) · **Loaded by:** `data_text_init(lang)` / `data_text_load_files(files)` in `scr_core_text` · **Owner step:** 02 · **Schema version:** 1
+**Files:** `datafiles/data/text/<lang>.json` (now: `en.json`) + generated `<lang>_world.json` (Step 11, optional) · **Loaded by:** `data_text_init(lang)` / `data_text_load_files(files)` in `scr_core_text` · **Owner step:** 02 · **Schema version:** 1
 
 ## Shape
 ```json
@@ -30,3 +30,4 @@ UTF-8 without BOM (a BOM is tolerated). Until the Step 17 text engine, the debug
 | Schema | Step | Change |
 |---|---|---|
 | 1 | 02 | created (`debug.boot.*`, `debug.selftest.*`) |
+| 1 | 11 | `world.load.*`, `world.region.none`, `world.zone.*`, `world.map.*` in `en.json`; generated `en_world.json` (`world.region.<id>`, `world.settlement.<id>`, written by `tools/worldgen`) loaded after `<lang>.json` when it exists |

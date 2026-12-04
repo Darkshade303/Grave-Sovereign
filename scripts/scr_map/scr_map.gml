@@ -8,6 +8,9 @@
 //   [0..1023] terrain u8 · [1024..2047] variant seed u8 · [2048..3071] flags u8 (derived) · [3072..4095] cost u8 (derived)
 //   [4096..6143] object u16 (prop id at its anchor = bottom-left footprint cell) · [6144..8191] above u16
 // Out of bounds (negative, ≥ w/h) or not resident: terrain void_abyss, object/above/variant 0, flags solid, cost 255.
+// Step 11: chunk buffers come from a pool (map_chunk_take_buffer / unload return them); every map keeps a per-chunk
+// list of journal keys (c_jk) so streaming re-applies a chunk's deltas without scanning the whole journal
+// (map_chunk_install); map_create(..., alloc=false) makes a map with no resident chunk (the streamed overworld).
 // Dependency rule: may call util_, log_, assert_, evt_, map_ defs, chunk_ (renderer attach), dev_, con_.
 
 #macro MAP_CHUNK_BYTES   8192
@@ -27,6 +30,7 @@
 #macro MAP_F_SOLID       3
 #macro MAP_COST_BLOCKED  255         // cost byte = move_cost × 32 (1..254); 255 = blocked
 #macro MAP_KEY_LAYER     4294967296  // journal key = layer · 2^32 + y · 65536 + x
+#macro MAP_POOL_CAP      96          // Step 11: free chunk buffers kept for reuse (81 resident at most while streaming)
 
 /// Map layers (journal / delta records). Append only.
 enum MapLayer { TERRAIN, OBJECT, ABOVE, VARIANT }
@@ -41,7 +45,9 @@ function map_init(_bakes_per_frame, _bake_ms, _cache_surfaces) {
         chg_count: 0, chg_cx0: 0, chg_cy0: 0, chg_cx1: 0, chg_cy1: 0,
         evt_payload: { map: "", cx0: 0, cy0: 0, cx1: 0, cy1: 0, count: 0 },
         scratch_ci: array_create(64, 0),
-        maps_alive: 0
+        maps_alive: 0,
+        pool: [], pool_hits: 0, pool_misses: 0, pool_peak: 0,      // Step 11 chunk buffer pool
+        save_src: -1                                                 // Step 11: journal world_delta saves (-1 = live)
     };
     dev_count_create(DevRes.DS);
     map_defs_init();
@@ -58,6 +64,7 @@ function map_shutdown() {
     if (!variable_global_exists("__map") || global.__map == undefined) return;
     map_set_active(undefined);
     chunk_shutdown();
+    map_pool_trim();
     if (ds_exists(global.__map.journal, ds_type_map)) {
         ds_map_destroy(global.__map.journal);
         dev_count_destroy(DevRes.DS);
@@ -85,11 +92,12 @@ function map_update() {
 // Create / destroy / residency
 // =====================================================================================
 
-/// @function map_create(w, h, [name])
+/// @function map_create(w, h, [name], [alloc])
 /// @description New map of w×h tiles (padded to whole chunks with void_abyss), every chunk resident. Bulk-fill it with
-///              map_bulk_set + map_bulk_finish (no journal), then map_set_active to show it.
+///              map_bulk_set + map_bulk_finish (no journal), then map_set_active to show it. alloc = false (Step 11
+///              streaming): no chunk is resident; chunks arrive through map_chunk_install.
 /// @returns {Struct} Map
-function map_create(_w, _h, _name = "map") {
+function map_create(_w, _h, _name = "map", _alloc = true) {
     _w = max(1, floor(_w));
     _h = max(1, floor(_h));
     var _cw = (_w + CHUNK_TILES - 1) div CHUNK_TILES;
@@ -102,11 +110,14 @@ function map_create(_w, _h, _name = "map") {
         c_buf: array_create(_n, -1), c_ver: array_create(_n, 0), c_rstamp: array_create(_n, 0),
         c_objs: array_create(_n, 0), c_roll: array_create(_n, -1), c_roll_ok: array_create(_n, false),
         c_flat: array_create(_n, c_black), c_flat_stamp: array_create(_n, -1),
+        c_jk: array_create(_n, undefined),
         res_epoch: 0, resident: 0, rolls: 0, log_deltas: false, alive: true
     };
-    var _tpl = map__tpl_create(_M);
-    for (var _ci = 0; _ci < _n; _ci++) map__chunk_alloc_ci(_M, _ci, _tpl);
-    map__buf_free(_tpl, MAP_CHUNK_BYTES);
+    if (_alloc) {
+        var _tpl = map__tpl_create(_M);
+        for (var _ci = 0; _ci < _n; _ci++) map__chunk_alloc_ci(_M, _ci, _tpl);
+        map__buf_free(_tpl, MAP_CHUNK_BYTES);
+    }
     global.__map.maps_alive += 1;
     return _M;
 }
@@ -136,6 +147,7 @@ function map_set_active(_M) {
     _G.chg_count = 0;
     if (_M != undefined) {
         _M.log_deltas = true;
+        map_journal_reindex(_M);                 // Step 11: per-chunk key lists follow the journal it now logs to
         chunk_attach(_M);
         log_info("map", "active map: " + _M.name + " " + string(_M.w) + "x" + string(_M.h) + " (" + string(_M.cw) + "x" + string(_M.ch) + " chunks)");
     }
@@ -161,6 +173,48 @@ function map__buf_free(_b, _bytes) {
     }
 }
 
+/// @function map_chunk_take_buffer()
+/// @description Step 11: an 8 KiB chunk buffer from the pool (or a new counted one). Contents undefined: the caller
+///              fills every layer, then hands it to map_chunk_install (which owns it from then on).
+/// @returns {Id.Buffer}
+function map_chunk_take_buffer() {
+    var _G = global.__map;
+    var _n = array_length(_G.pool);
+    if (_n > 0) {
+        _G.pool_hits += 1;
+        return array_pop(_G.pool);
+    }
+    _G.pool_misses += 1;
+    return map__buf_create(MAP_CHUNK_BYTES);
+}
+
+/// Returns a chunk buffer to the pool (freed beyond MAP_POOL_CAP).
+function map__buf_give(_b) {
+    if (_b == -1 || !buffer_exists(_b)) return;
+    var _G = global.__map;
+    if (array_length(_G.pool) >= MAP_POOL_CAP) { map__buf_free(_b, MAP_CHUNK_BYTES); return; }
+    array_push(_G.pool, _b);
+    _G.pool_peak = max(_G.pool_peak, array_length(_G.pool));
+}
+
+/// @function map_pool_trim()
+/// @description Frees every pooled chunk buffer (shutdown, leak checks, `map stress`).
+/// @returns {Real} Buffers freed
+function map_pool_trim() {
+    var _G = global.__map;
+    var _n = array_length(_G.pool);
+    for (var _i = 0; _i < _n; _i++) map__buf_free(_G.pool[_i], MAP_CHUNK_BYTES);
+    _G.pool = [];
+    return _n;
+}
+
+/// @function map_pool_stats()
+/// @returns {Struct} {free, hits, misses, peak}
+function map_pool_stats() {
+    var _G = global.__map;
+    return { free: array_length(_G.pool), hits: _G.pool_hits, misses: _G.pool_misses, peak: _G.pool_peak };
+}
+
 /// A void chunk (terrain void, seeds 0, derived bytes of void, no objects) — copied into new chunks.
 function map__tpl_create(_M) {
     var _D = global.__mapdefs;
@@ -173,7 +227,7 @@ function map__tpl_create(_M) {
 }
 
 function map__chunk_alloc_ci(_M, _ci, _src) {
-    var _b = map__buf_create(MAP_CHUNK_BYTES);
+    var _b = map_chunk_take_buffer();
     buffer_copy(_src, 0, MAP_CHUNK_BYTES, _b, 0);
     _M.c_buf[_ci] = _b;
     _M.c_roll_ok[_ci] = false;
@@ -209,7 +263,7 @@ function map_chunk_unload(_M, _cx, _cy) {
     if (_cx < 0 || _cy < 0 || _cx >= _M.cw || _cy >= _M.ch) return false;
     var _ci = _cy * _M.cw + _cx;
     if (_M.c_buf[_ci] == -1) return false;
-    map__buf_free(_M.c_buf[_ci], MAP_CHUNK_BYTES);
+    map__buf_give(_M.c_buf[_ci]);
     _M.c_buf[_ci] = -1;
     if (_M.c_roll[_ci] != -1) { map__buf_free(_M.c_roll[_ci], MAP_ROLL_BYTES); _M.c_roll[_ci] = -1; _M.rolls -= 1; }
     _M.c_roll_ok[_ci] = false;
@@ -219,6 +273,28 @@ function map_chunk_unload(_M, _cx, _cy) {
     _M.resident -= 1;
     _M.res_epoch += 1;
     return true;
+}
+
+/// @function map_chunk_install(map, cx, cy, buffer)
+/// @description Step 11 streaming: makes a chunk resident from a filled buffer (terrain, variant, object, above
+///              written; flags / cost are derived here) and takes ownership of it (no copy). Order: journal deltas
+///              of the chunk (raw, not re-logged) -> derived grids (+ the neighbour cells its objects overhang) ->
+///              version / render stamp +1 (the renderer queues the bake). Returns the deltas applied.
+/// @returns {Real} Journal entries applied (-1 refused: outside the map; the buffer is pooled)
+function map_chunk_install(_M, _cx, _cy, _b) {
+    if (_cx < 0 || _cy < 0 || _cx >= _M.cw || _cy >= _M.ch) { map__buf_give(_b); return -1; }
+    var _ci = _cy * _M.cw + _cx;
+    if (_M.c_buf[_ci] != -1) map_chunk_unload(_M, _cx, _cy);
+    _M.c_buf[_ci] = _b;
+    _M.resident += 1;
+    _M.res_epoch += 1;
+    var _nd = (global.__map.active == _M) ? map__journal_apply_chunk(_M, _ci) : 0;
+    map__derive_chunk(_M, _ci);
+    map__derive_overhang(_M, _ci);
+    _M.c_roll_ok[_ci] = false;
+    _M.c_ver[_ci] += 1;
+    _M.c_rstamp[_ci] += 1;
+    return _nd;
 }
 
 /// @function map_chunk_resident(map, cx, cy)
@@ -357,7 +433,9 @@ function map__derive_cell(_M, _x, _y) {
     buffer_poke(_b, MAP_OFF_COST + _o, buffer_u8, _c);
 }
 
-/// Bulk derive of one chunk: terrain pass, then object footprints (anchors may sit in the chunks to the left/below).
+/// Bulk derive of one chunk: terrain pass, then object footprints read straight from the chunk buffers: its own
+/// anchors (counted into c_objs) and the edge strips of the left / lower / lower-left neighbours whose footprints
+/// reach in (anchor = bottom-left cell; footprints grow up and right). Step 11: no per-cell accessor calls.
 function map__derive_chunk(_M, _ci) {
     var _b = _M.c_buf[_ci];
     if (_b == -1) return;
@@ -371,27 +449,44 @@ function map__derive_chunk(_M, _ci) {
     }
     var _cx = _ci mod _M.cw;
     var _cy = _ci div _M.cw;
-    var _any = _M.c_objs[_ci] > 0;
-    if (!_any && _cx > 0) _any = _M.c_objs[_ci - 1] > 0;
-    if (!_any && _cy + 1 < _M.ch) _any = _M.c_objs[_ci + _M.cw] > 0;
-    if (!_any && _cx > 0 && _cy + 1 < _M.ch) _any = _M.c_objs[_ci + _M.cw - 1] > 0;
-    if (!_any) return;
-    var _x0 = _cx * CHUNK_TILES;
-    var _y0 = _cy * CHUNK_TILES;
-    for (var _ay = _y0; _ay < _y0 + CHUNK_TILES + _D.max_fh - 1; _ay++) {
-        for (var _ax = _x0 - _D.max_fw + 1; _ax < _x0 + CHUNK_TILES; _ax++) {
-            var _p = map_get_object(_M, _ax, _ay);
+    _M.c_objs[_ci] = map__derive_from(_b, _b, 0, 0, 0, 31, 0, 31);
+    var _rx = _D.max_fw - 1;            // columns of the left neighbour whose anchors can reach in
+    var _ry = _D.max_fh - 1;            // rows of the lower neighbour whose anchors can reach in
+    if (_rx > 0 && _cx > 0 && _M.c_objs[_ci - 1] > 0 && _M.c_buf[_ci - 1] != -1)
+        map__derive_from(_b, _M.c_buf[_ci - 1], -CHUNK_TILES, 0, CHUNK_TILES - _rx, 31, 0, 31);
+    if (_ry > 0 && _cy + 1 < _M.ch) {
+        var _cb = _ci + _M.cw;
+        if (_M.c_objs[_cb] > 0 && _M.c_buf[_cb] != -1)
+            map__derive_from(_b, _M.c_buf[_cb], 0, CHUNK_TILES, 0, 31, 0, _ry - 1);
+        if (_rx > 0 && _cx > 0 && _M.c_objs[_cb - 1] > 0 && _M.c_buf[_cb - 1] != -1)
+            map__derive_from(_b, _M.c_buf[_cb - 1], -CHUNK_TILES, CHUNK_TILES, CHUNK_TILES - _rx, 31, 0, _ry - 1);
+    }
+}
+
+/// Marks the footprint cells (inside the target chunk buffer _b) of every anchor of source buffer _sb in the local
+/// rect lx0..lx1 × ly0..ly1; (dx, dy) = source chunk origin minus target chunk origin, in tiles. Returns anchors seen.
+function map__derive_from(_b, _sb, _dx, _dy, _lx0, _lx1, _ly0, _ly1) {
+    var _D = global.__mapdefs;
+    var _pc = _D.p_count;
+    var _n = 0;
+    for (var _ly = _ly0; _ly <= _ly1; _ly++) {
+        for (var _lx = _lx0; _lx <= _lx1; _lx++) {
+            var _p = buffer_peek(_sb, MAP_OFF_OBJECT + ((((_ly << 5) | _lx)) << 1), buffer_u16);
             if (_p == 0) continue;
-            var _known = (_p <= _D.p_count);
+            _n += 1;
+            var _known = (_p <= _pc);
             var _pw = _known ? _D.p_fw[_p] : 1;
             var _ph = _known ? _D.p_fh[_p] : 1;
+            var _ax = _lx + _dx;
+            var _ay = _ly + _dy;
+            var _x0 = max(0, _ax), _x1 = min(31, _ax + _pw - 1);
+            var _y0 = max(0, _ay - _ph + 1), _y1 = min(31, _ay);
+            if (_x0 > _x1 || _y0 > _y1) continue;
             var _solid = !_known || _D.p_solid[_p];
             var _flam = _known && _D.p_flam[_p] > 0;
-            for (var _fy = _ay - _ph + 1; _fy <= _ay; _fy++) {
-                if (_fy < _y0 || _fy >= _y0 + CHUNK_TILES) continue;
-                for (var _fx = _ax; _fx < _ax + _pw; _fx++) {
-                    if (_fx < _x0 || _fx >= _x0 + CHUNK_TILES) continue;
-                    var _oo = ((_fy & 31) << 5) | (_fx & 31);
+            for (var _fy = _y0; _fy <= _y1; _fy++) {
+                for (var _fx = _x0; _fx <= _x1; _fx++) {
+                    var _oo = (_fy << 5) | _fx;
                     var _f = buffer_peek(_b, MAP_OFF_FLAGS + _oo, buffer_u8) & ~MAP_F_BUILDABLE;
                     if (_solid) _f |= MAP_F_SOLID_O;
                     if (_flam) _f |= MAP_F_FLAMMABLE;
@@ -401,6 +496,51 @@ function map__derive_chunk(_M, _ci) {
             }
         }
     }
+    return _n;
+}
+
+/// Step 11: after a chunk arrives, the cells of the resident upper / right neighbours that its anchors' footprints
+/// cover are re-derived (their own derive could not see this chunk). Neighbour versions +1 when touched.
+function map__derive_overhang(_M, _ci) {
+    var _b = _M.c_buf[_ci];
+    if (_b == -1 || _M.c_objs[_ci] == 0) return;
+    var _D = global.__mapdefs;
+    var _rx = _D.max_fw - 1;
+    var _ry = _D.max_fh - 1;
+    if (_rx <= 0 && _ry <= 0) return;
+    var _cx = _ci mod _M.cw;
+    var _cy = _ci div _M.cw;
+    var _x0 = _cx * CHUNK_TILES;
+    var _y0 = _cy * CHUNK_TILES;
+    var _up = (_cy > 0) ? _ci - _M.cw : -1;
+    var _rt = (_cx + 1 < _M.cw) ? _ci + 1 : -1;
+    var _ur = (_up != -1 && _rt != -1) ? _up + 1 : -1;
+    var _vu = false, _vr = false, _vur = false;
+    for (var _ly = 0; _ly <= 31; _ly++) {
+        var _top = (_ly < _ry);
+        for (var _lx = 0; _lx <= 31; _lx++) {
+            if (!_top && _lx < CHUNK_TILES - _rx) continue;
+            var _p = buffer_peek(_b, MAP_OFF_OBJECT + ((((_ly << 5) | _lx)) << 1), buffer_u16);
+            if (_p == 0) continue;
+            var _known = (_p <= _D.p_count);
+            var _pw = _known ? _D.p_fw[_p] : 1;
+            var _ph = _known ? _D.p_fh[_p] : 1;
+            if (_ly - _ph + 1 >= 0 && _lx + _pw - 1 <= 31) continue;          // stays inside this chunk
+            for (var _fy = _ly - _ph + 1; _fy <= _ly; _fy++) {
+                for (var _fx = _lx; _fx < _lx + _pw; _fx++) {
+                    var _out_y = (_fy < 0), _out_x = (_fx > 31);
+                    if (!_out_y && !_out_x) continue;
+                    var _nc = _out_y ? (_out_x ? _ur : _up) : _rt;
+                    if (_nc == -1 || _M.c_buf[_nc] == -1) continue;
+                    map__derive_cell(_M, _x0 + _fx, _y0 + _fy);
+                    if (_nc == _up) _vu = true; else if (_nc == _rt) _vr = true; else _vur = true;
+                }
+            }
+        }
+    }
+    if (_vu) _M.c_ver[_up] += 1;
+    if (_vr) _M.c_ver[_rt] += 1;
+    if (_vur) _M.c_ver[_ur] += 1;
 }
 
 /// Counts object anchors of a chunk (bulk paths).
@@ -449,7 +589,15 @@ function map__changed(_M, _ci) {
 /// Journal: latest value per (layer, cell) of a logging map.
 function map__journal_put(_M, _layer, _x, _y, _v, _nolog) {
     if (_nolog || !_M.log_deltas) return;
-    ds_map_set(global.__map.journal, _layer * MAP_KEY_LAYER + _y * 65536 + _x, _v);
+    var _J = global.__map.journal;
+    var _k = _layer * MAP_KEY_LAYER + _y * 65536 + _x;
+    if (!ds_map_exists(_J, _k)) {
+        // Step 11: new key -> the chunk's key list (streaming re-applies it when the chunk loads again)
+        var _ci = (_y >> 5) * _M.cw + (_x >> 5);
+        if (_M.c_jk[_ci] == undefined) _M.c_jk[_ci] = [];
+        array_push(_M.c_jk[_ci], _k);
+    }
+    ds_map_set(_J, _k, _v);
 }
 
 /// @function map_set_terrain(map, x, y, id, [nolog])
@@ -673,6 +821,69 @@ function map_journal_count() {
 /// @function map_journal_clear()
 function map_journal_clear() {
     ds_map_clear(global.__map.journal);
+    var _M = global.__map.active;
+    if (_M != undefined) map_journal_reindex(_M);
+}
+
+/// @function map_journal_reindex(map)
+/// @description Step 11: rebuilds the map's per-chunk journal key lists from the journal (after a load, an unstash
+///              or a switch of active map). Allocates (one keys array): not for per-frame use.
+/// @returns {Real} Keys indexed
+function map_journal_reindex(_M) {
+    for (var _i = 0; _i < _M.n; _i++) _M.c_jk[_i] = undefined;
+    var _keys = ds_map_keys_to_array(global.__map.journal);
+    var _n = 0;
+    for (var _j = 0; _j < array_length(_keys); _j++) {
+        var _k = _keys[_j];
+        var _rem = _k mod MAP_KEY_LAYER;
+        var _x = _rem mod 65536;
+        var _y = _rem div 65536;
+        if (_x >= _M.pw || _y >= _M.ph) continue;
+        var _ci = (_y >> 5) * _M.cw + (_x >> 5);
+        if (_M.c_jk[_ci] == undefined) _M.c_jk[_ci] = [];
+        array_push(_M.c_jk[_ci], _k);
+        _n += 1;
+    }
+    return _n;
+}
+
+/// Raw apply of one chunk's journal entries into its buffer (no derive, no log; map_chunk_install derives after).
+function map__journal_apply_chunk(_M, _ci) {
+    var _L = _M.c_jk[_ci];
+    var _b = _M.c_buf[_ci];
+    if (_L == undefined || _b == -1) return 0;
+    var _J = global.__map.journal;
+    var _n = 0;
+    for (var _i = 0; _i < array_length(_L); _i++) {
+        var _k = _L[_i];
+        var _v = _J[? _k];
+        if (_v == undefined) continue;
+        var _l = _k div MAP_KEY_LAYER;
+        var _rem = _k - _l * MAP_KEY_LAYER;
+        var _o = (((_rem div 65536) & 31) << 5) | ((_rem mod 65536) & 31);
+        switch (_l) {
+            case MapLayer.TERRAIN: buffer_poke(_b, MAP_OFF_TERRAIN + _o, buffer_u8, _v & 255); break;
+            case MapLayer.OBJECT:  buffer_poke(_b, MAP_OFF_OBJECT + (_o << 1), buffer_u16, _v & 65535); break;
+            case MapLayer.ABOVE:   buffer_poke(_b, MAP_OFF_ABOVE + (_o << 1), buffer_u16, _v & 65535); break;
+            default: continue;
+        }
+        _n += 1;
+    }
+    return _n;
+}
+
+/// @function map_journal_set_save_source(stash)
+/// @description Step 11: the journal world_delta saves: -1 = the live journal (overworld active), or the ds_map
+///              stash of the overworld's journal while a small map is active (scr_world_maps).
+function map_journal_set_save_source(_J) {
+    global.__map.save_src = _J;
+}
+
+/// @function map_journal_save_source()
+/// @returns {Id.DsMap|Real} The stash set by map_journal_set_save_source, or -1
+function map_journal_save_source() {
+    var _J = global.__map.save_src;
+    return (_J != -1 && ds_exists(_J, ds_type_map)) ? _J : -1;
 }
 
 /// @function map_journal_stash()
@@ -694,13 +905,44 @@ function map_journal_unstash(_copy) {
     ds_map_copy(global.__map.journal, _copy);
     ds_map_destroy(_copy);
     dev_count_destroy(DevRes.DS);
+    if (global.__map.save_src == _copy) global.__map.save_src = -1;
+    var _M = global.__map.active;
+    if (_M != undefined) map_journal_reindex(_M);
 }
 
-/// @function map_journal_entries([max])
-/// @description Sorted (layer, y, x) entries [[layer, x, y, value], ...] (allocates: console, tests, save).
-/// @returns {Array}
-function map_journal_entries(_max = -1) {
+/// @function map_journal_stash_free(stash)
+/// @description Step 11: frees a stash without restoring it (a load replaced the data it held).
+function map_journal_stash_free(_copy) {
+    if (_copy == -1 || !ds_exists(_copy, ds_type_map)) return;
+    if (global.__map.save_src == _copy) global.__map.save_src = -1;
+    ds_map_destroy(_copy);
+    dev_count_destroy(DevRes.DS);
+}
+
+/// @function map_journal_load_entries(entries)
+/// @description Step 11: replaces the journal with [[layer, x, y, value], ...] (a small map's saved edits) and
+///              re-indexes the active map. Apply them to the map with map_journal_apply.
+/// @returns {Real} Entries loaded
+function map_journal_load_entries(_e) {
     var _J = global.__map.journal;
+    ds_map_clear(_J);
+    var _n = 0;
+    for (var _i = 0; _i < array_length(_e); _i++) {
+        var _r = _e[_i];
+        if (!is_array(_r) || array_length(_r) < 4 || _r[3] < 0) continue;
+        ds_map_set(_J, _r[0] * MAP_KEY_LAYER + _r[2] * 65536 + _r[1], _r[3]);
+        _n += 1;
+    }
+    if (global.__map.active != undefined) map_journal_reindex(global.__map.active);
+    return _n;
+}
+
+/// @function map_journal_entries([max], [journal])
+/// @description Sorted (layer, y, x) entries [[layer, x, y, value], ...] (allocates: console, tests, save).
+///              journal: a ds_map stash instead of the live journal (Step 11).
+/// @returns {Array}
+function map_journal_entries(_max = -1, _JS = -1) {
+    var _J = (_JS != -1) ? _JS : global.__map.journal;
     var _keys = ds_map_keys_to_array(_J);
     array_sort(_keys, true);
     var _n = array_length(_keys);
@@ -716,7 +958,8 @@ function map_journal_entries(_max = -1) {
 }
 
 /// @function map_journal_apply(map)
-/// @description Applies every journal entry to a map without logging (Step 11 calls it after loading the world).
+/// @description Applies every journal entry to a map without logging (small maps on entry; the streamed overworld
+///              applies per chunk in map_chunk_install instead).
 /// @returns {Real} Entries that changed a tile
 function map_journal_apply(_M) {
     var _e = map_journal_entries();
@@ -734,12 +977,12 @@ function map_journal_apply(_M) {
     return _n;
 }
 
-/// @function map_delta_write()
+/// @function map_delta_write([journal])
 /// @description Journal -> binary section (sorted): u32 count, then per record u8 layer, u16 x, u16 y, u16 value.
-///              Caller frees with map_delta_free.
+///              journal: a ds_map stash instead of the live journal (Step 11). Caller frees with map_delta_free.
 /// @returns {Id.Buffer}
-function map_delta_write() {
-    var _e = map_journal_entries();
+function map_delta_write(_JS = -1) {
+    var _e = map_journal_entries(-1, _JS);
     var _n = array_length(_e);
     var _bytes = 4 + _n * 7;
     var _b = map__buf_create(_bytes);
@@ -812,5 +1055,6 @@ function map_delta_read(_b, _tnames, _onames) {
     }
     if (_res.dropped > 0) log_warn("map", "world_delta: " + string(_res.dropped) + " tile records dropped (ids no longer in the registry)");
     _res.ok = true;
+    if (global.__map.active != undefined) map_journal_reindex(global.__map.active);
     return _res;
 }

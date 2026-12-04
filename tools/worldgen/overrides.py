@@ -100,9 +100,11 @@ def apply(W, doc: dict) -> list[str]:
             if sid not in sids:
                 raise _err(i, "structure", f"unknown structure id '{sid}' (datafiles/data/structures.json)")
             x, y = _xy(i, "at", o.get("at"), S)
-            # TODO(step-11): recorded in meta only; the runtime stamps it (Step 09 bld_*), not the bin
-            W.structures.append({"id": sid, "x": x, "y": y, "mirror": bool(o.get("mirror", False)),
-                                 "source": f"override {i}"})
+            # Step 11: baked into the bin like settlement buildings (the runtime registers it as an instance)
+            try:
+                W.baker.bake(sid, x, y, bool(o.get("mirror", False)), f"override {i}")
+            except WorldGenError as ex:
+                raise _err(i, "at", str(ex)) from ex
             out.append(f"[{i}] structure {sid} at ({x}, {y})")
         elif "region" in o:
             rid = o["region"]

@@ -13,7 +13,7 @@ Everyday how-to. Technical details of the dev tools: `docs/systems/dev_tools.md`
 3. If pip starts *compiling* a package (no wheel for your Python), stop: install Python 3.13 alongside and use a venv: `py -3.13 -m venv .venv`, then `.venv\Scripts\python -m pip install -r tools\requirements.txt`.
 
 ## Running the game
-Open `GraveSovereign.yyp` in GameMaker LTS 2026, press F5 (green ▶). In a run from the IDE (DEBUG build) the game boots into the Step 03 render test scene; debug text appears in the IDE Output panel and in the console.
+Open `GraveSovereign.yyp` in GameMaker LTS 2026, press F5 (green ▶). In a run from the IDE (DEBUG build) the game loads the world (progress bar) and boots into `WORLD_DEMO` (Step 11: fly with WASD, Shift ×2; `map`, `tp`, `world info`; `rtest on` / `map demo` / `art test` open the older test scenes); debug text appears in the IDE Output panel and in the console.
 
 ## Hotkeys (DEBUG)
 | Key | Does |

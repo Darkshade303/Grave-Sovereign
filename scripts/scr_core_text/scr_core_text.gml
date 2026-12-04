@@ -9,7 +9,10 @@
 /// @returns {Real}
 function data_text_init(_lang = "en") {
     global.__text = { lang: _lang, map: {}, source: {}, count: 0 };
-    return data_text_load_files(["data/text/" + _lang + ".json"]);
+    var _files = ["data/text/" + _lang + ".json"];
+    // Step 11: generated world names (tools/worldgen writes <lang>_world.json: regions, settlements)
+    if (file_exists(data_path("data/text/" + _lang + "_world.json"))) array_push(_files, "data/text/" + _lang + "_world.json");
+    return data_text_load_files(_files);
 }
 
 /// @function data_text_load_files(files)

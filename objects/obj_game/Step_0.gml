@@ -42,15 +42,21 @@ switch (state) {
         break;
 
     case GameState.LOADING:
-        if (state_frames == 2) render_window_set_multiple(render_window_best_multiple());
-        if (state_frames >= loading_frames) {
+        // first LOADING only (Step 11: teleport warm-ups and save loads pass through LOADING too)
+        if (state_frames == 2 && state_prev == GameState.BOOT) render_window_set_multiple(render_window_best_multiple());
+        if (world_job_active()) {
+            // Step 11: world load / teleport warm-up, time-sliced (12 ms per LOADING frame), then its result state.
+            if (world_job_step(12)) state_change(world_job_result_state());
+        } else if (state_frames >= loading_frames) {
             if (DEV_SKIP_MENU) {
                 // Step 06: reproducible dev sessions: the DEBUG boot starts a game from rng.master_seed (autoexec may
                 // already have started or loaded one).
                 if (!save_game_active()) save_new_game(data_bal("rng.master_seed", 12345), "normal", "normal", "dev boot: rng.master_seed");
-                state_change(GameState.RENDER_TEST);
+                // Step 11: the DEBUG boot loads the world, then WORLD_DEMO (MAP_DEMO + banner if it failed).
+                if (!world_loaded() && world_error() == "") world_job_boot(GameState.WORLD_DEMO, GameState.MAP_DEMO);
+                else state_change(world_loaded() ? GameState.WORLD_DEMO : GameState.MAP_DEMO);
             } else {
-                state_change(GameState.MENU);
+                state_change(GameState.MENU);   // TODO(step-17): the menu's New game / Continue start world_job_boot
             }
         }
         break;
@@ -67,6 +73,11 @@ switch (state) {
         dev_mapdemo_update();
         break;
 
+    case GameState.WORLD_DEMO:
+        if (!world_loaded()) { state_change(GameState.MAP_DEMO); break; }
+        world_dev_update();
+        break;
+
     case GameState.PLAYING:
         if (input_pressed("pause")) state_change(GameState.PAUSED);   // TODO(step-17): pause menu
         break;
@@ -79,6 +90,10 @@ switch (state) {
         // Nothing yet; Step 17 builds the menu (new game / continue / load).
         break;
 }
+
+// Step 11: world runtime (fade, portals, streaming, tracking) after the state logic moved the focus, before the
+// camera. Only where the world is live (WORLD_DEMO now; PLAYING from Step 16).
+if (state == GameState.WORLD_DEMO || state == GameState.PLAYING) world_update();
 
 // Step 06: playtime + autosave timer (PLAYING and the DEBUG test scenes only).
 save_update(state);

@@ -49,6 +49,15 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `structures.roof_hysteresis_px` | number | 4 | 0–8 | `bld_init` | half-size of the 4-corner box that decides inside / outside |
 | `structures.door_reach_px` | number | 24 | 4–64 | `bld_init` | `interact` reaches a door whose centre is this close |
 | `structures.door_anim_s` | number | 0.15 | 1/60–2 | `bld_init` | door leaf animation (3 frames) |
+| `world.stream_radius` | number | 3 | 2–6 | obj_game → `world_init` | chunks loaded within this Chebyshev radius of the focus chunk; unload beyond +1 (must cover the Near tier, `world_runtime.md`) |
+| `world.loads_per_frame` | number | 2 | 1–16 | `world_init` | chunk loads per frame at most |
+| `world.load_ms` | number | 1.5 | 0.1–16 | `world_init` | streaming time per frame (one load always runs) |
+| `world.region_hysteresis` | number | 4 | 0–16 | `world_init` | tiles a new region must hold in the 4 directions before it is taken |
+| `world.track_hz` | number | 4 | 1–60 | `world_init` | region / zone checks per second |
+| `world.fade_s` | number | 0.25 | 0.01–5 | `world_init` | `map_enter` fade out and fade in, each |
+| `world.load_budget_s` | number | 2 | 0.1–60 | `world_init` | boot load budget (a WARN when exceeded) |
+| `world.discover_radius` | number | 1 | 0–4 | `world_init` | chunks around the focus chunk marked discovered |
+| `world.warm_radius` | number | 2 | 0–4 | `world_init` | chunks loaded synchronously before play (boot, teleport, map switch) |
 
 ## Rules
 - Later steps add their own top-level section (`combat.*`, `magic.*`, …) and a row per key here **and** in `BALANCE_KEYS` of `tools/validate_data.py` (unknown keys are reported as WARN).
@@ -63,3 +72,4 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | 1 | 06 | added `save.*` (no format change) |
 | 1 | 08 | added `chunk.*` (no format change) |
 | 1 | 09 | added `structures.*` (no format change) |
+| 1 | 11 | added `world.*` (no format change) |

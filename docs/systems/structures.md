@@ -60,11 +60,16 @@ Python: `tools/structure_defs.py` (shared stamp rules + validation + parity tabl
 - `world_delta.buildings` (binary, format 1): u32 format, u32 count; per record: string def, u32 uid, u16 x, u16 y,
   u8 mirror, u8 state, u8 w, u8 h; per cell u8 occupied (+ u8 terrain, u16 object, u16 above = under tiles,
   remapped by the section's name tables). Placements live here, not in the tile journal.
-- module `structures` v1, order 110, after `world_delta`: `{format 1, items: [{uid, hp, doors: [state…]}]}`.
+- module `structures` v1, order 110, after `world_delta`: `{format 1, items: [{uid, hp, state, doors: [state…]}]}` (Step 11: `state`, and items of generated structures by their uid).
 - Load → pending records (the live registry is dropped) → applied by the next `bld_attach` with the saved under
   tiles and checks skipped. The map demo is re-generated identically, so loading a save made there restores the
-  structures when the demo is entered again. Overworld application + position-hash ids for generated structures:
-  `TODO(step-11)`.
+  structures when the demo is entered again.
+- Step 11 (`docs/systems/world_runtime.md`): **generated structures** (settlement buildings, walls, `maps.json`
+  placements) are baked into `overworld.bin`; `bld_attach(M, world_gen_structures())` registers them without stamping,
+  uid = `BLD_GEN_UID` (2^31) + y·2048 + x, `gen: true`; they are never in `world_delta.buildings` (their tiles are in
+  the bin), cannot be removed, and their state / hp / doors go to the `structures` module. While the overworld is not
+  active its structures are a snapshot (`bld_take_pending`) and saves read it through `bld_set_save_source`. A door's
+  `target_map` / `target_entrance` make a door portal (`world_maps__rebuild_portals`).
 
 ## Budgets (VM)
 | What | Budget | How measured |

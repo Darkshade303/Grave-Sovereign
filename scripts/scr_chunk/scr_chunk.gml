@@ -283,6 +283,18 @@ function chunk__evict(_R, _ci, _count_evict) {
     if (_count_evict) _R.evictions += 1;
 }
 
+/// @function chunk_release(R, cx, cy)
+/// @description Step 11 streaming: the chunk left the map's resident set — its surface and op lists are freed now
+///              (an in-progress bake of it is aborted) instead of waiting for LRU eviction. Safe for any chunk.
+function chunk_release(_R, _cx, _cy) {
+    if (_R == undefined || !_R.alive) return;
+    var _M = _R.M;
+    if (_cx < 0 || _cy < 0 || _cx >= _M.cw || _cy >= _M.ch) return;
+    var _ci = _cy * _M.cw + _cx;
+    if (_R.job.active && _R.job.ci == _ci) chunk__job_abort(_R, true);
+    if (_R.s_surf[_ci] != -1 || _R.s_lists[_ci] != undefined) chunk__evict(_R, _ci, false);
+}
+
 /// Least recently drawn chunk that may be evicted for a bake of `_for_ci` (never a visible chunk; for a pre-bake of
 /// a ring chunk only chunks outside the interest area). -1 if none.
 function chunk__victim(_R, _for_ci) {

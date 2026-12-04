@@ -20,7 +20,7 @@ def region_rows(W) -> list[dict]:
         sel = reg8 == k
         xs, ys = xs8[sel], ys8[sel]
         rows.append({
-            "index": k, "id": r["id"], "name": r["name"], "macro": r["macro"], "theme": r["theme"],
+            "index": k, "id": r["id"], "name": r["name"], "name_key": f"world.region.{r['id']}", "macro": r["macro"], "theme": r["theme"],
             "levels": list(r["levels"]), "climate": r["climate"],
             "ambient_monsters": bool(r.get("ambient_monsters", True)), "start": bool(r.get("start", False)),
             "area": int(area[k]), "passable": int(land[k]), "reachable": int(reach[k]),
@@ -42,6 +42,10 @@ def build_meta(W, part: str, bin_sha: str, bp_sha: str, vers: dict, gen_version:
         "hashes": {"overworld_bin_sha256": bin_sha, "blueprint_sha256": bp_sha},
         "versions": {k: vers[k] for k in sorted(vers)},
         "terrain_ids": list(W.T.names),
+        "object_names": list(getattr(W, "object_names", [""])),
+        "dressing_sha256": getattr(W, "dressing", {}).get("_sha256", ""),
+        "portals": getattr(W, "portals", []),
+        "entrances": getattr(W, "entrances", []),
         "start": {"x": int(W.start_xy[0]), "y": int(W.start_xy[1])},
         "regions": region_rows(W),
         "rivers": W.rivers,
