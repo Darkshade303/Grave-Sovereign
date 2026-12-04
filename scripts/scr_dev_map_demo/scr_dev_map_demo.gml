@@ -252,14 +252,7 @@ function dev_mapdemo_update() {
             _S.msg = _S.walk ? "walk mode: 80 px/s, walls / water block, E (interact) opens doors" : "fly mode";
         }
         if (input_pressed("interact")) _S.msg = bld_interact(_S.pos_x, _S.pos_y);
-        if (input_pressed("hotbar_1")) {
-            var _vs = asset_variants("season");
-            if (array_length(_vs) > 0) {
-                var _i = array_get_index(_vs, asset_get_variant("season"));
-                asset_set_variant("season", _vs[(_i + 1) mod array_length(_vs)]);
-                _S.msg = "season " + asset_get_variant("season") + ": chunks re-bake progressively";
-            }
-        }
+        if (input_pressed("hotbar_1")) _S.msg = time_dev_next_season();   // Step 12: the clock owns the season
         if (input_pressed("hotbar_2")) {
             var _n = dev_mapdemo__paint(_M, map_terrain_id("lava"), floor(_S.pos_x / TILE), floor(_S.pos_y / TILE), 2);
             _S.msg = "painted lava r2 at the crosshair: " + string(_n) + " tiles changed";
@@ -514,16 +507,15 @@ function dev_mapdemo__cmd_deltas(_a) {
     }
 }
 
+/// Step 12: the clock owns the season (tile art follows each region's effective season); `map season <name>` warps
+/// the clock to day 1 of that season, like the `season` command.
 function dev_mapdemo__cmd_season(_a) {
-    // TODO(step-12): the clock drives the season; this command is the manual override.
-    var _vs = asset_variants("season");
     if (_a.name == "") {
-        con_print("season " + asset_get_variant("season") + " (variants: " + util_str_join(_vs, ", ") + ")");
+        con_print("season " + clock_season_name() + " (day " + string(clock_day()) + "), art variant " + asset_get_variant("season")
+            + " (variants: " + util_str_join(asset_variants("season"), ", ") + ")");
         return;
     }
-    if (array_get_index(_vs, _a.name) < 0) { con_error("map season: unknown '" + _a.name + "' (variants: " + util_str_join(_vs, ", ") + ")"); return; }
-    if (asset_set_variant("season", _a.name)) con_ok("season " + _a.name + ": chunks re-bake progressively (visible first)");
-    else con_print("season already " + _a.name);
+    con_print(time_dev_jump_season(_a.name));
 }
 
 function dev_mapdemo__cmd_bench(_a) {

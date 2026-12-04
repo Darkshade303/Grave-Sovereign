@@ -50,5 +50,13 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `zone_changed` | `scr_world_stream` (11), 4 Hz tracker | `kind` ("settlement" \| "spawn" \| "resource" \| "none"), `id` ("" for none), `name_key`, `level_min`, `level_max`, `first_visit` (false for none) | HUD (Step 17), town entry autosave (Step 16), spawners (Step 21) |
 | `map_leaving` | `scr_world_maps` (11), `map_enter` start (fade out begins) | `from`, `to`, `entrance` | systems that must stop or save per-map state (actors Step 15+, audio) |
 | `map_entered` | `scr_world_maps` (11), end of the fade in | `map_id`, `from`, `entrance`, `indoor` (bool), `kind` | weather / light / music (Step 12/35), HUD (Step 17) |
+| `clock_hour_changed` | `scr_clock` (12), every full game hour (in order, also inside warps / jumps) | `hour`, `day`, `season` (name), `season_index`, `year`, `weekday`, `total_minutes` (`evt_scratch`) | NPC schedules (Step 46), shops (Step 29), sim (Step 45) |
+| `clock_day_changed` | `scr_clock` (12), 00:00, after `clock_hour_changed` | same | respawns (Step 21), economy (Step 47), chronicle |
+| `clock_season_changed` | `scr_clock` (12), 00:00 of day 1 of a season, after `clock_day_changed` | same | weather / tile art (Step 12 polls the clock), crops, quests |
+| `clock_year_changed` | `scr_clock` (12), 00:00 of spring day 1, after `clock_season_changed` | same | chronicle, story |
+| `clock_dawn` | `scr_clock` (12), at the season's `time.dawn` minute, after the hour events of that minute | same | NPC schedules (Step 46), audio (Step 35) |
+| `clock_dusk` | `scr_clock` (12), at the season's `time.dusk` minute | same | same; night spawns (Step 21) |
+| `weather_changed` | `scr_weather` (12), when the displayed state of the current region changes (block change, region change, dev force) | `region` (climate id), `state`, `prev` (names; reused payload) | audio (Step 35), HUD (Step 17), NPC shelter (Step 46) |
+| `weather_lightning` | `scr_weather` (12), each lightning flash during a storm | `region`, `x`, `y` (world px inside the view) | fire spread (Step 54), NPC fear (Step 46), audio |
 
 Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev_bench_none`.

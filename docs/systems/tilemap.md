@@ -65,3 +65,6 @@ Selftests (`selftest map`, 13): `map.anim_vbuffers`, `map.blob_masks`, `map.vari
 | demo generation 256² (+1,910 props) | 1,764 ms (2026-12-04) |
 | animated pass over water | per-tile draws: **535 tiles 1.04 ms, over the 0.6 ms budget** (≈1.9 µs per `draw_sprite_part`) → vertex buffers (2026-12-04): **2,258 ops 0.078 ms** (spring), 1,339 ops 0.066 ms (winter), 165 vbuffers alive; map ground max 2.2 ms, draw world max 2.4 ms |
 | live bake (sliced, summed) last / max | 18.6 / 31.9 ms per chunk → 6–11 frames at 3 ms; F3 idle: map bake 0.05, ground 0.02, above 0.13 ms; 60 FPS (1 % low 59) |
+
+## Seasons per tile (Step 12)
+The registry holds `MAP_SEASONS` (4) aset blocks (`aset = block × as_n1 + base`), each pinned to one season's art with `asset_frame_pinned`. The baker fills a 6×6 grid of 8-tile cells per chunk (`map_season_fill` → the resolver registered by `scr_weather`) and offsets asets / prop handles by the cell's block, so season seams follow region borders. A region's effective season change calls `map_defs_season_bump()` (new art epoch → progressive re-bake). `map season [name]` and MAP_DEMO key 1 now warp the clock to that season (details: [time_weather.md](time_weather.md) §3).

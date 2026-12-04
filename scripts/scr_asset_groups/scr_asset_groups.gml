@@ -249,9 +249,8 @@ function asset__enforce_cap(_S) {
 ///              eviction check every 30 Steps. No allocation.
 function asset_update() {
     var _S = global.__asset;
-    // TODO(step-12): use the game clock (sched_now(SchedClock.GAME)) once Step 12 advances it; until then
-    // game minutes = real seconds * TIME_SCALE (1 real second = 1 game minute, Master Brief §3).
-    _S.now_min = sched_now(SchedClock.REAL) * TIME_SCALE;
+    // Step 12: the scheduler's game clock is the world clock (game minutes; stops while paused, jumps with warps).
+    _S.now_min = sched_now(SchedClock.GAME);
     _S.tick += 1;
     _S.pending_acc += _S.pending_frame;
     _S.pending_frame = 0;

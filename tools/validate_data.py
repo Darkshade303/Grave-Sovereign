@@ -93,7 +93,79 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "world.load_budget_s": ("number", 0.1, 60),
     "world.discover_radius": ("number", 0, 4),
     "world.warm_radius": ("number", 0, 4),
+    # Step 12: clock (time.*) and weather (weather.*); string / array keys get extra checks in _balance_time_weather
+    "time.scale": ("number", 0, 600),
+    "time.start.year": ("number", 1, None),
+    "time.start.season": ("string", None, None),
+    "time.start.day": ("number", 1, 28),
+    "time.start.hour": ("number", 0, 23),
+    "time.start.minute": ("number", 0, 59),
+    "time.dawn.spring": ("string", None, None),
+    "time.dawn.summer": ("string", None, None),
+    "time.dawn.autumn": ("string", None, None),
+    "time.dawn.winter": ("string", None, None),
+    "time.dusk.spring": ("string", None, None),
+    "time.dusk.summer": ("string", None, None),
+    "time.dusk.autumn": ("string", None, None),
+    "time.dusk.winter": ("string", None, None),
+    "time.pause_states": ("array", None, None),
+    "time.moon_cycle_days": ("number", 1, 112),
+    "time.moon_phases": ("number", 1, 32),
+    "time.warp_slice_min": ("number", 1, 60),
+    "time.warp_ms": ("number", 0.5, 50),
+    "weather.block_hours": ("number", 0.5, 24),
+    "weather.checkpoint_blocks": ("number", 1, 64),
+    "weather.ramp_s": ("number", 0.1, 600),
+    "weather.region_ramp_s": ("number", 0.1, 600),
+    "weather.particles_max": ("number", 0, 1500),
+    "weather.lightning_min_s": ("number", 0.5, 600),
+    "weather.lightning_max_s": ("number", 0.5, 600),
+    "weather.lightning_alpha": ("number", 0, 1),
+    "weather.lightning_fade_s": ("number", 0.01, 5),
+    "weather.default_region": ("string", None, None),
 }
+
+SEASONS = ["spring", "summer", "autumn", "winter"]
+WEATHER_STATES = ["clear", "cloudy", "rain", "storm", "fog", "snow", "ash"]
+GAME_STATES = {"BOOT", "MENU", "LOADING", "PLAYING", "PAUSED", "RENDER_TEST", "ART_TEST", "MAP_DEMO", "WORLD_DEMO"}
+HM_RE = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
+
+
+def parse_hm(v: Any) -> int | None:
+    if not isinstance(v, str) or not HM_RE.match(v):
+        return None
+    return int(v[:2]) * 60 + int(v[3:])
+
+
+def _balance_time_weather(rel: str, flat: dict[str, Any], rep: Report) -> None:
+    """Step 12: rules the key table cannot express (HH:MM strings, dusk after dawn, names)."""
+    if flat.get("time.start.season") not in SEASONS and "time.start.season" in flat:
+        rep.error(rel, "-", "time.start.season", f"must be one of {', '.join(SEASONS)}")
+    for s in SEASONS:
+        d, k = parse_hm(flat.get(f"time.dawn.{s}")), parse_hm(flat.get(f"time.dusk.{s}"))
+        if f"time.dawn.{s}" in flat and d is None:
+            rep.error(rel, "-", f"time.dawn.{s}", "must be HH:MM (00:00 .. 23:59)")
+        if f"time.dusk.{s}" in flat and k is None:
+            rep.error(rel, "-", f"time.dusk.{s}", "must be HH:MM (00:00 .. 23:59)")
+        if d is not None and k is not None and k <= d:
+            rep.error(rel, "-", f"time.dusk.{s}", "dusk must be after dawn")
+    ps = flat.get("time.pause_states")
+    if isinstance(ps, list):
+        for v in ps:
+            if v not in GAME_STATES:
+                rep.error(rel, "-", "time.pause_states", f"unknown game state {json.dumps(v)}")
+    lo, hi = flat.get("weather.lightning_min_s"), flat.get("weather.lightning_max_s")
+    if type_name(lo) == "number" and type_name(hi) == "number" and lo > hi:
+        rep.error(rel, "-", "weather.lightning_min_s", "must be <= weather.lightning_max_s")
+    dr = flat.get("weather.default_region")
+    climate = ROOT / "datafiles" / "data" / "climate.json"
+    if isinstance(dr, str) and climate.exists():
+        try:
+            cids = {r.get("id") for r in json.loads(climate.read_text(encoding="utf-8-sig")).get("rows", []) if isinstance(r, dict)}
+        except (json.JSONDecodeError, OSError, AttributeError):
+            cids = set()
+        if cids and dr not in cids:
+            rep.error(rel, "-", "weather.default_region", f"'{dr}' is not an id in data/climate.json")
 
 
 def flatten(node: Any, prefix: str = "") -> dict[str, Any]:
@@ -127,6 +199,7 @@ def schema_balance(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) ->
             rep.error(rel, "-", path, f"{v} is above the maximum {hi}")
     for path in sorted(set(flat) - set(BALANCE_KEYS)):
         rep.warn(rel, "-", path, "not in the validator's key table (add it to BALANCE_KEYS in tools/validate_data.py)")
+    _balance_time_weather(rel, flat, rep)
 
 
 # ------------------------------------------------------------------------------------------- rows helper
@@ -515,6 +588,169 @@ def validate_small_maps(rep: Report) -> int:
     return n
 
 
+# ------------------------------------------------------------------------------------------- climate.json (Step 12)
+
+CLIMATE_FIELDS: dict[str, FieldRule] = {
+    "id": ("id", True), "archetype": ("string", True), "stickiness": ("number", True), "seasons": ("object", True),
+    "season_override": ("string", False), "note": ("string", False),
+}
+
+
+def _climate_row(rel: str, rid: str, row: dict, rep: Report) -> None:
+    """Mirrors weather__validate_row (scr_weather.gml)."""
+    st = row.get("stickiness")
+    if type_name(st) == "number" and not 0 <= st <= 0.95:
+        rep.error(rel, rid, "stickiness", "must be 0..0.95")
+    so = row.get("season_override")
+    if so is not None and so not in SEASONS:
+        rep.error(rel, rid, "season_override", f"unknown season {json.dumps(so)}")
+    seasons = row.get("seasons")
+    if not isinstance(seasons, dict):
+        return
+    for k in seasons:
+        if k not in SEASONS:
+            rep.warn(rel, rid, f"seasons.{k}", "unknown season (ignored)")
+    for s in SEASONS:
+        f = f"seasons.{s}"
+        S = seasons.get(s)
+        if not isinstance(S, dict):
+            rep.error(rel, rid, f, "missing season")
+            continue
+        w = S.get("weights")
+        if not isinstance(w, dict):
+            rep.error(rel, rid, f + ".weights", "missing object")
+        else:
+            total = 0.0
+            for k, v in w.items():
+                if k not in WEATHER_STATES:
+                    rep.error(rel, rid, f"{f}.weights.{k}", "unknown weather state")
+                elif type_name(v) != "number" or v < 0:
+                    rep.error(rel, rid, f"{f}.weights.{k}", "must be a number >= 0")
+                else:
+                    total += v
+            if total <= 0:
+                rep.error(rel, rid, f + ".weights", "sum must be > 0")
+            if type_name(w.get("snow", 0)) == "number" and w.get("snow", 0) > 0 and S.get("snow") is not True:
+                rep.error(rel, rid, f + ".weights.snow", 'snow weight needs "snow": true')
+        t = S.get("temp")
+        if (not isinstance(t, list) or len(t) != 2 or any(type_name(x) != "number" for x in t) or t[0] > t[1]):
+            rep.error(rel, rid, f + ".temp", "must be [low, high] with low <= high")
+        if not isinstance(S.get("snow"), bool):
+            rep.error(rel, rid, f + ".snow", "must be a bool")
+        for k in S:
+            if k not in ("weights", "temp", "snow"):
+                rep.warn(rel, rid, f"{f}.{k}", "unknown field (typo?)")
+
+
+def schema_climate(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    found = check_rows(rel, doc, rep, CLIMATE_FIELDS, _climate_row)
+    ids["data/climate.json"] = found
+    if isinstance(doc, dict) and doc.get("states") is not None and doc.get("states") != WEATHER_STATES:
+        rep.error(rel, "-", "states", f"must be exactly {WEATHER_STATES} (the WeatherState enum order)")
+    meta = ROOT / "datafiles" / "world" / "world_meta.json"
+    if meta.exists() and found:
+        try:
+            regions = [r.get("id") for r in json.loads(meta.read_text(encoding="utf-8-sig")).get("regions", []) if isinstance(r, dict)]
+        except (json.JSONDecodeError, OSError, AttributeError):
+            regions = []
+        for r in regions:
+            if r not in found:
+                rep.warn(rel, "-", "rows", f"world region '{r}' has no climate row (it uses weather.default_region)")
+
+
+# ------------------------------------------------------------------------------------------- lighting.json (Step 12)
+
+LIGHT_CONDS = {"always", "night", "indoor"}
+
+
+def _colour(rel: str, fld: str, v: Any, rep: Report) -> None:
+    if not isinstance(v, list) or len(v) != 3 or any(type_name(c) != "number" or not 0 <= c <= 255 for c in v):
+        rep.error(rel, "-", fld, "must be [r, g, b] with 0..255 numbers")
+
+
+def _num(rel: str, doc: dict, fld: str, lo: float, hi: float, rep: Report) -> None:
+    v = doc.get(fld)
+    if type_name(v) != "number":
+        rep.error(rel, "-", fld, "missing or not a number")
+    elif not lo <= v <= hi:
+        rep.error(rel, "-", fld, f"{v} is outside {lo} .. {hi}")
+
+
+def schema_lighting(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    if not isinstance(doc, dict):
+        rep.error(rel, "-", "-", "root must be an object")
+        return
+    known = {"schema", "ambient", "indoor_colour", "indoor_fade_s", "weather_mult", "moon", "surface_div", "budget",
+             "masks", "bands", "day_skip", "types", "fog"}
+    for k in doc:
+        if k not in known:
+            rep.warn(rel, "-", k, "unknown field (typo?)")
+    if type_name(doc.get("schema")) != "number":
+        rep.error(rel, "-", "schema", "missing or not a number")
+    amb = doc.get("ambient")
+    if not isinstance(amb, list) or len(amb) < 2:
+        rep.error(rel, "-", "ambient", "must be an array of at least 2 keys {at, offset, colour}")
+        amb = []
+    for i, key in enumerate(amb):
+        f = f"ambient[{i}]"
+        if not isinstance(key, dict):
+            rep.error(rel, "-", f, "must be an object")
+            continue
+        if key.get("at") not in ("sunrise", "sunset"):
+            rep.error(rel, "-", f + ".at", 'must be "sunrise" or "sunset"')
+        if type_name(key.get("offset")) != "number" or not -720 <= key.get("offset") <= 720:
+            rep.error(rel, "-", f + ".offset", "must be a number of minutes in -720 .. 720")
+        _colour(rel, f + ".colour", key.get("colour"), rep)
+    _colour(rel, "indoor_colour", doc.get("indoor_colour"), rep)
+    _num(rel, doc, "indoor_fade_s", 0.01, 10, rep)
+    wm = doc.get("weather_mult")
+    if not isinstance(wm, dict):
+        rep.error(rel, "-", "weather_mult", "must be an object {state: multiplier}")
+    else:
+        for s in WEATHER_STATES:
+            v = wm.get(s)
+            if type_name(v) != "number" or not 0 <= v <= 2:
+                rep.error(rel, "-", f"weather_mult.{s}", "missing or not a number in 0 .. 2")
+        for k in wm:
+            if k not in WEATHER_STATES:
+                rep.error(rel, "-", f"weather_mult.{k}", "unknown weather state")
+    moon = doc.get("moon")
+    if not isinstance(moon, dict):
+        rep.error(rel, "-", "moon", "must be {bonus, colour}")
+    else:
+        _num(rel, moon, "bonus", 0, 1, rep)
+        _colour(rel, "moon.colour", moon.get("colour"), rep)
+    _num(rel, doc, "surface_div", 1, 4, rep)
+    _num(rel, doc, "budget", 1, 128, rep)
+    _num(rel, doc, "bands", 2, 32, rep)
+    _num(rel, doc, "day_skip", 0, 255, rep)
+    masks = doc.get("masks")
+    if (not isinstance(masks, list) or len(masks) != 3 or any(type_name(m) != "number" or not 8 <= m <= 512 for m in masks)
+            or masks != sorted(masks)):
+        rep.error(rel, "-", "masks", "must be 3 ascending sizes in 8 .. 512 px")
+    types = doc.get("types")
+    if not isinstance(types, dict) or not types:
+        rep.error(rel, "-", "types", "must be an object {light type: {cond, intensity, priority}}")
+        types = {}
+    for t, T in types.items():
+        f = f"types.{t}"
+        if not ID_RE.match(t) or not isinstance(T, dict):
+            rep.error(rel, "-", f, "type id must match ^[a-z][a-z0-9_]*$ and be an object")
+            continue
+        if T.get("cond") not in LIGHT_CONDS:
+            rep.error(rel, "-", f + ".cond", f"must be one of {', '.join(sorted(LIGHT_CONDS))}")
+        if type_name(T.get("intensity")) != "number" or not 0 <= T.get("intensity") <= 2:
+            rep.error(rel, "-", f + ".intensity", "must be a number in 0 .. 2")
+        if type_name(T.get("priority")) != "number" or not 0 <= T.get("priority") <= 15 or T.get("priority") != int(T.get("priority")):
+            rep.error(rel, "-", f + ".priority", "must be an integer 0 .. 15")
+    fog = doc.get("fog")
+    if not isinstance(fog, dict):
+        rep.error(rel, "-", "fog", "must be {colour, alpha}")
+    else:
+        _colour(rel, "fog.colour", fog.get("colour"), rep)
+        _num(rel, fog, "alpha", 0, 1, rep)
+
+
 # ------------------------------------------------------------------------------------------- registry
 
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
@@ -523,6 +759,8 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "text": schema_text,
     "structures": schema_structures,
     "maps": schema_maps,
+    "climate": schema_climate,
+    "lighting": schema_lighting,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
@@ -541,6 +779,10 @@ def schema_for(rel: str) -> str | None:
         return "structures"
     if p.name == "maps.json":
         return "maps"
+    if p.name == "climate.json":
+        return "climate"
+    if p.name == "lighting.json":
+        return "lighting"
     if p.parent.name == "text" or re.match(r"^[a-z]{2}(_[a-z]{2})?\.json$", p.name):
         return "text"
     return None

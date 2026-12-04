@@ -15,7 +15,15 @@
 // tile, prop body). Frame slot k of aset a lives at index a*4+k of the f_* arrays (static frames are copied 4×).
 // Handles are created lazily on first use (a key that is never drawn is never looked up or logged) and re-read
 // (sprite page, rect, origin) on every art epoch change (season variant switch, `reload art`).
+// Step 12: per-tile seasons. The aset space is MAP_SEASONS blocks of `as_n1` asets; block s pins every season-variant
+// key to season s (asset_frame_pinned), so one chunk can show two seasons (a region border, Frostmarch in summer).
+// Aset a = block * as_n1 + base. The season of each 8-tile cell comes from a resolver registered by the time system
+// (map_season_set_resolver); without one, every cell uses the active asset variant of group "season".
 // Dependency rule: may call util_, log_, assert_, rng_, evt_, data_, asset_, dev_.
+
+#macro MAP_SEASONS      4           // spring, summer, autumn, winter (aset blocks; order of map_season_names())
+#macro MAP_SEASON_CELL  8           // tiles per season cell (= the Step 11 region grid cell)
+#macro MAP_SEASON_GRID  6           // season cells per chunk side incl. a 1-cell ring (props overhang neighbours)
 
 #macro MAP_VARIANTS     8           // base variants per terrain (manifest `variants` ≤ 8)
 #macro MAP_BLOB         47          // blob-47 overlay tiles (tile 0 = empty)
@@ -27,6 +35,9 @@
 /// @function map_defs_init()
 /// @description Creates the registry, reads the manifests' tile metadata, subscribes to art changes. Called by map_init.
 function map_defs_init() {
+    if (!variable_global_exists("__map_season")) {
+        global.__map_season = { fn: undefined, names: ["spring", "summer", "autumn", "winter"], bumps: 0 };
+    }
     global.__mapdefs = map__defs_create();
     map_defs_build();
     evt_on("asset_reloaded", "mapdefs", map__defs_on_reload);
@@ -61,8 +72,9 @@ function map__defs_create() {
         // props (id 1..p_count; index 0 = none)
         p_count: 0, p_name: [""], p_index: {}, p_fw: [1], p_fh: [1], p_family: [""], p_solid: [false], p_flam: [0], p_above: [false],
         p_adx: [0], p_ady: [0], p_anim: [false], p_fc: [0], p_frames: [1], p_h_above: [-1], max_fw: 1, max_fh: 1,
-        // asets
-        as_n: 1, as_edge0: 0, as_foam0: 0, as_prop0: 0, as_ph: 0,
+        p_h_above_s: array_create(MAP_SEASONS, -1),       // Step 12: canopy handle per (prop, season block): p * MAP_SEASONS + s
+        // asets (as_n = MAP_SEASONS * as_n1; the *0 offsets below are block-0 indices)
+        as_n: 1, as_n1: 1, as_edge0: 0, as_foam0: 0, as_prop0: 0, as_ph: 0,
         as_made: [false], as_status: [2], as_fc: [0],
         f_hd: [-1, -1, -1, -1], f_spr: [-1, -1, -1, -1], f_x: [0, 0, 0, 0], f_y: [0, 0, 0, 0],
         f_w: [16, 16, 16, 16], f_ht: [16, 16, 16, 16], f_ox: [0, 0, 0, 0], f_oy: [0, 0, 0, 0],
@@ -409,7 +421,8 @@ function map__defs_layout(_D) {
     _D.as_foam0 = _D.as_edge0 + _tc * MAP_BLOB;
     _D.as_prop0 = _D.as_foam0 + MAP_BLOB;
     _D.as_ph = _D.as_prop0 + _D.p_count + 1;
-    _D.as_n = _D.as_ph + 1;
+    _D.as_n1 = _D.as_ph + 1;
+    _D.as_n = _D.as_n1 * MAP_SEASONS;                 // Step 12: one block per season
     _D.as_made = array_create(_D.as_n, false);
     _D.as_status = array_create(_D.as_n, 2);
     _D.as_fc = array_create(_D.as_n, 0);
@@ -453,7 +466,20 @@ function map__defs_layout(_D) {
     }
     for (var _f = 0; _f < MAP_BLOB; _f++) _D.as_fc[_D.as_foam0 + _f] = _D.foam_fc;
     for (var _p = 1; _p <= _D.p_count; _p++) _D.as_fc[_D.as_prop0 + _p] = _D.p_fc[_p];
-    _D.as_status[_D.as_ph] = 2;
+    // Step 12: the other season blocks share block 0's animation classes; placeholder status in every block
+    for (var _sb = 1; _sb < MAP_SEASONS; _sb++) {
+        var _o = _sb * _D.as_n1;
+        for (var _c = 0; _c < _D.as_n1; _c++) _D.as_fc[_o + _c] = _D.as_fc[_c];
+    }
+    for (var _sp = 0; _sp < MAP_SEASONS; _sp++) _D.as_status[_sp * _D.as_n1 + _D.as_ph] = 2;
+    // Step 12: canopy / above-layer handles pinned per season (season-variant keys only; others share one handle)
+    var _names = map_season_names();
+    _D.p_h_above_s = array_create((_D.p_count + 1) * MAP_SEASONS, -1);
+    for (var _q = 1; _q <= _D.p_count; _q++) {
+        if (!_D.p_above[_q]) continue;
+        var _key = "prop/" + _D.p_name[_q] + "/above";
+        for (var _s = 0; _s < MAP_SEASONS; _s++) _D.p_h_above_s[_q * MAP_SEASONS + _s] = asset_frame_pinned(_key, _names[_s]);
+    }
     _D.refresh_pending = true;
 }
 
@@ -469,10 +495,13 @@ function map__defs_key(_pat, _id, _v, _t, _f) {
     return string_replace_all(_k, "{f}", string(_f));
 }
 
-/// Creates the frame handles of aset a (first use only) and reads their parts.
-function map__defs_make(_D, _a) {
-    _D.as_made[_a] = true;
-    var _b = _a * MAP_AFRAMES;
+/// Creates the frame handles of aset a (first use only) and reads their parts. Step 12: a = block * as_n1 + base; the
+/// block's season pins season-variant keys (asset_frame_pinned).
+function map__defs_make(_D, _a_full) {
+    _D.as_made[_a_full] = true;
+    var _b = _a_full * MAP_AFRAMES;
+    var _blk = _a_full div _D.as_n1;
+    var _a = _a_full mod _D.as_n1;            // base index: the layout tests below are block-0 offsets
     var _keys = array_create(MAP_AFRAMES, "");
     if (_a < _D.as_edge0) {
         var _t = _a div MAP_VARIANTS;
@@ -484,35 +513,37 @@ function map__defs_make(_D, _a) {
     } else if (_a < _D.as_foam0) {
         var _te = (_a - _D.as_edge0) div MAP_BLOB;
         var _ti = (_a - _D.as_edge0) mod MAP_BLOB;
-        if (_ti == 0) { _D.as_status[_a] = MAP_AS_EMPTY; return; }
+        if (_ti == 0) { _D.as_status[_a_full] = MAP_AS_EMPTY; return; }
         for (var _k2 = 0; _k2 < MAP_AFRAMES; _k2++) {
             _keys[_k2] = _D.t_anim[_te] ? map__defs_key(_D.keys.edge_anim, _D.t_name[_te], 0, _ti, _k2 mod _D.t_frames[_te])
                                         : map__defs_key(_D.keys.edge, _D.t_name[_te], 0, _ti, 0);
         }
     } else if (_a < _D.as_prop0) {
         var _tf = _a - _D.as_foam0;
-        if (_tf == 0) { _D.as_status[_a] = MAP_AS_EMPTY; return; }
+        if (_tf == 0) { _D.as_status[_a_full] = MAP_AS_EMPTY; return; }
         var _ff = max(1, _D.fc_frames[_D.foam_fc]);
         for (var _k3 = 0; _k3 < MAP_AFRAMES; _k3++) _keys[_k3] = map__defs_key(_D.keys.foam, "foam", 0, _tf, _k3 mod _ff);
     } else if (_a < _D.as_ph) {
         var _p = _a - _D.as_prop0;
-        if (_p == 0) { _D.as_status[_a] = MAP_AS_EMPTY; return; }
+        if (_p == 0) { _D.as_status[_a_full] = MAP_AS_EMPTY; return; }
         var _nm = _D.p_name[_p];
         for (var _k4 = 0; _k4 < MAP_AFRAMES; _k4++) {
             _keys[_k4] = _D.p_anim[_p] ? ("prop/" + _nm + "/base_" + string(_k4 mod _D.p_frames[_p])) : ("prop/" + _nm + "/base");
         }
     }
-    for (var _j = 0; _j < MAP_AFRAMES; _j++) _D.f_hd[_b + _j] = (_keys[_j] == "") ? -1 : asset_frame(_keys[_j]);
-    map__defs_refresh_one(_D, _a);
+    var _sn = map_season_names()[_blk];
+    for (var _j = 0; _j < MAP_AFRAMES; _j++) _D.f_hd[_b + _j] = (_keys[_j] == "") ? -1 : asset_frame_pinned(_keys[_j], _sn);
+    map__defs_refresh_one(_D, _a_full);
 }
 
 /// Re-reads the 4 frame parts of aset a (sprite page, rect, origin). Status: 0 ready, 1 pending, 2 placeholder.
 function map__defs_refresh_one(_D, _a) {
-    if (_D.as_status[_a] == MAP_AS_EMPTY && _a != _D.as_ph) return;
+    var _base = _a mod _D.as_n1;
+    if (_D.as_status[_a] == MAP_AS_EMPTY && _base != _D.as_ph) return;
     var _b = _a * MAP_AFRAMES;
     var _P = _D.part;
     var _worst = 0;
-    var _is_prop = (_a >= _D.as_prop0 && _a < _D.as_ph);
+    var _is_prop = (_base >= _D.as_prop0 && _base < _D.as_ph);
     for (var _k = 0; _k < MAP_AFRAMES; _k++) {
         var _st = asset_frame_part(_D.f_hd[_b + _k], _P);
         if (_st == 1) { _worst = max(_worst, 1); _D.f_spr[_b + _k] = -1; continue; }
@@ -584,7 +615,7 @@ function map__defs_avg_colours(_D) {
     dev_count_create(DevRes.BUFFER, 16 * 16 * 4);
     for (var _t = 0; _t < _D.t_count; _t++) {
         if (_D.t_magenta[_t]) { _D.t_avg[_t] = make_colour_rgb(255, 0, 255); continue; }
-        var _a = _t * MAP_VARIANTS;
+        var _a = _t * MAP_VARIANTS + map_season_global_block() * _D.as_n1;   // Step 12: the calendar season's block
         if (!_D.as_made[_a]) map__defs_make(_D, _a);
         var _b = _a * MAP_AFRAMES;
         if (_D.as_status[_a] != 0 || _D.f_spr[_b] < 0) { _D.t_avg[_t] = make_colour_rgb(255, 0, 255); continue; }
@@ -660,6 +691,64 @@ function map_prop_family(_id) {
 /// @returns {Real}
 function map_prop_count() {
     return global.__mapdefs.p_count;
+}
+
+// =====================================================================================
+// Step 12: per-tile seasons
+// =====================================================================================
+
+/// @function map_season_names()
+/// @returns {Array<String>} Season block names in block order (shared: do not modify)
+function map_season_names() {
+    return global.__map_season.names;
+}
+
+/// @function map_season_block(name)
+/// @returns {Real} Block index 0..3 of a season name, or -1
+function map_season_block(_name) {
+    return array_get_index(global.__map_season.names, _name);
+}
+
+/// @function map_season_global_block()
+/// @returns {Real} Block of the active asset variant of group "season" (0 when the group is unknown)
+function map_season_global_block() {
+    return max(0, map_season_block(asset_get_variant("season")));
+}
+
+/// @function map_season_set_resolver(fn)
+/// @description fn(M, cx, cy, out) fills out[0 .. MAP_SEASON_GRID² - 1] with the season block of each 8-tile cell of
+///              chunk (cx, cy) plus a 1-cell ring (row-major, cell (i, j) covers tiles cx*32 + (i-1)*8 .. +7). Called once
+///              per chunk bake (unit 0). undefined = every cell uses map_season_global_block().
+function map_season_set_resolver(_fn) {
+    global.__map_season.fn = _fn;
+}
+
+/// @function map_season_fill(M, cx, cy, out)
+/// @description Season blocks of a chunk's cells (see map_season_set_resolver). Never throws; bad values -> global block.
+function map_season_fill(_M, _cx, _cy, _out) {
+    var _g = map_season_global_block();
+    var _n = MAP_SEASON_GRID * MAP_SEASON_GRID;
+    var _fn = global.__map_season.fn;
+    if (_fn == undefined) { for (var _i = 0; _i < _n; _i++) _out[@ _i] = _g; return; }
+    try {
+        _fn(_M, _cx, _cy, _out);
+    } catch (_ex) {
+        log_once("map_season_resolver", LogLevel.ERROR, "map", "season resolver threw: " + log_exception_text(_ex) + " - global season used");
+        for (var _j = 0; _j < _n; _j++) _out[@ _j] = _g;
+        return;
+    }
+    for (var _k = 0; _k < _n; _k++) {
+        var _v = _out[_k];
+        if (!is_numeric(_v) || _v < 0 || _v >= MAP_SEASONS) _out[@ _k] = _g;
+    }
+}
+
+/// @function map_defs_season_bump()
+/// @description A cell's season changed (calendar season, regional snowfall): new art epoch, so resident chunks
+///              re-bake progressively (visible first). Frame parts are unchanged (no refresh).
+function map_defs_season_bump() {
+    global.__mapdefs.epoch += 1;
+    global.__map_season.bumps += 1;
 }
 
 /// @function map_defs_epoch()

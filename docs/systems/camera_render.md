@@ -45,7 +45,7 @@ Examples: 1440×810, mouse (720, 405) → view (240, 135) → GUI (720, 405). 19
 
 ## Render passes (`scr_render`)
 Fixed order (`enum RenderPass`, append only before `COUNT`):
-1. `GROUND` — terrain (Step 08). 2. `SHADOWS`. 3. `ENTITIES` — callbacks **only `rq_submit`**; the queue draws them y-sorted. 4. `ABOVE` — roofs/canopies over entities. 5. `LIGHTING` — stub, nothing registered (`TODO(step-12)`). 6. `WORLD_UI` — world-space UI (aim line, bars over heads). 7. `GUI` — Draw GUI event, logical GUI coordinates.
+1. `GROUND` — terrain (Step 08). 2. `SHADOWS`. 3. `ENTITIES` — callbacks **only `rq_submit`**; the queue draws them y-sorted. 4. `ABOVE` — roofs/canopies over entities. 5. `LIGHTING` — Step 12 `light__pass` (light surface multiplied over the scene; [time_weather.md](time_weather.md) §4). 6. `WORLD_UI` — world-space UI (aim line, bars over heads). 7. `GUI` — Draw GUI event, logical GUI coordinates.
 `render_register(pass, owner, fn, [order=0])` (lower order first, then registration order), `render_unregister_owner(owner)`, `render_pass_count(pass)`. Register once at init; callbacks restore any draw state they change (Brief §7.7). Helpers: `render_rect`, `render_rect_outline` (exact pixels via the 1×1 white `render_px_sprite()`, owned by render, freed in `render_shutdown`).
 
 ## Y-sort queue (`scr_render_rq`)

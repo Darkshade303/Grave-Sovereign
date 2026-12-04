@@ -402,7 +402,7 @@ function render__run_pass(_R, _pass) {
 
 /// @function render_draw_world()
 /// @description obj_game Draw event: GROUND, SHADOWS, ENTITIES (submit -> y-sort -> dispatch), ABOVE,
-///              LIGHTING (stub, TODO(step-12)), WORLD_UI — all in world space inside the application surface.
+///              LIGHTING (Step 12: scr_light), WORLD_UI — all in world space inside the application surface.
 function render_draw_world() {
     var _R = global.__render;
     render__run_pass(_R, RenderPass.GROUND);

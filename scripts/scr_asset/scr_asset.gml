@@ -564,6 +564,20 @@ function asset_frame_variant(_key, _variant) {
     return asset__frame_in(global.__asset, _key, _variant);
 }
 
+/// @function asset_frame_pinned(key, variant)
+/// @description Step 12: pinned to `variant` when the key belongs to a variant group that has that variant (e.g. a
+///              season tile for "winter"); otherwise the ordinary handle (keys without variants, unknown variant names).
+///              Lets a renderer ask "this key in season X" for any key without knowing which keys are seasonal.
+/// @returns {Real} Frame handle
+function asset_frame_pinned(_key, _variant) {
+    var _S = global.__asset;
+    var _vg = _S.key_vg[$ _key];
+    if (_vg == undefined || _variant == "") return asset__frame_in(_S, _key, "");
+    var _list = _S.vg_variants[$ _vg];
+    if (!is_array(_list) || array_get_index(_list, _variant) < 0) return asset__frame_in(_S, _key, "");
+    return asset__frame_in(_S, _key, _variant);
+}
+
 /// @function asset_frame_exists(key)
 /// @description True if the key is loaded from a manifest (creates no handle, logs nothing).
 /// @returns {Bool}

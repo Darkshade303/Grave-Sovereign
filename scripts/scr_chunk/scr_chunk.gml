@@ -140,6 +140,7 @@ function chunk_renderer_create(_M, _cap, _bpf, _bake_ms) {
         sc_t: array_create(34 * 34, 0), sc_p: array_create(34 * 34, 0),
         nb_p: array_create(8, 0), nb_t: array_create(8, 0), hl_p: array_create(8, 0), hl_t: array_create(8, 0),
         st_a: array_create(16, 0), hist: array_create(256, 0),
+        sg: array_create(MAP_SEASON_GRID * MAP_SEASON_GRID, 0),      // Step 12: season block per 8-tile cell (chunk + 1-cell ring)
         bakes_frame: 0, bakes_max: 0, bakes_total: 0, rebakes_total: 0, last_bake_ms: 0, max_bake_ms: 0,
         sum_bake_ms: 0, pump_us: 0, anim_drawn: 0, anim_us: 0, flat_drawn: 0, lost_total: 0, evictions: 0,
         degraded: false, alive: true
@@ -471,6 +472,7 @@ function chunk__unit_setup(_R) {
         }
     }
     _J.rolls = map__rolls(_M, _ci);
+    map_season_fill(_M, _cx, _cy, _R.sg);               // Step 12: per-cell season blocks (region seasons)
 }
 
 /// Units 1..32: one row of terrain cells (base, foam, ascending-priority overlays). Layers up to the cell's last
@@ -557,8 +559,9 @@ function chunk__unit_row(_R, _r) {
         }
         // emit: ops for layers 0.._alast (animated pass, under the surface), surface draws for the rest
         var _dx = _tx * TILE;
+        var _so = _R.sg[((_r >> 3) + 1) * MAP_SEASON_GRID + (_tx >> 3) + 1] * _D.as_n1;   // Step 12: season block of the cell
         for (var _s = 0; _s < _sn; _s++) {
-            var _a = _sa[_s];
+            var _a = _sa[_s] + _so;
             if (!_made[_a]) map__defs_make(_D, _a);
             var _stt = _stat[_a];
             if (_stt == 1 || _stt == MAP_AS_EMPTY) continue;
@@ -611,10 +614,11 @@ function chunk__unit_props(_R, _u) {
             if (!_objs && !_own) continue;
             for (var _ax = _sx0; _ax <= _sx1; _ax++) {
                 var _off = ((_ay & 31) << 5) | (_ax & 31);
+                var _sblk = _R.sg[((_ay - _y0 + MAP_SEASON_CELL) >> 3) * MAP_SEASON_GRID + ((_ax - _x0 + MAP_SEASON_CELL) >> 3)];   // Step 12
                 if (_own) {
                     var _ab = buffer_peek(_b, MAP_OFF_ABOVE + (_off << 1), buffer_u16);
                     if (_ab != 0) {
-                        var _hab = (_ab <= _D.p_count) ? _D.p_h_above[_ab] : -1;
+                        var _hab = (_ab <= _D.p_count) ? _D.p_h_above_s[_ab * MAP_SEASONS + _sblk] : -1;
                         if (_hab != -1) {
                             var _na = _L.ab_n;
                             _L.ab_h[_na] = _hab; _L.ab_x[_na] = _ax * TILE + 8 + _D.p_adx[_ab]; _L.ab_y[_na] = (_ay + 1) * TILE + _D.p_ady[_ab];
@@ -626,7 +630,7 @@ function chunk__unit_props(_R, _u) {
                 var _p = buffer_peek(_b, MAP_OFF_OBJECT + (_off << 1), buffer_u16);
                 if (_p == 0) continue;
                 var _known = (_p <= _D.p_count);
-                var _a = _known ? (_D.as_prop0 + _p) : _D.as_ph;
+                var _a = (_known ? (_D.as_prop0 + _p) : _D.as_ph) + _sblk * _D.as_n1;
                 if (!_D.as_made[_a]) map__defs_make(_D, _a);
                 var _fw = _known ? _D.p_fw[_p] : 1;
                 var _bx = _ax * TILE + _fw * 8;             // base point (world px)
@@ -647,9 +651,9 @@ function chunk__unit_props(_R, _u) {
                             draw_sprite_part(_spr, 0, _D.f_x[_fi], _D.f_y[_fi], _D.f_w[_fi], _D.f_ht[_fi], _dx, _dy);
                     }
                 }
-                if (_own && _known && _D.p_above[_p] && _D.p_h_above[_p] != -1) {
+                if (_own && _known && _D.p_above[_p] && _D.p_h_above_s[_p * MAP_SEASONS + _sblk] != -1) {
                     var _nb2 = _L.ab_n;
-                    _L.ab_h[_nb2] = _D.p_h_above[_p]; _L.ab_x[_nb2] = _bx + _D.p_adx[_p]; _L.ab_y[_nb2] = _by + _D.p_ady[_p];
+                    _L.ab_h[_nb2] = _D.p_h_above_s[_p * MAP_SEASONS + _sblk]; _L.ab_x[_nb2] = _bx + _D.p_adx[_p]; _L.ab_y[_nb2] = _by + _D.p_ady[_p];
                     _L.ab_n = _nb2 + 1;
                 }
             }
@@ -1021,7 +1025,7 @@ function chunk_draw_ground(_R) {
 }
 
 /// @function chunk_draw_above(R)
-/// @description ABOVE pass: canopies / above-layer frames of the chunks around the view (asset_draw: follows the season).
+/// @description ABOVE pass: canopies / above-layer frames of the chunks around the view (Step 12: handles pinned to the cell's season at bake time).
 function chunk_draw_above(_R) {
     var _M = _R.M;
     var _cx0 = clamp(floor((_R.vx0 - 64) / CHUNK_PX), 0, _M.cw - 1);

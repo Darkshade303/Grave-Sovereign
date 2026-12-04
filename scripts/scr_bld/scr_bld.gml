@@ -1085,6 +1085,18 @@ function bld_set_tracked(_px, _py, _on = true) {
     _G.tracked_on = _on;
 }
 
+/// @function bld_tracked_on()
+/// @returns {Bool} True while a tracked point is set (Step 12 reads it for indoor lighting)
+function bld_tracked_on() { return global.__bld.tracked_on; }
+
+/// @function bld_tracked_x()
+/// @returns {Real} Tracked point x (world px)
+function bld_tracked_x() { return global.__bld.tracked_x; }
+
+/// @function bld_tracked_y()
+/// @returns {Real} Tracked point y (world px)
+function bld_tracked_y() { return global.__bld.tracked_y; }
+
 /// True if pixel (px, py) is an interior cell of instance I.
 function bld__interior_px(_I, _px, _py) {
     var _lx = floor(_px / TILE) - _I.x;

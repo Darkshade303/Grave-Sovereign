@@ -1,0 +1,1125 @@
+{
+  "schema": 1,
+  "states": [
+    "clear",
+    "cloudy",
+    "rain",
+    "storm",
+    "fog",
+    "snow",
+    "ash"
+  ],
+  "rows": [
+    {
+      "id": "greymoor_marches",
+      "archetype": "moor",
+      "stickiness": 0.6,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 35,
+            "cloudy": 30,
+            "rain": 20,
+            "storm": 3,
+            "fog": 12
+          },
+          "temp": [
+            4,
+            14
+          ],
+          "snow": false
+        },
+        "summer": {
+          "weights": {
+            "clear": 50,
+            "cloudy": 25,
+            "rain": 12,
+            "storm": 5,
+            "fog": 8
+          },
+          "temp": [
+            12,
+            24
+          ],
+          "snow": false
+        },
+        "autumn": {
+          "weights": {
+            "clear": 25,
+            "cloudy": 30,
+            "rain": 25,
+            "storm": 5,
+            "fog": 15
+          },
+          "temp": [
+            5,
+            15
+          ],
+          "snow": false
+        },
+        "winter": {
+          "weights": {
+            "clear": 22,
+            "cloudy": 30,
+            "rain": 14,
+            "storm": 2,
+            "fog": 17,
+            "snow": 15
+          },
+          "temp": [
+            -4,
+            5
+          ],
+          "snow": true
+        }
+      },
+      "note": "moors: drizzle and low fog, light snow in winter"
+    },
+    {
+      "id": "thornwood",
+      "archetype": "forest",
+      "stickiness": 0.6,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 30,
+            "cloudy": 30,
+            "rain": 25,
+            "storm": 3,
+            "fog": 12
+          },
+          "temp": [
+            5,
+            15
+          ],
+          "snow": false
+        },
+        "summer": {
+          "weights": {
+            "clear": 45,
+            "cloudy": 25,
+            "rain": 18,
+            "storm": 7,
+            "fog": 5
+          },
+          "temp": [
+            13,
+            25
+          ],
+          "snow": false
+        },
+        "autumn": {
+          "weights": {
+            "clear": 25,
+            "cloudy": 30,
+            "rain": 25,
+            "storm": 5,
+            "fog": 15
+          },
+          "temp": [
+            4,
+            14
+          ],
+          "snow": false
+        },
+        "winter": {
+          "weights": {
+            "clear": 20,
+            "cloudy": 30,
+            "rain": 10,
+            "storm": 2,
+            "fog": 18,
+            "snow": 20
+          },
+          "temp": [
+            -6,
+            3
+          ],
+          "snow": true
+        }
+      },
+      "note": "dense forest: showers, summer thunderstorms"
+    },
+    {
+      "id": "brookfen",
+      "archetype": "marsh",
+      "stickiness": 0.65,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 20,
+            "cloudy": 30,
+            "rain": 25,
+            "storm": 3,
+            "fog": 22
+          },
+          "temp": [
+            6,
+            16
+          ],
+          "snow": false
+        },
+        "summer": {
+          "weights": {
+            "clear": 30,
+            "cloudy": 25,
+            "rain": 25,
+            "storm": 8,
+            "fog": 12
+          },
+          "temp": [
+            16,
+            28
+          ],
+          "snow": false
+        },
+        "autumn": {
+          "weights": {
+            "clear": 15,
+            "cloudy": 30,
+            "rain": 25,
+            "storm": 5,
+            "fog": 25
+          },
+          "temp": [
+            6,
+            15
+          ],
+          "snow": false
+        },
+        "winter": {
+          "weights": {
+            "clear": 15,
+            "cloudy": 30,
+            "rain": 20,
+            "storm": 2,
+            "fog": 28,
+            "snow": 5
+          },
+          "temp": [
+            -2,
+            6
+          ],
+          "snow": true
+        }
+      },
+      "note": "marsh: fog banks and rain"
+    },
+    {
+      "id": "saltcoast",
+      "archetype": "coast",
+      "stickiness": 0.55,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 40,
+            "cloudy": 25,
+            "rain": 20,
+            "storm": 7,
+            "fog": 8
+          },
+          "temp": [
+            7,
+            15
+          ],
+          "snow": false
+        },
+        "summer": {
+          "weights": {
+            "clear": 55,
+            "cloudy": 20,
+            "rain": 10,
+            "storm": 8,
+            "fog": 7
+          },
+          "temp": [
+            15,
+            25
+          ],
+          "snow": false
+        },
+        "autumn": {
+          "weights": {
+            "clear": 25,
+            "cloudy": 25,
+            "rain": 25,
+            "storm": 15,
+            "fog": 10
+          },
+          "temp": [
+            8,
+            16
+          ],
+          "snow": false
+        },
+        "winter": {
+          "weights": {
+            "clear": 25,
+            "cloudy": 30,
+            "rain": 25,
+            "storm": 12,
+            "fog": 6,
+            "snow": 2
+          },
+          "temp": [
+            0,
+            8
+          ],
+          "snow": true
+        }
+      },
+      "note": "coast: sea storms in autumn"
+    },
+    {
+      "id": "aurelian_heartlands",
+      "archetype": "farmland",
+      "stickiness": 0.6,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 45,
+            "cloudy": 30,
+            "rain": 18,
+            "storm": 2,
+            "fog": 5
+          },
+          "temp": [
+            7,
+            17
+          ],
+          "snow": false
+        },
+        "summer": {
+          "weights": {
+            "clear": 60,
+            "cloudy": 22,
+            "rain": 10,
+            "storm": 5,
+            "fog": 3
+          },
+          "temp": [
+            15,
+            28
+          ],
+          "snow": false
+        },
+        "autumn": {
+          "weights": {
+            "clear": 35,
+            "cloudy": 30,
+            "rain": 22,
+            "storm": 3,
+            "fog": 10
+          },
+          "temp": [
+            6,
+            16
+          ],
+          "snow": false
+        },
+        "winter": {
+          "weights": {
+            "clear": 30,
+            "cloudy": 35,
+            "rain": 15,
+            "storm": 1,
+            "fog": 9,
+            "snow": 10
+          },
+          "temp": [
+            -3,
+            6
+          ],
+          "snow": true
+        }
+      },
+      "note": "farmland: mild, mostly fair"
+    },
+    {
+      "id": "stonemark_foothills",
+      "archetype": "hills",
+      "stickiness": 0.6,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 40,
+            "cloudy": 30,
+            "rain": 18,
+            "storm": 4,
+            "fog": 8
+          },
+          "temp": [
+            3,
+            13
+          ],
+          "snow": false
+        },
+        "summer": {
+          "weights": {
+            "clear": 55,
+            "cloudy": 22,
+            "rain": 12,
+            "storm": 7,
+            "fog": 4
+          },
+          "temp": [
+            11,
+            23
+          ],
+          "snow": false
+        },
+        "autumn": {
+          "weights": {
+            "clear": 30,
+            "cloudy": 30,
+            "rain": 22,
+            "storm": 6,
+            "fog": 12
+          },
+          "temp": [
+            2,
+            12
+          ],
+          "snow": false
+        },
+        "winter": {
+          "weights": {
+            "clear": 25,
+            "cloudy": 30,
+            "rain": 8,
+            "storm": 2,
+            "fog": 10,
+            "snow": 25
+          },
+          "temp": [
+            -8,
+            2
+          ],
+          "snow": true
+        }
+      },
+      "note": "hills: dry summers, snowy winters"
+    },
+    {
+      "id": "hollow_forest",
+      "archetype": "ancient",
+      "stickiness": 0.65,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 25,
+            "cloudy": 30,
+            "rain": 25,
+            "storm": 4,
+            "fog": 16
+          },
+          "temp": [
+            5,
+            14
+          ],
+          "snow": false
+        },
+        "summer": {
+          "weights": {
+            "clear": 40,
+            "cloudy": 28,
+            "rain": 20,
+            "storm": 6,
+            "fog": 6
+          },
+          "temp": [
+            12,
+            23
+          ],
+          "snow": false
+        },
+        "autumn": {
+          "weights": {
+            "clear": 20,
+            "cloudy": 30,
+            "rain": 25,
+            "storm": 5,
+            "fog": 20
+          },
+          "temp": [
+            3,
+            13
+          ],
+          "snow": false
+        },
+        "winter": {
+          "weights": {
+            "clear": 18,
+            "cloudy": 30,
+            "rain": 10,
+            "storm": 2,
+            "fog": 20,
+            "snow": 20
+          },
+          "temp": [
+            -7,
+            2
+          ],
+          "snow": true
+        }
+      },
+      "note": "ancient forest: mist under the canopy"
+    },
+    {
+      "id": "ironvein_mountains",
+      "archetype": "mountain",
+      "stickiness": 0.6,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 35,
+            "cloudy": 30,
+            "rain": 10,
+            "storm": 5,
+            "fog": 10,
+            "snow": 10
+          },
+          "temp": [
+            -2,
+            8
+          ],
+          "snow": true
+        },
+        "summer": {
+          "weights": {
+            "clear": 50,
+            "cloudy": 25,
+            "rain": 12,
+            "storm": 8,
+            "fog": 5
+          },
+          "temp": [
+            6,
+            16
+          ],
+          "snow": false
+        },
+        "autumn": {
+          "weights": {
+            "clear": 30,
+            "cloudy": 30,
+            "rain": 12,
+            "storm": 6,
+            "fog": 10,
+            "snow": 12
+          },
+          "temp": [
+            -3,
+            7
+          ],
+          "snow": true
+        },
+        "winter": {
+          "weights": {
+            "clear": 20,
+            "cloudy": 25,
+            "storm": 5,
+            "fog": 10,
+            "snow": 40
+          },
+          "temp": [
+            -15,
+            -3
+          ],
+          "snow": true
+        }
+      },
+      "note": "mountains: snow in three seasons"
+    },
+    {
+      "id": "sunken_marsh",
+      "archetype": "drowned",
+      "stickiness": 0.65,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 18,
+            "cloudy": 30,
+            "rain": 27,
+            "storm": 5,
+            "fog": 20
+          },
+          "temp": [
+            10,
+            19
+          ],
+          "snow": false
+        },
+        "summer": {
+          "weights": {
+            "clear": 28,
+            "cloudy": 25,
+            "rain": 25,
+            "storm": 10,
+            "fog": 12
+          },
+          "temp": [
+            18,
+            30
+          ],
+          "snow": false
+        },
+        "autumn": {
+          "weights": {
+            "clear": 15,
+            "cloudy": 28,
+            "rain": 27,
+            "storm": 8,
+            "fog": 22
+          },
+          "temp": [
+            10,
+            18
+          ],
+          "snow": false
+        },
+        "winter": {
+          "weights": {
+            "clear": 15,
+            "cloudy": 30,
+            "rain": 28,
+            "storm": 5,
+            "fog": 22
+          },
+          "temp": [
+            3,
+            10
+          ],
+          "snow": false
+        }
+      },
+      "note": "drowned ruins: warm rain and fog, no snow"
+    },
+    {
+      "id": "cinder_barrens",
+      "archetype": "badlands",
+      "stickiness": 0.6,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 55,
+            "cloudy": 25,
+            "rain": 5,
+            "storm": 5,
+            "ash": 10
+          },
+          "temp": [
+            12,
+            26
+          ],
+          "snow": false
+        },
+        "summer": {
+          "weights": {
+            "clear": 65,
+            "cloudy": 15,
+            "rain": 2,
+            "storm": 8,
+            "ash": 10
+          },
+          "temp": [
+            24,
+            40
+          ],
+          "snow": false
+        },
+        "autumn": {
+          "weights": {
+            "clear": 50,
+            "cloudy": 25,
+            "rain": 6,
+            "storm": 6,
+            "ash": 13
+          },
+          "temp": [
+            12,
+            26
+          ],
+          "snow": false
+        },
+        "winter": {
+          "weights": {
+            "clear": 45,
+            "cloudy": 30,
+            "rain": 8,
+            "storm": 4,
+            "fog": 3,
+            "ash": 10
+          },
+          "temp": [
+            2,
+            14
+          ],
+          "snow": false
+        }
+      },
+      "note": "badlands: dry heat, ash drift from the east"
+    },
+    {
+      "id": "frostmarch",
+      "archetype": "tundra",
+      "stickiness": 0.7,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 30,
+            "cloudy": 30,
+            "storm": 5,
+            "fog": 10,
+            "snow": 25
+          },
+          "temp": [
+            -12,
+            -2
+          ],
+          "snow": true
+        },
+        "summer": {
+          "weights": {
+            "clear": 40,
+            "cloudy": 30,
+            "storm": 5,
+            "fog": 10,
+            "snow": 15
+          },
+          "temp": [
+            -6,
+            4
+          ],
+          "snow": true
+        },
+        "autumn": {
+          "weights": {
+            "clear": 25,
+            "cloudy": 30,
+            "storm": 7,
+            "fog": 10,
+            "snow": 28
+          },
+          "temp": [
+            -14,
+            -4
+          ],
+          "snow": true
+        },
+        "winter": {
+          "weights": {
+            "clear": 15,
+            "cloudy": 25,
+            "storm": 10,
+            "fog": 10,
+            "snow": 40
+          },
+          "temp": [
+            -28,
+            -12
+          ],
+          "snow": true
+        }
+      },
+      "note": "tundra: winter all year",
+      "season_override": "winter"
+    },
+    {
+      "id": "gloamwood",
+      "archetype": "cursed",
+      "stickiness": 0.7,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 10,
+            "cloudy": 30,
+            "rain": 20,
+            "storm": 8,
+            "fog": 32
+          },
+          "temp": [
+            2,
+            11
+          ],
+          "snow": false
+        },
+        "summer": {
+          "weights": {
+            "clear": 15,
+            "cloudy": 30,
+            "rain": 20,
+            "storm": 12,
+            "fog": 23
+          },
+          "temp": [
+            9,
+            19
+          ],
+          "snow": false
+        },
+        "autumn": {
+          "weights": {
+            "clear": 8,
+            "cloudy": 28,
+            "rain": 22,
+            "storm": 10,
+            "fog": 32
+          },
+          "temp": [
+            1,
+            10
+          ],
+          "snow": false
+        },
+        "winter": {
+          "weights": {
+            "clear": 8,
+            "cloudy": 27,
+            "rain": 10,
+            "storm": 8,
+            "fog": 32,
+            "snow": 15
+          },
+          "temp": [
+            -8,
+            1
+          ],
+          "snow": true
+        }
+      },
+      "note": "cursed forest: fog most days"
+    },
+    {
+      "id": "bonefields",
+      "archetype": "battlefield",
+      "stickiness": 0.6,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 25,
+            "cloudy": 35,
+            "rain": 15,
+            "storm": 5,
+            "fog": 20
+          },
+          "temp": [
+            5,
+            15
+          ],
+          "snow": false
+        },
+        "summer": {
+          "weights": {
+            "clear": 35,
+            "cloudy": 30,
+            "rain": 12,
+            "storm": 10,
+            "fog": 13
+          },
+          "temp": [
+            14,
+            26
+          ],
+          "snow": false
+        },
+        "autumn": {
+          "weights": {
+            "clear": 20,
+            "cloudy": 30,
+            "rain": 20,
+            "storm": 8,
+            "fog": 22
+          },
+          "temp": [
+            4,
+            14
+          ],
+          "snow": false
+        },
+        "winter": {
+          "weights": {
+            "clear": 15,
+            "cloudy": 30,
+            "rain": 10,
+            "storm": 5,
+            "fog": 22,
+            "snow": 18
+          },
+          "temp": [
+            -6,
+            3
+          ],
+          "snow": true
+        }
+      },
+      "note": "old battlefield: grey skies, fog"
+    },
+    {
+      "id": "ashen_wastes",
+      "archetype": "volcanic",
+      "stickiness": 0.7,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 20,
+            "cloudy": 25,
+            "storm": 10,
+            "fog": 5,
+            "ash": 40
+          },
+          "temp": [
+            18,
+            32
+          ],
+          "snow": false
+        },
+        "summer": {
+          "weights": {
+            "clear": 20,
+            "cloudy": 20,
+            "storm": 12,
+            "fog": 3,
+            "ash": 45
+          },
+          "temp": [
+            26,
+            44
+          ],
+          "snow": false
+        },
+        "autumn": {
+          "weights": {
+            "clear": 20,
+            "cloudy": 25,
+            "storm": 10,
+            "fog": 5,
+            "ash": 40
+          },
+          "temp": [
+            16,
+            30
+          ],
+          "snow": false
+        },
+        "winter": {
+          "weights": {
+            "clear": 22,
+            "cloudy": 28,
+            "storm": 8,
+            "fog": 7,
+            "ash": 35
+          },
+          "temp": [
+            8,
+            20
+          ],
+          "snow": false
+        }
+      },
+      "note": "volcanic desert: ash falls, dry storms"
+    },
+    {
+      "id": "drowned_coast",
+      "archetype": "sunken",
+      "stickiness": 0.6,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 20,
+            "cloudy": 28,
+            "rain": 22,
+            "storm": 12,
+            "fog": 18
+          },
+          "temp": [
+            9,
+            17
+          ],
+          "snow": false
+        },
+        "summer": {
+          "weights": {
+            "clear": 30,
+            "cloudy": 25,
+            "rain": 15,
+            "storm": 18,
+            "fog": 12
+          },
+          "temp": [
+            16,
+            27
+          ],
+          "snow": false
+        },
+        "autumn": {
+          "weights": {
+            "clear": 15,
+            "cloudy": 25,
+            "rain": 22,
+            "storm": 20,
+            "fog": 18
+          },
+          "temp": [
+            8,
+            16
+          ],
+          "snow": false
+        },
+        "winter": {
+          "weights": {
+            "clear": 15,
+            "cloudy": 28,
+            "rain": 25,
+            "storm": 17,
+            "fog": 13,
+            "snow": 2
+          },
+          "temp": [
+            1,
+            8
+          ],
+          "snow": true
+        }
+      },
+      "note": "far coast: violent sea storms"
+    },
+    {
+      "id": "wyrmspine_peaks",
+      "archetype": "dragon",
+      "stickiness": 0.6,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 35,
+            "cloudy": 25,
+            "rain": 5,
+            "storm": 12,
+            "fog": 8,
+            "snow": 15
+          },
+          "temp": [
+            -8,
+            4
+          ],
+          "snow": true
+        },
+        "summer": {
+          "weights": {
+            "clear": 45,
+            "cloudy": 25,
+            "rain": 8,
+            "storm": 12,
+            "fog": 5,
+            "snow": 5
+          },
+          "temp": [
+            0,
+            12
+          ],
+          "snow": true
+        },
+        "autumn": {
+          "weights": {
+            "clear": 30,
+            "cloudy": 25,
+            "rain": 5,
+            "storm": 12,
+            "fog": 8,
+            "snow": 20
+          },
+          "temp": [
+            -10,
+            2
+          ],
+          "snow": true
+        },
+        "winter": {
+          "weights": {
+            "clear": 20,
+            "cloudy": 25,
+            "storm": 15,
+            "fog": 5,
+            "snow": 35
+          },
+          "temp": [
+            -24,
+            -8
+          ],
+          "snow": true
+        }
+      },
+      "note": "dragon peaks: snow-bound all year",
+      "season_override": "winter"
+    },
+    {
+      "id": "void_reach",
+      "archetype": "void",
+      "stickiness": 0.4,
+      "seasons": {
+        "spring": {
+          "weights": {
+            "clear": 15,
+            "cloudy": 25,
+            "rain": 10,
+            "storm": 20,
+            "fog": 20,
+            "ash": 10
+          },
+          "temp": [
+            -5,
+            25
+          ],
+          "snow": false
+        },
+        "summer": {
+          "weights": {
+            "clear": 15,
+            "cloudy": 25,
+            "rain": 10,
+            "storm": 20,
+            "fog": 20,
+            "ash": 10
+          },
+          "temp": [
+            -5,
+            25
+          ],
+          "snow": false
+        },
+        "autumn": {
+          "weights": {
+            "clear": 15,
+            "cloudy": 25,
+            "rain": 10,
+            "storm": 20,
+            "fog": 20,
+            "ash": 10
+          },
+          "temp": [
+            -5,
+            25
+          ],
+          "snow": false
+        },
+        "winter": {
+          "weights": {
+            "clear": 15,
+            "cloudy": 25,
+            "rain": 5,
+            "storm": 20,
+            "fog": 20,
+            "snow": 5,
+            "ash": 10
+          },
+          "temp": [
+            -15,
+            15
+          ],
+          "snow": true
+        }
+      },
+      "note": "torn wastes: erratic weather, little memory"
+    }
+  ]
+}

@@ -65,9 +65,10 @@ function save__core_ids_load(_d, _bufs) {
 
 // ------------------------------------------------------------------------------------- stubs (version 1, empty)
 
-/// TODO(step-12): game clock (day, minute, season) — the clock system replaces this module's functions.
-function save__clock_save() { return {}; }
-function save__clock_load(_d, _bufs) { }
+/// Step 12: game clock {total, frac, scale_override} (scr_clock; docs/systems/time_weather.md). The old empty stub
+/// shape ({}) loads as the start date with a WARN. undefined (new game / absent) = the start date.
+function save__clock_save() { return clock_export(); }
+function save__clock_load(_d, _bufs) { clock_import(_d); }
 
 /// TODO(step-38): story/dialogue flags.
 function save__flags_save() { return {}; }

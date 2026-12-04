@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "ambient": [
+    {"at": "sunrise", "offset": -75, "colour": [35, 40, 80]},
+    {"at": "sunrise", "offset": 0, "colour": [230, 150, 110]},
+    {"at": "sunrise", "offset": 90, "colour": [255, 255, 255]},
+    {"at": "sunset", "offset": -90, "colour": [255, 255, 255]},
+    {"at": "sunset", "offset": 0, "colour": [240, 140, 100]},
+    {"at": "sunset", "offset": 75, "colour": [35, 40, 80]}
+  ],
+  "indoor_colour": [70, 60, 55],
+  "indoor_fade_s": 0.4,
+  "weather_mult": {"clear": 1.0, "cloudy": 0.9, "rain": 0.85, "storm": 0.75, "fog": 0.85, "snow": 0.9, "ash": 0.8},
+  "moon": {"bonus": 0.35, "colour": [150, 165, 210]},
+  "surface_div": 2,
+  "budget": 32,
+  "masks": [32, 64, 128],
+  "bands": 8,
+  "day_skip": 250,
+  "types": {
+    "window": {"cond": "night", "intensity": 0.85, "priority": 1},
+    "lamp": {"cond": "night", "intensity": 1.0, "priority": 2},
+    "torch": {"cond": "always", "intensity": 1.0, "priority": 2},
+    "hearth": {"cond": "indoor", "intensity": 1.0, "priority": 3},
+    "campfire": {"cond": "always", "intensity": 1.0, "priority": 2},
+    "dev": {"cond": "always", "intensity": 1.0, "priority": 0}
+  },
+  "fog": {"colour": [175, 180, 190], "alpha": 0.35}
+}

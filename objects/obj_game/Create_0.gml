@@ -56,6 +56,11 @@ map_init(data_bal("chunk.bakes_per_frame", 2), data_bal("chunk.bake_ms", 3), dat
 // commands. Its save module is registered right after save_init below.
 bld_init();
 
+// ---------- World clock (Step 12) ----------
+// After the scheduler (its game clock follows the clock) and before save_init (the `clock` save module and new games
+// call clock_import). Calendar, dawn / dusk, pause policy and warp budget come from balance `time.*`.
+clock_init(data_bal("time", {}));
+
 // ---------- Save / load (Step 06) ----------
 // After con_init (save commands) and every system that owns persistent state (core rng/sched/ids). Later steps
 // register their own modules from their own init (docs/systems/save.md). State hooks are set below.
@@ -72,6 +77,13 @@ world_init({
     track_hz: data_bal("world.track_hz", 4), fade_s: data_bal("world.fade_s", 0.25), load_budget_s: data_bal("world.load_budget_s", 2),
     discover_radius: data_bal("world.discover_radius", 1), warm_radius: data_bal("world.warm_radius", 2)
 });
+
+// ---------- Weather + lighting (Step 12) ----------
+// After world_init (region tracking), map_init (season resolver) and bld_init (structure lights), and after the clock
+// (light curves read dawn / dusk). Commands: time, timescale, season, weather, light (scr_time_dev).
+weather_init(data_bal("weather", {}));
+light_init();
+time_dev_init();
 dev_overlay_init();
 selftest_init();
 if (DEBUG) {
@@ -83,6 +95,7 @@ if (DEBUG) {
     selftest_register_map();
     selftest_register_bld();
     selftest_register_world();   // Step 11 (the tests that need the loaded world run after the boot load)
+    selftest_register_time();    // Step 12
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();
@@ -99,6 +112,7 @@ loading_frames = 30;              // placeholder LOADING duration (~0.5 s); real
 /// Hook run when a state is entered.
 state_enter = function(_s) {
     log_info("game", "enter " + util_state_name(_s));
+    clock_state_changed(_s);     // Step 12: pause policy (balance time.pause_states)
     // Step 11: the test scenes own the map system while they run: the world is set aside first (no-op when it is
     // not loaded or already suspended); PLAYING takes it back (the player arrives in Step 16).
     if (_s == GameState.RENDER_TEST || _s == GameState.ART_TEST || _s == GameState.MAP_DEMO) { if (world_loaded()) world_suspend(); }

@@ -4,6 +4,9 @@ if (!is_duplicate) {
     if (state == GameState.RENDER_TEST) dev_rtest_stop();
     if (state == GameState.ART_TEST) dev_arttest_stop();
     if (state == GameState.MAP_DEMO) dev_mapdemo_stop();
+    time_dev_shutdown();    // Step 12: dev listeners + warp readout
+    light_shutdown();       // Step 12: light surface, mask sprites, sort list
+    weather_shutdown();     // Step 12: particle system + types, passes (before map: the season resolver)
     world_shutdown();       // Step 11: world file, overworld map + stashes, fog, passes (before bld / map)
     save_shutdown();        // Step 06: pass-through buffers of unknown save modules
     con_shutdown();         // Step 04: history file, console font

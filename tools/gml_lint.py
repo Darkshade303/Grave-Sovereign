@@ -19,6 +19,8 @@ Rules (Master Brief §4, §6, §7):
   L07 warn   public function (no `__` in its name) without `/// @function`, `@param` or `@returns`
   L08 warn   TODO without a step tag; every TODO is listed in tools/out/todo_inventory.md
   L09 warn   file longer than 1,500 lines
+  L10 error  a GML keyword / operator word used as a struct field (`div: 2`, `_s.mod`), or an assignment to `.id`
+             (Feather GM1100 / GM1012 / GM1008: the IDE refuses to compile it); use another name or `[$ "id"]`
 """
 from __future__ import annotations
 
@@ -388,6 +390,26 @@ def write_inventory(todos: list[tuple[str, str, int, str]]) -> None:
     INVENTORY.write_text("\n".join(out), encoding="utf-8", newline="\n")
 
 
+KEYWORD_FIELDS = ("div", "mod", "and", "or", "xor", "not", "then", "begin", "end", "if", "else", "while", "do",
+                  "until", "for", "repeat", "switch", "case", "default", "break", "continue", "return", "exit",
+                  "with", "var", "globalvar", "function", "constructor", "new", "delete", "static", "try",
+                  "catch", "finally", "throw", "enum")
+_KW = "|".join(KEYWORD_FIELDS)
+_KW_LIT = "|".join(k for k in KEYWORD_FIELDS if k not in ("case", "default"))
+RE_KW_DOT = re.compile(r"[A-Za-z_0-9)\]]\.(" + _KW + r")\b")
+RE_KW_LIT = re.compile(r"[{,]\s*(" + _KW_LIT + r")\s*:(?!=)")       # case / default excluded: `switch (x) { case 1:`
+RE_ID_SET = re.compile(r"[A-Za-z_0-9)\]]\.id\s*=(?!=)")
+
+
+def rule_l10(f: SourceFile, issues: list[Issue]) -> None:
+    for m in RE_KW_DOT.finditer(f.code):
+        issues.append(Issue(f.rel, line_of(f.code, m.start()), "L10", "error", f"field named after the keyword '{m.group(1)}'"))
+    for m in RE_KW_LIT.finditer(f.code):
+        issues.append(Issue(f.rel, line_of(f.code, m.start()), "L10", "error", f"struct literal field named after the keyword '{m.group(1)}'"))
+    for m in RE_ID_SET.finditer(f.code):
+        issues.append(Issue(f.rel, line_of(f.code, m.start()), "L10", "error", "assignment to '.id' (read-only for Feather): use [$ \"id\"]"))
+
+
 def lint(root: Path, inventory: bool = True) -> list[Issue]:
     files = load_files(root)
     issues: list[Issue] = []
@@ -403,6 +425,7 @@ def lint(root: Path, inventory: bool = True) -> list[Issue]:
         rule_l07(f, issues)
         rule_l08(f, issues, todos)
         rule_l09(f, issues)
+        rule_l10(f, issues)
     rule_l02(defs, issues)
     if inventory:
         write_inventory(todos)
@@ -434,7 +457,7 @@ def selftest() -> int:
                 failures += 1
                 for i in got:
                     print("      " + i.text())
-    expected_rules = {f"L0{k}" for k in range(1, 10)}
+    expected_rules = {f"L{k:02d}" for k in range(1, 11)}
     missing = sorted(expected_rules - set(rules))
     for r in missing:
         print(f"FAIL  {r}: no fixture")

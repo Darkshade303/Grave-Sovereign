@@ -10,6 +10,11 @@ dev_prof_begin("sched");
 sched_update();
 dev_prof_end("sched");
 
+// Step 12: world clock (advances the scheduler's game clock with it, fires clock events in order, runs time warps).
+dev_prof_begin("clock");
+clock_update();
+dev_prof_end("clock");
+
 // Step 05: art groups (game-minute clock, eviction, pending stats); lazy pages load inside sched_update's job queue.
 dev_prof_begin("asset");
 asset_update();
@@ -94,6 +99,15 @@ switch (state) {
 // Step 11: world runtime (fade, portals, streaming, tracking) after the state logic moved the focus, before the
 // camera. Only where the world is live (WORLD_DEMO now; PLAYING from Step 16).
 if (state == GameState.WORLD_DEMO || state == GameState.PLAYING) world_update();
+
+// Step 12: weather (state, ramps, particles, lightning, season art) then lighting (ambient, indoor fade, budget).
+// Visuals are live only where a map scene is shown; the clock and the weather functions run everywhere.
+dev_prof_begin("weather");
+var _live = (state == GameState.MAP_DEMO || state == GameState.WORLD_DEMO || state == GameState.PLAYING || state == GameState.PAUSED);
+weather_update(_live, light_indoor());
+light_update(_live);
+time_dev_update();
+dev_prof_end("weather");
 
 // Step 06: playtime + autosave timer (PLAYING and the DEBUG test scenes only).
 save_update(state);

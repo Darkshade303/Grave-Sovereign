@@ -53,5 +53,28 @@
     "load_budget_s": 2,
     "discover_radius": 1,
     "warm_radius": 2
+  },
+  "time": {
+    "scale": 1,
+    "start": {"year": 1, "season": "spring", "day": 1, "hour": 8, "minute": 0},
+    "dawn": {"spring": "06:00", "summer": "05:00", "autumn": "06:30", "winter": "07:30"},
+    "dusk": {"spring": "19:00", "summer": "21:00", "autumn": "18:00", "winter": "16:30"},
+    "pause_states": ["PAUSED", "MENU", "LOADING"],
+    "moon_cycle_days": 14,
+    "moon_phases": 8,
+    "warp_slice_min": 10,
+    "warp_ms": 8
+  },
+  "weather": {
+    "block_hours": 3,
+    "checkpoint_blocks": 8,
+    "ramp_s": 20,
+    "region_ramp_s": 5,
+    "particles_max": 600,
+    "lightning_min_s": 6,
+    "lightning_max_s": 20,
+    "lightning_alpha": 0.5,
+    "lightning_fade_s": 0.25,
+    "default_region": "greymoor_marches"
   }
 }

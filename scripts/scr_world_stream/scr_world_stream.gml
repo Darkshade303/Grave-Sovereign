@@ -373,7 +373,7 @@ function world_track__emit(_event, _kind, _id, _key, _lmin, _lmax, _visited) {
     }
     var _p = evt_scratch();
     _p.kind = _kind;
-    _p.id = _id;
+    _p[$ "id"] = _id;                                  // accessor: Feather reads `.id` as the instance id (GM1008)
     _p.name_key = _key;
     _p.level_min = _lmin;
     _p.level_max = _lmax;

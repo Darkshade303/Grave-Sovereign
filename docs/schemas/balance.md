@@ -73,3 +73,23 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | 1 | 08 | added `chunk.*` (no format change) |
 | 1 | 09 | added `structures.*` (no format change) |
 | 1 | 11 | added `world.*` (no format change) |
+
+## Step 12 keys (clock and weather)
+| Path | Type | Default | Range | Read by | Meaning |
+|---|---|---|---|---|---|
+| `time.scale` | number | 1 | 0–600 | obj_game → `clock_init` | game minutes per real second (`TIME_SCALE`); console `timescale` overrides (saved) |
+| `time.start.year` / `.season` / `.day` / `.hour` / `.minute` | number / string | 1 / "spring" / 1 / 8 / 0 | year ≥ 1, day 1–28, hour 0–23, minute 0–59 | `clock_init` | start date of a new game |
+| `time.dawn.<season>` | string HH:MM | 06:00 / 05:00 / 06:30 / 07:30 | 00:00–23:59 | `clock_init`, lighting curves | sunrise per season |
+| `time.dusk.<season>` | string HH:MM | 19:00 / 21:00 / 18:00 / 16:30 | after dawn | same | sunset per season |
+| `time.pause_states` | array of state names | ["PAUSED","MENU","LOADING"] | `GameState` names | `clock_state_changed` | game states that stop the clock |
+| `time.moon_cycle_days` | number | 14 | 1–112 | `clock_init` | moon cycle length |
+| `time.moon_phases` | number | 8 | 1–32 | `clock_init` | phases per cycle |
+| `time.warp_slice_min` | number | 10 | 1–60 | `clock_init` | max game minutes per warp slice |
+| `time.warp_ms` | number | 8 | 0.5–50 | `clock_init` | auto-warp budget per frame |
+| `weather.block_hours` | number | 3 | 0.5–24 | `weather_init` | game hours per weather block |
+| `weather.checkpoint_blocks` | number | 8 | 1–64 | `weather_init` | blocks between fresh draws (max evaluation chain) |
+| `weather.ramp_s` / `weather.region_ramp_s` | number | 20 / 5 | 0.1–600 | `weather_init` | real seconds of the visual ramp on a block change / region change |
+| `weather.particles_max` | number | 600 | 0–1500 | `weather_init` | weather particles alive at most |
+| `weather.lightning_min_s` / `_max_s` | number | 6 / 20 | 0.5–600, min ≤ max | `weather_init` | interval between lightning flashes in storms |
+| `weather.lightning_alpha` / `_fade_s` | number | 0.5 / 0.25 | 0–1 / 0.01–5 | `weather_init` | flash strength and fade |
+| `weather.default_region` | string | "greymoor_marches" | a `climate.json` id | `weather_init` | climate used outside known regions / before the world loads |
