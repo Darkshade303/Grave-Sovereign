@@ -25,6 +25,7 @@ One deterministic path: **declarative Python set + seed → PNG atlas pages + JS
 | `tools/art/build.py` | CLI entry, set registry, budget gate, index, report |
 | `tools/art/selftest.py` | Python selftests (check_all `art-selftest`) |
 | `tools/art/sets/{__init__,test,test_lazy}.py` | registry + the two Step 05 sets |
+| `tools/art/{blob47,terrain_defs,gen_terrain,gen_nature,tile_render,tile_checks,terrain_preview,nature_preview}.py`, `tools/art/sets/{terrain,nature}.py` | Step 07 terrain + nature kits (contract: `docs/systems/terrain_art.md`) |
 | `scr_asset` (Assets) | state, loader, placeholder, manifest validation, ingest, handles, variants, draw/anchor/tint helpers |
 | `scr_asset_groups` (Assets) | groups, job loader, eviction, `asset_update`, reload, stats, overlay section, console commands |
 | `scr_asset_anim` (Assets) | animation handles, `AnimPlayer` |
@@ -40,8 +41,10 @@ One deterministic path: **declarative Python set + seed → PNG atlas pages + JS
 | `python tools\art\build.py --plant-oversized` | budget-gate demo: must fail with `preload budget exceeded`, writes nothing |
 | `python tools\art\validate.py` | validate everything in `datafiles/art` + Bible sync |
 | `python tools\art\selftest.py` | Python selftests |
+| `python tools\art\build.py --set terrain` / `--set nature` | Step 07 kits: 4 season atlases each (multi-set module) |
+| `python tools\art\tile_checks.py` | terrain/nature metadata, blob-47, borders, seams, season-set equality (check_all `art-tiles`) |
 | `python tools\art\palette.py --bible` | print the palette tables for ART_BIBLE §2 |
-Adding a set: new module in `tools/art/sets/`, name in `REGISTRY`, build. **No GML change**: the game reads `index.json`. New PNG/JSON files under `datafiles/` are picked up as Included Files when the project is opened (Step 01 finding); commit the `.yyp` change the IDE makes.
+Adding a set: new module in `tools/art/sets/`, name in `REGISTRY`, build. A module defines either `SET` + `DEFINITIONS` + `generate` (one set) or `SETS` + `build_sets(seed, pal, seed_fn)` (several sets with identical keys/layout, e.g. one per season; optional `previews(built, pal, out)`) (Step 07). Animation keys are global (not per variant): declare an animation in one set only; the build refuses duplicates. **No GML change**: the game reads `index.json`. New PNG/JSON files under `datafiles/` are picked up as Included Files when the project is opened (Step 01 finding); commit the `.yyp` change the IDE makes.
 
 ## Runtime API (GML)
 **Init/frame:** `asset_init(max_resident_mib, load_ms, unload_after_min)` (obj_game Create, after `con_init`), `asset_update()` (Step, after `sched_update`, scope `asset`), `asset_shutdown()` (Clean Up), `asset_reload()` → `{sets, frames, anims, pages, pages_loaded, failed_pages, missing_keys, ms, …}`.
@@ -93,13 +96,13 @@ Python (`tools/art/selftest.py`, 10): off-palette pixel, alpha/tint rules, size 
 | `asset_update` | ≈ 0 (counters; eviction scan every 30 Steps over groups) | _pending (F3 scope `asset`)_ |
 | lazy load | ≤ 1 page per frame, `art.load_ms` 4 ms target | _pending_ |
 | build `test` | < 5 s | 0.2 s (2026-12-03) |
-| preload art | ≤ `art.preload_budget_mib` 96 | 0.03 MiB |
+| build `terrain` / `nature` | < 60 s | 7.2 s / 1.9 s (2026-12-04) |
+| preload art | ≤ `art.preload_budget_mib` 96 | 18.03 MiB (Step 07: 4 terrain × 4 MiB + 4 nature × 0.5 MiB) |
 | resident lazy art | ≤ `art.max_resident_mib` 256 | 0 at boot |
 | ART_TEST | FPS ≥ 58 | _pending_ (~260 tile draws/frame) |
 
 ## Limits / TODO
 - `TODO(step-12)`: eviction clock = real seconds × `TIME_SCALE` until the game clock runs.
 - `TODO(step-08)`: chunk renderer re-bakes chunks after `asset_set_variant`.
-- `TODO(step-07)`: manifest `tiles` slot (tile metadata) is empty.
 - Each `sprite_add` page is its own texture (one texture swap per page change while drawing); keep sets that draw together on few pages.
 - Preview fonts come from Pillow's default font (looks may vary by Pillow version; previews are not part of the determinism contract).

@@ -73,6 +73,7 @@ JSON lives in `datafiles/data/` (schemas in `docs/schemas/`). After editing a fi
 ## Art: regenerate and reload (Step 05)
 1. Build: `python tools\art\build.py` (all sets) or `python tools\art\build.py --set test`. It prints one SHA-256 per file; run it twice and the hashes must match.
 2. Look at the previews in `tools\out\`: `art_<set>_contact.png` (4×, labelled, magenta + = origin) and the GIFs (`art_test_orb.gif`). Report anything ugly.
+   Terrain/nature (Step 07): `python tools\art\build.py --set terrain` / `--set nature`; previews `terrain_*.png|gif` (tiles, edges, transition matrix, seamless, seasons, water/lava) and `nature_*.png|gif` (props with footprints, seasons, ripples). Contract: `docs/systems/terrain_art.md`.
 3. Check: `python tools\art\validate.py` (or `python tools\check_all.py`) → 0 errors.
 4. See it in the game: F5, open the console, `art test`. After a rebuild either press F5 again, or copy the new files from `datafiles\art\` into the run folder printed by `reload art` and type `reload art` (the running game reads that copy, never the project folder).
 Console: `art list`, `art groups`, `art request test_lazy`, `art release test_lazy`, `art unload_after 0.1`, `art variant season winter`, `reload art`, `art test off`.

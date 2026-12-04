@@ -145,7 +145,8 @@ background `outline`, panel `shade_1`, border `shade_3`, text `linen_3`, accent 
 | `icon` (items, spells) | 24×24 exactly | top-left |
 | `status` (status icons) | 12×12 exactly | top-left |
 | `fx` | 4–128 per side | centre (or feet centre for grounded fx) |
-| `nature` (trees, rocks) | 8–128 | foot of the trunk/base |
+| `nature` (reserved; unused) | 8–128 | foot of the trunk/base |
+| `prop` (Step 07 nature props: trees, rocks, plants, ore, graves) | 8–128 | base point = bottom centre of the footprint; canopies (`/above`) carry `above_offset` (`docs/systems/terrain_art.md`) |
 | `structure` | 16–256 | bottom-left of the footprint |
 | `ui` | 1–512 | top-left |
 | `font` | 1–64 | top-left |

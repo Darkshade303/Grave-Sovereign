@@ -50,14 +50,41 @@ Generated outputs are committed and are the source of truth. Hand-made art may r
 | `pages[]` | `{file, w, h}` | 1 ≤ w, h ≤ 2048; page index = position |
 | `tint_slots` | string[] | slots a frame's `tint` may name |
 | `variant_groups` | `{group: [variant…]}` | first variant = default active variant |
-| `tiles` | object | **reserved** for tile metadata (Step 07 fills it); empty in Step 05 |
+| `tiles` | object | tile / prop metadata: `{}` for plain sets; `kind: "terrain"` or `"nature"` for the Step 07 sets (below) |
+
+### Tiles slot (`tiles`, Step 07)
+Full contract and meaning: `docs/systems/terrain_art.md`. Checked by `tools/art/tile_checks.py`.
+
+**`kind: "terrain"`** (sets `terrain_<season>`)
+| Field | Type | Rule |
+|---|---|---|
+| `kind`, `version` | `"terrain"`, 1 | |
+| `season`, `seasons` | string, string[] | this atlas's season; all four in order (spring, summer, autumn, winter) |
+| `tile_size` | int | 16 |
+| `bits` | `{N:1, NE:2, E:4, SE:8, S:16, SW:32, W:64, NW:128}` | neighbour bit values |
+| `mask_to_tile` | int[256] | raw 8-bit mask → overlay tile 0..46 (corner bits need both edge bits) |
+| `tile_masks` | int[47] | reduced mask of each tile, ascending (tile 0 = 0 = empty) |
+| `blend_priority` | string[] | terrain ids low → high; higher terrains overlay lower ones |
+| `keys` | `{base, base_anim, edge, edge_anim, foam}` | key templates (`{id}`, `{v}`, `{t}`, `{f}`) |
+| `foam` | `{on, neighbours[], frames, fps}` | shoreline foam drawn on `on` next to `neighbours` |
+| `terrains.<id>` | object | `terrain_id`, `solid`, `move_cost`, `flammable`, `footstep`, `harvestable`, `water_depth`, `buildable` (the 8 contract fields) + `priority`, `variants`, `weights[]` (sum 1), `frames` (1 or 4), `fps`, `edge_style`, `seasonal`, `snow_cover` |
+
+**`kind: "nature"`** (sets `nature_<season>`)
+| Field | Type | Rule |
+|---|---|---|
+| `kind`, `version`, `season`, `seasons` | as above | |
+| `origin` | string | documentation: base point = bottom centre of the footprint |
+| `props.<id>` | object | `family`, `footprint` [w,h] tiles, `solid`, `sway`, `harvestable`, `flammable`, `season` (remap table), `states` (`base`, `depleted`, `burnt`), `above` (bool), `above_offset` [dx,dy] (only when `above`), `frames`, `fps` |
+
+Season atlases of one kind must have identical keys, rects, page sizes and `tiles` (except `season`); every frame is
+`variant_group: "season"`. The Step 05 GML loader does not read `tiles` yet (the Step 08 terrain renderer will).
 
 ### Frame table (`frames[]`, sorted by key, then variant)
 | Field | Type | Rule |
 |---|---|---|
 | `key` | string | `category/name/anim_dir` (+ `_n` frame index), lowercase `[a-z0-9_]`; unique per variant |
 | `page`, `x`, `y`, `w`, `h` | int | rect inside the page; size must follow the category rule (ART_BIBLE §4) |
-| `ox`, `oy` | int | origin in the *displayed* frame (feet centre for characters, top-left for tiles, centre for fx) |
+| `ox`, `oy` | int | origin in the *displayed* frame (feet centre for characters, top-left for tiles, centre for fx, base point = bottom centre of the footprint for props) |
 | `flip` | bool | `true` = this frame displays its rect mirrored (left = mirror of right) |
 | `mirror_of` | string | with `flip`: the source key (same variant); rect must equal the source's |
 | `anchors` | `{name: [dx, dy]}` | offsets from the origin; must lie inside the frame; mirrored frames store `-dx` |
@@ -93,3 +120,4 @@ Offline, `tools/art/validate.py` reports the same problems before the game sees 
 | Version | Step | Change |
 |---|---|---|
 | 1 | 05 | created |
+| 1 | 07 | `tiles` slot filled for `kind` terrain / nature (sets `terrain_*`, `nature_*`); category `prop`; prop origin rule |

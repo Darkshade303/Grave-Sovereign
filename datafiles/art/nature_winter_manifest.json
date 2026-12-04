@@ -1,0 +1,3749 @@
+{
+ "animations": [],
+ "frames": [
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/berry_bush/base",
+   "ox": 9,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 19,
+   "x": 148,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/berry_bush/burnt",
+   "ox": 9,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 19,
+   "x": 168,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/berry_bush/depleted",
+   "ox": 9,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 19,
+   "x": 188,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "prop/birch_1/above",
+   "ox": 13,
+   "oy": 24,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 29,
+   "x": 329,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 42,
+   "key": "prop/birch_1/base",
+   "ox": 12,
+   "oy": 42,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 25,
+   "x": 302,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 42,
+   "key": "prop/birch_1/burnt",
+   "ox": 12,
+   "oy": 42,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 25,
+   "x": 328,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/birch_1/depleted",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 113,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 34,
+   "key": "prop/birch_2/above",
+   "ox": 16,
+   "oy": 34,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 30,
+   "x": 63,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 51,
+   "key": "prop/birch_2/base",
+   "ox": 11,
+   "oy": 51,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 24,
+   "x": 244,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 50,
+   "key": "prop/birch_2/burnt",
+   "ox": 11,
+   "oy": 50,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 24,
+   "x": 269,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/birch_2/depleted",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 128,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/bones_1/base",
+   "ox": 7,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 11,
+   "x": 425,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/bones_1/burnt",
+   "ox": 7,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 11,
+   "x": 437,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/bones_1/depleted",
+   "ox": 6,
+   "oy": 14,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 10,
+   "x": 202,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 11,
+   "key": "prop/bones_2/base",
+   "ox": 8,
+   "oy": 11,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 15,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 11,
+   "key": "prop/bones_2/burnt",
+   "ox": 8,
+   "oy": 11,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 32,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 11,
+   "key": "prop/bones_2/depleted",
+   "ox": 7,
+   "oy": 11,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 97,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 45,
+   "key": "prop/boulder_large/base",
+   "ox": 24,
+   "oy": 45,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 47,
+   "x": 63,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 45,
+   "key": "prop/boulder_large/burnt",
+   "ox": 24,
+   "oy": 45,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 47,
+   "x": 111,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 27,
+   "key": "prop/boulder_large/depleted",
+   "ox": 24,
+   "oy": 27,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 46,
+   "x": 219,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 29,
+   "key": "prop/boulder_medium/base",
+   "ox": 16,
+   "oy": 29,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 32,
+   "x": 120,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 29,
+   "key": "prop/boulder_medium/burnt",
+   "ox": 16,
+   "oy": 29,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 32,
+   "x": 153,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 18,
+   "key": "prop/boulder_medium/depleted",
+   "ox": 16,
+   "oy": 18,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 32,
+   "x": 34,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/boulder_small/base",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 208,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/boulder_small/burnt",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 225,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 9,
+   "key": "prop/boulder_small/depleted",
+   "ox": 8,
+   "oy": 9,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 247,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/bush_1/base",
+   "ox": 10,
+   "oy": 14,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 19,
+   "x": 25,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/bush_1/burnt",
+   "ox": 10,
+   "oy": 14,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 19,
+   "x": 45,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/bush_1/depleted",
+   "ox": 10,
+   "oy": 14,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 19,
+   "x": 65,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 18,
+   "key": "prop/bush_2/base",
+   "ox": 14,
+   "oy": 18,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 26,
+   "x": 67,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 18,
+   "key": "prop/bush_2/burnt",
+   "ox": 14,
+   "oy": 18,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 26,
+   "x": 94,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 18,
+   "key": "prop/bush_2/depleted",
+   "ox": 14,
+   "oy": 18,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 26,
+   "x": 121,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "prop/dead_tree_1/base",
+   "ox": 15,
+   "oy": 48,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 31,
+   "x": 325,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "prop/dead_tree_1/burnt",
+   "ox": 15,
+   "oy": 48,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 31,
+   "x": 357,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/dead_tree_1/depleted",
+   "ox": 6,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 12,
+   "x": 320,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 52,
+   "key": "prop/dead_tree_2/base",
+   "ox": 17,
+   "oy": 52,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 36,
+   "x": 106,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 52,
+   "key": "prop/dead_tree_2/burnt",
+   "ox": 17,
+   "oy": 52,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 36,
+   "x": 143,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/dead_tree_2/depleted",
+   "ox": 6,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 12,
+   "x": 333,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/fishing_ripple_1/base_0",
+   "ox": 4,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 8,
+   "x": 398,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 9,
+   "key": "prop/fishing_ripple_1/base_1",
+   "ox": 4,
+   "oy": 9,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 8,
+   "x": 303,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "prop/fishing_ripple_1/base_2",
+   "ox": 6,
+   "oy": 10,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 12,
+   "x": 234,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 11,
+   "key": "prop/fishing_ripple_1/base_3",
+   "ox": 7,
+   "oy": 11,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 112,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 9,
+   "key": "prop/fishing_ripple_2/base_0",
+   "ox": 4,
+   "oy": 9,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 12,
+   "x": 279,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "prop/fishing_ripple_2/base_1",
+   "ox": 6,
+   "oy": 10,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 219,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 11,
+   "key": "prop/fishing_ripple_2/base_2",
+   "ox": 8,
+   "oy": 11,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 13,
+   "x": 127,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/fishing_ripple_2/base_3",
+   "ox": 8,
+   "oy": 12,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 452,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 13,
+   "key": "prop/flowers_blue/base",
+   "ox": 7,
+   "oy": 13,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 309,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/flowers_blue/burnt",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 437,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/flowers_blue/depleted",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 143,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/flowers_orange/base",
+   "ox": 7,
+   "oy": 12,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 468,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/flowers_orange/burnt",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 453,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/flowers_orange/depleted",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 469,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/flowers_purple/base",
+   "ox": 8,
+   "oy": 12,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 384,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/flowers_purple/burnt",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 369,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/flowers_purple/depleted",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 485,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/flowers_red/base",
+   "ox": 8,
+   "oy": 12,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 401,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/flowers_red/burnt",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 1,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/flowers_red/depleted",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 17,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/flowers_white/base",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 33,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/flowers_white/burnt",
+   "ox": 6,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 158,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/flowers_white/depleted",
+   "ox": 5,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 12,
+   "x": 346,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/flowers_yellow/base",
+   "ox": 6,
+   "oy": 12,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 13,
+   "x": 1,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/flowers_yellow/burnt",
+   "ox": 6,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 13,
+   "x": 278,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/flowers_yellow/depleted",
+   "ox": 5,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 12,
+   "x": 359,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/giant_mushroom_1/above",
+   "ox": 16,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 32,
+   "x": 115,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 26,
+   "key": "prop/giant_mushroom_1/base",
+   "ox": 6,
+   "oy": 26,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 12,
+   "x": 266,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 26,
+   "key": "prop/giant_mushroom_1/burnt",
+   "ox": 6,
+   "oy": 26,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 12,
+   "x": 279,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/giant_mushroom_1/depleted",
+   "ox": 6,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 12,
+   "x": 372,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/giant_mushroom_2/above",
+   "ox": 18,
+   "oy": 17,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 36,
+   "x": 148,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 31,
+   "key": "prop/giant_mushroom_2/base",
+   "ox": 6,
+   "oy": 31,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 12,
+   "x": 94,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 31,
+   "key": "prop/giant_mushroom_2/burnt",
+   "ox": 6,
+   "oy": 31,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 12,
+   "x": 107,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/giant_mushroom_2/depleted",
+   "ox": 6,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 12,
+   "x": 385,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 21,
+   "key": "prop/gravestone_1/base",
+   "ox": 7,
+   "oy": 21,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 481,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 21,
+   "key": "prop/gravestone_1/burnt",
+   "ox": 7,
+   "oy": 21,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 496,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/gravestone_1/depleted",
+   "ox": 7,
+   "oy": 12,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 484,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 23,
+   "key": "prop/gravestone_2/base",
+   "ox": 7,
+   "oy": 23,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 389,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 23,
+   "key": "prop/gravestone_2/burnt",
+   "ox": 7,
+   "oy": 23,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 404,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 13,
+   "key": "prop/gravestone_2/depleted",
+   "ox": 7,
+   "oy": 13,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 325,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "prop/gravestone_3/base",
+   "ox": 7,
+   "oy": 24,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 359,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "prop/gravestone_3/burnt",
+   "ox": 7,
+   "oy": 24,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 374,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/gravestone_3/depleted",
+   "ox": 7,
+   "oy": 14,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 187,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/gravestone_4/base",
+   "ox": 7,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 395,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/gravestone_4/burnt",
+   "ox": 7,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 410,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 9,
+   "key": "prop/gravestone_4/depleted",
+   "ox": 7,
+   "oy": 9,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 264,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "prop/herb_patch_1/base",
+   "ox": 8,
+   "oy": 10,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 169,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/herb_patch_1/burnt",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 49,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/herb_patch_1/depleted",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 65,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 11,
+   "key": "prop/herb_patch_2/base",
+   "ox": 8,
+   "oy": 11,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 49,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/herb_patch_2/burnt",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 173,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/herb_patch_2/depleted",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 188,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 11,
+   "key": "prop/herb_patch_3/base",
+   "ox": 7,
+   "oy": 11,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 65,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/herb_patch_3/burnt",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 81,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/herb_patch_3/depleted",
+   "ox": 6,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 203,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 13,
+   "key": "prop/log_1/base",
+   "ox": 15,
+   "oy": 13,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 31,
+   "x": 213,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 13,
+   "key": "prop/log_1/burnt",
+   "ox": 15,
+   "oy": 13,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 31,
+   "x": 245,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 13,
+   "key": "prop/log_1/depleted",
+   "ox": 15,
+   "oy": 13,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 31,
+   "x": 277,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/log_2/base",
+   "ox": 11,
+   "oy": 14,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 23,
+   "x": 449,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/log_2/burnt",
+   "ox": 11,
+   "oy": 14,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 23,
+   "x": 473,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/log_2/depleted",
+   "ox": 11,
+   "oy": 14,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 23,
+   "x": 1,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 37,
+   "key": "prop/oak_1/above",
+   "ox": 19,
+   "oy": 37,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 43,
+   "x": 402,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 54,
+   "key": "prop/oak_1/base",
+   "ox": 13,
+   "oy": 54,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 33,
+   "x": 38,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 54,
+   "key": "prop/oak_1/burnt",
+   "ox": 13,
+   "oy": 54,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 33,
+   "x": 72,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/oak_1/depleted",
+   "ox": 9,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 18,
+   "x": 312,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 34,
+   "key": "prop/oak_2/above",
+   "ox": 18,
+   "oy": 34,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 40,
+   "x": 22,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 52,
+   "key": "prop/oak_2/base",
+   "ox": 16,
+   "oy": 52,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 31,
+   "x": 180,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 52,
+   "key": "prop/oak_2/burnt",
+   "ox": 16,
+   "oy": 52,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 31,
+   "x": 212,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/oak_2/depleted",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 386,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "prop/oak_3/above",
+   "ox": 15,
+   "oy": 28,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 32,
+   "x": 186,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 44,
+   "key": "prop/oak_3/base",
+   "ox": 16,
+   "oy": 44,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 29,
+   "x": 159,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 44,
+   "key": "prop/oak_3/burnt",
+   "ox": 16,
+   "oy": 44,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 29,
+   "x": 189,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/oak_3/depleted",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 403,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/ore_ash_iron_1/base",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 242,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/ore_ash_iron_1/burnt",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 259,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/ore_ash_iron_1/depleted",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 276,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/ore_ash_iron_2/base",
+   "ox": 10,
+   "oy": 17,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 185,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/ore_ash_iron_2/burnt",
+   "ox": 10,
+   "oy": 17,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 206,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/ore_ash_iron_2/depleted",
+   "ox": 10,
+   "oy": 17,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 227,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/ore_copper_1/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 64,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/ore_copper_1/burnt",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 81,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/ore_copper_1/depleted",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 98,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/ore_copper_2/base",
+   "ox": 10,
+   "oy": 16,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 374,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/ore_copper_2/burnt",
+   "ox": 10,
+   "oy": 16,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 395,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/ore_copper_2/depleted",
+   "ox": 10,
+   "oy": 16,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 416,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/ore_gold_1/base",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 293,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/ore_gold_1/burnt",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 310,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/ore_gold_1/depleted",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 327,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/ore_gold_2/base",
+   "ox": 10,
+   "oy": 16,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 437,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/ore_gold_2/burnt",
+   "ox": 10,
+   "oy": 16,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 458,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/ore_gold_2/depleted",
+   "ox": 10,
+   "oy": 16,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 479,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/ore_iron_1/base",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 344,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/ore_iron_1/burnt",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 361,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/ore_iron_1/depleted",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 378,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/ore_iron_2/base",
+   "ox": 10,
+   "oy": 17,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 248,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/ore_iron_2/burnt",
+   "ox": 10,
+   "oy": 17,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 269,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/ore_iron_2/depleted",
+   "ox": 10,
+   "oy": 17,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 290,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/ore_mythril_1/base",
+   "ox": 8,
+   "oy": 14,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 85,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/ore_mythril_1/burnt",
+   "ox": 8,
+   "oy": 14,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 102,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/ore_mythril_1/depleted",
+   "ox": 8,
+   "oy": 14,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 119,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/ore_mythril_2/base",
+   "ox": 10,
+   "oy": 17,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 311,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/ore_mythril_2/burnt",
+   "ox": 10,
+   "oy": 17,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 332,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/ore_mythril_2/depleted",
+   "ox": 10,
+   "oy": 17,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 353,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/ore_silver_1/base",
+   "ox": 8,
+   "oy": 14,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 136,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/ore_silver_1/burnt",
+   "ox": 8,
+   "oy": 14,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 153,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/ore_silver_1/depleted",
+   "ox": 8,
+   "oy": 14,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 170,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/ore_silver_2/base",
+   "ox": 10,
+   "oy": 16,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 1,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/ore_silver_2/burnt",
+   "ox": 10,
+   "oy": 16,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 22,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/ore_silver_2/depleted",
+   "ox": 10,
+   "oy": 16,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 43,
+   "y": 159
+  },
+  {
+   "flip": false,
+   "h": 49,
+   "key": "prop/pine_1/above",
+   "ox": 15,
+   "oy": 49,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 30,
+   "x": 294,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 47,
+   "key": "prop/pine_1/base",
+   "ox": 11,
+   "oy": 47,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 23,
+   "x": 453,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 47,
+   "key": "prop/pine_1/burnt",
+   "ox": 11,
+   "oy": 47,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 23,
+   "x": 477,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/pine_1/depleted",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 218,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 54,
+   "key": "prop/pine_2/above",
+   "ox": 18,
+   "oy": 54,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 36,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 43,
+   "key": "prop/pine_2/base",
+   "ox": 11,
+   "oy": 43,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 26,
+   "x": 248,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 43,
+   "key": "prop/pine_2/burnt",
+   "ox": 11,
+   "oy": 43,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 26,
+   "x": 275,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/pine_2/depleted",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 233,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 44,
+   "key": "prop/pine_3/above",
+   "ox": 14,
+   "oy": 44,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 28,
+   "x": 219,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 35,
+   "key": "prop/pine_3/base",
+   "ox": 8,
+   "oy": 35,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 490,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 35,
+   "key": "prop/pine_3/burnt",
+   "ox": 8,
+   "oy": 35,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 20,
+   "x": 1,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/pine_3/depleted",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 248,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 22,
+   "key": "prop/reeds_1/base",
+   "ox": 5,
+   "oy": 22,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 13,
+   "x": 453,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 11,
+   "key": "prop/reeds_1/burnt",
+   "ox": 5,
+   "oy": 11,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 13,
+   "x": 141,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/reeds_1/depleted",
+   "ox": 5,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 13,
+   "x": 292,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 22,
+   "key": "prop/reeds_2/base",
+   "ox": 5,
+   "oy": 22,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 13,
+   "x": 467,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 11,
+   "key": "prop/reeds_2/burnt",
+   "ox": 5,
+   "oy": 11,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 13,
+   "x": 155,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/reeds_2/depleted",
+   "ox": 5,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 13,
+   "x": 306,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 13,
+   "key": "prop/skull_1/base",
+   "ox": 7,
+   "oy": 13,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 340,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 13,
+   "key": "prop/skull_1/burnt",
+   "ox": 7,
+   "oy": 13,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 355,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 13,
+   "key": "prop/skull_1/depleted",
+   "ox": 7,
+   "oy": 13,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 13,
+   "x": 370,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/stump_1/base",
+   "ox": 8,
+   "oy": 12,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 418,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/stump_1/burnt",
+   "ox": 8,
+   "oy": 12,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 435,
+   "y": 176
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/stump_1/depleted",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 420,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 39,
+   "key": "prop/swamp_willow_1/above",
+   "ox": 24,
+   "oy": 39,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 47,
+   "x": 354,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "prop/swamp_willow_1/base",
+   "ox": 14,
+   "oy": 48,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 31,
+   "x": 389,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "prop/swamp_willow_1/burnt",
+   "ox": 14,
+   "oy": 48,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 31,
+   "x": 421,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/swamp_willow_1/depleted",
+   "ox": 9,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 18,
+   "x": 331,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 37,
+   "key": "prop/swamp_willow_2/above",
+   "ox": 21,
+   "oy": 37,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 43,
+   "x": 446,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 46,
+   "key": "prop/swamp_willow_2/base",
+   "ox": 15,
+   "oy": 46,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 30,
+   "x": 1,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 46,
+   "key": "prop/swamp_willow_2/burnt",
+   "ox": 15,
+   "oy": 46,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 30,
+   "x": 32,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/swamp_willow_2/depleted",
+   "ox": 9,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 18,
+   "x": 350,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 19,
+   "key": "prop/tall_grass_1/base",
+   "ox": 7,
+   "oy": 19,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 18,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "prop/tall_grass_1/burnt",
+   "ox": 7,
+   "oy": 10,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 203,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/tall_grass_1/depleted",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 14,
+   "x": 263,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 19,
+   "key": "prop/tall_grass_2/base",
+   "ox": 8,
+   "oy": 19,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 1,
+   "y": 139
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "prop/tall_grass_2/burnt",
+   "ox": 8,
+   "oy": 10,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 186,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/tall_grass_2/depleted",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 97,
+   "y": 204
+  },
+  {
+   "flip": false,
+   "h": 22,
+   "key": "prop/thorn_plant_1/base",
+   "ox": 8,
+   "oy": 22,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 419,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 22,
+   "key": "prop/thorn_plant_1/burnt",
+   "ox": 8,
+   "oy": 22,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 16,
+   "x": 436,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 9,
+   "key": "prop/thorn_plant_1/depleted",
+   "ox": 5,
+   "oy": 9,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 10,
+   "x": 292,
+   "y": 191
+  },
+  {
+   "flip": false,
+   "h": 25,
+   "key": "prop/thorn_plant_2/base",
+   "ox": 9,
+   "oy": 25,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 18,
+   "x": 292,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 25,
+   "key": "prop/thorn_plant_2/burnt",
+   "ox": 8,
+   "oy": 25,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 17,
+   "x": 311,
+   "y": 103
+  },
+  {
+   "flip": false,
+   "h": 11,
+   "key": "prop/thorn_plant_2/depleted",
+   "ox": 8,
+   "oy": 11,
+   "page": 0,
+   "variant": "winter",
+   "variant_group": "season",
+   "w": 15,
+   "x": 81,
+   "y": 191
+  }
+ ],
+ "group": "nature",
+ "pages": [
+  {
+   "file": "art/nature_winter_atlas_0.png",
+   "h": 256,
+   "w": 512
+  }
+ ],
+ "preload": true,
+ "schema": "art_manifest",
+ "seed": 1009,
+ "set": "nature_winter",
+ "set_version": 1,
+ "tiles": {
+  "kind": "nature",
+  "origin": "base point = bottom centre of the footprint",
+  "props": {
+   "berry_bush": {
+    "above": false,
+    "family": "bush",
+    "flammable": 0.6,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "herb",
+    "season": "foliage",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "birch_1": {
+    "above": true,
+    "above_offset": [
+     0,
+     -22
+    ],
+    "family": "tree",
+    "flammable": 0.6,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "wood",
+    "season": "foliage",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "birch_2": {
+    "above": true,
+    "above_offset": [
+     0,
+     -23
+    ],
+    "family": "tree",
+    "flammable": 0.6,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "wood",
+    "season": "foliage",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "bones_1": {
+    "above": false,
+    "family": "bones",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "bone",
+    "season": "none",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "bones_2": {
+    "above": false,
+    "family": "bones",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "bone",
+    "season": "none",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "boulder_large": {
+    "above": false,
+    "family": "boulder",
+    "flammable": 0.0,
+    "footprint": [
+     3,
+     3
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "boulder_medium": {
+    "above": false,
+    "family": "boulder",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     2
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "boulder_small": {
+    "above": false,
+    "family": "boulder",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "bush_1": {
+    "above": false,
+    "family": "bush",
+    "flammable": 0.6,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "foliage",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "bush_2": {
+    "above": false,
+    "family": "bush",
+    "flammable": 0.6,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "foliage",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "dead_tree_1": {
+    "above": false,
+    "family": "tree",
+    "flammable": 0.8,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "wood",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "dead_tree_2": {
+    "above": false,
+    "family": "tree",
+    "flammable": 0.8,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "wood",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "fishing_ripple_1": {
+    "above": false,
+    "family": "ripple",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 6,
+    "frames": 4,
+    "harvestable": "",
+    "season": "none",
+    "solid": false,
+    "states": [
+     "base"
+    ],
+    "sway": false
+   },
+   "fishing_ripple_2": {
+    "above": false,
+    "family": "ripple",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 6,
+    "frames": 4,
+    "harvestable": "",
+    "season": "none",
+    "solid": false,
+    "states": [
+     "base"
+    ],
+    "sway": false
+   },
+   "flowers_blue": {
+    "above": false,
+    "family": "flowers",
+    "flammable": 0.3,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "foliage",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "flowers_orange": {
+    "above": false,
+    "family": "flowers",
+    "flammable": 0.3,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "foliage",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "flowers_purple": {
+    "above": false,
+    "family": "flowers",
+    "flammable": 0.3,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "foliage",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "flowers_red": {
+    "above": false,
+    "family": "flowers",
+    "flammable": 0.3,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "foliage",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "flowers_white": {
+    "above": false,
+    "family": "flowers",
+    "flammable": 0.3,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "foliage",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "flowers_yellow": {
+    "above": false,
+    "family": "flowers",
+    "flammable": 0.3,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "foliage",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "giant_mushroom_1": {
+    "above": true,
+    "above_offset": [
+     0,
+     -22
+    ],
+    "family": "tree",
+    "flammable": 0.2,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "herb",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "giant_mushroom_2": {
+    "above": true,
+    "above_offset": [
+     0,
+     -27
+    ],
+    "family": "tree",
+    "flammable": 0.2,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "herb",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "gravestone_1": {
+    "above": false,
+    "family": "gravestone",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "gravestone_2": {
+    "above": false,
+    "family": "gravestone",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "gravestone_3": {
+    "above": false,
+    "family": "gravestone",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "gravestone_4": {
+    "above": false,
+    "family": "gravestone",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "herb_patch_1": {
+    "above": false,
+    "family": "herb",
+    "flammable": 0.4,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "herb",
+    "season": "foliage",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "herb_patch_2": {
+    "above": false,
+    "family": "herb",
+    "flammable": 0.4,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "herb",
+    "season": "foliage",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "herb_patch_3": {
+    "above": false,
+    "family": "herb",
+    "flammable": 0.4,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "herb",
+    "season": "foliage",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "log_1": {
+    "above": false,
+    "family": "log",
+    "flammable": 0.5,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "wood",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "log_2": {
+    "above": false,
+    "family": "log",
+    "flammable": 0.5,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "wood",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "oak_1": {
+    "above": true,
+    "above_offset": [
+     0,
+     -25
+    ],
+    "family": "tree",
+    "flammable": 0.6,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "wood",
+    "season": "foliage",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "oak_2": {
+    "above": true,
+    "above_offset": [
+     0,
+     -22
+    ],
+    "family": "tree",
+    "flammable": 0.6,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "wood",
+    "season": "foliage",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "oak_3": {
+    "above": true,
+    "above_offset": [
+     0,
+     -24
+    ],
+    "family": "tree",
+    "flammable": 0.6,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "wood",
+    "season": "foliage",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "ore_ash_iron_1": {
+    "above": false,
+    "family": "ore",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "ore_ash_iron",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "ore_ash_iron_2": {
+    "above": false,
+    "family": "ore",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "ore_ash_iron",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "ore_copper_1": {
+    "above": false,
+    "family": "ore",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "ore_copper",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "ore_copper_2": {
+    "above": false,
+    "family": "ore",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "ore_copper",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "ore_gold_1": {
+    "above": false,
+    "family": "ore",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "ore_gold",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "ore_gold_2": {
+    "above": false,
+    "family": "ore",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "ore_gold",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "ore_iron_1": {
+    "above": false,
+    "family": "ore",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "ore_iron",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "ore_iron_2": {
+    "above": false,
+    "family": "ore",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "ore_iron",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "ore_mythril_1": {
+    "above": false,
+    "family": "ore",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "ore_mythril",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "ore_mythril_2": {
+    "above": false,
+    "family": "ore",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "ore_mythril",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "ore_silver_1": {
+    "above": false,
+    "family": "ore",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "ore_silver",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "ore_silver_2": {
+    "above": false,
+    "family": "ore",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "ore_silver",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "pine_1": {
+    "above": true,
+    "above_offset": [
+     0,
+     -6
+    ],
+    "family": "tree",
+    "flammable": 0.7,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "wood",
+    "season": "evergreen",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "pine_2": {
+    "above": true,
+    "above_offset": [
+     0,
+     -7
+    ],
+    "family": "tree",
+    "flammable": 0.7,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "wood",
+    "season": "evergreen",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "pine_3": {
+    "above": true,
+    "above_offset": [
+     0,
+     -3
+    ],
+    "family": "tree",
+    "flammable": 0.7,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "wood",
+    "season": "evergreen",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "reeds_1": {
+    "above": false,
+    "family": "reeds",
+    "flammable": 0.4,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "grass",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "reeds_2": {
+    "above": false,
+    "family": "reeds",
+    "flammable": 0.4,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "grass",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "skull_1": {
+    "above": false,
+    "family": "bones",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "bone",
+    "season": "none",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "stump_1": {
+    "above": false,
+    "family": "stump",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "wood",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "swamp_willow_1": {
+    "above": true,
+    "above_offset": [
+     0,
+     -15
+    ],
+    "family": "tree",
+    "flammable": 0.4,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "wood",
+    "season": "foliage",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "swamp_willow_2": {
+    "above": true,
+    "above_offset": [
+     0,
+     -10
+    ],
+    "family": "tree",
+    "flammable": 0.4,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "wood",
+    "season": "foliage",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "tall_grass_1": {
+    "above": false,
+    "family": "tall_grass",
+    "flammable": 0.8,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "grass",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "tall_grass_2": {
+    "above": false,
+    "family": "tall_grass",
+    "flammable": 0.8,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "grass",
+    "solid": false,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": true
+   },
+   "thorn_plant_1": {
+    "above": false,
+    "family": "thorn_plant",
+    "flammable": 0.3,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   },
+   "thorn_plant_2": {
+    "above": false,
+    "family": "thorn_plant",
+    "flammable": 0.3,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "harvestable": "",
+    "season": "none",
+    "solid": true,
+    "states": [
+     "base",
+     "depleted",
+     "burnt"
+    ],
+    "sway": false
+   }
+  },
+  "season": "winter",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn",
+   "winter"
+  ],
+  "version": 1
+ },
+ "tint_slots": [],
+ "variant_groups": {
+  "season": [
+   "spring",
+   "summer",
+   "autumn",
+   "winter"
+  ]
+ },
+ "version": 1
+}

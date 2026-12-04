@@ -2,6 +2,86 @@
  "schema": "art_index",
  "sets": [
   {
+   "group": "nature",
+   "manifest": "art/nature_autumn_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/nature_autumn_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "nature_autumn"
+  },
+  {
+   "group": "nature",
+   "manifest": "art/nature_spring_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/nature_spring_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "nature_spring"
+  },
+  {
+   "group": "nature",
+   "manifest": "art/nature_summer_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/nature_summer_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "nature_summer"
+  },
+  {
+   "group": "nature",
+   "manifest": "art/nature_winter_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/nature_winter_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "nature_winter"
+  },
+  {
+   "group": "terrain",
+   "manifest": "art/terrain_autumn_manifest.json",
+   "mib": 4.0,
+   "pages": [
+    "art/terrain_autumn_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "terrain_autumn"
+  },
+  {
+   "group": "terrain",
+   "manifest": "art/terrain_spring_manifest.json",
+   "mib": 4.0,
+   "pages": [
+    "art/terrain_spring_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "terrain_spring"
+  },
+  {
+   "group": "terrain",
+   "manifest": "art/terrain_summer_manifest.json",
+   "mib": 4.0,
+   "pages": [
+    "art/terrain_summer_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "terrain_summer"
+  },
+  {
+   "group": "terrain",
+   "manifest": "art/terrain_winter_manifest.json",
+   "mib": 4.0,
+   "pages": [
+    "art/terrain_winter_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "terrain_winter"
+  },
+  {
    "group": "test",
    "manifest": "art/test_manifest.json",
    "mib": 0.0312,

@@ -141,7 +141,10 @@ def compose_pages(placed: list[Placed], pages: list[tuple[int, int]], pal: Palet
 
 def manifest_dict(set_name: str, group: str, preload: bool, seed: int, page_files: list[str],
                   pages: list[tuple[int, int]], placed: list[Placed], frames: list[Frame], anims: list[Anim],
-                  tint_slots: list[str], set_version: int) -> dict:
+                  tint_slots: list[str], set_version: int, tiles: dict | None = None,
+                  declared_vgroups: dict[str, list[str]] | None = None) -> dict:
+    """declared_vgroups: full variant lists for sets that hold only some variants of a group (e.g. one season per
+    atlas): the runtime takes the first list it reads, so every season set must declare all four."""
     by_key = {p.frame.sort_key: p for p in placed}
     out_frames = []
     for f in sorted(frames, key=lambda f: f.sort_key):
@@ -180,6 +183,11 @@ def manifest_dict(set_name: str, group: str, preload: bool, seed: int, page_file
             vgroups.setdefault(f.variant_group, [])
             if f.variant not in vgroups[f.variant_group]:
                 vgroups[f.variant_group].append(f.variant)
+    for g, full in (declared_vgroups or {}).items():
+        missing = [v for v in vgroups.get(g, []) if v not in full]
+        if missing:
+            raise PackError(f"variant group '{g}': variants {missing} not in the declared list {full}")
+        vgroups[g] = list(full)
     return {
         "schema": MANIFEST_SCHEMA,
         "version": MANIFEST_VERSION,
@@ -193,7 +201,7 @@ def manifest_dict(set_name: str, group: str, preload: bool, seed: int, page_file
         "animations": out_anims,
         "tint_slots": sorted(tint_slots),
         "variant_groups": {k: v for k, v in sorted(vgroups.items())},   # first variant = default
-        "tiles": {},                    # reserved: tile metadata (Step 07)
+        "tiles": tiles if tiles is not None else {},     # tile / prop metadata (Step 07: terrain_art.md)
     }
 
 

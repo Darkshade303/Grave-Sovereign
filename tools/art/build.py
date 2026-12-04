@@ -3,7 +3,8 @@
 
 Usage (PowerShell, any folder):
     python tools\\art\\build.py                    build every registered set
-    python tools\\art\\build.py --set test         build one set (repeat --set or use commas)
+    python tools\\art\\build.py --set test         build one module's set(s) (repeat --set or use commas)
+    python tools\\art\\build.py --set terrain      the 4 terrain season atlases (Step 07); --set nature: props
     python tools\\art\\build.py --seed 7           another global art seed (writes datafiles: rebuild without
                                                   --seed before committing)
     python tools\\art\\build.py --plant-oversized  budget-gate demo: adds a huge preload set, must FAIL, writes nothing
@@ -12,6 +13,8 @@ Prints the SHA-256 of every written file; a second run prints the same hashes.
 
 Adding a set: create tools/art/sets/<name>.py (SET dict + DEFINITIONS + generate()) and add <name> to
 sets/__init__.py REGISTRY. No GML change is needed: the game reads datafiles/art/index.json.
+Multi-set modules (Step 07: terrain, nature) define SETS + build_sets(seed, pal, seed_fn) [+ previews()]; one
+--set <module> builds all of their sets (e.g. terrain_spring .. terrain_winter).
 """
 from __future__ import annotations
 
@@ -37,7 +40,7 @@ from atlas import (Anim, Frame, PackError, compose_pages, json_bytes, manifest_d
                    png_bytes, sha256, write_bytes)
 from canvas import Canvas  # noqa: E402
 from palette import ROOT, Palette, load_palette  # noqa: E402
-from validate import Report, check_pixels, check_size, page_mib, palette_usage, preload_budget_mib, validate_manifest_doc  # noqa: E402
+from validate import Report, check_pixels, cross_set_errors, check_size, page_mib, palette_usage, preload_budget_mib, validate_manifest_doc  # noqa: E402
 
 DEFAULT_SEED = 1009                    # global art seed (offline; never changes casually)
 OUT_ART = ROOT / "datafiles" / "art"
@@ -64,6 +67,7 @@ class BuiltSet:
     anims: list[Anim]
     ms: float
     files: dict[str, bytes] = field(default_factory=dict)      # rel path (under datafiles/) -> bytes
+    module: str = ""                                            # registry module that produced the set
 
 
 def registry() -> list[str]:
@@ -75,24 +79,13 @@ def load_set_module(name: str):
     return importlib.import_module(f"sets.{name}")
 
 
-def build_set(mod, pal: Palette, global_seed: int) -> BuiltSet:
-    t0 = time.perf_counter()
-    meta = mod.SET
-    name = meta["name"]
-    group = meta.get("group", name)
-    preload = bool(meta.get("preload", True))
-    frames: list[Frame] = []
-    anims: list[Anim] = []
-    defs = sorted(mod.DEFINITIONS, key=lambda d: d["id"])
-    ids = [d["id"] for d in defs]
-    if len(set(ids)) != len(ids):
-        raise BuildError(f"set '{name}': duplicate definition ids")
-    for d in defs:
-        rng = np.random.Generator(np.random.PCG64(asset_seed(global_seed, d["id"])))
-        f, a = mod.generate(d, rng, pal)
-        frames += f
-        anims += a
-    # frame-level checks before packing (clear messages with the generator's key)
+def module_sets(mod) -> list[dict]:
+    """SET metas a registry module produces: SETS (multi-set module, Step 07) or [SET]."""
+    return list(mod.SETS) if hasattr(mod, "SETS") else [mod.SET]
+
+
+def _check_frames(name: str, frames: list[Frame], pal: Palette) -> None:
+    """Frame-level checks before packing (clear messages with the generator's key)."""
     rep = Report()
     for fr in frames:
         if fr.canvas is None:
@@ -107,23 +100,71 @@ def build_set(mod, pal: Palette, global_seed: int) -> BuiltSet:
             rep.error(f"{name} :: {fr.key}", m)
     if rep.errors:
         raise BuildError("\n".join(rep.errors))
+
+
+def _package(meta: dict, frames: list[Frame], anims: list[Anim], pal: Palette, global_seed: int, t0: float,
+             tiles: dict | None = None, vgroups: dict | None = None, module: str = "") -> BuiltSet:
+    name = meta["name"]
+    group = meta.get("group", name)
+    preload = bool(meta.get("preload", True))
+    _check_frames(name, frames, pal)
     try:
         placed, page_sizes = pack(frames)
+        page_files = [f"art/{name}_atlas_{i}.png" for i in range(len(page_sizes))]
+        man = manifest_dict(name, group, preload, global_seed, page_files, page_sizes, placed, frames, anims,
+                            list(meta.get("tint_slots", [])), int(meta.get("version", 1)), tiles, vgroups)
     except PackError as ex:
         raise BuildError(f"set '{name}': {ex}") from ex
-    page_files = [f"art/{name}_atlas_{i}.png" for i in range(len(page_sizes))]
-    man = manifest_dict(name, group, preload, global_seed, page_files, page_sizes, placed, frames, anims,
-                        list(meta.get("tint_slots", [])), int(meta.get("version", 1)))
     arrays = compose_pages(placed, page_sizes, pal)
     rep = Report()
     validate_manifest_doc(man, f"{name}_manifest.json", rep, pal, arrays)
+    if tiles:
+        from tile_checks import check_tiles_doc
+        check_tiles_doc(man, f"{name}_manifest.json", rep, arrays)
     if rep.errors:
-        raise BuildError("\n".join(rep.errors))
-    bs = BuiltSet(name, group, preload, man, arrays, frames, anims, (time.perf_counter() - t0) * 1000)
+        raise BuildError("\n".join(rep.errors[:40]) + (f"\n... {len(rep.errors) - 40} more" if len(rep.errors) > 40 else ""))
+    bs = BuiltSet(name, group, preload, man, arrays, frames, anims, (time.perf_counter() - t0) * 1000, module=module)
     for fn, arr in zip(page_files, arrays):
         bs.files[fn] = png_bytes(arr)
     bs.files[f"art/{name}_manifest.json"] = json_bytes(man)
     return bs
+
+
+def build_set(mod, pal: Palette, global_seed: int) -> BuiltSet:
+    t0 = time.perf_counter()
+    meta = mod.SET
+    name = meta["name"]
+    frames: list[Frame] = []
+    anims: list[Anim] = []
+    defs = sorted(mod.DEFINITIONS, key=lambda d: d["id"])
+    ids = [d["id"] for d in defs]
+    if len(set(ids)) != len(ids):
+        raise BuildError(f"set '{name}': duplicate definition ids")
+    for d in defs:
+        rng = np.random.Generator(np.random.PCG64(asset_seed(global_seed, d["id"])))
+        f, a = mod.generate(d, rng, pal)
+        frames += f
+        anims += a
+    return _package(meta, frames, anims, pal, global_seed, t0, module=mod.__name__.split(".")[-1])
+
+
+def build_module(mod, pal: Palette, global_seed: int) -> list[BuiltSet]:
+    """Single-set module (SET + DEFINITIONS + generate) or multi-set module (SETS + build_sets, Step 07).
+    Multi-set modules must produce sets with identical keys and frame rects (e.g. one atlas per season)."""
+    if not hasattr(mod, "build_sets"):
+        return [build_set(mod, pal, global_seed)]
+    t0 = time.perf_counter()
+    outs = mod.build_sets(global_seed, pal, lambda aid: asset_seed(global_seed, aid))
+    mname = mod.__name__.split(".")[-1]
+    built = [_package(o["set"], o["frames"], o.get("anims", []), pal, global_seed, t0, o.get("tiles"),
+                      o.get("variant_groups"), mname) for o in outs]
+    ref = {(f["key"], f["page"], f["x"], f["y"], f["w"], f["h"]) for f in built[0].manifest["frames"]}
+    for b in built[1:]:
+        cur = {(f["key"], f["page"], f["x"], f["y"], f["w"], f["h"]) for f in b.manifest["frames"]}
+        if cur != ref:
+            diff = sorted(cur ^ ref)[:5]
+            raise BuildError(f"module '{mname}': set '{b.name}' keys/layout differ from '{built[0].name}' (e.g. {diff})")
+    return built
 
 
 def existing_manifests(out_art: Path) -> dict[str, dict]:
@@ -182,12 +223,15 @@ def run(set_names: list[str] | None, seed: int, out_art: Path = OUT_ART, out_pre
     for n in names:
         if n not in reg:
             raise BuildError(f"unknown set '{n}' (registered: {', '.join(reg)})")
-    built = [build_set(load_set_module(n), pal, seed) for n in names]
+    built = [b for n in names for b in build_module(load_set_module(n), pal, seed)]
     if plant_oversized:
         built.append(budget_bomb_set(pal))
     manifests = existing_manifests(out_art)
     for b in built:
         manifests[b.name] = b.manifest
+    dup = cross_set_errors({f"{n}_manifest.json": d for n, d in manifests.items()})
+    if dup:                                                    # the GML loader would skip these (Step 07 F5 finding)
+        raise BuildError("keys across sets:\n" + "\n".join(f"{w} :: {m}" for w, m in dup[:20]))
     budget = preload_budget_mib() if budget is None else budget
     preload_total, per_group = check_budget(manifests, budget)
     if plant_oversized:
@@ -220,30 +264,42 @@ def run(set_names: list[str] | None, seed: int, out_art: Path = OUT_ART, out_pre
 
 def write_previews(built: list[BuiltSet], pal: Palette, out: Path) -> None:
     from preview import anim_gif, contact_sheet
+    by_module: dict[str, list[BuiltSet]] = {}
     for b in built:
-        if not b.pages:
+        by_module.setdefault(b.module, []).append(b)
+    for mname, group in sorted(by_module.items()):
+        mod = load_set_module(mname) if mname else None
+        if mod is not None and hasattr(mod, "previews"):       # multi-set modules draw their own previews
+            mod.previews(group, pal, out)
             continue
-        items = []
-        rgba_by_key = {}
-        for fr in b.manifest["frames"]:
-            arr = b.pages[fr["page"]][fr["y"]:fr["y"] + fr["h"], fr["x"]:fr["x"] + fr["w"]]
-            if fr.get("flip"):
-                arr = arr[:, ::-1]
-            label = fr["key"] + (f"@{fr['variant']}" if fr.get("variant") else "")
-            items.append((label, arr, fr.get("tint") is not None, (fr["ox"], fr["oy"])))
-            if not fr.get("variant") or fr["variant"] == b.manifest["variant_groups"][fr["variant_group"]][0]:
-                rgba_by_key[fr["key"]] = (arr, (fr["ox"], fr["oy"]))
-        contact_sheet(items, out / f"art_{b.name}_contact.png", f"{b.name}: {len(items)} frames (4x, magenta + = origin)")
-        names: dict[str, int] = {}
-        for a in b.manifest["animations"]:
-            nm = a["key"].split("/")[1]
-            names[nm] = names.get(nm, 0) + 1
-        for a in b.manifest["animations"]:
-            parts = a["key"].split("/")
-            fn = f"art_{parts[1]}.gif" if names[parts[1]] == 1 else f"art_{parts[1]}_{parts[2]}.gif"
-            fr = [rgba_by_key[k] for k in a["frames"] if k in rgba_by_key]
-            if fr:
-                anim_gif([f[0] for f in fr], a["fps"], out / fn, [f[1] for f in fr])
+        for b in group:
+            _default_previews(b, out, anim_gif, contact_sheet)
+
+
+def _default_previews(b: BuiltSet, out: Path, anim_gif, contact_sheet) -> None:
+    if not b.pages:
+        return
+    items = []
+    rgba_by_key = {}
+    for fr in b.manifest["frames"]:
+        arr = b.pages[fr["page"]][fr["y"]:fr["y"] + fr["h"], fr["x"]:fr["x"] + fr["w"]]
+        if fr.get("flip"):
+            arr = arr[:, ::-1]
+        label = fr["key"] + (f"@{fr['variant']}" if fr.get("variant") else "")
+        items.append((label, arr, fr.get("tint") is not None, (fr["ox"], fr["oy"])))
+        if not fr.get("variant") or fr["variant"] == b.manifest["variant_groups"][fr["variant_group"]][0]:
+            rgba_by_key[fr["key"]] = (arr, (fr["ox"], fr["oy"]))
+    contact_sheet(items, out / f"art_{b.name}_contact.png", f"{b.name}: {len(items)} frames (4x, magenta + = origin)")
+    names: dict[str, int] = {}
+    for a in b.manifest["animations"]:
+        nm = a["key"].split("/")[1]
+        names[nm] = names.get(nm, 0) + 1
+    for a in b.manifest["animations"]:
+        parts = a["key"].split("/")
+        fn = f"art_{parts[1]}.gif" if names[parts[1]] == 1 else f"art_{parts[1]}_{parts[2]}.gif"
+        fr = [rgba_by_key[k] for k in a["frames"] if k in rgba_by_key]
+        if fr:
+            anim_gif([f[0] for f in fr], a["fps"], out / fn, [f[1] for f in fr])
 
 
 def write_report(built: list[BuiltSet], pal: Palette, seed: int, hashes: dict[str, str], preload_total: float,
@@ -264,6 +320,9 @@ def write_report(built: list[BuiltSet], pal: Palette, seed: int, hashes: dict[st
               f"- pages: " + ", ".join(f"{p['file']} {p['w']}x{p['h']}" for p in m["pages"]),
               f"- frames {len(m['frames'])} ({sum(1 for f in m['frames'] if f.get('flip'))} mirrored), "
               f"animations {len(m['animations'])}, tint slots {m['tint_slots']}, variant groups {m['variant_groups']}",
+              f"- tiles: {sum(1 for f in m['frames'] if f['key'].startswith('tile/'))} tile frames (16x16), "
+              f"{sum(1 for f in m['frames'] if f['key'].startswith('prop/'))} prop frames; tiles slot kind "
+              f"`{m['tiles'].get('kind', '-')}`" + (f", season `{m['tiles']['season']}`" if m['tiles'].get('season') else ""),
               "", "Palette usage (pixels):", ""]
         usage: dict[str, int] = {}
         for arr in b.pages:
@@ -285,8 +344,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.list:
         for n in registry():
-            s = load_set_module(n).SET
-            print(f"{n}: group {s.get('group', n)}, preload {str(s.get('preload', True)).lower()}")
+            for s in module_sets(load_set_module(n)):
+                print(f"{n}: set {s['name']}, group {s.get('group', s['name'])}, preload {str(s.get('preload', True)).lower()}")
         return 0
     names = [n.strip() for item in args.set for n in item.split(",") if n.strip()]
     try:

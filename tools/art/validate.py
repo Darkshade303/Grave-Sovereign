@@ -5,7 +5,9 @@ Usage (PowerShell, any folder):
     python tools\\art\\validate.py --quiet    only errors and the summary line
 Checks: palette adherence (tint-grey exception, alpha 0/255 only), size rules per category, atlas limits
 (<= 2048, frames inside their page, no overlaps), unique keys (per variant), anchors inside frames, mirror
-frames, animation frame references, index <-> manifest consistency, preload budget, ART_BIBLE palette sync.
+frames, animation frame references, index <-> manifest consistency, preload budget, ART_BIBLE palette sync,
+keys across sets (frame key once per variant, animation key once overall, as the GML loader enforces),
+Step 07 tile/prop metadata (tile_checks.py) and season-atlas equality.
 Exit 1 on errors. Summary line: `art validate: N sets, F frames, E errors, W warnings`.
 """
 from __future__ import annotations
@@ -21,6 +23,8 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from palette import BIBLE_PATH, ROOT, Palette, check_bible_sync, load_palette  # noqa: E402
+import terrain_defs as TD  # noqa: E402
+import tile_checks  # noqa: E402
 
 ART_OUT = ROOT / "datafiles" / "art"
 BALANCE = ROOT / "datafiles" / "data" / "balance.json"
@@ -36,6 +40,7 @@ CATEGORY_RULES: dict[str, tuple] = {
     "status": ("exact", 12, 12),
     "fx": ("range", 4, 128),
     "nature": ("range", 8, 128),
+    "prop": ("range", 8, 128),         # Step 07 nature props: prop/<id>/base|above|depleted|burnt
     "structure": ("range", 16, 256),
     "ui": ("range", 1, 512),
     "font": ("range", 1, 64),
@@ -269,6 +274,29 @@ def page_mib(pages: list[dict]) -> float:
     return sum(int(p.get("w", 0)) * int(p.get("h", 0)) * 4 for p in pages) / 1048576.0
 
 
+def cross_set_errors(docs: dict[str, dict]) -> list[tuple[str, str]]:
+    """Rules across manifests that mirror the GML loader (scr_asset ingest): a frame key may appear once per variant
+    (key + variant), an animation key once overall (animation keys are not per variant). docs: manifest name -> doc,
+    checked in name order. Returns (where, message) pairs."""
+    errs = []
+    frames: dict[tuple[str, str], str] = {}
+    anims: dict[str, str] = {}
+    for name in sorted(docs):
+        doc = docs[name]
+        for f in doc.get("frames") or []:
+            fk = (str(f.get("key")), str(f.get("variant") or ""))
+            if fk in frames and frames[fk] != name:
+                errs.append((name, f"frame {fk[0]}" + (f"@{fk[1]}" if fk[1] else "") + f" already defined by {frames[fk]}"))
+            frames.setdefault(fk, name)
+        for a in doc.get("animations") or []:
+            ak = str(a.get("key"))
+            if ak in anims:
+                errs.append((name, f"animation {ak} already defined by {anims[ak]} (animation keys are global; "
+                                   "declare it in one set only)"))
+            anims.setdefault(ak, name)
+    return errs
+
+
 def validate_art_dir(art_dir: Path, pal: Palette, rep: Report, budget_mib: float) -> tuple[int, int]:
     """Validates index.json, every manifest it lists and their PNG pages. Returns (sets, frames)."""
     idx_path = art_dir / "index.json"
@@ -287,6 +315,10 @@ def validate_art_dir(art_dir: Path, pal: Palette, rep: Report, budget_mib: float
     preload_mib = 0.0
     names = set()
     listed = set()
+    tile_docs: dict[str, dict] = {}
+    all_docs: dict[str, dict] = {}
+    for e in TD.check_config():
+        rep.error("terrain_defs.py", e)
     for e in entries:
         sname = e.get("set")
         where = f"index.json :: {sname}"
@@ -316,6 +348,10 @@ def validate_art_dir(art_dir: Path, pal: Palette, rep: Report, budget_mib: float
                 rep.error(mw, f"page '{p.get('file')}' is {arr.shape[1]}x{arr.shape[0]}, manifest says {p.get('w')}x{p.get('h')}")
             arrays.append(arr)
         n_frames += validate_manifest_doc(doc, mw, rep, pal, arrays)
+        all_docs[mw] = doc
+        if (doc.get("tiles") or {}).get("kind"):                # Step 07: terrain / nature tile + prop metadata
+            tile_checks.check_tiles_doc(doc, mw, rep, arrays)
+            tile_docs[doc.get("set")] = doc
         for k in ("group", "preload"):
             if e.get(k) != doc.get(k):
                 rep.error(where, f"index '{k}' {e.get(k)!r} != manifest {doc.get(k)!r}")
@@ -331,6 +367,9 @@ def validate_art_dir(art_dir: Path, pal: Palette, rep: Report, budget_mib: float
         rel = f"art/{m.name}"
         if rel not in listed:
             rep.warn(rel, "manifest not listed in index.json (rebuild: python tools/art/build.py)")
+    tile_checks.check_season_sets(tile_docs, rep)               # season atlases: same keys, layout, metadata
+    for where, msg in cross_set_errors(all_docs):               # duplicate keys across sets (runtime rule)
+        rep.error(where, msg)
     if preload_mib > budget_mib:
         rep.error("index.json", f"preload art {preload_mib:.2f} MiB exceeds art.preload_budget_mib {budget_mib:g}")
     return len(entries), n_frames

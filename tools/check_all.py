@@ -37,6 +37,8 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
     # Step 05: art validator (palette adherence, sizes, manifests, index, preload budget, ART_BIBLE palette sync)
     ("art", lambda: _art_tool("validate.py"), False, lambda: bool(_art_tool("validate.py"))),
     ("art-selftest", lambda: _art_tool("selftest.py"), True, lambda: bool(_art_tool("selftest.py"))),
+    # Step 07: terrain/nature tile metadata, blob-47 completeness, borders, seamless wrap, season-atlas equality
+    ("art-tiles", lambda: _art_tool("tile_checks.py"), False, lambda: bool(_art_tool("tile_checks.py"))),
 ]
 
 

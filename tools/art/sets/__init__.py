@@ -4,4 +4,6 @@ Later steps append their set names here; order does not matter (outputs are sort
 REGISTRY = [
     "test",
     "test_lazy",
+    "terrain",
+    "nature",
 ]
