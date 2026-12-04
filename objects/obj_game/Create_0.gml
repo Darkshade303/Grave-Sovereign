@@ -46,6 +46,11 @@ con_register_builtins();
 // here synchronously; lazy groups load later through the job queue (docs/systems/art.md).
 asset_init(data_bal("art.max_resident_mib", 256), data_bal("art.load_ms", 4), data_bal("art.unload_after_min", 10));
 
+// ---------- Tile map + chunk renderer (Step 08) ----------
+// After asset_init (the tile-def registry reads the art manifests) and before save_init (world_delta reads the
+// journal). Registers the chunk render passes (they draw nothing until a map is active) and the map commands.
+map_init(data_bal("chunk.bakes_per_frame", 2), data_bal("chunk.bake_ms", 3), data_bal("chunk.cache_surfaces", 64));
+
 // ---------- Save / load (Step 06) ----------
 // After con_init (save commands) and every system that owns persistent state (core rng/sched/ids). Later steps
 // register their own modules from their own init (docs/systems/save.md). State hooks are set below.
@@ -58,6 +63,7 @@ if (DEBUG) {
     selftest_register_dev();
     selftest_register_asset();
     selftest_register_save();
+    selftest_register_map();
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();
@@ -75,6 +81,7 @@ state_enter = function(_s) {
     log_info("game", "enter " + util_state_name(_s));
     if (_s == GameState.RENDER_TEST) dev_rtest_start();
     if (_s == GameState.ART_TEST) dev_arttest_start();
+    if (_s == GameState.MAP_DEMO) dev_mapdemo_start();
 };
 
 /// Hook run when a state is left.
@@ -82,6 +89,7 @@ state_exit = function(_s) {
     log_info("game", "exit " + util_state_name(_s));
     if (_s == GameState.RENDER_TEST) dev_rtest_stop();
     if (_s == GameState.ART_TEST) dev_arttest_stop();
+    if (_s == GameState.MAP_DEMO) dev_mapdemo_stop();
 };
 
 /// Change state: exit hook, swap, reset the frame counter, enter hook.
@@ -102,7 +110,7 @@ save_set_state_hooks(function() { return state; }, state_change);
 // helpers were removed). The first windowed size is applied on LOADING frame 2 (see Step), after the game has
 // entered rm_game, so the runtime's own start-up window sizing cannot override it.
 
-// ---------- Boot splash (GUI pass callback; hidden in the render test) ----------
+// ---------- Boot splash (GUI pass callback; hidden in the test scenes) ----------
 splash_lines = [];
 splash_timer = 0;                 // rebuild the strings at most 4x per second (every 15 Steps)
 
@@ -133,7 +141,7 @@ splash_build = function() {
 
 /// Draws the splash (GUI pass). Registered once; a method of this instance, not a per-frame closure.
 splash_draw = function() {
-    if (state == GameState.RENDER_TEST || state == GameState.ART_TEST) return;
+    if (state == GameState.RENDER_TEST || state == GameState.ART_TEST || state == GameState.MAP_DEMO) return;
     var _font   = draw_get_font();
     var _col    = draw_get_colour();
     var _alpha  = draw_get_alpha();

@@ -63,6 +63,10 @@ switch (state) {
         dev_arttest_update();
         break;
 
+    case GameState.MAP_DEMO:
+        dev_mapdemo_update();
+        break;
+
     case GameState.PLAYING:
         if (input_pressed("pause")) state_change(GameState.PAUSED);   // TODO(step-17): pause menu
         break;
@@ -98,6 +102,11 @@ if (splash_timer <= 0) {
     splash_timer = 15;
     splash_build();
 }
+
+// Step 08: map animation clock + `map_tiles_changed` (posted once per frame with changes, delivered by the flush below).
+dev_prof_begin("map");
+map_update();
+dev_prof_end("map");
 
 // Core services (Step 02), end of Step: deliver posted events (posts made now arrive next frame), then the log.
 dev_prof_begin("events");

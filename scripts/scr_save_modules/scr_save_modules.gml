@@ -73,26 +73,39 @@ function save__clock_load(_d, _bufs) { }
 function save__flags_save() { return {}; }
 function save__flags_load(_d, _bufs) { }
 
-/// TODO(step-08): world deltas as binary sections `world_delta.tiles`, `.buildings`, `.nodes`. Stub: each section
-/// is a u32 record count of 0, so the binary path is exercised by every save.
+/// Step 08: `world_delta.tiles` = the map delta journal (map_delta_write: u32 count + 7-byte records u8 layer,
+/// u16 x, u16 y, u16 value), with the terrain / object name tables in the JSON so ids can be remapped by name.
+/// `buildings` and `nodes` stay u32 0 stubs: TODO(step-09) buildings, TODO(step-66) resource nodes.
+/// Absent / new game: journal cleared. Load fills the journal; applying it to the overworld is TODO(step-11).
 function save__world_delta_save() {
+    var _names = map_delta_names();
+    var _t = map_delta_write();
     var _b = save__buf_create(4, buffer_fixed);
+    var _count = 0;
     try {
+        _count = buffer_peek(_t, 0, buffer_u32);
+        save_attach_buffer("tiles", _t);
         buffer_poke(_b, 0, buffer_u32, 0);
-        save_attach_buffer("tiles", _b);
         save_attach_buffer("buildings", _b);
         save_attach_buffer("nodes", _b);
     } finally {
+        map_delta_free(_t);
         save__buf_free(_b);
     }
-    return { sections: ["tiles", "buildings", "nodes"] };
+    return { sections: ["tiles", "buildings", "nodes"], format: 1, tiles: _count,
+             terrain_names: _names.terrain, object_names: _names.objects };
 }
 
 function save__world_delta_load(_d, _bufs) {
-    if (_d == undefined) return;
+    if (_d == undefined) { map_journal_clear(); return; }
     var _names = ["tiles", "buildings", "nodes"];
     for (var _i = 0; _i < 3; _i++) {
         var _b = _bufs[$ _names[_i]];
         if (_b == undefined || buffer_get_size(_b) < 4) log_warn("save", "world_delta: section '" + _names[_i] + "' missing or short");
     }
+    var _tb = _bufs[$ "tiles"];
+    if (_tb == undefined) { map_journal_clear(); return; }
+    var _r = map_delta_read(_tb, data_get(_d, "terrain_names", undefined), data_get(_d, "object_names", undefined));
+    if (_r.dropped > 0) log_warn("save", "world_delta: " + string(_r.dropped) + " tile deltas dropped (unknown terrain / object names)");
+    // TODO(step-11): the overworld applies the journal (map_journal_apply) after it loads.
 }

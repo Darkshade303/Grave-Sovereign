@@ -37,5 +37,7 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `save_failed` | `scr_save` (06), refused or failed write | `slot`, `reason` | UI message (Step 17) |
 | `load_finished` | `scr_save` (06), after every load_fn + fix-up | `slot` | systems that rebuild caches after a load |
 | `save_new_game_started` | `scr_save` (06), after rng_seed_all + module defaults | `world_seed`, `difficulty`, `mode` | systems that generate per-game content |
+| `asset_variant_changed` | `scr_asset` (08, emitted by `asset_set_variant` when the variant changed; `evt_scratch` payload) | `group` ("season"), `variant` | tile-def registry → chunk re-bakes (Step 08), lighting/weather visuals (Step 12) |
+| `map_tiles_changed` | `scr_map` (08), **posted** once per frame with edits of the active map (`map_update`, reused payload) | `map` (name), `cx0`, `cy0`, `cx1`, `cy1` (chunk bounding box of the frame's edits), `count` (edits) | nav path caches (Step 13; or poll `map_chunk_version`), minimap (Step 36), fire spread (Step 54) |
 
 Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev_bench_none`.

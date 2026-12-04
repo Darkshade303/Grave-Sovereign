@@ -6,7 +6,7 @@ Per cell, in this order:
   1. base variant: weighted pick by a position hash (Step 08 uses its own hash; any stable pick is valid);
   2. foam (only on shallow_water): mask of neighbours in FOAM.neighbours, tile mask_to_tile[mask], frame = phase;
   3. for each higher-priority terrain H among the 8 neighbours, ascending priority: mask = neighbours whose terrain
-     is exactly H; tile = mask_to_tile[mask]; tile 0 draws nothing.
+     has priority >= H (Step 08 rule, same as the GML renderer); tile = mask_to_tile[mask]; tile 0 draws nothing.
 Animated terrains (frames > 1) use frame `phase` = floor(time * fps) mod 4 for both base and overlay.
 """
 from __future__ import annotations
@@ -88,7 +88,7 @@ def render(grid: list[list[str]], fr: dict, tiles: dict, phase: int = 0, salt: i
             higher = sorted({at(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)
                              if prio[at(x + dx, y + dy)] > prio[tid]}, key=lambda h: prio[h])
             for h in higher:
-                m = blob47.mask_of(lambda dx, dy: at(x + dx, y + dy) == h)
+                m = blob47.mask_of(lambda dx, dy: prio[at(x + dx, y + dy)] >= prio[h])
                 t = M2T[m]
                 if t == 0:
                     continue

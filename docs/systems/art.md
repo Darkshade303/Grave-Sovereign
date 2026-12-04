@@ -48,7 +48,7 @@ Adding a set: new module in `tools/art/sets/`, name in `REGISTRY`, build. A modu
 
 ## Runtime API (GML)
 **Init/frame:** `asset_init(max_resident_mib, load_ms, unload_after_min)` (obj_game Create, after `con_init`), `asset_update()` (Step, after `sched_update`, scope `asset`), `asset_shutdown()` (Clean Up), `asset_reload()` → `{sets, frames, anims, pages, pages_loaded, failed_pages, missing_keys, ms, …}`.
-**Frames:** `asset_frame(key)` → handle, `asset_frame_variant(key, variant)`, `asset_frame_exists(key)`, `asset_frame_key(h)`, `asset_frame_status(h)` (0 ready, 1 pending, 2 missing), `asset_frame_w/h(h)`, `asset_frame_tint(h)`, `asset_anchor_dx(h, name, [flip])`, `asset_anchor_dy(h, name)`.
+**Frames:** `asset_frame(key)` → handle, `asset_frame_variant(key, variant)`, `asset_frame_exists(key)`, `asset_frame_key(h)`, `asset_frame_status(h)` (0 ready, 1 pending, 2 missing), `asset_frame_part(h, out)` (Step 08: same status; fills `out[0..7]` = page sprite, x, y, w, h, origin x, origin y, flip for `draw_sprite_part` batching — re-read after every art epoch change), `asset_frame_w/h(h)`, `asset_frame_tint(h)`, `asset_anchor_dx(h, name, [flip])`, `asset_anchor_dy(h, name)`.
 **Draw:** `asset_draw(h, x, y, [flip=false], [colour=c_white], [alpha=1], [scale=1])` — origin at (x, y) rounded to whole pixels; flip mirrors around the origin (negative xscale, origin corrected); colour multiplies (tint). One draw call per layer.
 **Tint:** `asset_tint_colour("#rrggbb")` → colour (parse at load time).
 **Variants:** `asset_set_variant(group, variant)` → changed?, `asset_get_variant(group)`, `asset_variants(group)`.
@@ -103,6 +103,5 @@ Python (`tools/art/selftest.py`, 10): off-palette pixel, alpha/tint rules, size 
 
 ## Limits / TODO
 - `TODO(step-12)`: eviction clock = real seconds × `TIME_SCALE` until the game clock runs.
-- `TODO(step-08)`: chunk renderer re-bakes chunks after `asset_set_variant`.
 - Each `sprite_add` page is its own texture (one texture swap per page change while drawing); keep sets that draw together on few pages.
 - Preview fonts come from Pillow's default font (looks may vary by Pillow version; previews are not part of the determinism contract).

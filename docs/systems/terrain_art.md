@@ -12,7 +12,7 @@ hard-codes terrain ids, priorities or masks. Python mirror of the draw rules: `t
 
 - All four atlases of a kind have **identical keys, rects and metadata** (only `tiles.season` differs); every frame is
   `variant_group: "season"`, `variant: <season>`; every manifest declares `variant_groups.season = [spring, summer, autumn, winter]`.
-  Runtime: `asset_set_variant("season", "winter")` swaps both kinds (no GML change; Step 08 re-bakes chunks, see debt).
+  Runtime: `asset_set_variant("season", "winter")` swaps both kinds; the chunk renderer re-bakes progressively (Step 08).
 - Build: `python tools\art\build.py --set terrain` (≈ 7 s) and `--set nature` (≈ 2 s); both deterministic
   (same seed → same SHA-256). Generators: `blob47.py`, `terrain_defs.py` (config), `gen_terrain.py`, `gen_nature.py`,
   `sets/terrain.py`, `sets/nature.py`; checks `tile_checks.py`; previews `terrain_preview.py`, `nature_preview.py`.
@@ -46,9 +46,13 @@ Per cell, in order:
    `rng_hash(x, y, salt)`). Animated terrains: frame = floor(time × fps) mod 4.
 2. **Foam** (cell is `foam.on` = shallow_water): mask of neighbours whose terrain is in `foam.neighbours` → foam tile, frame by phase.
 3. **Overlays**: for every distinct terrain H among the 8 neighbours with **higher priority** than the cell, in
-   **ascending priority**: mask = neighbours whose terrain is exactly H → `tile/H/edge_<mask_to_tile[mask]>` (tile 0 skipped).
+   **ascending priority**: mask = neighbours whose priority is **≥ H** → `tile/H/edge_<mask_to_tile[mask]>` (tile 0 skipped).
+   (Step 08 changed this from "exactly H": H's edge now continues under the higher overlays drawn after it, so no gap
+   opens where three terrains meet. `tile_render.py` and the GML renderer (`MAP_OVERLAY_GE`) both use ≥.)
    Lower-priority neighbours draw nothing (the higher terrain always owns the transition).
-4. Props: `base` in the entity y-sort at the base point; `above` in the ABOVE pass.
+4. Props: `base` at the base point; `above` in the ABOVE pass. Step 08 bakes `base` into the chunk surface (ground part;
+   animated props drawn per frame) and draws `above` over entities; y-sorting trunks against actors is a later
+   decision (Step 15/16) if trunks must hide actors.
 
 **Blend order** (`tiles.blend_priority`, low → high; index = `priority`): void_abyss, deep_water, shallow_water, lava,
 mud_swamp, sand, dirt, ash, scorched, cursed_ground, graveyard, farmland, forest_floor, grass_dry, moor_heather,

@@ -601,7 +601,15 @@ function asset_frame_status(_h) {
 /// @returns {Bool} True if the variant changed
 function asset_set_variant(_group, _variant) {
     var _S = global.__asset;
-    return asset__set_variant_in(_S, _group, _variant);
+    var _changed = asset__set_variant_in(_S, _group, _variant);
+    if (_changed) {
+        // Step 08: renderers that bake art (chunk surfaces) re-bake; handles already point at the new variant.
+        var _pl = evt_scratch();
+        _pl.group = _group;
+        _pl.variant = _variant;
+        evt_emit("asset_variant_changed", _pl);
+    }
+    return _changed;
 }
 
 function asset__set_variant_in(_S, _group, _variant) {
@@ -613,7 +621,6 @@ function asset__set_variant_in(_S, _group, _variant) {
     if (_S.vg_active[$ _group] == _variant) return false;
     _S.vg_active[$ _group] = _variant;
     asset__rebind_handles(_S, false);
-    // TODO(step-08): the chunk renderer re-bakes the chunks that use this variant group (handles stay valid)
     return true;
 }
 
@@ -669,6 +676,39 @@ function asset_draw(_h, _x, _y, _flip = false, _col = c_white, _alpha = 1, _scal
         draw_sprite_part_ext(_S.p_sprite[_p], 0, _S.r_x[_r], _S.r_y[_r], _S.r_w[_r], _S.r_h[_r],
             _xx - _S.r_oxr[_r] * _scale, _yy, _scale, _scale, _col, _alpha);
     }
+}
+
+/// @function asset_frame_part(h, out)
+/// @description For renderers that batch or bake (Step 08 chunk baker): fills out[0..7] with the atlas page sprite,
+///              rect x, y, w, h, origin ox, oy (unmirrored) and flip flag, to draw with draw_sprite_part at
+///              (x - ox, y - oy). Missing -> the magenta placeholder (sprite, 0, 0, 16, 16, origin 0, 0). Pending lazy
+///              page -> out unchanged. Counts as a use of the frame's group. No allocation. Re-read after a variant
+///              change or `reload art` (pages are replaced): never keep the sprite across those.
+/// @param {Real} _h Frame handle
+/// @param {Array} _out Array of at least 8 slots
+/// @returns {Real} 0 ready, 1 pending (out unchanged), 2 missing (placeholder written)
+function asset_frame_part(_h, _out) {
+    var _S = global.__asset;
+    var _st = asset__frame_status(_S, _h);
+    if (_st == 1) return 1;
+    if (_st == 2) {
+        if (_h >= 0 && _h < _S.h_count && !_S.h_logged[_h]) asset__log_missing(_S, _h);
+        _out[@ 0] = _S.placeholder; _out[@ 1] = 0; _out[@ 2] = 0; _out[@ 3] = ASSET_PH_SIZE; _out[@ 4] = ASSET_PH_SIZE;
+        _out[@ 5] = 0; _out[@ 6] = 0; _out[@ 7] = false;
+        return 2;
+    }
+    var _r = _S.h_rec[_h];
+    var _p = _S.r_page[_r];
+    _S.g_last[_S.p_group[_p]] = _S.now_min;
+    _out[@ 0] = _S.p_sprite[_p];
+    _out[@ 1] = _S.r_x[_r];
+    _out[@ 2] = _S.r_y[_r];
+    _out[@ 3] = _S.r_w[_r];
+    _out[@ 4] = _S.r_h[_r];
+    _out[@ 5] = _S.r_flip[_r] ? (_S.r_w[_r] - _S.r_oxr[_r]) : _S.r_oxr[_r];
+    _out[@ 6] = _S.r_oy[_r];
+    _out[@ 7] = _S.r_flip[_r];
+    return 0;
 }
 
 /// Placeholder: the record's size and origin when known, else 16x16 with the origin at (8, 15).

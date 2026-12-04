@@ -30,6 +30,7 @@
       "kbm": ["key:space"], "pad": ["pad:b"] },
     { "id": "interact", "type": "button", "contexts": ["gameplay"], "buffer_ms": 120,
       "kbm": ["key:e"], "pad": ["pad:a"] },
+    { "id": "sprint", "type": "button", "contexts": ["gameplay"], "kbm": ["key:shift"], "pad": ["pad:ls"] },
 
     { "id": "inventory", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:i"], "pad": ["pad:back"] },
     { "id": "character", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:c"], "pad": [] },

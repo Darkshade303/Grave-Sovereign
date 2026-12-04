@@ -76,6 +76,9 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "art.unload_after_min": ("number", 0, None),
     "save.autosave_interval_s": ("number", 0, None),
     "save.budget_ms": ("number", 1, None),
+    "chunk.bakes_per_frame": ("number", 1, 16),
+    "chunk.bake_ms": ("number", 0.1, 50),
+    "chunk.cache_surfaces": ("number", 4, 1024),
 }
 
 

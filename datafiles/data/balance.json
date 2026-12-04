@@ -30,5 +30,10 @@
   "save": {
     "autosave_interval_s": 300,
     "budget_ms": 50
+  },
+  "chunk": {
+    "bakes_per_frame": 2,
+    "bake_ms": 3,
+    "cache_surfaces": 64
   }
 }

@@ -15,7 +15,9 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
   "rng": { "master_seed": 12345 },
   "camera": { "follow_k": 10, "shake_decay": 1.5, "shake_max_px": 6 },
   "render": { "rq_capacity": 4096, "rq_margin": 160 },
-  "art": { "preload_budget_mib": 96, "max_resident_mib": 256, "load_ms": 4, "unload_after_min": 10 }
+  "art": { "preload_budget_mib": 96, "max_resident_mib": 256, "load_ms": 4, "unload_after_min": 10 },
+  "save": { "autosave_interval_s": 300, "budget_ms": 50 },
+  "chunk": { "bakes_per_frame": 2, "bake_ms": 3, "cache_surfaces": 64 }
 }
 ```
 
@@ -39,6 +41,9 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 
 | `save.autosave_interval_s` | number | 300 *(tunable)* | ≥ 0 | obj_game → `save_init` | seconds of PLAYING between autosaves (0 = timer off); `save autosave <s>` overrides at runtime |
 | `save.budget_ms` | number | 50 | ≥ 1 | obj_game → `save_init` | a save slower than this logs a WARN |
+| `chunk.bakes_per_frame` | number | 2 | 1–16 | obj_game → `map_init` | chunk bakes completed per frame at most |
+| `chunk.bake_ms` | number | 3 | 0.1–50 | obj_game → `map_init` | time slice for chunk baking per frame (a bake over the slice resumes next frame) |
+| `chunk.cache_surfaces` | number | 64 | 4–1024 | obj_game → `map_init` | 512² chunk surfaces kept (LRU; 1 MiB VRAM each) |
 
 ## Rules
 - Later steps add their own top-level section (`combat.*`, `magic.*`, …) and a row per key here **and** in `BALANCE_KEYS` of `tools/validate_data.py` (unknown keys are reported as WARN).
@@ -51,3 +56,4 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | 1 | 03 | added `camera.*`, `render.*` (no format change) |
 | 1 | 05 | added `art.*` (no format change) |
 | 1 | 06 | added `save.*` (no format change) |
+| 1 | 08 | added `chunk.*` (no format change) |

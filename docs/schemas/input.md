@@ -48,7 +48,7 @@ Bad values: ERROR `data/input.json :: settings :: <key> :: …`, default used.
 `input__validate_row`: types, context names, ranges, every binding parses and belongs to the right device, `stick`/`axis` values. Conflicts (two actions sharing a context and a binding) are reported at boot as WARN (`input: binding conflicts: N`; 0 for the defaults).
 
 ## Default actions (Step 03)
-Gameplay: `move` (WASD / left stick), `aim` (pointer / right stick), `primary` (LMB / RT, buffer 120), `secondary` (RMB / LT), `hotbar_1`–`hotbar_8` (1–8 / D-pad up, right, down, left; LB + D-pad for 5–8), `dodge` (Space / B, buffer 120), `interact` (E / A, buffer 120).
+Gameplay: `move` (WASD / left stick), `aim` (pointer / right stick), `primary` (LMB / RT, buffer 120), `secondary` (RMB / LT), `hotbar_1`–`hotbar_8` (1–8 / D-pad up, right, down, left; LB + D-pad for 5–8), `dodge` (Space / B, buffer 120), `interact` (E / A, buffer 120), `sprint` (Shift / left-stick click; Step 08: fast camera in the map demo, later the player's run).
 Panels (gameplay + ui, so the same key closes the panel): `inventory` (I / Back), `character` (C), `skill_tree` (K), `skill_book` (B), `legion` (L), `map` (M), `journal` (J); `pause` (Esc / Start, gameplay); `console` (backtick, F2; every context except system).
 UI (ui + dialogue): `ui_nav` (arrows + WASD / left stick + D-pad, repeat), `ui_accept` (Enter, Space / A), `ui_back` (Esc, Backspace / B), `ui_tab_prev` (Q / LB, ui), `ui_tab_next` (E / RB, ui).
 System: `fullscreen` (F11), `overlay` (F3, debug overlay), `quicksave` (F5), `quickload` (F9) (Step 06).
@@ -57,3 +57,4 @@ System: `fullscreen` (F11), `overlay` (F3, debug overlay), `quicksave` (F5), `qu
 | Schema | Step | Change |
 |---|---|---|
 | 1 | 03 | created (30 actions) |
+| 1 | 08 | + `sprint` (no schema change) |
