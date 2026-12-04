@@ -3,6 +3,7 @@
 if (!is_duplicate) {
     if (state == GameState.RENDER_TEST) dev_rtest_stop();
     if (state == GameState.ART_TEST) dev_arttest_stop();
+    save_shutdown();        // Step 06: pass-through buffers of unknown save modules
     con_shutdown();         // Step 04: history file, console font
     asset_shutdown();       // Step 05: every page sprite + the placeholder (before render: uses nothing from it)
     render_shutdown();      // frees the 1x1 pixel sprite (moved here from obj_game in Step 03)

@@ -45,6 +45,11 @@ con_register_builtins();
 // After con_init (it registers `reload art`, `art *`) and render_init (placeholder sprite). Preload groups load
 // here synchronously; lazy groups load later through the job queue (docs/systems/art.md).
 asset_init(data_bal("art.max_resident_mib", 256), data_bal("art.load_ms", 4), data_bal("art.unload_after_min", 10));
+
+// ---------- Save / load (Step 06) ----------
+// After con_init (save commands) and every system that owns persistent state (core rng/sched/ids). Later steps
+// register their own modules from their own init (docs/systems/save.md). State hooks are set below.
+save_init(data_bal("save.autosave_interval_s", 300), data_bal("save.budget_ms", 50));
 dev_overlay_init();
 selftest_init();
 if (DEBUG) {
@@ -52,6 +57,7 @@ if (DEBUG) {
     selftest_register_input_render();
     selftest_register_dev();
     selftest_register_asset();
+    selftest_register_save();
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();
@@ -87,6 +93,10 @@ state_change = function(_new) {
     state_frames = 0;
     state_enter(state);
 };
+
+// Step 06: the save system reads the state (saving allowed in PLAYING/PAUSED, playtime) and changes it for loads
+// (LOADING during apply, MENU after a failed apply, back to PLAYING / the test scene afterwards).
+save_set_state_hooks(function() { return state; }, state_change);
 
 // Window size, letterbox and GUI scale are owned by scr_render since Step 03 (the Step 01 window_fit/gui_update
 // helpers were removed). The first windowed size is applied on LOADING frame 2 (see Step), after the game has

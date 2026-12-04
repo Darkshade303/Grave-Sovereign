@@ -4,7 +4,9 @@
 // Clocks: SchedClock.REAL advances by DT every Step (seconds). SchedClock.GAME advances ONLY through
 // sched_advance_game(minutes) — Step 12's clock and Step 45's catch-up drive it (game minutes).
 // Timers and jobs never hold closures: they store a callable NAME (registered with sched_register at boot)
-// plus JSON-safe args/state, so they can be exported and restored (save registration is TODO(step-06)).
+// plus JSON-safe args/state, so they can be exported and restored (save module `core_sched`, Step 06).
+// Transient owners (sched_set_transient_owner, e.g. the art loader "asset") are runtime-only: never exported,
+// and kept across sched_import (their due times shift with the restored clocks).
 //
 // Callable signatures:
 //   timer callable: fn(args, now, timer_id)        args = the JSON-safe array given when scheduling
@@ -38,7 +40,25 @@ function Scheduler(_budget_ms = 1.5, _catchup_cap = 100) constructor {
 /// @description Creates the global scheduler and the callable registry (if missing).
 function sched_init(_budget_ms = 1.5, _catchup_cap = 100) {
     if (!variable_global_exists("__sched_callables")) global.__sched_callables = {};
+    if (!variable_global_exists("__sched_transient")) global.__sched_transient = {};
     global.sched = new Scheduler(_budget_ms, _catchup_cap);
+}
+
+/// @function sched_set_transient_owner(owner, on)
+/// @description Marks an owner's timers and jobs as runtime-only (Step 06): sched_export skips them and
+///              sched_import keeps them instead of replacing them. Used by systems whose state is not saved
+///              (the art loader, owner "asset").
+function sched_set_transient_owner(_owner, _on) {
+    if (!variable_global_exists("__sched_transient")) global.__sched_transient = {};
+    if (_on) global.__sched_transient[$ _owner] = true;
+    else if (variable_struct_exists(global.__sched_transient, _owner)) variable_struct_remove(global.__sched_transient, _owner);
+}
+
+/// @function sched_is_transient_owner(owner)
+/// @returns {Bool}
+function sched_is_transient_owner(_owner) {
+    return is_string(_owner) && _owner != "" && variable_global_exists("__sched_transient")
+        && variable_struct_exists(global.__sched_transient, _owner);
 }
 
 /// @function sched_register(name, fn)
@@ -316,10 +336,11 @@ function sched_jobs_run(_budget_us = undefined) {
 }
 
 // =====================================================================================
-// Export / import as plain data. TODO(step-06): the save system registers these.
+// Export / import as plain data. The save module `core_sched` (scr_save, Step 06) calls these.
 // =====================================================================================
 
 /// @function sched_export()
+/// @description Transient owners (sched_set_transient_owner) are skipped.
 /// @returns {Struct} JSON-safe {real_now, game_now, next_tid, next_jid, timers: [...], jobs: [...]}
 function sched_export() {
     var _S = global.sched;
@@ -330,6 +351,7 @@ function sched_export() {
         var _n = array_length(_arr);
         for (var _i = 0; _i < _n; _i++) {
             var _t = _arr[_i];
+            if (_t.cancelled || sched_is_transient_owner(_t.owner)) continue;
             array_push(_timers, { tid: _t.tid, clock: _t.clock, due: _t.due, interval: _t.interval,
                 fn_name: _t.fn_name, args: util_deep_copy(_t.args), owner: _t.owner });
         }
@@ -338,6 +360,7 @@ function sched_export() {
     var _m = array_length(_S.jobs);
     for (var _j = 0; _j < _m; _j++) {
         var _jb = _S.jobs[_j];
+        if (sched_is_transient_owner(_jb.owner)) continue;
         array_push(_jobs, { jid: _jb.jid, fn_name: _jb.fn_name, state: util_deep_copy(_jb.state), priority: _jb.priority, owner: _jb.owner });
     }
     return { real_now: _S.real_now, game_now: _S.game_now, next_tid: _S.next_tid, next_jid: _S.next_jid, timers: _timers, jobs: _jobs };
@@ -346,6 +369,8 @@ function sched_export() {
 /// @function sched_import(data)
 /// @description Replaces timers and jobs of global.sched with the exported data. Entries whose callable is not
 ///              registered are dropped with a WARN. Clocks and id counters are restored (never moved backwards for ids).
+///              Timers/jobs of transient owners already in the scheduler are kept (due times shifted by the clock
+///              change, so their remaining delay is unchanged); transient entries in data are ignored.
 /// @returns {Real} Entries dropped (0 = clean import), or -1 if data is malformed (scheduler unchanged)
 function sched_import(_data) {
     if (!is_struct(_data) || !is_array(_data[$ "timers"])) {
@@ -353,6 +378,21 @@ function sched_import(_data) {
         return -1;
     }
     var _S = global.sched;
+    // keep runtime-only entries (e.g. the art loader job)
+    var _keep_t = [];
+    var _keep_j = [];
+    var _lists = [_S.timers_real, _S.timers_game];
+    for (var _l = 0; _l < 2; _l++) {
+        var _arr = _lists[_l];
+        for (var _k = 0; _k < array_length(_arr); _k++) {
+            if (!_arr[_k].cancelled && sched_is_transient_owner(_arr[_k].owner)) array_push(_keep_t, _arr[_k]);
+        }
+    }
+    for (var _k2 = 0; _k2 < array_length(_S.jobs); _k2++) {
+        if (sched_is_transient_owner(_S.jobs[_k2].owner)) array_push(_keep_j, _S.jobs[_k2]);
+    }
+    var _old_real = _S.real_now;
+    var _old_game = _S.game_now;
     _S.real_now = sched__num(_data, "real_now", 0);
     _S.game_now = sched__num(_data, "game_now", 0);
     _S.next_tid = max(_S.next_tid, sched__num(_data, "next_tid", 1));
@@ -360,12 +400,23 @@ function sched_import(_data) {
     _S.timers_real = [];
     _S.timers_game = [];
     _S.jobs = [];
+    for (var _kt = 0; _kt < array_length(_keep_t); _kt++) {
+        var _kept = _keep_t[_kt];
+        _kept.due += (_kept.clock == SchedClock.GAME) ? (_S.game_now - _old_game) : (_S.real_now - _old_real);
+        _S.next_tid = max(_S.next_tid, _kept.tid + 1);
+        sched__insert(_S, _kept);
+    }
+    for (var _kj = 0; _kj < array_length(_keep_j); _kj++) {
+        array_push(_S.jobs, _keep_j[_kj]);
+        _S.next_jid = max(_S.next_jid, _keep_j[_kj].jid + 1);
+    }
     var _dropped = 0;
     var _timers = _data.timers;
     var _n = array_length(_timers);
     for (var _i = 0; _i < _n; _i++) {
         var _src = _timers[_i];
         var _name = is_struct(_src) ? _src[$ "fn_name"] : undefined;
+        if (is_struct(_src) && sched_is_transient_owner(_src[$ "owner"])) continue;
         if (!sched_has_callable(_name)) {
             log_warn("sched", "import: unknown callable '" + string(_name) + "' - timer dropped");
             _dropped += 1;
@@ -391,6 +442,7 @@ function sched_import(_data) {
     for (var _j = 0; _j < _m; _j++) {
         var _js = _jobs[_j];
         var _jn = is_struct(_js) ? _js[$ "fn_name"] : undefined;
+        if (is_struct(_js) && sched_is_transient_owner(_js[$ "owner"])) continue;
         if (!sched_has_callable(_jn)) {
             log_warn("sched", "import: unknown job callable '" + string(_jn) + "' - job dropped");
             _dropped += 1;

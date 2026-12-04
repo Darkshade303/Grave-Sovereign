@@ -32,5 +32,10 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `asset_reloaded` | `scr_asset_groups` (05), once per set after `reload art` | `set`, `ms` (whole reload), `frames`, `missing` (pages that failed to load) | renderers that cache baked art (Step 08 chunks) |
 | `asset_group_loaded` | `scr_asset_groups` (05) | `group`, `ms` (request → ready) | actor spawner (Step 21), debug |
 | `asset_group_unloaded` | `scr_asset_groups` (05) | `group` | debug, caches of that group's art |
+| `save_started` | `scr_save` (06), end of Step, before encoding | `slot` ("1"/"2"/"3"/"auto") | saving indicator (Step 17) |
+| `save_finished` | `scr_save` (06) | `slot`, `ok` (bool), `ms` | saving indicator, autosave UI (Step 17) |
+| `save_failed` | `scr_save` (06), refused or failed write | `slot`, `reason` | UI message (Step 17) |
+| `load_finished` | `scr_save` (06), after every load_fn + fix-up | `slot` | systems that rebuild caches after a load |
+| `save_new_game_started` | `scr_save` (06), after rng_seed_all + module defaults | `world_seed`, `difficulty`, `mode` | systems that generate per-game content |
 
 Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev_bench_none`.

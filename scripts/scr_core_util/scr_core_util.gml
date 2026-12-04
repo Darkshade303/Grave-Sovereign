@@ -14,7 +14,7 @@ enum Ease {
 /// @function util_init()
 /// @description Creates util-owned globals (the project-wide id generator). Called first in obj_game Create.
 function util_init() {
-    global.idgen = util_idgen_create(1);   // TODO(step-06): register export/import with the save system
+    global.idgen = util_idgen_create(1);   // saved by save module core_ids (scr_save_modules, Step 06)
 }
 
 // =====================================================================================

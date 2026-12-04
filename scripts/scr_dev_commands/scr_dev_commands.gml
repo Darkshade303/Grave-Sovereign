@@ -4,7 +4,7 @@
 
 /// @function con_register_builtins()
 /// @description Registers help, echo, clear, alias, exec, fps, scale, reload data, log *, selftest, overlay,
-///              counters and rtest. Called once by obj_game after con_init.
+///              counters, rtest and pause (Step 06). Called once by obj_game after con_init.
 function con_register_builtins() {
     con_register("help", "list commands, or show one command's help and usage", con__cmd_help,
         [{ name: "command", type: "string", optional: true, def: "", rest: true }]);
@@ -35,6 +35,8 @@ function con_register_builtins() {
     con_register("counters", "print resource counters (alive / peak / created) and the memory estimate",
         con__cmd_counters);
     con_register("rtest", "enter or leave the Step 03 render test scene (rtest on|off)", con__cmd_rtest,
+        [{ name: "on", type: "bool", optional: true, def: undefined }]);
+    con_register("pause", "toggle PLAYING <-> PAUSED (pause on|off); Esc does the same in PLAYING", con__cmd_pause,
         [{ name: "on", type: "bool", optional: true, def: undefined }]);
 }
 
@@ -214,4 +216,15 @@ function con__cmd_rtest(_a) {
     if (_on == _in) { con_print("render test already " + (_in ? "on" : "off")); return; }
     with (obj_game) state_change(_on ? GameState.RENDER_TEST : GameState.MENU);
     con_ok("render test " + (_on ? "on" : "off (state MENU)"));
+}
+
+function con__cmd_pause(_a) {
+    if (!instance_exists(obj_game)) { con_error("pause: obj_game missing"); return; }
+    var _st = obj_game.state;
+    if (_st != GameState.PLAYING && _st != GameState.PAUSED) { con_error("pause: only in PLAYING or PAUSED (state " + util_state_name(_st) + "; try newgame)"); return; }
+    var _paused = (_st == GameState.PAUSED);
+    var _want = (_a.on == undefined) ? !_paused : _a.on;
+    if (_want == _paused) { con_print("already " + (_paused ? "paused" : "playing")); return; }
+    with (obj_game) state_change(_want ? GameState.PAUSED : GameState.PLAYING);
+    con_ok(_want ? "PAUSED (playtime and autosave timer stopped)" : "PLAYING");
 }

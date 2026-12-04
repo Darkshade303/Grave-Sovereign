@@ -240,7 +240,7 @@ function rng_state_set(_r, _st) {
 }
 
 /// @function rng_export_all()
-/// @returns {Struct} JSON-safe {master_seed, streams: {name: state}}  TODO(step-06): save module registers this
+/// @returns {Struct} JSON-safe {master_seed, streams: {name: state}} (saved by save module core_rng, Step 06)
 function rng_export_all() {
     var _streams = {};
     var _n = array_length(global.rng_stream_names);

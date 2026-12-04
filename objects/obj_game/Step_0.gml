@@ -1,6 +1,6 @@
 /// obj_game — Step
-/// Order: frame stats -> scheduler -> input -> console/overlay -> window/scale -> state logic -> camera -> mouse
-/// coordinates -> events -> log. Each system runs inside a dev_prof scope (F3 overlay, Step 04).
+/// Order: frame stats -> scheduler -> input -> console/overlay -> window/scale -> quicksave keys -> state logic ->
+/// save timers -> camera -> mouse coordinates -> events -> queued saves/load -> log. Each system runs inside a dev_prof scope (F3 overlay, Step 04).
 
 dev_frame_begin();
 state_frames += 1;
@@ -30,6 +30,11 @@ dev_prof_end("window");
 
 dev_prof_begin("state");
 
+// Step 06: quicksave / quickload (system actions F5 / F9; queued, executed at the end of this Step).
+// TODO(step-82): disabled in Ironman.
+if (input_pressed("quicksave")) save_quicksave();
+if (input_pressed("quickload")) save_quickload();
+
 // Top-level state machine
 switch (state) {
     case GameState.BOOT:
@@ -38,7 +43,16 @@ switch (state) {
 
     case GameState.LOADING:
         if (state_frames == 2) render_window_set_multiple(render_window_best_multiple());
-        if (state_frames >= loading_frames) state_change(DEBUG ? GameState.RENDER_TEST : GameState.MENU);
+        if (state_frames >= loading_frames) {
+            if (DEV_SKIP_MENU) {
+                // Step 06: reproducible dev sessions: the DEBUG boot starts a game from rng.master_seed (autoexec may
+                // already have started or loaded one).
+                if (!save_game_active()) save_new_game(data_bal("rng.master_seed", 12345), "normal", "normal", "dev boot: rng.master_seed");
+                state_change(GameState.RENDER_TEST);
+            } else {
+                state_change(GameState.MENU);
+            }
+        }
         break;
 
     case GameState.RENDER_TEST:
@@ -49,12 +63,21 @@ switch (state) {
         dev_arttest_update();
         break;
 
-    case GameState.MENU:
     case GameState.PLAYING:
+        if (input_pressed("pause")) state_change(GameState.PAUSED);   // TODO(step-17): pause menu
+        break;
+
     case GameState.PAUSED:
-        // Nothing yet; later steps fill these states.
+        if (input_pressed("pause")) state_change(GameState.PLAYING);
+        break;
+
+    case GameState.MENU:
+        // Nothing yet; Step 17 builds the menu (new game / continue / load).
         break;
 }
+
+// Step 06: playtime + autosave timer (PLAYING and the DEBUG test scenes only).
+save_update(state);
 
 dev_prof_end("state");
 
@@ -80,4 +103,7 @@ if (splash_timer <= 0) {
 dev_prof_begin("events");
 evt_flush();
 dev_prof_end("events");
+
+// Step 06: queued saves / load run here, after the event flush, never mid-update (one flag test when idle).
+save_process();
 log_update();

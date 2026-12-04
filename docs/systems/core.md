@@ -52,7 +52,7 @@ Per Step (obj_game Step): `sched_update()` first (real clock += `DT`, real timer
 - Log file: `game_save_id + "logs/nm.log"` (`C:\Users\<you>\AppData\Local\GraveSovereign\logs\nm.log`); previous run kept as `nm.prev.log`. First line = absolute path.
 
 ## Public API — util (`scr_core_util`)
-- `util_init()`; `global.idgen` (project-wide monotonic ids; `TODO(step-06)` save).
+- `util_init()`; `global.idgen` (project-wide monotonic ids; saved by module `core_ids`, Step 06).
 - Maths: `util_dist(x1,y1,x2,y2)`, `util_dist_sq(...)`, `util_angle(x1,y1,x2,y2)` → degrees [0,360) GM convention, `util_angle_diff(from,to)` → [-180,180), `util_wrap(v,lo,hi)` → [lo,hi), `util_approach(v,target,step)`, `util_inv_lerp(a,b,v)`, `util_remap(v,a1,b1,a2,b2)`; built-ins `clamp`, `lerp` are used directly.
 - Easing: `util_ease(Ease.X, t)`; `enum Ease { LINEAR, IN/OUT/IN_OUT × QUAD, CUBIC, SINE, BACK }`; t clamped to [0,1].
 - Grid (floor-based, negatives correct): `util_idx(gx,gy,w)`, `util_idx_x(i,w)`, `util_idx_y(i,w)`, `util_px_to_tile(px)`, `util_tile_to_chunk(t)`, `util_tile_in_chunk(t)`.
@@ -80,7 +80,7 @@ All values are unsigned 32-bit; `M = 0xFFFFFFFF`; every operation is masked; `mu
 - **Stream seeding**: `sm = (master & M) ^ rng_string_hash(name)`; 4× `{ sm = (sm + 0x9E3779B9) & M; s[i] = fmix32(sm) }`; all-zero → s0 = 1; gaussian cache cleared.
 - Streams: `global.rng.world, .loot, .combat, .ai, .sim, .quest, .cosmetic` (`global.rng_stream_names`), `global.rng_master_seed`. `rng_init(master)`, `rng_seed_all(master)`, `rng_get(name)`, `rng_stream_create(name, master)`, `rng_stream_seed(r, master)`.
 - Draws (no allocation): `rng_next(r)` → [0,2^32), `rng_real01(r)` → [0,1), `rng_int(r,lo,hi)` → **both inclusive** (floored, swapped if reversed), `rng_range(r,lo,hi)` → [lo,hi), `rng_chance(r,p)`, `rng_pick(r,arr)` → undefined if empty, `rng_pick_weighted(r,weights)` → index or -1, `rng_pick_weighted_by(r,rows,key)`, `rng_shuffle(r,arr)` (in place), `rng_gauss(r,mean,sd)` (Box–Muller, second value cached).
-- State: `rng_state_get(r)` → `[s0,s1,s2,s3,gauss_has(0/1),gauss_val]`, `rng_state_set(r,state)` → Bool; `rng_export_all()` → `{master_seed, streams:{name:state}}`, `rng_import_all(data)` (`TODO(step-06)` save module).
+- State: `rng_state_get(r)` → `[s0,s1,s2,s3,gauss_has(0/1),gauss_val]`, `rng_state_set(r,state)` → Bool; `rng_export_all()` → `{master_seed, streams:{name:state}}`, `rng_import_all(data)` (save module `core_rng`, Step 06).
 - Cosmetic-only effects use `global.rng.cosmetic`.
 
 ## Public API — events (`scr_core_events`) → rules and registry in `docs/systems/events.md`
@@ -92,7 +92,7 @@ All values are unsigned 32-bit; `M = 0xFFFFFFFF`; every operation is masked; `mu
 - Timers: `sched_after(clock, delay, fn_name, [args], [owner])` → id or -1, `sched_every(clock, interval, fn_name, [args], [owner], [first_delay])`, `sched_cancel(id)`, `sched_cancel_name(fn_name)`, `sched_cancel_owner(owner)` (also its jobs), `sched_timer_count(clock)`, `sched_now(clock)`, `sched_tick_real(dt)`.
 - Big jumps: due timers fire in (due, id) order with the clock set to each due time; a repeater fires at most `catchup_cap` times per advance, then skips to its next interval after the target (WARN once).
 - Jobs: `sched_job_add(fn_name, state, [priority], [owner])` → id or -1, `sched_job_cancel(id)`, `sched_job_count()`, `sched_jobs_run([budget_us])`. Each Step: each job gets at most one slice; highest effective priority first (`priority + aging·Steps waited`, aging 1) so nothing starves; the first slice always runs; stop when `get_timer()` budget (1.5 ms) is used.
-- `Scheduler(budget_ms, catchup_cap)` constructor; the game uses `global.sched`. `sched_export()` / `sched_import(data)` → entries dropped or -1 (`TODO(step-06)` save module).
+- `Scheduler(budget_ms, catchup_cap)` constructor; the game uses `global.sched`. `sched_export()` / `sched_import(data)` → entries dropped or -1 (save module `core_sched`, Step 06). Step 06: `sched_set_transient_owner(owner, on)` / `sched_is_transient_owner(owner)` — runtime-only owners (art loader `asset`) are skipped by export and kept (due shifted by the clock change) by import.
 
 ## Public API — data (`scr_core_data`)
 - `data_path(rel)`, `data_read_text(rel)` (BOM stripped), `data_load_json(rel)` → value or undefined.
@@ -117,7 +117,7 @@ All values are unsigned 32-bit; `M = 0xFFFFFFFF`; every operation is masked; `mu
 Allocation notes: `evt_post` allocates a shallow payload copy per post; `data_bal` and `T(key, args)` allocate strings — not for hot paths.
 
 ## Limits / TODO
-- `TODO(step-06)`: save modules for `rng_export_all`, `sched_export`, `global.idgen`; new-game hook calls `rng_seed_all(world_seed)`.
+- Step 06 done: save modules `core_rng`, `core_sched`, `core_ids`; the new-game hook calls `rng_seed_all(world_seed)` (`docs/systems/save.md`).
 - JSON precision: integers < 2^32 survive `json_stringify`/`json_parse` (verified 2026-12-03 by `selftest_rng_state_restore` and `selftest_rng_export_import_all`).
 - GML gotchas found in Step 02: a macro name cannot be reused as an enum value (`LogLevel.DBG`, not `DEBUG`); no scientific-notation literals (`1e-9` → `0.000000001`); large hex literals written in decimal to be safe.
 - Timer arrays are sorted arrays (insert O(n)); fine for hundreds of timers. Revisit with a heap if Step 45 needs thousands.

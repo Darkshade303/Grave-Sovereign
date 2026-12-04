@@ -26,5 +26,9 @@
     "max_resident_mib": 256,
     "load_ms": 4,
     "unload_after_min": 10
+  },
+  "save": {
+    "autosave_interval_s": 300,
+    "budget_ms": 50
   }
 }

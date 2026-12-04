@@ -37,6 +37,9 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `art.load_ms` | number | 4 *(tunable)* | 0.1–100 | obj_game → `asset_init` | lazy page load budget per frame (one page per frame at most; a slower page is counted as over budget) |
 | `art.unload_after_min` | number | 10 *(tunable)* | ≥ 0 | obj_game → `asset_init` | game minutes an unreferenced lazy group stays resident (console `art unload_after` overrides) |
 
+| `save.autosave_interval_s` | number | 300 *(tunable)* | ≥ 0 | obj_game → `save_init` | seconds of PLAYING between autosaves (0 = timer off); `save autosave <s>` overrides at runtime |
+| `save.budget_ms` | number | 50 | ≥ 1 | obj_game → `save_init` | a save slower than this logs a WARN |
+
 ## Rules
 - Later steps add their own top-level section (`combat.*`, `magic.*`, …) and a row per key here **and** in `BALANCE_KEYS` of `tools/validate_data.py` (unknown keys are reported as WARN).
 - Never change a number from `design/GAME_DESIGN.md` silently: put it here and note it in `PROJECT_STATE.md` §13.
@@ -47,3 +50,4 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | 1 | 02 | created (`core.log`, `core.sched`, `rng`) |
 | 1 | 03 | added `camera.*`, `render.*` (no format change) |
 | 1 | 05 | added `art.*` (no format change) |
+| 1 | 06 | added `save.*` (no format change) |

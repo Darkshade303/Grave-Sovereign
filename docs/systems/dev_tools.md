@@ -61,6 +61,9 @@ Step: **`dev_frame_begin()`** → `sched` → `input` → **`con_update()` → `
 | `overlay` | `[on:bool]` | toggle or set the F3 overlay |
 | `counters` | — | alive / peak / created per resource kind + memory estimate |
 | `rtest` | `[on:bool]` | enter/leave the Step 03 render test scene (`GameState.RENDER_TEST` ↔ `MENU`) |
+| `pause` | `[on:bool]` | PLAYING ↔ PAUSED (Step 06; Esc does the same in PLAYING) |
+
+Save commands (`save`, `load`, `saves`, `continue`, `newgame`, fault tools): `docs/systems/save.md`.
 
 ## Profiler (`scr_dev_prof`)
 - `dev_prof_begin(name)` / `dev_prof_end(name)`: inclusive µs (`get_timer()`), nesting up to 32, the same name may run several times per frame (summed). Up to 48 names; slots are created on first use (one struct lookup per call, no allocation after that).
@@ -85,7 +88,7 @@ Top-left, small, built-in font: FPS (current, real, average, 1 % low), frame ms 
 - Output: `PASS name (x ms)` / `FAIL name :: message` per test, then `SELFTEST: N passed, M failed (x.xx s) [filter] :: names` (log → console); badge; report `dev/selftest_last.txt` (summary, date/build/runtime, one line per failure). `quiet` skips all of that (used by the runner's own test).
 - `selftest_last()`, `selftest_count()`, `selftest_names()`, `selftest_is_manual(name)`.
 - At DEBUG boot `selftest_run()` runs everything once; failures never block startup (the splash shows the totals).
-- Registration functions: `selftest_register_core()` (Step 02, 41 tests), `selftest_register_input_render()` (Step 03, 15), `selftest_register_dev()` (Step 04, 10 + manual `demo.fail`). Each step adds one such function and calls it from obj_game's DEBUG block.
+- Registration functions: `selftest_register_core()` (Step 02, 41 tests), `selftest_register_input_render()` (Step 03, 15), `selftest_register_dev()` (Step 04, 10 + manual `demo.fail`), `selftest_register_asset()` (Step 05, 13), `selftest_register_save()` (Step 06, 16). Each step adds one such function and calls it from obj_game's DEBUG block.
 
 ### Step 04 selftests
 `con.tokenize_quotes`, `con.split_commands`, `con.two_word_match`, `con.type_errors`, `con.alias_recursion`, `con.completion`, `prof.nesting`, `prof.unmatched`, `dev.counters`, `selftest.runner`; manual-only `demo.fail` (always fails with a message). Profiler/counter/runner tests swap `global.__dev` / `global.__selftests` for a fresh one and restore it, so the live game's numbers are untouched.

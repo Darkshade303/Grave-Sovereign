@@ -22,7 +22,7 @@ Action-based input with a context stack. **Game code never reads raw keys**: it 
 
 ## Context stack
 Contexts `InputCtx.GAMEPLAY, UI, DIALOGUE, CONSOLE, CUTSCENE` (append only). Base = GAMEPLAY owned by `"base"`.
-1. Only actions listing the **top** context fire; `"system"` actions (`fullscreen` F11, `overlay` F3) fire in every context.
+1. Only actions listing the **top** context fire; `"system"` actions (`fullscreen` F11, `overlay` F3, `quicksave` F5, `quickload` F9) fire in every context.
 2. `input_ctx_push(ctx, owner)` / `input_ctx_pop(owner)` are **queued** and applied at the start of the next `input_update()` (takes effect next frame). Pop with a token that does not own the (pending) top asserts; depth > 8 (`INPUT_CTX_MAX_DEPTH`, base included) asserts; popping the base asserts.
 3. On apply: every action's buffer/repeat is cleared; buttons whose press began on/after the request frame are **latched** until physically released — the press that caused the change never leaks (`interact` on pad A opening a dialogue does not fire `ui_accept`). Latched releases are silent.
 4. Actions of a context that is no longer on top are cleared **silently** (no `released`). When their context returns, `held`/axes resume from the real device state with no fake `pressed`.

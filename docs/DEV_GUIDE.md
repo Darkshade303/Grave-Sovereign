@@ -21,10 +21,12 @@ Open `GraveSovereign.yyp` in GameMaker LTS 2026, press F5 (green ▶). In a run 
 | `` ` `` (backtick) or **F2** | open / close the console (Esc also closes) |
 | **F3** | debug overlay (FPS, per-system ms, counters, memory, selftest result) |
 | **F11** | fullscreen on/off (Alt+Enter works too) |
+| **F5** / **F9** | quicksave / quickload (Step 06) |
+| **Esc** | pause / resume in PLAYING |
 | In the console | Enter run · ↑/↓ history · Tab complete (again = next match) · PageUp/PageDown or mouse wheel scroll |
 
 ## Console commands
-Type `help` for the list, `help <command>` for one command's usage. Built-ins: `help`, `echo`, `clear`, `alias`, `exec`, `fps`, `scale [1-4]`, `reload data`, `log tail [n]`, `log level <debug|info|warn|error|default> [category]`, `log path`, `log copy [n]`, `selftest [name|prefix]`, `overlay [on|off]`, `counters`, `rtest [on|off]`.
+Type `help` for the list, `help <command>` for one command's usage. Built-ins: `help`, `echo`, `clear`, `alias`, `exec`, `fps`, `scale [1-4]`, `reload data`, `log tail [n]`, `log level <debug|info|warn|error|default> [category]`, `log path`, `log copy [n]`, `selftest [name|prefix]`, `overlay [on|off]`, `counters`, `rtest [on|off]`, `pause [on|off]`. Save commands: see "Saves".
 - Quotes group words: `echo "two  spaces"`; `;` runs several commands: `fps; scale`.
 - `alias hi "echo hello"` then `hi`; `alias hi ""` removes it; aliases are saved in `dev\aliases.txt`.
 - Scripts: put a text file in the save directory's `dev\` folder (one command per line, `#` comments) and run `exec myfile`. `dev\autoexec.txt` runs automatically at every DEBUG start (e.g. `overlay on`).
@@ -57,6 +59,7 @@ Reports: `tools\out\todo_inventory.md` (all TODOs grouped by step; `tools\out\` 
 
 ## Conventions for later steps (Claude)
 - Each system registers its console commands from its own init (`con_register`), lowercase, at most two words, help ≤ 80 characters; a command that changes state prints what changed (`con_ok`). Never `show_debug_message` in commands; never fake commands for systems that do not exist yet.
+- Each step that adds persistent state registers a save module in the same step (checklist + template: `docs/systems/save.md`).
 - Each step registers its selftests in one `selftest_register_<x>()` function (names `module.case`) called from obj_game's DEBUG block.
 - Wrap each per-frame system in `dev_prof_begin/end("<name>")`; count every created resource with `dev_count_create/destroy`.
 - New data files get a schema in `tools\validate_data.py`; new checks get one entry in `tools\check_all.py`. Recipes: `docs/systems/dev_tools.md` § Extension recipes.
@@ -75,6 +78,14 @@ JSON lives in `datafiles/data/` (schemas in `docs/schemas/`). After editing a fi
 Console: `art list`, `art groups`, `art request test_lazy`, `art release test_lazy`, `art unload_after 0.1`, `art variant season winter`, `reload art`, `art test off`.
 In `art test`: **1** next season, **2** load/unload the lazy test group, **3** orb speed, **4** reload art.
 Never hand-edit files in `datafiles\art\`: they are generated (`tools\art\sets\*.py` is the source). `--seed N` writes datafiles too: rebuild without `--seed` before committing.
+
+## Saves (Step 06)
+- Files: `C:\Users\<you>\AppData\Local\GraveSovereign\saves\` — `slot1.sav` … `slot3.sav`, `auto.sav`, each with a `.bak` (previous good save). A `.tmp` is a save in progress; `.corrupt` is a broken save kept for inspection. Never edit them by hand.
+- Keys: **F5** quicksave, **F9** quickload (the last slot you saved/loaded, default 1). **Esc** pauses in PLAYING.
+- Console: `newgame [seed]`, `save 1`, `load 1`, `saves`, `save verify 1`, `continue`, `save modules`, `pause`. A DEBUG run starts a game automatically (seed = `rng.master_seed` in balance.json).
+- A save happens at the end of the frame: in `save 1; save test show` the second command runs before the file is written. Type commands one at a time when testing.
+- Testing tools (DEBUG): `save corrupt 1 [bak]`, `save crash 2` (next save stops after stage 2), `save future 1`, `save combat on`, `save test set|show|rng|failload|module`.
+- If a load fails: paste the red `save:` log lines (`log copy 30`) to Claude.
 
 ## Python reference for hashes/RNG
 `python tools\core_ref.py` prints the pinned values the GML selftests check (same algorithms as `scr_core_rng`). World/art tools import it so Python and the game agree.

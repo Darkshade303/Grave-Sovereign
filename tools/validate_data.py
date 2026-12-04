@@ -74,6 +74,8 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "art.max_resident_mib": ("number", 1, 8192),
     "art.load_ms": ("number", 0.1, 100),
     "art.unload_after_min": ("number", 0, None),
+    "save.autosave_interval_s": ("number", 0, None),
+    "save.budget_ms": ("number", 1, None),
 }
 
 

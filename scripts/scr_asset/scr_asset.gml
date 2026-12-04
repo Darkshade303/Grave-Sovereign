@@ -29,6 +29,7 @@ function asset_init(_max_resident_mib, _load_ms, _unload_after_min) {
     _S.use_jobs = true;
     _S.placeholder = asset__placeholder_create();
     sched_register("asset_load", asset__load_job);
+    sched_set_transient_owner("asset", true);   // Step 06: art loading is runtime state, never saved or replaced by a load
     var _t0 = get_timer();
     asset__load_all(_S, {}, {});
     var _st = asset__stats(_S);
