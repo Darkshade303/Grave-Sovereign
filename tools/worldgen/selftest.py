@@ -1,10 +1,9 @@
-"""selftest.py — world generator selftests (Step 10, Part A scope).
+"""selftest.py — world generator selftests (Step 10).
 
 Usage (PowerShell, any folder):
     python tools\\worldgen\\selftest.py            all tests (~1 min: builds the world 3 times in temp folders)
     python tools\\worldgen\\selftest.py --fast     unit tests only (no full builds)
 Prints PASS/FAIL per test and `worldgen selftest: n/m passed`. Exit 1 on any failure.
-Part B adds: settlement counts by tier, roads connect all settlements, start-area constraints, overrides.
 """
 from __future__ import annotations
 
@@ -23,6 +22,8 @@ import common  # noqa: E402,F401  (puts tools/ on sys.path for core_ref)
 import binfile  # noqa: E402
 import cc  # noqa: E402
 import core_ref  # noqa: E402
+import features  # noqa: E402
+import overrides  # noqa: E402
 from blueprint import validate_blueprint  # noqa: E402
 from common import BLUEPRINT_PATH, TerrainTable, WorldGenError, read_json, rng_hash_v, stage_rng  # noqa: E402
 from read_world import test_layers  # noqa: E402
@@ -119,7 +120,7 @@ def blueprint_errors_name_file_region_field():
 
 def _build(td: str, seed: int | None):
     import generate
-    return generate.build(seed, "a", Path(td), quiet=True, png=False)
+    return generate.build(seed, "all", Path(td), quiet=True, png=False)
 
 
 _CACHE: dict = {}
@@ -168,6 +169,54 @@ def regions_connectivity_and_reader():
         need = rv["length"] // 40
         assert len(rv["fords"]) >= need, (rv["id"], len(rv["fords"]), need)
 
+
+
+@test(slow=True)
+def part_b_counts_start_roads():
+    r = _CACHE.get("a")
+    assert r is not None
+    W = r["world"]
+    tiers = sorted(s["tier"] for s in W.settlements)
+    assert tiers == [1] * 8 + [2] * 12 + [3] * 9 + [4] * 5 + [5], tiers
+    ids = {s["id"] for s in W.settlements}
+    assert {"solenne", "halvern", "mournvale"} <= ids
+    bad = [row for row in W.start_rows if not row[3]]
+    assert not bad, bad
+    import roads
+    assert roads.graph_components(W.roads, sorted(ids)) == 1
+    hist = features.level_histogram(W)
+    assert int(hist[1:].min()) >= 3, hist
+    # objects only on non-road tiles; every settlement centre passable
+    assert not (W.road & (W.object > 0)).any()
+    pas = features.passable(W)
+    assert all(pas[s["y"], s["x"]] for s in W.settlements)
+
+
+@test(slow=True)
+def overrides_apply_and_fail_loudly():
+    r = _CACHE.get("a")
+    assert r is not None
+    W = r["world"]
+    keep = (W.terrain.copy(), W.object.copy(), copy.deepcopy(W.pois), copy.deepcopy(W.shrines))
+    try:
+        out = overrides.apply(W, {"overrides": [{"rect": [100, 100, 10, 10], "terrain": "lava"}]})
+        assert (W.terrain[100:110, 100:110] == W.T.index["lava"]).all() and "lava" in out[0], out
+        W.terrain[:], W.object[:] = keep[0], keep[1]
+        try:
+            overrides.apply(W, {"overrides": [{"rect": [1, 1, 2, 2], "terrain": "lava_typo"}]})
+            raise AssertionError("unknown terrain accepted")
+        except WorldGenError as ex:
+            assert "world_overrides.json :: overrides[0] :: terrain" in str(ex), str(ex)
+        m = next(s for s in W.settlements if s["id"] == "mournvale")
+        rr = m["radius"] + 6
+        overrides.apply(W, {"overrides": [{"rect": [m["x"] - rr, m["y"] - rr, 2 * rr, 2 * rr], "terrain": "cliff",
+                                            "outline": True}]})
+        fails = features.final_checks(W)
+        assert any("not reachable from Mournvale" in f for f in fails), fails
+    finally:
+        W.terrain[:], W.object[:] = keep[0], keep[1]
+        W.pois[:], W.shrines[:] = keep[2], keep[3]
+        features.final_checks(W)
 
 
 def main(argv: list[str] | None = None) -> int:

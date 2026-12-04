@@ -46,9 +46,16 @@ def build_meta(W, part: str, bin_sha: str, bp_sha: str, vers: dict, gen_version:
         "regions": region_rows(W),
         "rivers": W.rivers,
         "lakes": W.lakes,
-        # Part B fills these (TODO(step-10b))
-        "settlements": [], "roads": {"nodes": [], "edges": []}, "pois": [], "shrines": [],
-        "resource_zones": [], "spawn_zones": [],
+        "settlements": getattr(W, "settlements", []),
+        "roads": getattr(W, "roads", {"nodes": [], "edges": []}),
+        "pois": getattr(W, "pois", []),
+        "shrines": getattr(W, "shrines", []),
+        "resource_zones": getattr(W, "resource_zones", []),
+        "spawn_zones": getattr(W, "spawn_zones", []),
+        "structures": getattr(W, "structures", []),
+        "overrides": getattr(W, "overrides_applied", []),
+        "checks": [{"check": n, "value": v, "rule": r, "pass": bool(ok)} for n, v, r, ok in
+                   getattr(W, "start_rows", [])],
     }
 
 
@@ -71,7 +78,52 @@ def build_report(W, part: str, bin_sha: str, bp_sha: str, vers: dict, timer, siz
         L.append(f"| {row['index']} | {row['id']} | {row['macro']} | {row['levels'][0]}–{row['levels'][1]} | "
                  f"{row['area']:,} | {pct:.1f} | {row['passable']:,} | {row['reachable']:,} | {rp:.1f} |")
     L.append("")
-    L.append("## Settlement and feature plan (blueprint counts; placed in Part B)")
+    if getattr(W, "start_rows", None):
+        L.append("## Checks (counts, start area, connectivity)")
+        L.append("| check | value | rule | result |")
+        L.append("|---|---|---|---|")
+        for n, v, r, ok in W.start_rows:
+            L.append(f"| {n} | {v} | {r} | {'PASS' if ok else '**FAIL**'} |")
+        L.append("")
+        L.append("## Settlements")
+        L.append("| id | name | tier | region | x, y | radius | gates |")
+        L.append("|---|---|---|---|---|---|---|")
+        for s_ in W.settlements:
+            L.append(f"| {s_['id']} | {s_['name'] or '—'} | {s_['tier']} {s_['tier_name']} | {s_['region']} | "
+                     f"{s_['x']}, {s_['y']} | {s_['radius']} | {len(s_.get('gates', []))} |")
+        L.append("")
+        rd = W.roads
+        tl = sum(e["length"] for e in rd["edges"])
+        cob = sum(e["length"] for e in rd["edges"] if e["class"] == "cobble")
+        L.append(f"## Roads\n- nodes {len(rd['nodes'])} ({sum(1 for n in rd['nodes'] if n['kind'] == 'junction')} "
+                 f"junctions), edges {len(rd['edges'])}, length {tl:,} tiles (cobble {cob:,}), fords "
+                 f"{sum(e['ford_count'] for e in rd['edges'])}, road tiles {int(W.road.sum()):,}")
+        L.append("")
+        kinds: dict[str, int] = {}
+        for p in W.pois:
+            kinds[p["kind"]] = kinds.get(p["kind"], 0) + 1
+        L.append("## POIs and zones")
+        L.append("- POIs: " + ", ".join(f"{k} {kinds[k]}" for k in sorted(kinds)) + f"; shrines {len(W.shrines)}")
+        rk: dict[str, int] = {}
+        for z in W.resource_zones:
+            rk[z["kind"]] = rk.get(z["kind"], 0) + 1
+        L.append("- resource zones: " + ", ".join(f"{k} {rk[k]}" for k in sorted(rk))
+                 + f"; props placed {int((W.object > 0).sum()):,}")
+        L.append(f"- spawn zones: {len(W.spawn_zones)}")
+        L.append("")
+        L.append("### Level coverage (zones whose level range includes the level)")
+        hist = W.level_hist
+        L.append("| levels | zones per level |")
+        L.append("|---|---|")
+        for a in range(1, 101, 10):
+            L.append(f"| {a}–{a + 9} | " + " ".join(str(int(v)) for v in hist[a:a + 10]) + " |")
+        L.append("")
+        if W.overrides_applied:
+            L.append("## Overrides applied")
+            for o in W.overrides_applied:
+                L.append(f"- {o}")
+            L.append("")
+    L.append("## Settlement and feature plan (blueprint counts)")
     keys = list(TIER_KEYS) + ["dungeons", "camps", "shrines", "nests", "spawn_zones"]
     L.append("| region | " + " | ".join(keys) + " |")
     L.append("|---|" + "---|" * len(keys))

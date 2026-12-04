@@ -28,7 +28,11 @@ from read_world import check_test  # noqa: E402
 META_KEYS = {"schema": int, "generator_version": int, "seed": int, "size": int, "parts": list, "hashes": dict,
              "versions": dict, "terrain_ids": list, "start": dict, "regions": list, "rivers": list, "lakes": list,
              "settlements": list, "roads": dict, "pois": list, "shrines": list, "resource_zones": list,
-             "spawn_zones": list}
+             "spawn_zones": list, "structures": list, "overrides": list, "checks": list}
+SETTLEMENT_KEYS = {"id", "name", "tier", "tier_name", "region", "x", "y", "radius", "reserved_rect", "square_rect",
+                   "gates", "road_entries", "walls", "named"}
+ZONE_KEYS = {"id", "region", "x", "y", "r", "shape", "level", "levels", "families", "cap", "density", "nest", "ambient"}
+POI_KEYS = {"id", "kind", "subkind", "x", "y", "region", "isolated"}
 REGION_KEYS = {"index", "id", "name", "macro", "theme", "levels", "climate", "area", "passable", "reachable",
                "centroid", "bbox", "counts", "start", "ambient_monsters"}
 
@@ -63,6 +67,34 @@ def check_meta(meta, errs: list[str], bp: dict | None = None, T: TerrainTable | 
         for k in ("id", "length", "width_max", "mouth", "points", "fords"):
             if k not in rv:
                 errs.append(f"{f} :: rivers[{i}] :: {k} :: missing")
+    if "b" in meta["parts"]:
+        tiers = sorted(s.get("tier") for s in meta["settlements"])
+        want = [1] * 8 + [2] * 12 + [3] * 9 + [4] * 5 + [5]
+        if tiers != want:
+            errs.append(f"{f} :: settlements :: tier :: counts by tier differ from 8/12/9/5/1")
+        ids = set()
+        for lst, keys, name in ((meta["settlements"], SETTLEMENT_KEYS, "settlements"),
+                                (meta["spawn_zones"], ZONE_KEYS, "spawn_zones"),
+                                (meta["pois"], POI_KEYS, "pois"), (meta["shrines"], POI_KEYS, "shrines")):
+            for i, row in enumerate(lst):
+                miss = keys - set(row)
+                if miss:
+                    errs.append(f"{f} :: {name}[{i}] :: {sorted(miss)} :: missing")
+                    break
+                if row["id"] in ids:
+                    errs.append(f"{f} :: {row['id']} :: id :: duplicate")
+                ids.add(row["id"])
+        nodes = {n.get("id") for n in meta["roads"].get("nodes", [])}
+        for i, e in enumerate(meta["roads"].get("edges", [])):
+            if e.get("a") not in nodes or e.get("b") not in nodes:
+                errs.append(f"{f} :: roads.edges[{i}] :: a/b :: unknown node")
+                break
+            if e.get("class") not in ("dirt", "cobble"):
+                errs.append(f"{f} :: roads.edges[{i}] :: class :: must be dirt or cobble")
+                break
+        bad = [c["check"] for c in meta["checks"] if not c.get("pass")]
+        if bad:
+            errs.append(f"{f} :: checks :: pass :: failing checks recorded: {bad}")
     for i, lk in enumerate(meta["lakes"]):
         for k in ("id", "area", "centroid", "bbox", "region"):
             if k not in lk:
@@ -111,7 +143,7 @@ def roundtrip(errs: list[str], seed: int | None = None) -> str:
     """Regenerate into a temp folder, read every chunk back, compare with the in-memory layers."""
     import generate
     with tempfile.TemporaryDirectory() as td:
-        res = generate.build(seed, "a", Path(td), quiet=True, png=False)
+        res = generate.build(seed, "all", Path(td), quiet=True, png=False)
         wf = binfile.WorldFile(res["paths"]["bin"])
         for cy in range(wf.chunks_y):
             for cx in range(wf.chunks_x):

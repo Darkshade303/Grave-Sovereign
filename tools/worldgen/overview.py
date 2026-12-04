@@ -47,11 +47,24 @@ def render(W, path: Path, scale_div: int = 2, labels: bool = True, features: dic
         if len(pts) >= 2:
             dr.line(pts, fill=rc, width=max(1, (r["width_max"] + scale_div - 1) // scale_div))
     if features:
-        for kind, pts in sorted(features.items()):
+        rcol = {"cobble": (236, 228, 210), "dirt": (226, 190, 120)}
+        for e in sorted(features.get("_roads", []), key=lambda e: e["class"] == "cobble"):
+            pts = [(x / scale_div, y / scale_div) for x, y in e["polyline"]]
+            if len(pts) >= 2:
+                dr.line(pts, fill=rcol[e["class"]], width=2 if e["class"] == "cobble" else 1)
+        for kind in ("poi", "camp", "shrine", "settlement", "start"):
             col, rad = FEATURE_STYLE.get(kind, ((255, 0, 255), 2))
-            for x, y in pts:
+            for pt in features.get(kind, []):
+                x, y = pt[0], pt[1]
+                rr = rad + (pt[2] - 1 if len(pt) > 2 else 0)
                 px, py = x / scale_div, y / scale_div
-                dr.ellipse([px - rad, py - rad, px + rad, py + rad], fill=col, outline=(13, 10, 17))
+                if kind == "shrine":
+                    dr.polygon([(px, py - rr - 1), (px + rr + 1, py), (px, py + rr + 1), (px - rr - 1, py)],
+                               fill=col, outline=(13, 10, 17))
+                elif kind == "start":
+                    dr.rectangle([px - rr, py - rr, px + rr, py + rr], outline=col)
+                else:
+                    dr.ellipse([px - rr, py - rr, px + rr, py + rr], fill=col, outline=(13, 10, 17))
     if labels:
         font = _font(max(10, 26 // scale_div + 4))
         S = W.size

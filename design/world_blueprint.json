@@ -41,6 +41,19 @@
   },
   "border": { "width": 24, "jitter": 5 },
   "connect": { "breach_terrain": "rock", "min_pocket": 60, "min_reachable": 0.9 },
+  "roads": {
+    "k_near_small": 2, "k_near_large": 3, "corridor": 8, "coarse": 4, "slope_cost": 120.0, "shallow_factor": 4.0,
+    "road_factor": 0.3, "heuristic": 0.55, "cobble_min_tier": 3, "cobble_width": 2, "dirt_width": 1
+  },
+  "features": {
+    "edge_margin": 48, "settlement_margin": 24, "poi_spacing": 70, "ruins_per_region": 2, "ruin_spacing": 90,
+    "camp_spacing": 140, "camp_settlement_min": 160, "camp_road": [20, 140],
+    "shrine_spacing": 150, "shrine_road_max": 60, "nest_spacing": 80,
+    "zone_radius": [20, 40], "zone_spacing": 34, "zone_level_spread": 1, "zone_nest_link": 140,
+    "resources_default": { "ore": 3, "herbs": 3, "fishing": 2 }, "resource_radius": 14,
+    "ore_by_level": [[15, "copper"], [35, "iron"], [55, "silver"], [75, "gold"], [90, "mythril"], [100, "ash_iron"]],
+    "site_buildable_min": 0.82, "site_water_bonus": 0.35, "site_noise": 0.25
+  },
   "tiers": {
     "1": { "name": "hamlet", "radius": 20, "spacing": 110 },
     "2": { "name": "village", "radius": 35, "spacing": 140 },
@@ -49,9 +62,9 @@
     "5": { "name": "capital", "radius": 110, "spacing": 300 }
   },
   "named_settlements": [
-    { "id": "solenne", "name": "Solenne", "tier": 5, "region": "aurelian_heartlands" },
-    { "id": "halvern", "name": "Halvern", "tier": 3, "region": "aurelian_heartlands" },
-    { "id": "mournvale", "name": "Mournvale", "tier": 2, "region": "greymoor_marches" }
+    { "id": "solenne", "name": "Solenne", "tier": 5, "region": "aurelian_heartlands", "near": [1080, 1130] },
+    { "id": "halvern", "name": "Halvern", "tier": 3, "region": "aurelian_heartlands", "near": [880, 1400] },
+    { "id": "mournvale", "name": "Mournvale", "tier": 2, "region": "greymoor_marches", "near": [380, 1660] }
   ],
   "start": {
     "mournvale": "mournvale",
@@ -69,6 +82,7 @@
       "levels": [1, 10], "climate": "temperate_wet", "start": true,
       "elevation": 0.24, "relief": 0.12, "moisture": 0.08, "cliff_scale": 1.3, "rivers": true,
       "coast": "sand", "border": "cliff",
+      "families": ["wolf", "boar", "bandit", "ghoul", "rat", "crow"], "dungeon_kinds": ["crypt", "cave", "barrow"], "nest_kinds": ["graveyard", "den"],
       "polygon": [[0, 1460], [500, 1480], [520, 1760], [520, 2048], [0, 2048]],
       "seeds": [[260, 1740, 1.0], [180, 1560, 0.8], [380, 1920, 0.8]],
       "biome": [
@@ -88,6 +102,7 @@
       "levels": [5, 14], "climate": "temperate",
       "elevation": 0.22, "relief": 0.1, "moisture": 0.12, "cliff_scale": 1.2, "rivers": true,
       "coast": "sand", "border": "cliff",
+      "families": ["goblin", "wolf", "spider", "boar"], "dungeon_kinds": ["cave", "goblin_warren", "ruin"], "nest_kinds": ["den", "nest"],
       "polygon": [[560, 1500], [860, 1460], [880, 1760], [900, 2048], [560, 2048], [540, 1760]],
       "seeds": [[720, 1760, 1.0], [700, 1960, 0.8]],
       "biome": [
@@ -104,6 +119,7 @@
       "levels": [8, 16], "climate": "wet",
       "elevation": 0.08, "relief": 0.05, "moisture": 0.3, "cliff_scale": 2.0, "rivers": true,
       "coast": "mud_swamp", "border": "cliff",
+      "families": ["bog_hag", "rat", "mosquito_swarm", "leech", "toad"], "dungeon_kinds": ["sunken_ruin", "cave", "crypt"], "nest_kinds": ["nest", "den"],
       "polygon": [[900, 1420], [1240, 1420], [1260, 1700], [1180, 1840], [920, 1820], [880, 1620]],
       "seeds": [[1070, 1620, 1.0]],
       "biome": [
@@ -120,6 +136,7 @@
       "levels": [12, 24], "climate": "maritime",
       "elevation": 0.1, "relief": 0.08, "moisture": 0.0, "cliff_scale": 1.4, "rivers": true,
       "coast": "sand", "border": "cliff",
+      "families": ["crab", "smuggler", "gull", "sea_serpent"], "dungeon_kinds": ["sea_cave", "smuggler_den", "ruin"], "nest_kinds": ["nest", "den"],
       "polygon": [[940, 1880], [1300, 1840], [1640, 1800], [1800, 1700], [2048, 1500], [2048, 2048], [920, 2048]],
       "seeds": [[1220, 1930, 1.0], [1520, 1880, 1.0], [1760, 1780, 0.7]],
       "biome": [
@@ -138,6 +155,7 @@
       "levels": [15, 50], "climate": "temperate", "ambient_monsters": false,
       "elevation": 0.2, "relief": 0.07, "moisture": 0.02, "cliff_scale": 2.5, "rivers": true,
       "coast": "sand", "border": "cliff",
+      "families": ["outlaw", "deserter"], "dungeon_kinds": ["catacomb", "ruin", "crypt"], "nest_kinds": ["den"],
       "polygon": [[880, 820], [1300, 820], [1360, 1000], [1320, 1320], [1080, 1380], [880, 1340], [860, 1100]],
       "seeds": [[1100, 1080, 1.2], [960, 1300, 0.8]],
       "biome": [
@@ -154,6 +172,7 @@
       "levels": [14, 24], "climate": "temperate_dry",
       "elevation": 0.42, "relief": 0.2, "moisture": -0.05, "cliff_scale": 0.9, "rivers": true,
       "coast": "rock", "border": "cliff",
+      "families": ["ogre", "kobold", "rock_crawler", "bandit"], "dungeon_kinds": ["quarry", "cave", "ruin"], "nest_kinds": ["den", "nest"],
       "polygon": [[560, 840], [820, 820], [860, 1060], [820, 1300], [560, 1340], [500, 1080]],
       "seeds": [[680, 1080, 1.0]],
       "biome": [
@@ -171,6 +190,7 @@
       "levels": [22, 35], "climate": "temperate_wet",
       "elevation": 0.3, "relief": 0.12, "moisture": 0.15, "cliff_scale": 1.3, "rivers": true,
       "coast": "dirt", "border": "cliff",
+      "families": ["treant", "troll", "ghoul", "wolf"], "dungeon_kinds": ["hollow_tree", "cave", "barrow"], "nest_kinds": ["den", "graveyard"],
       "polygon": [[0, 1020], [440, 1040], [520, 1240], [440, 1440], [0, 1420]],
       "seeds": [[230, 1230, 1.0]],
       "biome": [
@@ -186,6 +206,7 @@
       "levels": [25, 38], "climate": "alpine",
       "elevation": 0.68, "relief": 0.3, "moisture": -0.02, "cliff_scale": 0.75, "rivers": true,
       "coast": "rock", "border": "cliff",
+      "families": ["golem", "dwarf_ghost", "cave_bat", "kobold"], "dungeon_kinds": ["mine", "dwarf_hall", "cave"], "nest_kinds": ["nest", "den"],
       "polygon": [[640, 400], [1080, 420], [1280, 460], [1340, 660], [1200, 780], [800, 780], [620, 620]],
       "seeds": [[960, 600, 1.0]],
       "biome": [
@@ -204,6 +225,7 @@
       "levels": [30, 42], "climate": "wet",
       "elevation": 0.05, "relief": 0.04, "moisture": 0.35, "cliff_scale": 2.5, "rivers": true,
       "coast": "mud_swamp", "border": "cliff",
+      "families": ["lizardfolk", "drowned", "swamp_drake"], "dungeon_kinds": ["sunken_ruin", "temple", "cave"], "nest_kinds": ["nest", "den"],
       "polygon": [[1300, 1500], [1680, 1500], [1760, 1620], [1640, 1760], [1300, 1780], [1260, 1660]],
       "seeds": [[1490, 1640, 1.0]],
       "biome": [
@@ -220,6 +242,7 @@
       "levels": [35, 50], "climate": "arid",
       "elevation": 0.4, "relief": 0.24, "moisture": -0.3, "cliff_scale": 0.7, "rivers": false,
       "coast": "rock", "border": "cliff",
+      "families": ["fire_elemental", "salamander", "scorpion", "raider"], "dungeon_kinds": ["canyon_cave", "forge_ruin", "mine"], "nest_kinds": ["nest", "den"],
       "polygon": [[1380, 680], [1760, 620], [1820, 880], [1760, 1080], [1400, 1100], [1360, 900]],
       "seeds": [[1580, 880, 1.0]],
       "biome": [
@@ -238,6 +261,7 @@
       "levels": [40, 55], "climate": "polar",
       "elevation": 0.5, "relief": 0.22, "moisture": 0.05, "cliff_scale": 0.9, "rivers": true,
       "coast": "rock", "border": "cliff",
+      "families": ["ice_giant", "wyvern", "frost_wolf", "yeti"], "dungeon_kinds": ["ice_cave", "barrow", "ruin"], "nest_kinds": ["den", "nest"],
       "polygon": [[0, 0], [660, 0], [620, 300], [560, 540], [0, 520]],
       "seeds": [[300, 260, 1.0]],
       "biome": [
@@ -255,6 +279,7 @@
       "levels": [45, 60], "climate": "temperate_wet",
       "elevation": 0.34, "relief": 0.14, "moisture": 0.15, "cliff_scale": 1.2, "rivers": true,
       "coast": "dirt", "border": "cliff",
+      "families": ["vampire", "banshee", "werewolf", "ghoul"], "dungeon_kinds": ["crypt", "manor", "catacomb"], "nest_kinds": ["graveyard", "den"],
       "polygon": [[0, 560], [520, 600], [560, 820], [480, 1000], [0, 980]],
       "seeds": [[250, 780, 1.0]],
       "biome": [
@@ -271,6 +296,7 @@
       "levels": [50, 65], "climate": "temperate_dry",
       "elevation": 0.2, "relief": 0.09, "moisture": -0.12, "cliff_scale": 1.6, "rivers": true,
       "coast": "dirt", "border": "cliff",
+      "families": ["skeleton", "zombie", "wraith", "carrion_beast"], "dungeon_kinds": ["mass_grave", "crypt", "fort_ruin"], "nest_kinds": ["graveyard", "nest"],
       "polygon": [[1380, 1140], [1760, 1120], [1800, 1300], [1720, 1440], [1400, 1460], [1360, 1300]],
       "seeds": [[1580, 1290, 1.0]],
       "biome": [
@@ -288,6 +314,7 @@
       "levels": [60, 75], "climate": "volcanic",
       "elevation": 0.45, "relief": 0.2, "moisture": -0.35, "cliff_scale": 0.9, "rivers": false,
       "coast": "ash", "border": "cliff",
+      "families": ["demon", "imp", "hellhound", "ash_wraith"], "dungeon_kinds": ["rift", "temple", "forge_ruin"], "nest_kinds": ["nest", "den"],
       "polygon": [[1340, 0], [1660, 0], [1640, 380], [1700, 600], [1400, 620], [1300, 420], [1320, 250]],
       "seeds": [[1500, 330, 1.0]],
       "biome": [
@@ -304,6 +331,7 @@
       "levels": [65, 80], "climate": "maritime",
       "elevation": 0.07, "relief": 0.08, "moisture": 0.2, "cliff_scale": 1.5, "rivers": true,
       "coast": "rock", "border": "cliff",
+      "families": ["leviathan_spawn", "drowned", "sea_witch", "kraken"], "dungeon_kinds": ["sunken_city", "sea_cave", "temple"], "nest_kinds": ["nest", "graveyard"],
       "polygon": [[1800, 560], [2048, 540], [2048, 1300], [1820, 1300], [1800, 1100], [1860, 880]],
       "seeds": [[1850, 900, 1.0]],
       "biome": [
@@ -321,6 +349,7 @@
       "levels": [75, 90], "climate": "alpine",
       "elevation": 0.82, "relief": 0.34, "moisture": 0.0, "cliff_scale": 0.65, "rivers": true,
       "coast": "rock", "border": "cliff",
+      "families": ["dragon", "drake", "wyvern", "griffin"], "dungeon_kinds": ["dragon_lair", "ice_cave", "dwarf_hall"], "nest_kinds": ["nest", "den"],
       "polygon": [[700, 0], [1300, 0], [1280, 260], [1100, 380], [760, 360], [680, 250]],
       "seeds": [[990, 180, 1.0]],
       "biome": [
@@ -337,6 +366,7 @@
       "levels": [90, 100], "climate": "void",
       "elevation": 0.5, "relief": 0.28, "moisture": -0.1, "cliff_scale": 0.8, "rivers": false,
       "coast": "rock", "border": "void",
+      "families": ["void_horror", "aberration", "null_wraith", "star_spawn"], "dungeon_kinds": ["rift", "void_spire", "ruin"], "nest_kinds": ["nest", "den"],
       "polygon": [[1700, 0], [2048, 0], [2048, 500], [1760, 500], [1690, 360]],
       "seeds": [[1880, 220, 1.0]],
       "biome": [

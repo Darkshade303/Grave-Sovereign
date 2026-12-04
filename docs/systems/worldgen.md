@@ -39,7 +39,7 @@ the outputs; they are committed and are the source of truth (do not regenerate c
 - Variant layer = a per-4×4-block byte from `rng_hash(x>>2, y>>2, seed)` (any byte is valid; Step 08 hashes it again).
 
 ## Budgets
-Part A < 2 min, full build ≤ 5 min (mid-range PC). Measured timings are in each `world_report.md`.
+Part A < 2 min (≈ 14 s), full build ≤ 5 min (≈ 32 s) on a mid-range PC. Measured timings are in each `world_report.md`.
 
 ## Part A results (2026-12-04, seed 1337)
 - `overworld.bin` SHA-256 `fc49e082d37288e70e10e5d2a631b318b53927463ec9e98cc5f6f5ec03b9802e` (2,301,066 B); identical on
@@ -51,24 +51,38 @@ Part A < 2 min, full build ≤ 5 min (mid-range PC). Measured timings are in eac
   after the drain slope → snow/rock thresholds raised; straight coast → `coast_warp` 100; straight region edges →
   `macro_warp` (3 octaves). (3) Brookfen too wet → pond rule narrowed.
 
-## Tools
-`generate.py --seed N --part a [--out DIR] [--big]` · `validate.py [--fast | --file X | --truncate-demo]` ·
-`read_world.py [--chunk CX CY [--layer L] | --write-test | --check-test]` · `selftest.py [--fast]` (8 tests; 5 fast).
-`check_all` runs `world` (validate --fast) and `world-selftest` (--fast, slow group).
+## Part B results (2026-12-04, seed 1337)
+- `overworld.bin` SHA-256 `d10e88ac3bdf60d3f1b316725ca10a3fe01854e2d8c99e9649d899b9fc86b469` (2,313,334 B, flags 3);
+  identical on a second run; seed 1338 builds and passes every check. ≈ 32 s per full build (settlements 4 s, roads
+  6 s, POIs + zones 8 s).
+- 35 settlements (1/5/9/12/8); roads 83 nodes (48 junctions), 143 edges, 12,729 tiles (cobble 3,710), 28 fords, one
+  network; POIs: 60 dungeons, 12 camps, 34 ruins, 88 nests (dens, graveyards, nests), 40 shrines (≥ 151 apart);
+  131 resource zones (ore 49, herbs 51, fishing 31), 682 resource props; 394 spawn zones, every level 1–100 in ≥ 3.
+- Start area: Gallows Hill 10.4 tiles from Mournvale on a local height maximum; Hollow Crypt 153.7; Halvern 687 road
+  tiles / 549 straight; 8 first zones (levels ≤ 3) all 60–150 from Mournvale; 0 unreachable tiles.
+- Warnings (non-fatal, in the report): Heartlands spacing relaxed ×0.85 for 3 settlements; camps in Saltcoast,
+  Heartlands and Bonefields placed without the road-distance rule; ore 2/3 in Brookfen and Sunken Marsh; fishing 1/2
+  Ashen Wastes, 0/2 Drowned Coast (too little shallow water within reach).
 
-## Part B — what is left (TODO(step-10b))
-1. Settlements (35; Solenne, Halvern, Mournvale first): site scoring (flat, `buildable`, near water/roads, in region),
-   blue-noise spacing per tier, reserved footprint radius, placeholder plot plan (`reserved_rect`, gates, square, road
-   entries); objects stay out of footprints.
-2. Roads: coarse A* (4× cost grid) + corridor refinement, junction merging (road ×0.3), cobble between tier ≥ 3,
-   fords (shallow ×4), graph export (nodes, edges with polyline/length/class/ford flags); write `road_*` terrain.
-3. POIs/zones: camps ~12, dungeons ~60, shrines ~40 (≥ 1/region, ≥ 150 apart), ruins, resource zones, nests/dens/
-   graveyards, ~400 spawn zones (level by distance from region entrance + noise, levels 1–100 each ≥ 3 zones, none in
-   a reserved radius). Optionally props (trees/boulders/cairns) into `object`/`above` with ids from `common.prop_ids`.
-4. Start-area guarantees from the blueprint `start` block (Gallows Hill, Hollow Crypt, Halvern road distance, first
-   zones) with a PASS/FAIL table in the report.
-5. Overrides (`world_overrides.json`) applied last; constraints + connectivity re-run; failures exit 1 naming the
-   override (acceptance tests 6 and 10).
-6. Meta lists filled + `world_meta.md` fields; report sections (level histogram, start table); overview markers
-   (`overview.FEATURE_STYLE`); selftest: tier counts, roads connect all settlements, start constraints, overrides;
-   `--part b|all` (currently exit 1 with TODO(step-10b)); `flags` bit 1 (+ bit 2 with overrides).
+## Part B stage notes
+- Settlements: coarse-grid site scoring; a site needs ≥ `site_buildable_min` dry passable land and ≥ 92 % inside the
+  region (dry passable, not `buildable`: Ironvein is rock); score = flatness + water bonus + buildable share + noise,
+  + `near` bias for named ones. Blue-noise per tier; relaxes spacing ×0.85 (warning) before failing. Halvern must also
+  pass a road-length probe. Footprint = `reserved_rect` (no objects/POIs/zones); square = road terrain.
+- Roads: edge plan = MST + k nearest + capital↔cities + Mournvale–Halvern; cobble first. Coarse A* (4×; cells > 80 %
+  blocked are impassable) then refinement in a ±8 corridor (×4, ×16 on failure); existing road ×0.3, ford ×4, slope
+  cost. Junctions from per-tile owner arrays; routes split into graph edges.
+- Levels: region entrance = its tile nearest Mournvale (Greymoor: Mournvale); POI and zone levels are stratified by
+  distance rank from the entrance across the region band. Zones span ±`zone_level_spread`; Greymoor's first zones in
+  the 60–150 ring.
+- Gallows Hill = highest passable tile at a true distance 8–20, then a cone raises `h` (height/minimap layer only) so
+  it is a strict local maximum on any slope (seed 1338 needed this).
+- Overrides apply after features, then `final_checks` re-runs on the final world; a failing check writes the PNG and
+  report but no bin/meta and exits 1.
+
+## Tools
+`generate.py [--seed N] [--part a|b|all] [--out DIR] [--big] [--overrides FILE]` · `validate.py [--fast | --file X |
+--truncate-demo]` · `read_world.py [--chunk CX CY [--layer L] | --write-test | --check-test]` · `selftest.py [--fast]`
+(10 tests; 5 fast: incl. tier counts, start rows, one road network, levels ≥ 3, no props on roads, override lava rect
+applied, unknown terrain names file/index/field, walling Mournvale fails). `check_all` runs `world` (validate --fast)
+and `world-selftest` (--fast, slow group).

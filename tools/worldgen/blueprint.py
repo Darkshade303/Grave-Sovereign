@@ -156,6 +156,33 @@ def validate_blueprint(doc: Any, terrains: TerrainTable, file: str = "world_blue
         _num(probs, f"tiers.{t}", tb, "radius", 4, 256)
         _num(probs, f"tiers.{t}", tb, "spacing", 0, 2048)
 
+    rd = _block(probs, doc, "roads")
+    for k, lo, hi in (("k_near_small", 1, 8), ("k_near_large", 1, 8), ("corridor", 2, 64), ("coarse", 2, 16),
+                      ("slope_cost", 0, 10000), ("shallow_factor", 1, 100), ("road_factor", 0.05, 1),
+                      ("heuristic", 0.05, 2), ("cobble_min_tier", 1, 5), ("cobble_width", 1, 3),
+                      ("dirt_width", 1, 3)):
+        _num(probs, "roads", rd, k, lo, hi)
+    if size % int(rd.get("coarse", 4) or 4):
+        probs.add("roads", "coarse", "must divide size")
+    ft = _block(probs, doc, "features")
+    for k in ("edge_margin", "settlement_margin", "poi_spacing", "ruins_per_region", "ruin_spacing",
+              "camp_spacing", "camp_settlement_min", "shrine_spacing", "shrine_road_max", "nest_spacing",
+              "zone_spacing", "zone_level_spread", "zone_nest_link", "resource_radius", "site_buildable_min",
+              "site_water_bonus", "site_noise"):
+        _num(probs, "features", ft, k, 0)
+    for k in ("camp_road", "zone_radius"):
+        rg = ft.get(k)
+        if not isinstance(rg, list) or len(rg) != 2 or not all(isinstance(c, (int, float)) for c in rg)                 or rg[0] > rg[1]:
+            probs.add("features", k, "must be [lo, hi] with lo ≤ hi")
+    obl = ft.get("ore_by_level")
+    if (not isinstance(obl, list) or not obl
+            or not all(isinstance(e, list) and len(e) == 2 and isinstance(e[0], int) and isinstance(e[1], str)
+                       for e in obl) or obl[-1][0] < 100):
+        probs.add("features", "ore_by_level", "must be [[max_level, ore], …] ending at level ≥ 100")
+    rdef = ft.get("resources_default")
+    if not isinstance(rdef, dict) or any(k not in rdef for k in ("ore", "herbs", "fishing")):
+        probs.add("features", "resources_default", "must be {ore, herbs, fishing}")
+
     regions = doc.get("regions")
     if not isinstance(regions, list) or not regions:
         probs.add("regions", "-", "missing or empty list")
@@ -241,6 +268,19 @@ def validate_blueprint(doc: Any, terrains: TerrainTable, file: str = "world_blue
             last = biome[-1]
             if isinstance(last, dict) and any(k in last for k in BIOME_VARS):
                 probs.add(where, f"biome[{len(biome) - 1}]", "the last rule must be a default (terrain only)")
+        for k in ("families", "dungeon_kinds", "nest_kinds"):
+            v = r.get(k)
+            if not isinstance(v, list) or not v or not all(isinstance(e, str) and ID_RE.match(e) for e in v):
+                probs.add(where, k, "must be a non-empty list of snake_case ids")
+        res = r.get("resources", {})
+        if not isinstance(res, dict):
+            probs.add(where, "resources", "must be an object {ore, herbs, fishing}")
+        else:
+            for k in res:
+                if k not in ("ore", "herbs", "fishing"):
+                    probs.add(where, f"resources.{k}", "unknown resource (ore, herbs, fishing)")
+                else:
+                    _num(probs, f"{where}.resources", res, k, 0, 50, integer=True)
         counts = r.get("counts")
         if not isinstance(counts, dict):
             probs.add(where, "counts", "missing")
@@ -270,6 +310,10 @@ def validate_blueprint(doc: Any, terrains: TerrainTable, file: str = "world_blue
             probs.add(w, "tier", "must be 1..5")
         if not isinstance(ns.get("id"), str) or not ID_RE.match(ns.get("id", "")):
             probs.add(w, "id", "must be a snake_case id")
+        nr = ns.get("near")
+        if nr is not None and (not isinstance(nr, list) or len(nr) != 2
+                               or not all(isinstance(c, (int, float)) and 0 <= c < size for c in nr)):
+            probs.add(w, "near", "must be [x, y] inside the map (preferred site)")
     st = doc.get("start")
     if not isinstance(st, dict):
         probs.add("start", "-", "missing block")
@@ -297,7 +341,7 @@ def load_blueprint(terrains: TerrainTable, path: Path = BLUEPRINT_PATH) -> dict:
 
 
 def load_overrides(path: Path = OVERRIDES_PATH) -> dict:
-    """Part A only reads and shape-checks the file; Part B applies it (TODO(step-10b))."""
+    """Read and shape-check the overrides file; overrides.apply checks each entry and applies it."""
     probs = Problems(path.name)
     if not path.exists():
         return {"schema": 1, "overrides": []}

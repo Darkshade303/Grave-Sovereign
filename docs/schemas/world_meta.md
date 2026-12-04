@@ -13,17 +13,36 @@
 | `hashes` | object | `overworld_bin_sha256`, `blueprint_sha256` (hex) |
 | `versions` | object | `python`, `numpy`, `pillow`, `zlib` used for the build |
 | `terrain_ids` | [str] | terrain id → name table used (manifest `blend_priority`); Step 11 remaps by name if the art changes |
-| `start` | {x, y} | connectivity origin (Greymoor seed snapped to a passable tile; Part B: Mournvale) |
+| `start` | {x, y} | connectivity origin (Greymoor seed snapped to a passable tile); the player start is the `mournvale` settlement / `gallows_hill` POI |
 | `regions` | list | see below, in region-index order |
 | `rivers` | list | `{id, length, width_max (1–3), mouth (sea/lake/river), joins (river id or ""), points [[x, y]…] (decimated polyline), fords [[x, y]…]}` |
 | `lakes` | list | `{id, area, centroid [x, y], bbox [x, y, w, h], region}` |
-| `settlements`, `roads` (`{nodes, edges}`), `pois`, `shrines`, `resource_zones`, `spawn_zones` | list/object | empty after Part A; Part B (`TODO(step-10b)`) documents their fields here |
+| `settlements` | list | 35 rows, see below (empty after a Part A-only build, like every list below) |
+| `roads` | object | `{nodes, edges}`, see below |
+| `pois` | list | `{id, kind (start/dungeon/camp/ruin/nest), subkind, x, y, region, level, isolated, start?}`; ids `gallows_hill`, `hollow_crypt`, `dungeon_NN`, `camp_NN`, `ruin_NN`, `nest_NN` |
+| `shrines` | list | same fields as `pois`, `kind` `shrine`, ids `shrine_NN` |
+| `resource_zones` | list | `{id, kind (ore/herbs/fishing), subkind (ore metal or ""), x, y, r, region, props (props placed in `object`)}` |
+| `spawn_zones` | list | `{id, region, x, y, r, shape ("circle"), level, levels [lo, hi], families [..], cap, density, nest (POI id or ""), ambient}` |
+| `structures` | list | `{id, x, y, mirror, source}` from `structure` overrides; Step 11 stamps them (not in the bin) |
+| `overrides` | [str] | one line per applied override (`[i] rect … -> lava (100 tiles)`) |
+| `checks` | list | `{check, value, rule, pass}`: counts, start area, safe zones, levels, connectivity; a build with any `pass: false` is never written |
 
 ## Region entry
 `{index (1..), id, name, macro, theme, levels [lo, hi], climate, ambient_monsters, start, area (tiles), passable
 (non-solid tiles), reachable (passable tiles connected to the start), centroid [x, y], bbox [x, y, w, h], counts {…}}`.
 
+## Settlement entry
+`{id, name ("" for generic; ids like town_<region>_N), named, tier (1 hamlet … 5 capital), tier_name, region, x, y
+(centre), radius (reserved footprint), reserved_rect [x, y, w, h] (no objects, no POIs, no zones), square_rect (central
+square, road terrain), gates [[x, y]…] and road_entries [[x, y]…] (where roads cross the footprint edge), walls
+("none" / "palisade" / "stone" by tier; Step 11+ builds them)}`.
+
+## Roads
+- `nodes`: `{id, kind (settlement/junction), x, y}`; settlement nodes use the settlement id, junctions `jNNN`.
+- `edges`: `{id, a, b (node ids), class (dirt/cobble), length (tiles), polyline [[x, y]…] (every road tile in order),
+  fords [[x, y]…], ford_count}`. Road tiles are `road_dirt` / `road_cobble` terrain; fords stay `shallow_water`.
+
 ## Changelog
 | Schema | Step | Change |
 |---|---|---|
-| 1 | 10 | created (Part A fields; Part B fills the feature lists) |
+| 1 | 10 | created (Part A fields; Part B fills the feature lists, documented above) |
