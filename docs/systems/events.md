@@ -58,5 +58,6 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `clock_dusk` | `scr_clock` (12), at the season's `time.dusk` minute | same | same; night spawns (Step 21) |
 | `weather_changed` | `scr_weather` (12), when the displayed state of the current region changes (block change, region change, dev force) | `region` (climate id), `state`, `prev` (names; reused payload) | audio (Step 35), HUD (Step 17), NPC shelter (Step 46) |
 | `weather_lightning` | `scr_weather` (12), each lightning flash during a storm | `region`, `x`, `y` (world px inside the view) | fire spread (Step 54), NPC fear (Step 46), audio |
+| `nav_stuck` | `scr_nav_move` (13), `nav_stuck_update` after `nav.stuck_fails` windows of `nav.stuck_window_s` with < `nav.stuck_progress_tiles` progress (`evt_scratch`) | `owner` (string given to `nav_stuck_create`), `tile_x`, `tile_y`, `map_id` | actor AI: give up / pick another goal (Step 15/21), debug |
 
 Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev_bench_none`.

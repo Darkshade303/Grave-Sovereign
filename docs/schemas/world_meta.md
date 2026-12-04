@@ -29,6 +29,7 @@
 | `portals` | list | Step 11: `{id, kind, rect [x, y, w, h], target_map, target_entrance, auto}` (prop placements of `maps.json`) |
 | `entrances` | list | Step 11: `{id, x, y, facing}`: the free tile in front of each placement (`map_enter("overworld", id)`) |
 | `overrides` | [str] | one line per applied override (`[i] rect … -> lava (100 tiles)`) |
+| `nav_graph` | object | Step 13: `{format 1, file "world/nav_graph.bin", size_class 0, chunks 4096, comps, edges, islands, bytes, bin_sha1}` — the chunk graph for routing, written by `tools/worldgen/navgraph.py` (also from `generate.py`); the runtime verifies the file's SHA-1. Binary layout: `docs/systems/navigation.md` / `navgraph.py` docstring |
 | `checks` | list | `{check, value, rule, pass}`: counts, start area, safe zones, levels, connectivity; a build with any `pass: false` is never written |
 
 ## Region entry

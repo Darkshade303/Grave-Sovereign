@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import binfile  # noqa: E402
 import dressing  # noqa: E402
 import features  # noqa: E402
+import navgraph  # noqa: E402
 import overrides  # noqa: E402
 import overview  # noqa: E402
 import roads  # noqa: E402
@@ -32,7 +33,7 @@ from common import (BIN_PATH, BLUEPRINT_PATH, GENERATOR_VERSION, META_PATH, OUT_
 
 
 def build(seed: int | None = None, part: str = "all", out: Path | None = None, big: bool = False,
-          quiet: bool = False, png: bool = True, overrides_path: Path | None = None) -> dict:
+          quiet: bool = False, png: bool = True, overrides_path: Path | None = None, nav: bool = True) -> dict:
     """Run the generator; returns {bin_sha, meta_sha, world, paths}. Raises WorldGenError."""
     timer = Timer(quiet)
     T = TerrainTable()
@@ -84,6 +85,9 @@ def build(seed: int | None = None, part: str = "all", out: Path | None = None, b
     vers = versions()
     meta = report.build_meta(W, part, bin_sha, bp_sha.hex(), vers, GENERATOR_VERSION)
     meta["hashes"]["overworld_bin_sha1"] = hashlib.sha1(data).hexdigest()     # Step 11: the game verifies this one
+    if nav:                                                                    # Step 13: chunk graph for routing
+        meta["nav_graph"] = navgraph.write_graph(layers, meta, bin_path.parent / "nav_graph.bin")
+        timer.lap("nav graph")
     write_json(meta_path, meta)
     if full:
         if out:

@@ -112,6 +112,62 @@ function world_maps_portals() {
     return global.__wmaps.portals;
 }
 
+/// @function world_maps_portals_of(id)
+/// @description Step 13 (cross-map routing): portals of any map, loaded or not. The current map -> world_maps_portals()
+///              (shared); another map -> a NEW array built from its data: overworld = world_meta portals + generated
+///              structures' doors with target_map; small maps = file portals + file structures' doors. Rows:
+///              {id, kind, x, y, w, h, target_map, target_entrance}. Allocates: call when planning, not per frame.
+/// @returns {Array}
+function world_maps_portals_of(_id) {
+    var _W = global.__wmaps;
+    if (_id == _W.cur && _W.M != undefined) return _W.portals;
+    var _out = [];
+    var _structs = [];
+    if (_id == WMAPS_OVERWORLD) {
+        if (!world_loaded()) return _out;
+        var _mp = world_meta_portals();
+        for (var _i = 0; _i < array_length(_mp); _i++) {
+            var _r = _mp[_i];
+            var _rc = data_get(_r, "rect", [0, 0, 1, 1]);
+            array_push(_out, { id: string(data_get(_r, "id", "")), kind: string(data_get(_r, "kind", "")), x: _rc[0], y: _rc[1], w: _rc[2], h: _rc[3],
+                target_map: string(data_get(_r, "target_map", "")), target_entrance: string(data_get(_r, "target_entrance", "")) });
+        }
+        var _g = world_gen_structures();
+        for (var _j = 0; _j < array_length(_g); _j++) array_push(_structs, [_g[_j].id, _g[_j].x, _g[_j].y, _g[_j].mirror == true]);
+    } else {
+        var _F = world_maps__file(_id);
+        if (_F == undefined) return _out;
+        var _fp = data_get(_F, "portals", []);
+        for (var _k = 0; _k < array_length(_fp); _k++) {
+            var _q = _fp[_k];
+            var _qr = data_get(_q, "rect", [0, 0, 1, 1]);
+            array_push(_out, { id: string(data_get(_q, "id", "portal" + string(_k))), kind: string(data_get(_q, "kind", "")), x: _qr[0], y: _qr[1], w: _qr[2], h: _qr[3],
+                target_map: string(data_get(_q, "target_map", WMAPS_OVERWORLD)), target_entrance: string(data_get(_q, "target_entrance", "")) });
+        }
+        var _ss = data_get(_F, "structures", []);
+        for (var _m = 0; _m < array_length(_ss); _m++) {
+            var _at = data_get(_ss[_m], "at", [0, 0]);
+            array_push(_structs, [string(data_get(_ss[_m], "id", "")), _at[0], _at[1], data_get(_ss[_m], "mirror", false) == true]);
+        }
+    }
+    for (var _s = 0; _s < array_length(_structs); _s++) {
+        var _row = data_row("structures", _structs[_s][0]);
+        if (_row == undefined) continue;
+        var _fpr = data_get(_row, "footprint", []);
+        var _w = (is_array(_fpr) && array_length(_fpr) > 0 && is_string(_fpr[0])) ? string_length(_fpr[0]) : 1;
+        var _ds = data_get(_row, "doors", []);
+        for (var _d = 0; _d < array_length(_ds); _d++) {
+            var _tm = string(data_get(_ds[_d], "target_map", ""));
+            if (_tm == "") continue;
+            var _da = data_get(_ds[_d], "at", [0, 0]);
+            var _dx = _structs[_s][3] ? (_w - 1 - _da[0]) : _da[0];
+            array_push(_out, { id: _structs[_s][0] + ".door" + string(_d), kind: "door", x: _structs[_s][1] + _dx, y: _structs[_s][2] + _da[1], w: 1, h: 1,
+                target_map: _tm, target_entrance: string(data_get(_ds[_d], "target_entrance", "")) });
+        }
+    }
+    return _out;
+}
+
 /// @function world_maps_location_key()
 /// @returns {String} Text key of where the focus is (region on the overworld, the map's name key elsewhere)
 function world_maps_location_key() {

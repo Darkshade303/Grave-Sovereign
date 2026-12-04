@@ -44,6 +44,9 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
      lambda: (TOOLS / "worldgen" / "validate.py").exists()),
     ("world-selftest", lambda: [str(TOOLS / "worldgen" / "selftest.py"), "--fast"], True,
      lambda: (TOOLS / "worldgen" / "selftest.py").exists()),
+    # Step 13: overworld chunk graph (synthetic graph + reference Dijkstra)
+    ("navgraph-selftest", lambda: [str(TOOLS / "worldgen" / "navgraph.py"), "--selftest"], False,
+     lambda: (TOOLS / "worldgen" / "navgraph.py").exists()),
 ]
 
 

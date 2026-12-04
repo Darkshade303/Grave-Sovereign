@@ -372,6 +372,11 @@ function world_dev__cmd_info(_a) {
         + " hits " + string(_P.hits) + " misses " + string(_P.misses) + " peak " + string(_P.peak));
     con_print("map " + world_maps_current_id() + (world_maps_active() ? "" : " (suspended)") + ", fog " + string(world_fog_count()) + "/4096 chunks, switches "
         + string(global.__wmaps.switches) + ", small-map states " + string(array_length(variable_struct_get_names(global.__wmaps.states))));
+    // Step 13: tiles to type into `path x y` / `tp x y`
+    var _ftx = world_tile_of(world_focus_x()), _fty = world_tile_of(world_focus_y());
+    var _ctx = world_tile_of(cam_view_x() + VIEW_W * 0.5), _cty = world_tile_of(cam_view_y() + VIEW_H * 0.5);
+    con_print("focus tile (" + string(_ftx) + ", " + string(_fty) + ") chunk (" + string(world_chunk_of(_ftx)) + ", " + string(world_chunk_of(_fty))
+        + "), camera centre tile (" + string(_ctx) + ", " + string(_cty) + ")");
 }
 
 function world_dev__cmd_demo(_a) {

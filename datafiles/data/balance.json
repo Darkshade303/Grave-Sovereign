@@ -76,5 +76,23 @@
     "lightning_alpha": 0.5,
     "lightning_fade_s": 0.25,
     "default_region": "greymoor_marches"
+  },
+  "nav": {
+    "nodes_per_frame": 300,
+    "ms_per_frame": 0.9,
+    "ms_cap": 1.5,
+    "window": 192,
+    "window_margin": 16,
+    "max_nodes": 8000,
+    "epsilon": 1,
+    "cache_size": 128,
+    "field_pool": 4,
+    "field_window": 96,
+    "field_expire_s": 10,
+    "leg_tiles": 64,
+    "stuck_progress_tiles": 0.5,
+    "stuck_window_s": 1.0,
+    "stuck_fails": 3,
+    "stale_s": 30
   }
 }

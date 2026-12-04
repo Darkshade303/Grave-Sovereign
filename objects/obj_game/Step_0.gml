@@ -142,6 +142,10 @@ dev_prof_begin("bld");
 bld_update();
 dev_prof_end("bld");
 
+// Step 13: path requests, flow fields, routes in the nav budget (profiled as "nav"), callbacks; then the dev walker.
+nav_update();
+nav_dev_update();
+
 // Core services (Step 02), end of Step: deliver posted events (posts made now arrive next frame), then the log.
 dev_prof_begin("events");
 evt_flush();

@@ -396,6 +396,17 @@
    "region": "drowned_coast"
   }
  ],
+ "nav_graph": {
+  "bin_sha1": "d494af9173a8a6e1b119627600292da767fa8995",
+  "bytes": 282728,
+  "chunks": 4096,
+  "comps": 4642,
+  "edges": 16004,
+  "file": "world/nav_graph.bin",
+  "format": 1,
+  "islands": 382,
+  "size_class": 0
+ },
  "object_names": [
   "",
   "berry_bush",

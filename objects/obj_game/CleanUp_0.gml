@@ -4,6 +4,7 @@ if (!is_duplicate) {
     if (state == GameState.RENDER_TEST) dev_rtest_stop();
     if (state == GameState.ART_TEST) dev_arttest_stop();
     if (state == GameState.MAP_DEMO) dev_mapdemo_stop();
+    nav_shutdown();         // Step 13: contexts, clearance, fields, cache, graph, overlay (before world / map)
     time_dev_shutdown();    // Step 12: dev listeners + warp readout
     light_shutdown();       // Step 12: light surface, mask sprites, sort list
     weather_shutdown();     // Step 12: particle system + types, passes (before map: the season resolver)

@@ -93,3 +93,17 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `weather.lightning_min_s` / `_max_s` | number | 6 / 20 | 0.5–600, min ≤ max | `weather_init` | interval between lightning flashes in storms |
 | `weather.lightning_alpha` / `_fade_s` | number | 0.5 / 0.25 | 0–1 / 0.01–5 | `weather_init` | flash strength and fade |
 | `weather.default_region` | string | "greymoor_marches" | a `climate.json` id | `weather_init` | climate used outside known regions / before the world loads |
+
+## Step 13 keys (navigation)
+| Key | Type | Default | Range | Read by | Meaning |
+|---|---|---|---|---|---|
+| `nav.nodes_per_frame` | number | 300 | 16–5000 | `nav_init` | A* / field / coarse budget units per frame |
+| `nav.ms_per_frame` / `nav.ms_cap` | number | 0.9 / 1.5 | 0.05–16 / 0.1–32 | `nav_init` | soft time budget per frame; hard cap (frames above it are counted in `nav stats`) |
+| `nav.window` / `nav.window_margin` | number | 192 / 16 | 32–192 / 0–64 | `nav_init` | A* window side; margin around the start/goal box (farther goals fail fast) |
+| `nav.max_nodes` | number | 8000 | 64–36864 | `nav_init` | default node limit per request (then partial / failed) |
+| `nav.epsilon` | number | 1 | 1–5 | `nav_init` | default heuristic weight (1 = optimal) |
+| `nav.cache_size` | number | 128 | 0–512 | `nav_init` | cached paths (LRU) |
+| `nav.field_pool` / `nav.field_window` / `nav.field_expire_s` | number | 4 / 96 / 10 | 1–16 / 16–192 / 0.5–600 | `nav_init` | flow fields: pool size, window side, expiry of unreferenced fields |
+| `nav.leg_tiles` | number | 64 | 16–160 | `nav_init` | route leg length (tiles) |
+| `nav.stuck_progress_tiles` / `nav.stuck_window_s` / `nav.stuck_fails` | number | 0.5 / 1.0 / 3 | 0.05–8 / 0.1–10 / 1–20 | `nav_init` | stuck detection: progress per window; windows before `nav_stuck` |
+| `nav.stale_s` | number | 30 | 1–3600 | `nav_init` | finished requests never released are released after this (WARN) |

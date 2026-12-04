@@ -84,6 +84,11 @@ world_init({
 weather_init(data_bal("weather", {}));
 light_init();
 time_dev_init();
+
+// ---------- Navigation (Step 13) ----------
+// After world_init (maps, portals, the chunk graph in world_meta), map_init (cost bytes, versions) and bld_init (doors
+// feed the obstacle overlay). Commands: path, nav * (scr_nav_dev). Budget: balance nav.* (≤ 1 ms avg, 1.5 ms cap).
+nav_init(data_bal("nav", {}));
 dev_overlay_init();
 selftest_init();
 if (DEBUG) {
@@ -96,6 +101,7 @@ if (DEBUG) {
     selftest_register_bld();
     selftest_register_world();   // Step 11 (the tests that need the loaded world run after the boot load)
     selftest_register_time();    // Step 12
+    selftest_register_nav();     // Step 13
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

@@ -764,6 +764,17 @@ function map_defs_builds() {
     return global.__mapdefs.builds;
 }
 
+/// @function map_defs_min_cost()
+/// @description Step 13 (navigation heuristic): the smallest cost byte (move_cost × 32) of any non-solid known
+///              terrain of the registry (roads 0.8 -> 26). 32 when the registry is empty.
+/// @returns {Real} 1..254
+function map_defs_min_cost() {
+    var _D = global.__mapdefs;
+    var _m = MAP_COST_BLOCKED;
+    for (var _t = 0; _t < _D.t_count; _t++) if (_D.t_known[_t] && _D.t_costb[_t] < _m) _m = _D.t_costb[_t];
+    return (_m >= MAP_COST_BLOCKED) ? 32 : _m;
+}
+
 /// @function map_terrain_is_floor(id)
 /// @returns {Bool} True for a Step 09 structure floor terrain
 function map_terrain_is_floor(_id) {

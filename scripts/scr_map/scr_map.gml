@@ -111,7 +111,7 @@ function map_create(_w, _h, _name = "map", _alloc = true) {
         c_objs: array_create(_n, 0), c_roll: array_create(_n, -1), c_roll_ok: array_create(_n, false),
         c_flat: array_create(_n, c_black), c_flat_stamp: array_create(_n, -1),
         c_jk: array_create(_n, undefined),
-        res_epoch: 0, resident: 0, rolls: 0, log_deltas: false, alive: true
+        res_epoch: 0, ver_total: 0, resident: 0, rolls: 0, log_deltas: false, alive: true
     };
     if (_alloc) {
         var _tpl = map__tpl_create(_M);
@@ -231,7 +231,7 @@ function map__chunk_alloc_ci(_M, _ci, _src) {
     buffer_copy(_src, 0, MAP_CHUNK_BYTES, _b, 0);
     _M.c_buf[_ci] = _b;
     _M.c_roll_ok[_ci] = false;
-    _M.c_ver[_ci] += 1;
+    { _M.c_ver[_ci] += 1; _M.ver_total += 1; }
     _M.c_rstamp[_ci] += 1;
     _M.resident += 1;
     _M.res_epoch += 1;
@@ -268,7 +268,7 @@ function map_chunk_unload(_M, _cx, _cy) {
     if (_M.c_roll[_ci] != -1) { map__buf_free(_M.c_roll[_ci], MAP_ROLL_BYTES); _M.c_roll[_ci] = -1; _M.rolls -= 1; }
     _M.c_roll_ok[_ci] = false;
     _M.c_objs[_ci] = 0;
-    _M.c_ver[_ci] += 1;
+    { _M.c_ver[_ci] += 1; _M.ver_total += 1; }
     _M.c_rstamp[_ci] += 1;
     _M.resident -= 1;
     _M.res_epoch += 1;
@@ -292,7 +292,7 @@ function map_chunk_install(_M, _cx, _cy, _b) {
     map__derive_chunk(_M, _ci);
     map__derive_overhang(_M, _ci);
     _M.c_roll_ok[_ci] = false;
-    _M.c_ver[_ci] += 1;
+    { _M.c_ver[_ci] += 1; _M.ver_total += 1; }
     _M.c_rstamp[_ci] += 1;
     return _nd;
 }
@@ -311,6 +311,24 @@ function map_chunk_resident(_M, _cx, _cy) {
 function map_chunk_version(_M, _cx, _cy) {
     if (_cx < 0 || _cy < 0 || _cx >= _M.cw || _cy >= _M.ch) return -1;
     return _M.c_ver[_cy * _M.cw + _cx];
+}
+
+/// @function map_version_total(map)
+/// @description Step 13: sum of every chunk-version bump of the map (any data / residency change anywhere). Navigation
+///              compares it once per search slice and checks its chunks one by one only when it moved.
+/// @returns {Real}
+function map_version_total(_M) {
+    return _M.ver_total;
+}
+
+/// @function map_chunk_buffer(map, cx, cy)
+/// @description Step 13: the chunk's 8 KiB data buffer for fast read-only access (navigation reads the cost byte at
+///              MAP_OFF_COST + ((y & 31) << 5 | (x & 31))). Never write through it, never keep it across frames
+///              without checking map_chunk_version: unload returns the buffer to a pool that reuses it.
+/// @returns {Id.Buffer} Buffer, or -1 outside the map / not resident
+function map_chunk_buffer(_M, _cx, _cy) {
+    if (_cx < 0 || _cy < 0 || _cx >= _M.cw || _cy >= _M.ch) return -1;
+    return _M.c_buf[_cy * _M.cw + _cx];
 }
 
 /// @function map_bytes(map)
@@ -538,9 +556,9 @@ function map__derive_overhang(_M, _ci) {
             }
         }
     }
-    if (_vu) _M.c_ver[_up] += 1;
-    if (_vr) _M.c_ver[_rt] += 1;
-    if (_vur) _M.c_ver[_ur] += 1;
+    if (_vu) { _M.c_ver[_up] += 1; _M.ver_total += 1; }
+    if (_vr) { _M.c_ver[_rt] += 1; _M.ver_total += 1; }
+    if (_vur) { _M.c_ver[_ur] += 1; _M.ver_total += 1; }
 }
 
 /// Counts object anchors of a chunk (bulk paths).
@@ -615,7 +633,7 @@ function map_set_terrain(_M, _x, _y, _id, _nolog = false) {
     if (buffer_peek(_b, _o, buffer_u8) == _id) return false;
     buffer_poke(_b, _o, buffer_u8, _id);
     map__derive_cell(_M, _x, _y);
-    _M.c_ver[_ci] += 1;
+    { _M.c_ver[_ci] += 1; _M.ver_total += 1; }
     map__dirty_area(_M, _x - 1, _y - 1, _x + 1, _y + 1);
     map__journal_put(_M, MapLayer.TERRAIN, _x, _y, _id, _nolog);
     map__changed(_M, _ci);
@@ -657,7 +675,7 @@ function map_set_object(_M, _x, _y, _id, _nolog = false, _rebake = true) {
             if (!_dup && _ns < array_length(_sc)) { _sc[_ns] = _cc; _ns += 1; }
         }
     }
-    for (var _j = 0; _j < _ns; _j++) _M.c_ver[_sc[_j]] += 1;
+    for (var _j = 0; _j < _ns; _j++) { _M.c_ver[_sc[_j]] += 1; _M.ver_total += 1; }
     if (_rebake) map__dirty_area(_M, _x - 2, _y - 4, _x + _fw + 1, _y);
     map__journal_put(_M, MapLayer.OBJECT, _x, _y, _id, _nolog);
     map__changed(_M, _ci);
@@ -706,7 +724,7 @@ function map_set_block(_M, _x0, _y0, _w, _h, _ter, _obj, _nolog = false) {
     for (var _cy = _dy0 >> 5; _cy <= _dy1 >> 5; _cy++) {
         for (var _cx = _dx0 >> 5; _cx <= _dx1 >> 5; _cx++) {
             var _cc = _cy * _M.cw + _cx;
-            _M.c_ver[_cc] += 1;
+            { _M.c_ver[_cc] += 1; _M.ver_total += 1; }
             map__changed(_M, _cc);
         }
     }
@@ -727,7 +745,7 @@ function map_set_above(_M, _x, _y, _id, _nolog = false) {
     var _o = MAP_OFF_ABOVE + ((((_y & 31) << 5) | (_x & 31)) << 1);
     if (buffer_peek(_b, _o, buffer_u16) == _id) return false;
     buffer_poke(_b, _o, buffer_u16, _id);
-    _M.c_ver[_ci] += 1;
+    { _M.c_ver[_ci] += 1; _M.ver_total += 1; }
     _M.c_rstamp[_ci] += 1;
     map__journal_put(_M, MapLayer.ABOVE, _x, _y, _id, _nolog);
     map__changed(_M, _ci);
@@ -760,7 +778,7 @@ function map_bulk_finish(_M) {
     for (var _cj = 0; _cj < _M.n; _cj++) {
         map__derive_chunk(_M, _cj);
         _M.c_roll_ok[_cj] = false;
-        _M.c_ver[_cj] += 1;
+        { _M.c_ver[_cj] += 1; _M.ver_total += 1; }
         _M.c_rstamp[_cj] += 1;
     }
 }
@@ -768,7 +786,7 @@ function map_bulk_finish(_M) {
 /// @function map_rederive_all(map)
 /// @description Rebuilds every derived cell (after the tile-def registry changed, e.g. `reload art`).
 function map_rederive_all(_M) {
-    for (var _ci = 0; _ci < _M.n; _ci++) { map__derive_chunk(_M, _ci); _M.c_ver[_ci] += 1; }
+    for (var _ci = 0; _ci < _M.n; _ci++) { map__derive_chunk(_M, _ci); { _M.c_ver[_ci] += 1; _M.ver_total += 1; } }
 }
 
 /// Roll cache of a chunk (u16 per tile = top 10 bits of rng_hash(x, y, seed)); computed once, kept until the

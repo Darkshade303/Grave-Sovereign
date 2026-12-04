@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_nav",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_nav",
+  "parent":{
+    "name":"Nav",
+    "path":"folders/Scripts/Nav.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

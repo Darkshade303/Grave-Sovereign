@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 
 import binfile  # noqa: E402
+import navgraph  # noqa: E402
 from common import (BIN_PATH, BLUEPRINT_PATH, GENERATOR_VERSION, META_PATH, OUT_DIR, TEST_BIN_PATH,  # noqa: E402
                     TerrainTable, read_json)
 from read_world import check_test  # noqa: E402
@@ -132,6 +133,7 @@ def check_committed(errs: list[str]) -> dict:
         errs.append(f"overworld.bin :: generator_version :: {wf.generator_version} != {GENERATOR_VERSION}")
     if (wf.width, wf.height) != (bp.get("size"), bp.get("size")):
         errs.append(f"overworld.bin :: width/height :: {wf.width}x{wf.height} != blueprint size {bp.get('size')}")
+    navgraph.check(errs)                                     # Step 13: nav_graph.bin matches world_meta
     if TEST_BIN_PATH.exists():
         errs.extend(f"world_test.bin :: {e}" for e in check_test())
     else:
@@ -143,7 +145,7 @@ def roundtrip(errs: list[str], seed: int | None = None) -> str:
     """Regenerate into a temp folder, read every chunk back, compare with the in-memory layers."""
     import generate
     with tempfile.TemporaryDirectory() as td:
-        res = generate.build(seed, "all", Path(td), quiet=True, png=False)
+        res = generate.build(seed, "all", Path(td), quiet=True, png=False, nav=False)
         wf = binfile.WorldFile(res["paths"]["bin"])
         for cy in range(wf.chunks_y):
             for cx in range(wf.chunks_x):
