@@ -1,0 +1,690 @@
+{
+  "schema": 1,
+  "clear_families": ["flowers", "tall_grass", "herb", "bones", "bush"],
+  "clear_props": ["boulder_small"],
+  "ruin_styles": [
+    {"id": "ruin_wood", "op": "ruin", "keep": 0.45, "rubble": 0.35, "rubble_props": ["rubble_wood_1", "rubble_wood_2"], "furniture_keep": 0.4},
+    {"id": "ruin_stone", "op": "ruin", "keep": 0.55, "rubble": 0.3, "rubble_props": ["rubble_stone_1", "rubble_stone_2", "rubble_stone_3"], "furniture_keep": 0.5},
+    {"id": "ruin_canvas", "op": "ruin", "keep": 0.25, "rubble": 0.3, "rubble_props": ["rubble_wood_1"], "furniture_keep": 0.5},
+    {"id": "ruin_prop", "op": "ruin", "keep": 0.0, "rubble": 0.0, "rubble_props": [], "furniture_keep": 1.0},
+    {"id": "burnt_wood", "op": "burnt", "keep": 0.6, "rubble": 0.3, "rubble_props": ["beam_burnt_1", "beam_burnt_2", "rubble_wood_1"], "furniture_keep": 0.5},
+    {"id": "burnt_stone", "op": "burnt", "keep": 0.85, "rubble": 0.1, "rubble_props": ["rubble_stone_1", "beam_burnt_1"], "furniture_keep": 0.4},
+    {"id": "burnt_canvas", "op": "burnt", "keep": 0.2, "rubble": 0.4, "rubble_props": ["beam_burnt_1", "beam_burnt_2"], "furniture_keep": 0.3},
+    {"id": "burnt_prop", "op": "burnt", "keep": 0.0, "rubble": 0.0, "rubble_props": [], "furniture_keep": 1.0}
+  ],
+  "rows": [
+    {
+      "id": "peasant_hut",
+      "culture": "peasant",
+      "tier": 1,
+      "roof_id": "thatch",
+      "mirror": true,
+      "material": "wood",
+      "flammability": 0.8,
+      "hp": 250,
+      "ruin_id": "ruin_wood",
+      "burnt_id": "burnt_wood",
+      "footprint": [
+        "WWWWW",
+        "W..cW",
+        "Wb.tW",
+        "WODWW"
+      ],
+      "legend": {
+        "W": {"wall": "wall"},
+        "O": {"wall": "window"},
+        "D": {"door": "door"},
+        ".": {"floor": "floor_a", "interior": true},
+        "b": {"floor": "floor_a", "furniture": "bed", "interior": true},
+        "c": {"floor": "floor_a", "furniture": "crate", "interior": true},
+        "t": {"floor": "floor_a", "furniture": "table", "interior": true}
+      },
+      "doors": [
+        {"at": [2, 3], "facing": "down", "locked": false, "key_id": ""}
+      ],
+      "anchors": [
+        {"type": "bed", "at": [1, 2], "facing": "down"},
+        {"type": "work", "at": [3, 2], "facing": "up", "job": "craft"},
+        {"type": "storage", "at": [3, 1], "facing": "down"},
+        {"type": "door_in", "at": [2, 2], "facing": "down"},
+        {"type": "door_out", "at": [2, 4], "facing": "down"}
+      ],
+      "lights": [
+        {"type": "window", "at": [1, 3], "radius": 24, "colour": "#e6c873", "flicker": 0.0},
+        {"type": "lamp", "at": [3, 2], "radius": 40, "colour": "#f2d48a", "flicker": 0.2}
+      ]
+    },
+    {
+      "id": "peasant_house",
+      "culture": "peasant",
+      "tier": 2,
+      "roof_id": "thatch",
+      "mirror": true,
+      "material": "wood",
+      "flammability": 0.8,
+      "hp": 400,
+      "ruin_id": "ruin_wood",
+      "burnt_id": "burnt_wood",
+      "footprint": [
+        "WWWWWWW",
+        "W...v.W",
+        "Wb..t.W",
+        "W..c.rW",
+        "WOWDWOW"
+      ],
+      "legend": {
+        "W": {"wall": "wall"},
+        "O": {"wall": "window"},
+        "D": {"door": "door"},
+        ".": {"floor": "floor_a", "interior": true},
+        "b": {"floor": "floor_a", "furniture": "bed", "interior": true},
+        "v": {"floor": "floor_a", "furniture": "stove", "interior": true},
+        "t": {"floor": "floor_a", "furniture": "table", "interior": true},
+        "c": {"floor": "floor_a", "furniture": "chair", "interior": true},
+        "r": {"floor": "floor_a", "furniture": "barrel", "interior": true}
+      },
+      "doors": [
+        {"at": [3, 4], "facing": "down", "locked": false, "key_id": ""}
+      ],
+      "anchors": [
+        {"type": "bed", "at": [1, 2], "facing": "down"},
+        {"type": "seat", "at": [3, 3], "facing": "up"},
+        {"type": "work", "at": [4, 2], "facing": "up", "job": "cook"},
+        {"type": "storage", "at": [5, 3], "facing": "down"},
+        {"type": "door_in", "at": [2, 3], "facing": "down"},
+        {"type": "door_out", "at": [3, 5], "facing": "down"}
+      ],
+      "lights": [
+        {"type": "hearth", "at": [4, 1], "radius": 48, "colour": "#ee9530", "flicker": 0.35},
+        {"type": "window", "at": [1, 4], "radius": 24, "colour": "#e6c873", "flicker": 0.0},
+        {"type": "window", "at": [5, 4], "radius": 24, "colour": "#e6c873", "flicker": 0.0}
+      ],
+      "chimney": [4, 1]
+    },
+    {
+      "id": "barn",
+      "culture": "peasant",
+      "tier": 2,
+      "roof_id": "shingle",
+      "mirror": true,
+      "material": "wood",
+      "flammability": 0.9,
+      "hp": 450,
+      "ruin_id": "ruin_wood",
+      "burnt_id": "burnt_wood",
+      "footprint": [
+        "WWWWWWWW",
+        "Wh.....W",
+        "W..rr..W",
+        "W.c..c.W",
+        "WWWDDWWW"
+      ],
+      "legend": {
+        "W": {"wall": "wall"},
+        "D": {"door": "door"},
+        ".": {"floor": "floor_b", "interior": true},
+        "h": {"floor": "floor_b", "furniture": "haystack", "interior": true},
+        "r": {"floor": "floor_b", "furniture": "barrel", "interior": true},
+        "c": {"floor": "floor_b", "furniture": "crate", "interior": true}
+      },
+      "doors": [
+        {"at": [3, 4], "facing": "down", "locked": false, "key_id": ""},
+        {"at": [4, 4], "facing": "down", "locked": false, "key_id": ""}
+      ],
+      "anchors": [
+        {"type": "storage", "at": [3, 2], "facing": "down"},
+        {"type": "work", "at": [2, 3], "facing": "down", "job": "farm"},
+        {"type": "door_in", "at": [3, 3], "facing": "down"},
+        {"type": "door_out", "at": [3, 5], "facing": "down"}
+      ],
+      "lights": []
+    },
+    {
+      "id": "imperial_house",
+      "culture": "imperial",
+      "tier": 3,
+      "roof_id": "clay_tile",
+      "mirror": true,
+      "material": "timber_stone",
+      "flammability": 0.4,
+      "hp": 700,
+      "ruin_id": "ruin_stone",
+      "burnt_id": "burnt_stone",
+      "footprint": [
+        "WWWWWWWWW",
+        "W..sW.v.W",
+        "Wb......W",
+        "W...W.c.W",
+        "W.r.W..kW",
+        "WOWWWDWOW"
+      ],
+      "legend": {
+        "W": {"wall": "wall"},
+        "O": {"wall": "window"},
+        "D": {"door": "door"},
+        ".": {"floor": "floor_a", "interior": true},
+        "s": {"floor": "floor_a", "furniture": "shelf", "interior": true},
+        "v": {"floor": "floor_a", "furniture": "stove", "interior": true},
+        "b": {"floor": "floor_b", "furniture": "bed", "interior": true},
+        "c": {"floor": "floor_a", "furniture": "chair", "interior": true},
+        "r": {"floor": "floor_a", "furniture": "barrel", "interior": true},
+        "k": {"floor": "floor_a", "furniture": "bookshelf", "interior": true}
+      },
+      "doors": [
+        {"at": [5, 5], "facing": "down", "locked": false, "key_id": ""}
+      ],
+      "anchors": [
+        {"type": "bed", "at": [1, 2], "facing": "down"},
+        {"type": "seat", "at": [6, 3], "facing": "up"},
+        {"type": "work", "at": [6, 2], "facing": "up", "job": "cook"},
+        {"type": "storage", "at": [2, 4], "facing": "down"},
+        {"type": "door_in", "at": [5, 4], "facing": "up"},
+        {"type": "door_out", "at": [5, 6], "facing": "down"}
+      ],
+      "lights": [
+        {"type": "hearth", "at": [6, 1], "radius": 48, "colour": "#ee9530", "flicker": 0.35},
+        {"type": "lamp", "at": [2, 3], "radius": 40, "colour": "#f2d48a", "flicker": 0.15},
+        {"type": "window", "at": [1, 5], "radius": 24, "colour": "#e6c873", "flicker": 0.0},
+        {"type": "window", "at": [7, 5], "radius": 24, "colour": "#e6c873", "flicker": 0.0}
+      ],
+      "chimney": [6, 1],
+      "note": "interior wall (column 4) with an opening at (4,2)"
+    },
+    {
+      "id": "imperial_tower",
+      "culture": "imperial",
+      "tier": 3,
+      "roof_id": "slate",
+      "mirror": false,
+      "material": "stone",
+      "flammability": 0.1,
+      "hp": 1200,
+      "ruin_id": "ruin_stone",
+      "burnt_id": "burnt_stone",
+      "footprint": [
+        "WWWWW",
+        "W.k.W",
+        "O...O",
+        "W.c.W",
+        "WWDWW"
+      ],
+      "legend": {
+        "W": {"wall": "wall"},
+        "O": {"wall": "window"},
+        "D": {"door": "door"},
+        ".": {"floor": "floor_a", "interior": true},
+        "k": {"floor": "floor_a", "furniture": "weapon_rack", "interior": true},
+        "c": {"floor": "floor_a", "furniture": "crate", "interior": true}
+      },
+      "doors": [
+        {"at": [2, 4], "facing": "down", "locked": false, "key_id": ""}
+      ],
+      "anchors": [
+        {"type": "work", "at": [2, 2], "facing": "up", "job": "guard"},
+        {"type": "storage", "at": [2, 3], "facing": "down"},
+        {"type": "door_in", "at": [2, 3], "facing": "down"},
+        {"type": "door_out", "at": [2, 5], "facing": "down"}
+      ],
+      "lights": [
+        {"type": "torch", "at": [1, 1], "radius": 40, "colour": "#f08a30", "flicker": 0.4}
+      ]
+    },
+    {
+      "id": "chapel",
+      "culture": "cathedral",
+      "tier": 3,
+      "roof_id": "slate_blue",
+      "mirror": false,
+      "material": "stone",
+      "flammability": 0.15,
+      "hp": 1000,
+      "ruin_id": "ruin_stone",
+      "burnt_id": "burnt_stone",
+      "footprint": [
+        "WWWWWWW",
+        "W.a..lW",
+        "W.....W",
+        "O.n.n.O",
+        "W.....W",
+        "O.n.n.O",
+        "W.....W",
+        "WWWDWWW"
+      ],
+      "legend": {
+        "W": {"wall": "wall"},
+        "O": {"wall": "window"},
+        "D": {"door": "door"},
+        ".": {"floor": "floor_a", "interior": true},
+        "a": {"floor": "floor_a", "furniture": "altar", "interior": true},
+        "l": {"floor": "floor_a", "furniture": "candle_stand", "interior": true},
+        "n": {"floor": "floor_a", "furniture": "bench", "interior": true}
+      },
+      "doors": [
+        {"at": [3, 7], "facing": "down", "locked": false, "key_id": ""}
+      ],
+      "anchors": [
+        {"type": "altar", "at": [3, 2], "facing": "up", "job": "priest"},
+        {"type": "seat", "at": [2, 3], "facing": "up"},
+        {"type": "seat", "at": [4, 5], "facing": "up"},
+        {"type": "door_in", "at": [3, 6], "facing": "up"},
+        {"type": "door_out", "at": [3, 8], "facing": "down"}
+      ],
+      "lights": [
+        {"type": "lamp", "at": [5, 1], "radius": 32, "colour": "#f0b860", "flicker": 0.3},
+        {"type": "window", "at": [0, 3], "radius": 24, "colour": "#e6c873", "flicker": 0.0},
+        {"type": "window", "at": [6, 5], "radius": 24, "colour": "#e6c873", "flicker": 0.0}
+      ]
+    },
+    {
+      "id": "crypt_entrance",
+      "culture": "crypt",
+      "tier": 2,
+      "roof_id": "slate_dark",
+      "mirror": false,
+      "material": "stone",
+      "flammability": 0.0,
+      "hp": 900,
+      "ruin_id": "ruin_stone",
+      "burnt_id": "burnt_stone",
+      "footprint": [
+        "WWWWW",
+        "W.s.W",
+        "W...W",
+        "WWDWW"
+      ],
+      "legend": {
+        "W": {"wall": "wall"},
+        "D": {"door": "door"},
+        ".": {"floor": "floor_a", "interior": true},
+        "s": {"floor": "floor_a", "furniture": "stairs_down", "interior": true}
+      },
+      "doors": [
+        {"at": [2, 3], "facing": "down", "locked": true, "key_id": "crypt_key", "target_map": "hollow_crypt"}
+      ],
+      "anchors": [
+        {"type": "door_in", "at": [2, 2], "facing": "up"},
+        {"type": "door_out", "at": [2, 4], "facing": "down"}
+      ],
+      "lights": [
+        {"type": "torch", "at": [1, 2], "radius": 32, "colour": "#f08a30", "flicker": 0.45}
+      ],
+      "note": "target_map: map transition is TODO(step-11); the stairs are a prop"
+    },
+    {
+      "id": "mausoleum",
+      "culture": "crypt",
+      "tier": 3,
+      "roof_id": "slate_dark",
+      "mirror": false,
+      "material": "stone",
+      "flammability": 0.0,
+      "hp": 1100,
+      "ruin_id": "ruin_stone",
+      "burnt_id": "burnt_stone",
+      "footprint": [
+        "WWWWWWW",
+        "W.s...W",
+        "W.....W",
+        "W.s.l.W",
+        "W.....W",
+        "WWWDWWW"
+      ],
+      "legend": {
+        "W": {"wall": "wall"},
+        "D": {"door": "door"},
+        ".": {"floor": "floor_a", "interior": true},
+        "s": {"floor": "floor_a", "furniture": "sarcophagus", "interior": true},
+        "l": {"floor": "floor_a", "furniture": "candle_stand", "interior": true}
+      },
+      "doors": [
+        {"at": [3, 5], "facing": "down", "locked": true, "key_id": "mausoleum_key"}
+      ],
+      "anchors": [
+        {"type": "altar", "at": [3, 2], "facing": "up"},
+        {"type": "door_in", "at": [3, 4], "facing": "up"},
+        {"type": "door_out", "at": [3, 6], "facing": "down"}
+      ],
+      "lights": [
+        {"type": "lamp", "at": [4, 3], "radius": 32, "colour": "#f0b860", "flicker": 0.3}
+      ]
+    },
+    {
+      "id": "bandit_tent",
+      "culture": "bandit",
+      "tier": 1,
+      "roof_id": "canvas",
+      "mirror": true,
+      "material": "canvas",
+      "flammability": 0.95,
+      "hp": 150,
+      "ruin_id": "ruin_canvas",
+      "burnt_id": "burnt_canvas",
+      "footprint": [
+        "WWWWW",
+        "W..cW",
+        "Wr..W",
+        "WWDWW"
+      ],
+      "legend": {
+        "W": {"wall": "wall"},
+        "D": {"door": "door"},
+        ".": {"floor": "floor_a", "interior": true},
+        "c": {"floor": "floor_a", "furniture": "crate", "interior": true},
+        "r": {"floor": "floor_b", "furniture": "bedroll", "interior": true}
+      },
+      "doors": [
+        {"at": [2, 3], "facing": "down", "locked": false, "key_id": ""}
+      ],
+      "anchors": [
+        {"type": "bed", "at": [1, 2], "facing": "down"},
+        {"type": "storage", "at": [3, 1], "facing": "down"},
+        {"type": "door_in", "at": [2, 2], "facing": "down"},
+        {"type": "door_out", "at": [2, 4], "facing": "down"}
+      ],
+      "lights": []
+    },
+    {
+      "id": "bandit_hut",
+      "culture": "bandit",
+      "tier": 2,
+      "roof_id": "shingle",
+      "mirror": true,
+      "material": "wood",
+      "flammability": 0.85,
+      "hp": 300,
+      "ruin_id": "ruin_wood",
+      "burnt_id": "burnt_wood",
+      "footprint": [
+        "WWWWWW",
+        "W.k.rW",
+        "Wb...W",
+        "W..t.W",
+        "WWDWWW"
+      ],
+      "legend": {
+        "W": {"wall": "frontier:wall"},
+        "D": {"door": "door"},
+        ".": {"floor": "floor_a", "interior": true},
+        "k": {"floor": "floor_a", "furniture": "weapon_rack", "interior": true},
+        "r": {"floor": "floor_a", "furniture": "barrel", "interior": true},
+        "b": {"floor": "floor_b", "furniture": "bedroll", "interior": true},
+        "t": {"floor": "floor_a", "furniture": "table", "interior": true}
+      },
+      "doors": [
+        {"at": [2, 4], "facing": "down", "locked": false, "key_id": "", "style": "frontier:door"}
+      ],
+      "anchors": [
+        {"type": "bed", "at": [1, 2], "facing": "down"},
+        {"type": "work", "at": [3, 2], "facing": "up", "job": "guard"},
+        {"type": "storage", "at": [4, 1], "facing": "down"},
+        {"type": "door_in", "at": [2, 3], "facing": "down"},
+        {"type": "door_out", "at": [2, 5], "facing": "down"}
+      ],
+      "lights": [
+        {"type": "lamp", "at": [3, 3], "radius": 36, "colour": "#f2d48a", "flicker": 0.25}
+      ]
+    },
+    {
+      "id": "watchtower",
+      "culture": "frontier",
+      "tier": 2,
+      "roof_id": "shingle",
+      "mirror": true,
+      "material": "wood",
+      "flammability": 0.8,
+      "hp": 500,
+      "ruin_id": "ruin_wood",
+      "burnt_id": "burnt_wood",
+      "footprint": [
+        "WWWW",
+        "Wk.W",
+        "W.cW",
+        "WDWW"
+      ],
+      "legend": {
+        "W": {"wall": "wall"},
+        "D": {"door": "door"},
+        ".": {"floor": "floor_a", "interior": true},
+        "k": {"floor": "floor_a", "furniture": "weapon_rack", "interior": true},
+        "c": {"floor": "floor_a", "furniture": "crate", "interior": true}
+      },
+      "doors": [
+        {"at": [1, 3], "facing": "down", "locked": false, "key_id": ""}
+      ],
+      "anchors": [
+        {"type": "work", "at": [2, 1], "facing": "down", "job": "guard"},
+        {"type": "storage", "at": [2, 2], "facing": "down"},
+        {"type": "door_in", "at": [1, 2], "facing": "down"},
+        {"type": "door_out", "at": [1, 4], "facing": "down"}
+      ],
+      "lights": [
+        {"type": "torch", "at": [2, 1], "radius": 36, "colour": "#f08a30", "flicker": 0.4}
+      ]
+    },
+    {
+      "id": "gate_segment",
+      "culture": "imperial",
+      "tier": 3,
+      "roof_id": "none",
+      "mirror": false,
+      "material": "stone",
+      "flammability": 0.0,
+      "hp": 2000,
+      "ruin_id": "ruin_stone",
+      "burnt_id": "burnt_stone",
+      "footprint": [
+        "WWDDWW"
+      ],
+      "legend": {
+        "W": {"wall": "wall"},
+        "D": {"door": "door"}
+      },
+      "doors": [
+        {"at": [2, 0], "facing": "down", "locked": false, "key_id": ""},
+        {"at": [3, 0], "facing": "down", "locked": false, "key_id": ""}
+      ],
+      "anchors": [
+        {"type": "door_out", "at": [2, 1], "facing": "down"}
+      ],
+      "lights": [],
+      "note": "two door cells form the gate"
+    },
+    {
+      "id": "wall_segment",
+      "culture": "imperial",
+      "tier": 3,
+      "roof_id": "none",
+      "mirror": false,
+      "material": "stone",
+      "flammability": 0.0,
+      "hp": 1500,
+      "ruin_id": "ruin_stone",
+      "burnt_id": "burnt_stone",
+      "footprint": [
+        "WWWWWW"
+      ],
+      "legend": {
+        "W": {"wall": "wall"}
+      },
+      "doors": [],
+      "anchors": [],
+      "lights": []
+    },
+    {
+      "id": "well",
+      "culture": "peasant",
+      "tier": 1,
+      "roof_id": "none",
+      "mirror": false,
+      "material": "stone",
+      "flammability": 0.0,
+      "hp": 600,
+      "ruin_id": "ruin_prop",
+      "burnt_id": "burnt_prop",
+      "footprint": [
+        "##",
+        "w#"
+      ],
+      "legend": {
+        "w": {"furniture": "well"},
+        "#": {}
+      },
+      "doors": [],
+      "anchors": [],
+      "lights": []
+    },
+    {
+      "id": "market_stall",
+      "culture": "peasant",
+      "tier": 1,
+      "roof_id": "none",
+      "mirror": true,
+      "material": "wood",
+      "flammability": 0.8,
+      "hp": 120,
+      "ruin_id": "ruin_prop",
+      "burnt_id": "burnt_prop",
+      "footprint": [
+        "s#"
+      ],
+      "legend": {
+        "s": {"furniture": "stall"},
+        "#": {}
+      },
+      "doors": [],
+      "anchors": [],
+      "lights": []
+    },
+    {
+      "id": "signpost",
+      "culture": "peasant",
+      "tier": 1,
+      "roof_id": "none",
+      "mirror": false,
+      "material": "wood",
+      "flammability": 0.6,
+      "hp": 60,
+      "ruin_id": "ruin_prop",
+      "burnt_id": "burnt_prop",
+      "footprint": [
+        "p"
+      ],
+      "legend": {
+        "p": {"furniture": "signpost"}
+      },
+      "doors": [],
+      "anchors": [],
+      "lights": []
+    },
+    {
+      "id": "haystack",
+      "culture": "peasant",
+      "tier": 1,
+      "roof_id": "none",
+      "mirror": true,
+      "material": "thatch",
+      "flammability": 1.0,
+      "hp": 40,
+      "ruin_id": "ruin_prop",
+      "burnt_id": "burnt_prop",
+      "footprint": [
+        "h#"
+      ],
+      "legend": {
+        "h": {"furniture": "haystack"},
+        "#": {}
+      },
+      "doors": [],
+      "anchors": [],
+      "lights": []
+    },
+    {
+      "id": "fence",
+      "culture": "peasant",
+      "tier": 1,
+      "roof_id": "none",
+      "mirror": false,
+      "material": "wood",
+      "flammability": 0.7,
+      "hp": 50,
+      "ruin_id": "ruin_prop",
+      "burnt_id": "burnt_prop",
+      "footprint": [
+        "fff"
+      ],
+      "legend": {
+        "f": {"furniture": "fence_h"}
+      },
+      "doors": [],
+      "anchors": [],
+      "lights": []
+    },
+    {
+      "id": "torch_pole",
+      "culture": "frontier",
+      "tier": 1,
+      "roof_id": "none",
+      "mirror": false,
+      "material": "wood",
+      "flammability": 0.6,
+      "hp": 40,
+      "ruin_id": "ruin_prop",
+      "burnt_id": "burnt_prop",
+      "footprint": [
+        "t"
+      ],
+      "legend": {
+        "t": {"furniture": "torch_pole"}
+      },
+      "doors": [],
+      "anchors": [],
+      "lights": [
+        {"type": "torch", "at": [0.5, -0.6], "radius": 48, "colour": "#f08a30", "flicker": 0.5}
+      ]
+    },
+    {
+      "id": "lamppost",
+      "culture": "imperial",
+      "tier": 2,
+      "roof_id": "none",
+      "mirror": false,
+      "material": "stone",
+      "flammability": 0.0,
+      "hp": 120,
+      "ruin_id": "ruin_prop",
+      "burnt_id": "burnt_prop",
+      "footprint": [
+        "l"
+      ],
+      "legend": {
+        "l": {"furniture": "lamppost"}
+      },
+      "doors": [],
+      "anchors": [],
+      "lights": [
+        {"type": "lamp", "at": [0.5, -0.9], "radius": 56, "colour": "#f2d48a", "flicker": 0.1}
+      ]
+    },
+    {
+      "id": "saint_statue",
+      "culture": "cathedral",
+      "tier": 3,
+      "roof_id": "none",
+      "mirror": false,
+      "material": "stone",
+      "flammability": 0.0,
+      "hp": 400,
+      "ruin_id": "ruin_prop",
+      "burnt_id": "burnt_prop",
+      "footprint": [
+        "s"
+      ],
+      "legend": {
+        "s": {"furniture": "saint_statue"}
+      },
+      "doors": [],
+      "anchors": [],
+      "lights": []
+    }
+  ]
+}

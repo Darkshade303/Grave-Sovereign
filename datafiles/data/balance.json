@@ -35,5 +35,12 @@
     "bakes_per_frame": 2,
     "bake_ms": 3,
     "cache_surfaces": 64
+  },
+  "structures": {
+    "roof_fade_s": 0.25,
+    "roof_alpha_inside": 0.15,
+    "roof_hysteresis_px": 4,
+    "door_reach_px": 24,
+    "door_anim_s": 0.15
   }
 }

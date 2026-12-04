@@ -7,6 +7,7 @@ Checks (terrain): the 8 metadata fields present and typed, weights, mask_to_tile
 equal to blob47), blend_priority, every base/edge/foam key present with the right frame count, base tiles opaque,
 blob-47 completeness (47 distinct overlay shapes per terrain), border consistency between every pair of compatible
 masks, seamless base variants (identical border ring + wrap test). (nature): prop metadata typed, states present.
+(structures, Step 09): prop / floor metadata typed, frames present, wall pieces 16x16, floors opaque, door sets.
 Across sets: season atlases have identical keys, rects and metadata.
 Summary line: `tile checks: N manifests, E errors`.
 """
@@ -245,6 +246,65 @@ def check_nature(doc: dict, where: str, rep, arrays: list[np.ndarray]) -> None:
                     rep.error(pw, f"state '{need}' missing (every prop family ships base, depleted and burnt)")
 
 
+STRUCT_PROP_FIELDS = {
+    "family": (str, None), "culture": (str, None),
+    "footprint": (list, lambda v: len(v) == 2 and all(isinstance(i, int) and 1 <= i <= 8 for i in v)),
+    "solid": (bool, None), "walkable": (bool, None), "flammable": ((int, float), lambda v: 0 <= v <= 1),
+    "state": (str, lambda v: v in ("base", "ruin", "burnt")), "base_of": (str, None),
+    "above": (bool, lambda v: v is False), "frames": (int, lambda v: v == 1),
+}
+STRUCT_FLOOR_FIELDS = {
+    "variants": (int, lambda v: v >= 1), "weights": (list, None), "interior": (bool, None), "solid": (bool, None),
+    "buildable": (bool, None), "move_cost": ((int, float), lambda v: v > 0),
+    "footstep": (str, lambda v: v in TD.FOOTSTEPS + ["wood", "cloth"]),
+    "flammable": ((int, float), lambda v: 0 <= v <= 1), "state": (str, lambda v: v in ("base", "ruin", "burnt")),
+}
+
+
+def check_structures(doc: dict, where: str, rep, arrays: list[np.ndarray]) -> None:
+    """Step 09 structure kits / furniture / outdoor props: typed metadata, every frame present and the right size,
+    state pieces point at their base, floor tiles opaque, door frame sets complete."""
+    t = doc["tiles"]
+    keys = {f["key"]: f for f in doc.get("frames") or []}
+    props = t.get("props")
+    if not isinstance(props, dict) or not props:
+        rep.error(where, "tiles.props missing or empty")
+        props = {}
+    for pid, rec in sorted(props.items()):
+        pw = f"{where} :: prop {pid}"
+        _typed(pw, rec, STRUCT_PROP_FIELDS, rep)
+        if f"prop/{pid}/base" not in keys:
+            rep.error(pw, f"missing frame prop/{pid}/base")
+        if rec.get("state") in ("ruin", "burnt") and rec.get("base_of") not in props:
+            rep.error(pw, f"base_of '{rec.get('base_of')}' is not a prop of this set")
+        if rec.get("family") in ("wall", "window"):
+            f = keys.get(f"prop/{pid}/base")
+            if f and (f["w"], f["h"], f["ox"], f["oy"]) != (16, 16, 8, 16):
+                rep.error(pw, "wall pieces are full 16x16 cells with the origin at (8, 16)")
+    floors = t.get("floors") or {}
+    if not isinstance(floors, dict):
+        rep.error(where, "tiles.floors must be an object")
+        floors = {}
+    look = frame_lookup(doc, arrays)
+    for fid, rec in sorted(floors.items()):
+        fw = f"{where} :: floor {fid}"
+        _typed(fw, rec, STRUCT_FLOOR_FIELDS, rep)
+        for v in range(int(rec.get("variants", 0) or 0)):
+            k = f"tile/{fid}/base_{v}"
+            if k not in keys:
+                rep.error(fw, f"missing frame {k}")
+            elif k in look and not (look[k][:, :, 3] == 255).all():
+                rep.error(fw, f"{k} must be opaque")
+    for did, rec in sorted((t.get("doors") or {}).items()):
+        for st in rec.get("styles", []):
+            for k in rec.get("frames", []):
+                if f"structure/{did}/{st}_{k}" not in keys:
+                    rep.error(f"{where} :: door {did}", f"missing frame structure/{did}/{st}_{k}")
+    for rid, rec in sorted((t.get("roofs") or {}).items()):
+        if not (isinstance(rec, dict) and isinstance(rec.get("ramp"), list) and len(rec["ramp"]) == 4):
+            rep.error(f"{where} :: roof {rid}", "roof style needs a 4-colour ramp")
+
+
 def check_tiles_doc(doc: dict, where: str, rep, arrays: list[np.ndarray], deep: bool = True) -> None:
     tiles = doc.get("tiles") or {}
     kind = tiles.get("kind")
@@ -254,6 +314,8 @@ def check_tiles_doc(doc: dict, where: str, rep, arrays: list[np.ndarray], deep: 
         check_terrain(doc, where, rep, arrays, deep)
     elif kind == "nature":
         check_nature(doc, where, rep, arrays)
+    elif kind == "structures":
+        check_structures(doc, where, rep, arrays)
     else:
         rep.error(where, f"unknown tiles.kind '{kind}'")
 

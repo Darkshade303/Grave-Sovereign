@@ -5,6 +5,7 @@ Usage (PowerShell, any folder):
     python tools\\art\\build.py                    build every registered set
     python tools\\art\\build.py --set test         build one module's set(s) (repeat --set or use commas)
     python tools\\art\\build.py --set terrain      the 4 terrain season atlases (Step 07); --set nature: props
+    python tools\\art\\build.py --set structures   structure kits, furniture, outdoor props (Step 09)
     python tools\\art\\build.py --seed 7           another global art seed (writes datafiles: rebuild without
                                                   --seed before committing)
     python tools\\art\\build.py --plant-oversized  budget-gate demo: adds a huge preload set, must FAIL, writes nothing
@@ -150,7 +151,8 @@ def build_set(mod, pal: Palette, global_seed: int) -> BuiltSet:
 
 def build_module(mod, pal: Palette, global_seed: int) -> list[BuiltSet]:
     """Single-set module (SET + DEFINITIONS + generate) or multi-set module (SETS + build_sets, Step 07).
-    Multi-set modules must produce sets with identical keys and frame rects (e.g. one atlas per season)."""
+    Multi-set modules must produce sets with identical keys and frame rects (e.g. one atlas per season), unless the
+    module sets SAME_LAYOUT = False (independent sets, Step 09 structures)."""
     if not hasattr(mod, "build_sets"):
         return [build_set(mod, pal, global_seed)]
     t0 = time.perf_counter()
@@ -158,6 +160,8 @@ def build_module(mod, pal: Palette, global_seed: int) -> list[BuiltSet]:
     mname = mod.__name__.split(".")[-1]
     built = [_package(o["set"], o["frames"], o.get("anims", []), pal, global_seed, t0, o.get("tiles"),
                       o.get("variant_groups"), mname) for o in outs]
+    if not getattr(mod, "SAME_LAYOUT", True):             # Step 09: structures_* / furniture / props_outdoor
+        return built
     ref = {(f["key"], f["page"], f["x"], f["y"], f["w"], f["h"]) for f in built[0].manifest["frames"]}
     for b in built[1:]:
         cur = {(f["key"], f["page"], f["x"], f["y"], f["w"], f["h"]) for f in b.manifest["frames"]}

@@ -45,16 +45,24 @@ function selftest__save_clean() {
 
 /// Resets the dummy module state and the folder.
 function selftest__save_begin() {
+    // keep the stash of an earlier begin that had no end (stashing twice would lose the live structures)
+    var _bld = (variable_global_exists("__save_st") && is_struct(global.__save_st) && global.__save_st[$ "bld"] != undefined)
+        ? global.__save_st.bld : selftest__bld_stash();
     global.__save_st = {
         alpha: { n: 0, s: "", arr: [] },
         beta: { v: 0, sum: -1, size: -1 },
         throw_load: false,
-        throw_migrate: false
+        throw_migrate: false,
+        bld: _bld                       // Step 09: a world_delta load replaces the live structures
     };
     selftest__save_clean();
 }
 
 function selftest__save_end() {
+    if (variable_global_exists("__save_st") && is_struct(global.__save_st) && global.__save_st[$ "bld"] != undefined) {
+        selftest__bld_unstash(global.__save_st.bld);
+        global.__save_st.bld = undefined;
+    }
     selftest__save_clean();
     log_set_expected(false);
 }

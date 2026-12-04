@@ -537,6 +537,7 @@ function chunk__unit_row(_R, _r) {
                 var _tile = _m2t[_mask];
                 if (_tile == 0) continue;
                 var _e0 = _D.t_edge0[_hlt[_h]];
+                if (_e0 == -2) continue;                      // Step 09 structure floors: no overlays (hard edges)
                 _sa[_sn] = (_e0 == -1) ? _D.as_ph : (_e0 + _tile);
                 if (_tanim[_hlt[_h]]) _alast = _sn;
                 _sn += 1;

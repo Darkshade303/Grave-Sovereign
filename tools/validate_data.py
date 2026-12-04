@@ -3,7 +3,7 @@
 Usage (PowerShell, any folder):
     python tools\\validate_data.py                      every file in datafiles/data/ (selftest/ fixtures skipped)
     python tools\\validate_data.py --file <path>        one file; schema picked by name (balance.json, input.json,
-                                                       text/<lang>.json) or forced with --schema balance|input|text
+                                                       text/<lang>.json, structures.json) or forced with --schema
 Output: one line per problem in the GML loader's format `file :: id :: field :: message` (prefixed ERROR/WARN),
 then `validate_data: N files, E errors, W warnings`. Exit code 1 on any error.
 
@@ -79,6 +79,11 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "chunk.bakes_per_frame": ("number", 1, 16),
     "chunk.bake_ms": ("number", 0.1, 50),
     "chunk.cache_surfaces": ("number", 4, 1024),
+    "structures.roof_fade_s": ("number", 0.01, 5),
+    "structures.roof_alpha_inside": ("number", 0, 1),
+    "structures.roof_hysteresis_px": ("number", 0, 8),
+    "structures.door_reach_px": ("number", 4, 64),
+    "structures.door_anim_s": ("number", 0.01, 2),
 }
 
 
@@ -285,12 +290,88 @@ def schema_text(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> No
     ids[rel] = keys
 
 
+# ------------------------------------------------------------------------------------------- structures.json
+
+STRUCT_FIELDS: dict[str, FieldRule] = {
+    "id": ("id", True), "culture": ("string", True), "tier": ("number", True), "roof_id": ("string", True),
+    "mirror": ("bool", False), "material": ("string", True), "flammability": ("number", True), "hp": ("number", True),
+    "ruin_id": ("string", True), "burnt_id": ("string", True), "footprint": ("array", True), "legend": ("object", True),
+    "doors": ("array", False), "anchors": ("array", False), "lights": ("array", False), "chimney": ("array", False),
+    "note": ("string", False),
+}
+
+
+def schema_structures(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """Step 09: rows + ruin_styles; geometry / reference rules live in tools/structure_defs.py (shared with the art
+    build). Art cross-references (pieces, floors, roofs) are checked when the structure manifests exist."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import structure_defs as SD
+    styles: dict[str, dict] = {}
+    if isinstance(doc, dict):
+        rs = doc.get("ruin_styles")
+        if not isinstance(rs, list):
+            rep.error(rel, "-", "ruin_styles", "must be an array of {id, op, keep, rubble, rubble_props, furniture_keep}")
+            rs = []
+        for i, st in enumerate(rs):
+            sid = st.get("id") if isinstance(st, dict) else None
+            label = sid if isinstance(sid, str) else f"ruin_styles#{i}"
+            if not isinstance(st, dict) or not isinstance(sid, str) or not ID_RE.match(sid):
+                rep.error(rel, label, "id", "ruin style needs an id matching ^[a-z][a-z0-9_]*$")
+                continue
+            if sid in styles:
+                rep.error(rel, sid, "id", "duplicate ruin style id")
+            styles[sid] = st
+            if st.get("op") not in SD.STATE_OPS:
+                rep.error(rel, sid, "op", f"must be one of {', '.join(SD.STATE_OPS)}")
+            for f in ("keep", "rubble", "furniture_keep"):
+                v = st.get(f)
+                if type_name(v) != "number" or not 0 <= v <= 1:
+                    rep.error(rel, sid, f, "must be a number 0..1")
+            if type_name(st.get("keep")) == "number" and type_name(st.get("rubble")) == "number"                     and st["keep"] + st["rubble"] > 1:
+                rep.error(rel, sid, "rubble", "keep + rubble must be <= 1")
+            if not isinstance(st.get("rubble_props"), list):
+                rep.error(rel, sid, "rubble_props", "must be an array of prop names")
+    cf = doc.get("clear_families", []) if isinstance(doc, dict) else []
+    if not isinstance(cf, list) or not all(isinstance(f, str) for f in cf):
+        rep.error(rel, "-", "clear_families", "must be an array of prop family names")
+        cf = []
+    fams = SD.prop_families()
+    for f in cf:
+        if fams and f not in fams:
+            rep.error(rel, "-", "clear_families", f"'{f}' is not a prop family in the art manifests")
+    cp = doc.get("clear_props", []) if isinstance(doc, dict) else []
+    if not isinstance(cp, list) or not all(isinstance(n, str) for n in cp):
+        rep.error(rel, "-", "clear_props", "must be an array of prop names")
+        cp = []
+    names = SD.prop_names()
+    for n in cp:
+        if names and n not in names:
+            rep.error(rel, "-", "clear_props", f"'{n}' is not a prop in the art manifests")
+    art = SD.art_index()
+    if not art["sets"]:
+        rep.warn(rel, "-", "-", "no structure art manifests found: piece/roof/floor references not checked "
+                                "(python tools/art/build.py --set structures)")
+        art = None
+    else:
+        for sid, st in styles.items():
+            for rp in st.get("rubble_props") or []:
+                if rp not in art["props"]:
+                    rep.error(rel, sid, "rubble_props", f"'{rp}' is not a prop in the structure art manifests")
+
+    def row_check(rel2: str, rid: str, row: dict, rep2: Report) -> None:
+        for fld, msg in SD.validate_row(row, styles, art):
+            rep2.error(rel2, rid, fld, msg)
+
+    ids[rel] = check_rows(rel, doc, rep, STRUCT_FIELDS, row_check)
+
+
 # ------------------------------------------------------------------------------------------- registry
 
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "balance": schema_balance,
     "input": schema_input,
     "text": schema_text,
+    "structures": schema_structures,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
@@ -305,6 +386,8 @@ def schema_for(rel: str) -> str | None:
         return "balance"
     if p.name == "input.json":
         return "input"
+    if p.name == "structures.json":
+        return "structures"
     if p.parent.name == "text" or re.match(r"^[a-z]{2}(_[a-z]{2})?\.json$", p.name):
         return "text"
     return None

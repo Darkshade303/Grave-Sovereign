@@ -108,6 +108,11 @@ dev_prof_begin("map");
 map_update();
 dev_prof_end("map");
 
+// Step 09: structures in view: roof fade for the tracked actor, door animations (budget with draw ≤ 0.3 ms).
+dev_prof_begin("bld");
+bld_update();
+dev_prof_end("bld");
+
 // Core services (Step 02), end of Step: deliver posted events (posts made now arrive next frame), then the log.
 dev_prof_begin("events");
 evt_flush();

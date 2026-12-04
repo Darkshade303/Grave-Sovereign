@@ -1,0 +1,2282 @@
+{
+ "animations": [],
+ "frames": [
+  {
+   "flip": false,
+   "h": 20,
+   "key": "prop/alchemy_table/base",
+   "ox": 16,
+   "oy": 20,
+   "page": 0,
+   "w": 32,
+   "x": 167,
+   "y": 34
+  },
+  {
+   "flip": false,
+   "h": 20,
+   "key": "prop/alchemy_table_burnt/base",
+   "ox": 16,
+   "oy": 20,
+   "page": 0,
+   "w": 32,
+   "x": 200,
+   "y": 34
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/alchemy_table_ruin/base",
+   "ox": 16,
+   "oy": 12,
+   "page": 0,
+   "w": 32,
+   "x": 150,
+   "y": 92
+  },
+  {
+   "flip": false,
+   "h": 21,
+   "key": "prop/altar/base",
+   "ox": 16,
+   "oy": 21,
+   "page": 0,
+   "w": 32,
+   "x": 1,
+   "y": 34
+  },
+  {
+   "flip": false,
+   "h": 21,
+   "key": "prop/altar_burnt/base",
+   "ox": 16,
+   "oy": 21,
+   "page": 0,
+   "w": 32,
+   "x": 34,
+   "y": 34
+  },
+  {
+   "flip": false,
+   "h": 13,
+   "key": "prop/altar_ruin/base",
+   "ox": 16,
+   "oy": 13,
+   "page": 0,
+   "w": 32,
+   "x": 50,
+   "y": 92
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/anvil/base",
+   "ox": 7,
+   "oy": 12,
+   "page": 0,
+   "w": 14,
+   "x": 200,
+   "y": 92
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/anvil_burnt/base",
+   "ox": 7,
+   "oy": 12,
+   "page": 0,
+   "w": 14,
+   "x": 215,
+   "y": 92
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/anvil_ruin/base",
+   "ox": 4,
+   "oy": 8,
+   "page": 0,
+   "w": 8,
+   "x": 115,
+   "y": 119
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/barrel/base",
+   "ox": 7,
+   "oy": 16,
+   "page": 0,
+   "w": 14,
+   "x": 222,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/barrel_burnt/base",
+   "ox": 7,
+   "oy": 16,
+   "page": 0,
+   "w": 14,
+   "x": 237,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "prop/barrel_ruin/base",
+   "ox": 7,
+   "oy": 10,
+   "page": 0,
+   "w": 14,
+   "x": 150,
+   "y": 107
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "prop/bed/base",
+   "ox": 8,
+   "oy": 32,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "prop/bed_burnt/base",
+   "ox": 8,
+   "oy": 32,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 20,
+   "key": "prop/bed_ruin/base",
+   "ox": 8,
+   "oy": 20,
+   "page": 0,
+   "w": 16,
+   "x": 233,
+   "y": 34
+  },
+  {
+   "flip": false,
+   "h": 27,
+   "key": "prop/bedroll/base",
+   "ox": 6,
+   "oy": 27,
+   "page": 0,
+   "w": 12,
+   "x": 69,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 27,
+   "key": "prop/bedroll_burnt/base",
+   "ox": 6,
+   "oy": 27,
+   "page": 0,
+   "w": 12,
+   "x": 82,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 18,
+   "key": "prop/bedroll_ruin/base",
+   "ox": 6,
+   "oy": 18,
+   "page": 0,
+   "w": 12,
+   "x": 61,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "prop/bench/base",
+   "ox": 16,
+   "oy": 10,
+   "page": 0,
+   "w": 32,
+   "x": 34,
+   "y": 107
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "prop/bench_burnt/base",
+   "ox": 16,
+   "oy": 10,
+   "page": 0,
+   "w": 32,
+   "x": 67,
+   "y": 107
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/bench_ruin/base",
+   "ox": 14,
+   "oy": 8,
+   "page": 0,
+   "w": 28,
+   "x": 18,
+   "y": 119
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "prop/bookshelf/base",
+   "ox": 8,
+   "oy": 28,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "prop/bookshelf_burnt/base",
+   "ox": 8,
+   "oy": 28,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 18,
+   "key": "prop/bookshelf_ruin/base",
+   "ox": 8,
+   "oy": 18,
+   "page": 0,
+   "w": 16,
+   "x": 44,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 19,
+   "key": "prop/candle_stand/base",
+   "ox": 4,
+   "oy": 19,
+   "page": 0,
+   "w": 8,
+   "x": 35,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/candle_stand_burnt/base",
+   "ox": 4,
+   "oy": 17,
+   "page": 0,
+   "w": 8,
+   "x": 179,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/candle_stand_ruin/base",
+   "ox": 4,
+   "oy": 12,
+   "page": 0,
+   "w": 8,
+   "x": 230,
+   "y": 92
+  },
+  {
+   "flip": false,
+   "h": 13,
+   "key": "prop/cauldron/base",
+   "ox": 8,
+   "oy": 13,
+   "page": 0,
+   "w": 16,
+   "x": 116,
+   "y": 92
+  },
+  {
+   "flip": false,
+   "h": 13,
+   "key": "prop/cauldron_burnt/base",
+   "ox": 8,
+   "oy": 13,
+   "page": 0,
+   "w": 16,
+   "x": 133,
+   "y": 92
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/cauldron_ruin/base",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 47,
+   "y": 119
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "prop/cell_bars/base",
+   "ox": 8,
+   "oy": 24,
+   "page": 0,
+   "w": 16,
+   "x": 129,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "prop/cell_bars_burnt/base",
+   "ox": 8,
+   "oy": 24,
+   "page": 0,
+   "w": 16,
+   "x": 146,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/cell_bars_ruin/base",
+   "ox": 8,
+   "oy": 15,
+   "page": 0,
+   "w": 16,
+   "x": 133,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/chair/base",
+   "ox": 5,
+   "oy": 17,
+   "page": 0,
+   "w": 10,
+   "x": 157,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/chair_burnt/base",
+   "ox": 5,
+   "oy": 17,
+   "page": 0,
+   "w": 10,
+   "x": 168,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "prop/chair_ruin/base",
+   "ox": 5,
+   "oy": 10,
+   "page": 0,
+   "w": 10,
+   "x": 165,
+   "y": 107
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/counter/base",
+   "ox": 16,
+   "oy": 15,
+   "page": 0,
+   "w": 32,
+   "x": 1,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/counter_burnt/base",
+   "ox": 16,
+   "oy": 15,
+   "page": 0,
+   "w": 32,
+   "x": 34,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 9,
+   "key": "prop/counter_ruin/base",
+   "ox": 16,
+   "oy": 9,
+   "page": 0,
+   "w": 32,
+   "x": 176,
+   "y": 107
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crate/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 188,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crate_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 205,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "prop/crate_ruin/base",
+   "ox": 8,
+   "oy": 10,
+   "page": 0,
+   "w": 16,
+   "x": 133,
+   "y": 107
+  },
+  {
+   "flip": false,
+   "h": 21,
+   "key": "prop/forge/base",
+   "ox": 16,
+   "oy": 21,
+   "page": 0,
+   "w": 32,
+   "x": 67,
+   "y": 34
+  },
+  {
+   "flip": false,
+   "h": 21,
+   "key": "prop/forge_burnt/base",
+   "ox": 16,
+   "oy": 21,
+   "page": 0,
+   "w": 32,
+   "x": 100,
+   "y": 34
+  },
+  {
+   "flip": false,
+   "h": 13,
+   "key": "prop/forge_ruin/base",
+   "ox": 16,
+   "oy": 13,
+   "page": 0,
+   "w": 32,
+   "x": 83,
+   "y": 92
+  },
+  {
+   "flip": false,
+   "h": 23,
+   "key": "prop/notice_board/base",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 163,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 23,
+   "key": "prop/notice_board_burnt/base",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 180,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/notice_board_ruin/base",
+   "ox": 8,
+   "oy": 14,
+   "page": 0,
+   "w": 16,
+   "x": 216,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/rug/base",
+   "ox": 16,
+   "oy": 15,
+   "page": 0,
+   "w": 32,
+   "x": 67,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "prop/rug_burnt/base",
+   "ox": 16,
+   "oy": 15,
+   "page": 0,
+   "w": 32,
+   "x": 100,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "prop/rug_ruin/base",
+   "ox": 16,
+   "oy": 10,
+   "page": 0,
+   "w": 32,
+   "x": 100,
+   "y": 107
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/sarcophagus/base",
+   "ox": 16,
+   "oy": 17,
+   "page": 0,
+   "w": 32,
+   "x": 74,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/sarcophagus_burnt/base",
+   "ox": 16,
+   "oy": 17,
+   "page": 0,
+   "w": 32,
+   "x": 107,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 11,
+   "key": "prop/sarcophagus_ruin/base",
+   "ox": 16,
+   "oy": 11,
+   "page": 0,
+   "w": 32,
+   "x": 1,
+   "y": 107
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/shackles/base",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 64,
+   "y": 119
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/shackles_burnt/base",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 81,
+   "y": 119
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/shackles_ruin/base",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 98,
+   "y": 119
+  },
+  {
+   "flip": false,
+   "h": 26,
+   "key": "prop/shelf/base",
+   "ox": 8,
+   "oy": 26,
+   "page": 0,
+   "w": 16,
+   "x": 95,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 26,
+   "key": "prop/shelf_burnt/base",
+   "ox": 8,
+   "oy": 26,
+   "page": 0,
+   "w": 16,
+   "x": 112,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/shelf_ruin/base",
+   "ox": 8,
+   "oy": 17,
+   "page": 0,
+   "w": 16,
+   "x": 140,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 23,
+   "key": "prop/stove/base",
+   "ox": 7,
+   "oy": 23,
+   "page": 0,
+   "w": 14,
+   "x": 197,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 23,
+   "key": "prop/stove_burnt/base",
+   "ox": 7,
+   "oy": 23,
+   "page": 0,
+   "w": 14,
+   "x": 212,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/stove_ruin/base",
+   "ox": 7,
+   "oy": 14,
+   "page": 0,
+   "w": 14,
+   "x": 35,
+   "y": 92
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/table/base",
+   "ox": 8,
+   "oy": 14,
+   "page": 0,
+   "w": 16,
+   "x": 233,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/table_burnt/base",
+   "ox": 8,
+   "oy": 14,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 92
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/table_long/base",
+   "ox": 16,
+   "oy": 14,
+   "page": 0,
+   "w": 32,
+   "x": 150,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/table_long_burnt/base",
+   "ox": 16,
+   "oy": 14,
+   "page": 0,
+   "w": 32,
+   "x": 183,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 9,
+   "key": "prop/table_long_ruin/base",
+   "ox": 16,
+   "oy": 9,
+   "page": 0,
+   "w": 32,
+   "x": 209,
+   "y": 107
+  },
+  {
+   "flip": false,
+   "h": 9,
+   "key": "prop/table_ruin/base",
+   "ox": 8,
+   "oy": 9,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 119
+  },
+  {
+   "flip": false,
+   "h": 21,
+   "key": "prop/tool_rack/base",
+   "ox": 8,
+   "oy": 21,
+   "page": 0,
+   "w": 16,
+   "x": 133,
+   "y": 34
+  },
+  {
+   "flip": false,
+   "h": 21,
+   "key": "prop/tool_rack_burnt/base",
+   "ox": 8,
+   "oy": 21,
+   "page": 0,
+   "w": 16,
+   "x": 150,
+   "y": 34
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/tool_rack_ruin/base",
+   "ox": 8,
+   "oy": 14,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 92
+  },
+  {
+   "flip": false,
+   "h": 19,
+   "key": "prop/weapon_rack/base",
+   "ox": 8,
+   "oy": 19,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 19,
+   "key": "prop/weapon_rack_burnt/base",
+   "ox": 8,
+   "oy": 19,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 56
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/weapon_rack_ruin/base",
+   "ox": 8,
+   "oy": 12,
+   "page": 0,
+   "w": 16,
+   "x": 183,
+   "y": 92
+  }
+ ],
+ "group": "furniture",
+ "pages": [
+  {
+   "file": "art/furniture_atlas_0.png",
+   "h": 256,
+   "w": 256
+  }
+ ],
+ "preload": true,
+ "schema": "art_manifest",
+ "seed": 1009,
+ "set": "furniture",
+ "set_version": 1,
+ "tiles": {
+  "culture": "",
+  "doors": {},
+  "floors": {},
+  "kind": "structures",
+  "origin": "props: base point = bottom centre of the footprint",
+  "props": {
+   "alchemy_table": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.5,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "alchemy_table_burnt": {
+    "above": false,
+    "base_of": "alchemy_table",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "alchemy_table_ruin": {
+    "above": false,
+    "base_of": "alchemy_table",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.25,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "altar": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "altar_burnt": {
+    "above": false,
+    "base_of": "altar",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "altar_ruin": {
+    "above": false,
+    "base_of": "altar",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "anvil": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "anvil_burnt": {
+    "above": false,
+    "base_of": "anvil",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "anvil_ruin": {
+    "above": false,
+    "base_of": "anvil",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "barrel": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "barrel_burnt": {
+    "above": false,
+    "base_of": "barrel",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "barrel_ruin": {
+    "above": false,
+    "base_of": "barrel",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.25,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bed": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.7,
+    "footprint": [
+     1,
+     2
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bed_burnt": {
+    "above": false,
+    "base_of": "bed",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     2
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bed_ruin": {
+    "above": false,
+    "base_of": "bed",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.35,
+    "footprint": [
+     1,
+     2
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bedroll": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.8,
+    "footprint": [
+     1,
+     2
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "bedroll_burnt": {
+    "above": false,
+    "base_of": "bedroll",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     2
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "bedroll_ruin": {
+    "above": false,
+    "base_of": "bedroll",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.4,
+    "footprint": [
+     1,
+     2
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "bench": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.5,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "bench_burnt": {
+    "above": false,
+    "base_of": "bench",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "bench_ruin": {
+    "above": false,
+    "base_of": "bench",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.25,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "bookshelf": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.8,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bookshelf_burnt": {
+    "above": false,
+    "base_of": "bookshelf",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bookshelf_ruin": {
+    "above": false,
+    "base_of": "bookshelf",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.4,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "candle_stand": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "candle_stand_burnt": {
+    "above": false,
+    "base_of": "candle_stand",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "candle_stand_ruin": {
+    "above": false,
+    "base_of": "candle_stand",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "cauldron": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "cauldron_burnt": {
+    "above": false,
+    "base_of": "cauldron",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "cauldron_ruin": {
+    "above": false,
+    "base_of": "cauldron",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "cell_bars": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "cell_bars_burnt": {
+    "above": false,
+    "base_of": "cell_bars",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "cell_bars_ruin": {
+    "above": false,
+    "base_of": "cell_bars",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "chair": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "chair_burnt": {
+    "above": false,
+    "base_of": "chair",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "chair_ruin": {
+    "above": false,
+    "base_of": "chair",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.25,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "counter": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.5,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "counter_burnt": {
+    "above": false,
+    "base_of": "counter",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "counter_ruin": {
+    "above": false,
+    "base_of": "counter",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.25,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crate": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crate_burnt": {
+    "above": false,
+    "base_of": "crate",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crate_ruin": {
+    "above": false,
+    "base_of": "crate",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.25,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "forge": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "forge_burnt": {
+    "above": false,
+    "base_of": "forge",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "forge_ruin": {
+    "above": false,
+    "base_of": "forge",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "notice_board": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "notice_board_burnt": {
+    "above": false,
+    "base_of": "notice_board",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "notice_board_ruin": {
+    "above": false,
+    "base_of": "notice_board",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.25,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "rug": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.9,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "rug_burnt": {
+    "above": false,
+    "base_of": "rug",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "rug_ruin": {
+    "above": false,
+    "base_of": "rug",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.45,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "sarcophagus": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "sarcophagus_burnt": {
+    "above": false,
+    "base_of": "sarcophagus",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "sarcophagus_ruin": {
+    "above": false,
+    "base_of": "sarcophagus",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "shackles": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "shackles_burnt": {
+    "above": false,
+    "base_of": "shackles",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "shackles_ruin": {
+    "above": false,
+    "base_of": "shackles",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "shelf": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "shelf_burnt": {
+    "above": false,
+    "base_of": "shelf",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "shelf_ruin": {
+    "above": false,
+    "base_of": "shelf",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.25,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "stove": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "stove_burnt": {
+    "above": false,
+    "base_of": "stove",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "stove_ruin": {
+    "above": false,
+    "base_of": "stove",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "table": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "table_burnt": {
+    "above": false,
+    "base_of": "table",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "table_long": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.5,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "table_long_burnt": {
+    "above": false,
+    "base_of": "table_long",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "table_long_ruin": {
+    "above": false,
+    "base_of": "table_long",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.25,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "table_ruin": {
+    "above": false,
+    "base_of": "table",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.25,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "tool_rack": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "tool_rack_burnt": {
+    "above": false,
+    "base_of": "tool_rack",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "tool_rack_ruin": {
+    "above": false,
+    "base_of": "tool_rack",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.25,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "weapon_rack": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "weapon_rack_burnt": {
+    "above": false,
+    "base_of": "weapon_rack",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "weapon_rack_ruin": {
+    "above": false,
+    "base_of": "weapon_rack",
+    "culture": "",
+    "family": "furniture",
+    "flammable": 0.25,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   }
+  },
+  "roofs": {},
+  "version": 1
+ },
+ "tint_slots": [],
+ "variant_groups": {},
+ "version": 1
+}

@@ -1,7 +1,9 @@
 // scr_dev_map_demo (IDE folder Debug) — Step 08 test scene GameState.MAP_DEMO + the map / chunk console commands.
 // The scene generates a 256×256 map in GML (lattice value noise: water, sand, grass, forest, swamp, mountains with snow,
 // a lava field with ash, a graveyard, two roads, props) and lets you fly over it: WASD (Shift = fast), readouts in the
-// GUI. Keys (gameplay context): 1 next season, 2 paint a lava blob at the crosshair, 3 chunks debug, 4 chunks free.
+// GUI. Keys (gameplay context): 1 next season, 2 paint a lava blob at the crosshair, 3 chunks debug, 4 chunks free,
+// 5 walk mode (Step 09: an 80 px/s walker with tile collision that fades roofs and opens doors with `interact`).
+// Structures placed with `bld place` live on this map (bld_attach / bld_detach) and are kept across demo restarts.
 // The generator and its numbers are test-only (not game content: the real world is generated offline in Step 10).
 // Owner: Step 08. Docs: docs/systems/tilemap.md.
 
@@ -9,6 +11,7 @@
 #macro MDEMO_SIZE      256
 #macro MDEMO_SPEED     240         // camera px/s (sprint ×4)
 #macro MDEMO_BENCH_N   600
+#macro MDEMO_WALK_SPEED 80         // Step 09 walker px/s (sprint ×2); the real player is Step 16
 
 /// @function dev_mapdemo_register_commands()
 /// @description Console commands of the map model and renderer (called by map_init).
@@ -189,11 +192,12 @@ function dev_mapdemo_start() {
     var _M = map_create(MDEMO_SIZE, MDEMO_SIZE, "demo");
     var _g = dev_mapdemo_generate(_M, 1);
     map_set_active(_M);
+    bld_attach(_M);                               // Step 09: structures kept from the last demo / restored by a load
     var _cx = _M.w * TILE / 2;
     var _cy = _M.h * TILE / 2;
     global.__mdemo = {
         M: _M, stash: map_journal_stash(),        // the world's deltas are set aside; demo edits are not world deltas
-        pos_x: _cx, pos_y: _cy, gen_ms: _g.ms, props: _g.props,
+        pos_x: _cx, pos_y: _cy, walk: false, gen_ms: _g.ms, props: _g.props,
         lines: [], line_timer: 0, msg: "generated " + string(_M.w) + "x" + string(_M.h) + " + " + string(_g.props) + " props in " + string_format(_g.ms, 1, 0) + " ms",
         bench: { active: false, i: 0, frame_ms: array_create(MDEMO_BENCH_N, 0), bake_ms: array_create(MDEMO_BENCH_N, 0),
                  bakes: 0, t: 0, sorted: array_create(MDEMO_BENCH_N, 0) }
@@ -210,6 +214,8 @@ function dev_mapdemo_stop() {
     if (!variable_global_exists("__mdemo") || global.__mdemo == undefined) return;
     render_unregister_owner(MDEMO_OWNER);
     cam_clear_bounds();
+    bld_set_tracked(0, 0, false);
+    bld_detach();                                 // Step 09: structures become pending records (before the map goes)
     map_set_active(undefined);
     map_destroy(global.__mdemo.M);
     map_journal_unstash(global.__mdemo.stash);
@@ -233,9 +239,19 @@ function dev_mapdemo_update() {
     if (_B.active) {
         dev_mapdemo__bench_step(_S);
     } else {
-        var _sp = MDEMO_SPEED * (input_held("sprint") ? 4 : 1) * DT;
-        _S.pos_x += input_x("move") * _sp;
-        _S.pos_y += input_y("move") * _sp;
+        if (_S.walk) {
+            var _ws = MDEMO_WALK_SPEED * (input_held("sprint") ? 2 : 1) * DT;
+            dev_mapdemo__walk(_S, input_x("move") * _ws, input_y("move") * _ws);
+        } else {
+            var _sp = MDEMO_SPEED * (input_held("sprint") ? 4 : 1) * DT;
+            _S.pos_x += input_x("move") * _sp;
+            _S.pos_y += input_y("move") * _sp;
+        }
+        if (input_pressed("hotbar_5")) {
+            _S.walk = !_S.walk;
+            _S.msg = _S.walk ? "walk mode: 80 px/s, walls / water block, E (interact) opens doors" : "fly mode";
+        }
+        if (input_pressed("interact")) _S.msg = bld_interact(_S.pos_x, _S.pos_y);
         if (input_pressed("hotbar_1")) {
             var _vs = asset_variants("season");
             if (array_length(_vs) > 0) {
@@ -259,6 +275,7 @@ function dev_mapdemo_update() {
     _S.pos_x = clamp(_S.pos_x, _hw, max(_hw, _M.w * TILE - _hw));
     _S.pos_y = clamp(_S.pos_y, _hh, max(_hh, _M.h * TILE - _hh));
     if (_B.active) cam_snap(_S.pos_x, _S.pos_y); else cam_set_target(_S.pos_x, _S.pos_y);
+    bld_set_tracked(_S.pos_x, _S.pos_y, true);
 
     _S.line_timer -= 1;
     if (_S.line_timer <= 0) {
@@ -289,10 +306,39 @@ function dev_mapdemo__build_lines(_S) {
             + " ms  anim " + string(_R.anim_drawn) + " (" + string_format(_R.anim_us / 1000, 1, 2) + " ms)  flat " + string(_R.flat_drawn)
             + "  lost " + string(_R.lost_total) + "  |  surfaces " + string(_R.surf_count) + " MiB, map data "
             + string_format(map_bytes(_M) / 1048576, 1, 2) + " MiB"),
+        dev_mapdemo__bld_line(_tx, _ty),
         _S.msg,
         _S.bench.active ? ("BENCH frame " + string(_S.bench.i) + "/" + string(MDEMO_BENCH_N))
-            : "WASD fly (Shift fast)   1 season   2 paint lava   3 chunks debug   4 chunks free   (console: map info, map bench)"
+            : ((_S.walk ? "WASD walk" : "WASD fly") + " (Shift fast)   1 season   2 paint lava   3 chunks debug   4 chunks free   5 walk/fly"
+               + "   E door   (console: map info, bld place, bld debug)")
     ];
+}
+
+/// Step 09 readout: structures on the map + the one under the crosshair.
+function dev_mapdemo__bld_line(_tx, _ty) {
+    var _u = bld_at(_tx, _ty);
+    var _s = "structures " + string(bld_count());
+    if (_u < 0) return _s + "  |  bld place <id> (bld list)";
+    var _I = bld_instance(_u);
+    var _iu = bld_interior_uid(_tx, _ty);
+    return _s + "  |  #" + string(_u) + " " + _I.def_id + " " + bld__state_name(_I.state) + (_iu >= 0 ? " (interior)" : "")
+        + (_I.C.roof_h != -1 ? "  roof alpha " + string_format(_I.roof_alpha, 1, 2) : "");
+}
+
+/// Walker move with tile collision (solid terrain / objects, water), axis by axis; a walker that starts stuck moves freely.
+function dev_mapdemo__walk(_S, _dx, _dy) {
+    var _M = _S.M;
+    var _stuck = dev_mapdemo__blocked(_M, _S.pos_x, _S.pos_y);
+    if (_dx != 0 && (_stuck || !dev_mapdemo__blocked(_M, _S.pos_x + _dx, _S.pos_y))) _S.pos_x += _dx;
+    if (_dy != 0 && (_stuck || !dev_mapdemo__blocked(_M, _S.pos_x, _S.pos_y + _dy))) _S.pos_y += _dy;
+}
+
+/// Feet box 8x4 px above (px, py).
+function dev_mapdemo__blocked(_M, _px, _py) {
+    var _mask = MAP_F_SOLID | MAP_F_WATER;
+    var _x0 = floor((_px - 4) / TILE), _x1 = floor((_px + 3) / TILE);
+    var _y0 = floor((_py - 4) / TILE), _y1 = floor(_py / TILE);
+    return ((map_get_flags(_M, _x0, _y0) | map_get_flags(_M, _x1, _y0) | map_get_flags(_M, _x0, _y1) | map_get_flags(_M, _x1, _y1)) & _mask) != 0;
 }
 
 /// Circle of terrain on a map; returns tiles changed.
@@ -313,6 +359,10 @@ function dev_mapdemo__draw_world_ui() {
     var _S = global.__mdemo;
     if (_S == undefined) return;
     render_rect_outline(floor(_S.pos_x / TILE) * TILE, floor(_S.pos_y / TILE) * TILE, TILE, TILE, c_white, 0.8);
+    if (_S.walk) {                                 // Step 09 walker stand-in (feet at pos)
+        render_rect(_S.pos_x - 3, _S.pos_y - 12, 6, 12, c_black, 1);
+        render_rect(_S.pos_x - 2, _S.pos_y - 11, 4, 10, make_colour_rgb(150, 120, 200), 1);
+    }
 }
 
 /// GUI: readout band at the bottom.

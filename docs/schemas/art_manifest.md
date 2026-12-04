@@ -121,3 +121,4 @@ Offline, `tools/art/validate.py` reports the same problems before the game sees 
 |---|---|---|
 | 1 | 05 | created |
 | 1 | 07 | `tiles` slot filled for `kind` terrain / nature (sets `terrain_*`, `nature_*`); category `prop`; prop origin rule |
+| 1 | 09 | `tiles.kind` `structures` (sets `structures_<culture>`, `furniture`, `props_outdoor`): `tiles.props` (+ `family`, `culture`, `state`, `base_of`), `tiles.floors` (floor terrains, appended after the base terrains, flag interior, no overlays), `tiles.roofs`, `tiles.doors`; category `structure` (`structure/<id>/roof[_m]`, `structure/<c>_door/<face|h|v>_<0|1|2|locked>`); wall pieces 16×16 origin (8, 16); see `docs/systems/structures.md` |

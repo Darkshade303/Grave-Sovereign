@@ -2,6 +2,16 @@
  "schema": "art_index",
  "sets": [
   {
+   "group": "furniture",
+   "manifest": "art/furniture_manifest.json",
+   "mib": 0.25,
+   "pages": [
+    "art/furniture_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "furniture"
+  },
+  {
    "group": "nature",
    "manifest": "art/nature_autumn_manifest.json",
    "mib": 0.5,
@@ -40,6 +50,76 @@
    ],
    "preload": true,
    "set": "nature_winter"
+  },
+  {
+   "group": "props_outdoor",
+   "manifest": "art/props_outdoor_manifest.json",
+   "mib": 0.125,
+   "pages": [
+    "art/props_outdoor_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "props_outdoor"
+  },
+  {
+   "group": "structures_bandit",
+   "manifest": "art/structures_bandit_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/structures_bandit_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "structures_bandit"
+  },
+  {
+   "group": "structures_cathedral",
+   "manifest": "art/structures_cathedral_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/structures_cathedral_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "structures_cathedral"
+  },
+  {
+   "group": "structures_crypt",
+   "manifest": "art/structures_crypt_manifest.json",
+   "mib": 0.25,
+   "pages": [
+    "art/structures_crypt_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "structures_crypt"
+  },
+  {
+   "group": "structures_frontier",
+   "manifest": "art/structures_frontier_manifest.json",
+   "mib": 0.25,
+   "pages": [
+    "art/structures_frontier_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "structures_frontier"
+  },
+  {
+   "group": "structures_imperial",
+   "manifest": "art/structures_imperial_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/structures_imperial_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "structures_imperial"
+  },
+  {
+   "group": "structures_peasant",
+   "manifest": "art/structures_peasant_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/structures_peasant_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "structures_peasant"
   },
   {
    "group": "terrain",

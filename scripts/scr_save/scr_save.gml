@@ -179,7 +179,7 @@ function save_in_combat() {
 /// True for states in which playtime and the autosave timer run.
 function save__state_counts(_state) {
     if (_state == GameState.PLAYING) return true;
-    return DEBUG && (_state == GameState.RENDER_TEST || _state == GameState.ART_TEST);
+    return DEBUG && (_state == GameState.RENDER_TEST || _state == GameState.ART_TEST || _state == GameState.MAP_DEMO);
 }
 
 function save__state_now() {
@@ -195,7 +195,8 @@ function save_can_save() {
     if (_S.busy) return "a save or load is running";
     var _st = save__state_now();
     if (_st == GameState.PLAYING || _st == GameState.PAUSED) return "";
-    if (DEBUG && (_st == GameState.RENDER_TEST || _st == GameState.ART_TEST)) return "";
+    // Step 09: MAP_DEMO saves too (structures / doors round trip before the overworld exists, Step 11)
+    if (DEBUG && (_st == GameState.RENDER_TEST || _st == GameState.ART_TEST || _st == GameState.MAP_DEMO)) return "";
     return "saving is allowed in PLAYING and PAUSED only (state " + util_state_name(_st) + ")";
 }
 
@@ -1223,7 +1224,7 @@ function save__do_load(_slot) {
     }
     var _from = save__state_now();
     var _ret = GameState.PLAYING;
-    if (DEBUG && (_from == GameState.RENDER_TEST || _from == GameState.ART_TEST)) _ret = _from;
+    if (DEBUG && (_from == GameState.RENDER_TEST || _from == GameState.ART_TEST || _from == GameState.MAP_DEMO)) _ret = _from;
     _S.busy = true;
     if (is_callable(_S.state_set)) _S.state_set(GameState.LOADING);
     var _err = "";

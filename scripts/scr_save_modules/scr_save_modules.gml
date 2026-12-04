@@ -75,37 +75,47 @@ function save__flags_load(_d, _bufs) { }
 
 /// Step 08: `world_delta.tiles` = the map delta journal (map_delta_write: u32 count + 7-byte records u8 layer,
 /// u16 x, u16 y, u16 value), with the terrain / object name tables in the JSON so ids can be remapped by name.
-/// `buildings` and `nodes` stay u32 0 stubs: TODO(step-09) buildings, TODO(step-66) resource nodes.
-/// Absent / new game: journal cleared. Load fills the journal; applying it to the overworld is TODO(step-11).
+/// `buildings` (Step 09) = structure placements (bld_save_buildings: def, uid, position, mirror, state + the "under"
+/// tile ids, remapped by the same name tables); `nodes` stays a u32 0 stub: TODO(step-66) resource nodes.
+/// Absent / new game: journal cleared, no structures. Load fills the journal (applying it to the overworld is
+/// TODO(step-11)) and hands the structures to bld (placed when a map attaches: the demo now, the overworld later).
 function save__world_delta_save() {
     var _names = map_delta_names();
     var _t = map_delta_write();
     var _b = save__buf_create(4, buffer_fixed);
+    var _bl = bld_save_buildings();
     var _count = 0;
+    var _nb = 0;
     try {
         _count = buffer_peek(_t, 0, buffer_u32);
+        _nb = buffer_peek(_bl, 4, buffer_u32);
         save_attach_buffer("tiles", _t);
+        save_attach_buffer("buildings", _bl, buffer_tell(_bl));
         buffer_poke(_b, 0, buffer_u32, 0);
-        save_attach_buffer("buildings", _b);
         save_attach_buffer("nodes", _b);
     } finally {
         map_delta_free(_t);
+        save__buf_free(_bl);
         save__buf_free(_b);
     }
-    return { sections: ["tiles", "buildings", "nodes"], format: 1, tiles: _count,
+    return { sections: ["tiles", "buildings", "nodes"], format: 1, tiles: _count, buildings: _nb,
              terrain_names: _names.terrain, object_names: _names.objects };
 }
 
 function save__world_delta_load(_d, _bufs) {
-    if (_d == undefined) { map_journal_clear(); return; }
+    if (_d == undefined) { map_journal_clear(); bld_load_buildings(undefined, undefined, undefined); return; }
     var _names = ["tiles", "buildings", "nodes"];
     for (var _i = 0; _i < 3; _i++) {
         var _b = _bufs[$ _names[_i]];
         if (_b == undefined || buffer_get_size(_b) < 4) log_warn("save", "world_delta: section '" + _names[_i] + "' missing or short");
     }
     var _tb = _bufs[$ "tiles"];
+    var _tn = data_get(_d, "terrain_names", undefined);
+    var _on = data_get(_d, "object_names", undefined);
+    var _nb = bld_load_buildings(_bufs[$ "buildings"], _tn, _on);
+    if (_nb < 0) log_warn("save", "world_delta: buildings section unreadable - no structures restored");
     if (_tb == undefined) { map_journal_clear(); return; }
-    var _r = map_delta_read(_tb, data_get(_d, "terrain_names", undefined), data_get(_d, "object_names", undefined));
+    var _r = map_delta_read(_tb, _tn, _on);
     if (_r.dropped > 0) log_warn("save", "world_delta: " + string(_r.dropped) + " tile deltas dropped (unknown terrain / object names)");
     // TODO(step-11): the overworld applies the journal (map_journal_apply) after it loads.
 }

@@ -5,6 +5,9 @@
 // Ids (stable, stored in maps, world files and save deltas):
 //   terrain id = index in the manifest's `tiles.blend_priority` list (= the `#` column of docs/systems/terrain_art.md);
 //   prop id    = 1 + index in the sorted `tiles.props` names of the nature manifest (0 = no object).
+//   Step 09: structure floors (manifests with tiles.kind "structures", set-name order, sorted names) are appended to
+//   the terrain ids after blend_priority (priority 1000 + id: above every real terrain, no overlays: t_edge0 = -2);
+//   structure props (walls, windows, furniture, outdoor) are appended after the nature props, same order.
 //   Saves carry the name tables, so a later re-ordering is remapped by name (map_delta_read).
 // Unknown or metadata-less terrain ids draw the magenta placeholder and log once; nothing here can throw.
 //
@@ -56,7 +59,7 @@ function map__defs_create() {
         keys: { base: "tile/{id}/base_{v}", base_anim: "tile/{id}/base_{v}_f{f}", edge: "tile/{id}/edge_{t}",
                 edge_anim: "tile/{id}/edge_{t}_f{f}", foam: "tile/foam/edge_{t}_f{f}" },
         // props (id 1..p_count; index 0 = none)
-        p_count: 0, p_name: [""], p_index: {}, p_fw: [1], p_fh: [1], p_solid: [false], p_flam: [0], p_above: [false],
+        p_count: 0, p_name: [""], p_index: {}, p_fw: [1], p_fh: [1], p_family: [""], p_solid: [false], p_flam: [0], p_above: [false],
         p_adx: [0], p_ady: [0], p_anim: [false], p_fc: [0], p_frames: [1], p_h_above: [-1], max_fw: 1, max_fh: 1,
         // asets
         as_n: 1, as_edge0: 0, as_foam0: 0, as_prop0: 0, as_ph: 0,
@@ -68,6 +71,7 @@ function map__defs_create() {
         epoch: 0, rebuild_pending: false, refresh_pending: false,
         salt_h: _salt,
         part: array_create(8, 0),
+        t_floor: array_create(256, false), floor_n: 0, sprops_n: 0, source_structures: 0,
         builds: 0
     };
 }
@@ -129,6 +133,85 @@ function map__defs_read_tiles(_group, _kind) {
     return undefined;
 }
 
+/// Every manifest whose `tiles.kind` matches (any group), in set-name order. Allocates (registry build only).
+/// @returns {Array} [{tiles, set}, ...]
+function map__defs_read_all(_kind) {
+    var _out = [];
+    var _index = data_load_json(ASSET_INDEX_FILE);
+    if (!is_struct(_index)) return _out;
+    var _sets = data_get(_index, "sets", []);
+    if (!is_array(_sets)) return _out;
+    var _names = [];
+    var _by = {};
+    for (var _i = 0; _i < array_length(_sets); _i++) {
+        var _e = _sets[_i];
+        if (!is_struct(_e) || !is_string(_e[$ "manifest"]) || !is_string(_e[$ "set"])) continue;
+        if (!file_exists(data_path(_e.manifest))) continue;
+        array_push(_names, _e.set);
+        _by[$ _e.set] = _e.manifest;
+    }
+    array_sort(_names, true);
+    for (var _j = 0; _j < array_length(_names); _j++) {
+        var _doc = data_load_json(_by[$ _names[_j]]);
+        if (!is_struct(_doc)) continue;
+        var _t = _doc[$ "tiles"];
+        if (is_struct(_t) && data_get(_t, "kind", "") == _kind) array_push(_out, { tiles: _t, set: _names[_j] });
+    }
+    return _out;
+}
+
+/// Step 09: appends the `tiles.floors` of a structure manifest as terrain ids (sorted names; priority 1000 + id;
+/// interior -> MAP_F_INTERIOR; never buildable; overlays off via t_edge0 = -2 after the layout).
+function map__defs_floors(_D, _tiles) {
+    var _fl = data_get(_tiles, "floors", undefined);
+    if (!is_struct(_fl)) return;
+    var _names = variable_struct_get_names(_fl);
+    array_sort(_names, true);
+    for (var _i = 0; _i < array_length(_names); _i++) {
+        var _nm = _names[_i];
+        var _row = _fl[$ _nm];
+        if (!is_struct(_row)) continue;
+        if (variable_struct_exists(_D.t_index, _nm)) {
+            log_once("mapdefs_dup_floor_" + _nm, LogLevel.WARN, "map", "floor '" + _nm + "' defined twice - keeping the first");
+            continue;
+        }
+        var _t = _D.t_count;
+        if (_t > 255) {
+            log_once("mapdefs_floor_cap", LogLevel.ERROR, "map", "terrain id space full (256) - floor '" + _nm + "' and later floors dropped");
+            return;
+        }
+        array_push(_D.t_name, _nm);
+        _D.t_index[$ _nm] = _t;
+        _D.t_count = _t + 1;
+        _D.t_known[_t] = true;
+        _D.t_magenta[_t] = false;
+        _D.t_floor[_t] = true;
+        _D.floor_n += 1;
+        _D.t_prio[_t] = 1000 + _t;
+        var _solid = data_get(_row, "solid", false) == true;
+        var _flam = data_get(_row, "flammable", 0);
+        var _cost = data_get(_row, "move_cost", 1);
+        var _f = 0;
+        if (_solid) _f |= MAP_F_SOLID_T;
+        if (_flam > 0) _f |= MAP_F_FLAMMABLE;
+        if (data_get(_row, "interior", false) == true) _f |= MAP_F_INTERIOR;
+        _D.t_flags[_t] = _f;
+        _D.t_cost[_t] = _cost;
+        _D.t_costb[_t] = _solid ? MAP_COST_BLOCKED : clamp(round(_cost * 32), 1, MAP_COST_BLOCKED - 1);
+        _D.t_flam[_t] = _flam;
+        _D.t_water[_t] = 0;
+        _D.t_foot[_t] = data_get(_row, "footstep", "");
+        _D.t_harvest[_t] = "";
+        var _nv = clamp(floor(data_get(_row, "variants", 1)), 1, MAP_VARIANTS);
+        _D.t_variants[_t] = _nv;
+        var _w = data_get(_row, "weights", undefined);
+        _D.t_weights[_t] = (is_array(_w) && array_length(_w) >= _nv) ? _w : undefined;
+        _D.t_frames[_t] = 1;
+        _D.t_anim[_t] = false;
+        _D.t_fc[_t] = 0;
+    }
+}
+
 /// @function map_defs_build()
 /// @description (Re)builds the registry from the manifests. Keeps ids stable for the same manifest; bumps the art
 ///              epoch. Missing manifests -> empty tables (every terrain draws magenta, one log line per key / id).
@@ -152,9 +235,23 @@ function map_defs_build() {
         map__defs_props(_D, _nat.tiles);
         _D.source_props = _nat.set;
     }
+    // Step 09: structure kits (floors -> terrains, pieces / furniture / outdoor -> props)
+    var _st = map__defs_read_all("structures");
+    _D.source_structures = array_length(_st);
+    if (_D.source_structures == 0) {
+        log_once("mapdefs_no_structures", LogLevel.WARN, "map", "no structure manifests (python tools/art/build.py --set structures) - structures draw magenta");
+    }
+    for (var _s = 0; _s < array_length(_st); _s++) {
+        if (_D.ok_terrain) map__defs_floors(_D, _st[_s].tiles);
+        var _n0 = array_length(_D.p_name);
+        map__defs_props(_D, _st[_s].tiles);
+        _D.sprops_n += array_length(_D.p_name) - _n0;
+    }
     map__defs_layout(_D);
+    for (var _ft = 0; _ft < _D.t_count; _ft++) if (_D.t_floor[_ft] && !_D.t_magenta[_ft]) _D.t_edge0[_ft] = -2;
     log_info("map", "tile defs: " + string(_D.t_count) + " terrains (" + (_D.ok_terrain ? _D.source_terrain : "none") + "), "
-        + string(_D.p_count) + " props (" + (_D.ok_props ? _D.source_props : "none") + "), " + string(_D.as_n) + " asets, "
+        + string(_D.p_count) + " props (" + (_D.ok_props ? _D.source_props : "none") + "), structures: " + string(_D.source_structures)
+        + " sets, " + string(_D.floor_n) + " floors, " + string(_D.sprops_n) + " props; " + string(_D.as_n) + " asets, "
         + string(array_length(_D.fc_fps) - 1) + " animation classes (" + string_format((get_timer() - _t0) / 1000, 1, 1) + " ms)");
 }
 
@@ -272,6 +369,10 @@ function map__defs_props(_D, _tiles) {
         var _nm = _names[_i];
         var _r = _props[$ _nm];
         if (!is_struct(_r)) continue;
+        if (variable_struct_exists(_D.p_index, _nm)) {
+            log_once("mapdefs_dup_prop_" + _nm, LogLevel.WARN, "map", "prop '" + _nm + "' defined by two manifests - keeping the first");
+            continue;
+        }
         var _id = array_length(_D.p_name);
         if (_id > 65535) break;
         array_push(_D.p_name, _nm);
@@ -284,6 +385,7 @@ function map__defs_props(_D, _tiles) {
         _D.max_fw = max(_D.max_fw, _fw);
         _D.max_fh = max(_D.max_fh, _fh);
         array_push(_D.p_solid, data_get(_r, "solid", false) == true);
+        array_push(_D.p_family, string(data_get(_r, "family", "")));        // Step 09: structure placement clears some families
         array_push(_D.p_flam, data_get(_r, "flammable", 0));
         var _ab = data_get(_r, "above", false) == true;
         array_push(_D.p_above, _ab);
@@ -547,6 +649,13 @@ function map_prop_name(_id) {
     return (_id > 0 && _id <= _D.p_count) ? _D.p_name[_id] : ("#" + string(_id));
 }
 
+/// @function map_prop_family(id)
+/// @returns {String} Prop family from the manifest ("" for 0 / unknown)
+function map_prop_family(_id) {
+    var _D = global.__mapdefs;
+    return (_id > 0 && _id <= _D.p_count) ? _D.p_family[_id] : "";
+}
+
 /// @function map_prop_count()
 /// @returns {Real}
 function map_prop_count() {
@@ -557,6 +666,19 @@ function map_prop_count() {
 /// @returns {Real} Art epoch (bumped by season changes and `reload art`; baked chunks of an older epoch re-bake)
 function map_defs_epoch() {
     return global.__mapdefs.epoch;
+}
+
+/// @function map_defs_builds()
+/// @description Registry build counter: ids may have moved when it changes (cached prop / terrain ids must be re-read).
+/// @returns {Real}
+function map_defs_builds() {
+    return global.__mapdefs.builds;
+}
+
+/// @function map_terrain_is_floor(id)
+/// @returns {Bool} True for a Step 09 structure floor terrain
+function map_terrain_is_floor(_id) {
+    return (_id >= 0 && _id < 256) ? global.__mapdefs.t_floor[_id] : false;
 }
 
 /// @function map_defs_ok()

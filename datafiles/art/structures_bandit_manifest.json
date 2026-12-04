@@ -1,0 +1,3030 @@
+{
+ "animations": [],
+ "frames": [
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m0/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 373,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m0_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 390,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m0_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 407,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m1/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 424,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m1_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 441,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m1_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 458,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m2/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 475,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m2_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 492,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m2_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m3/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m3_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m3_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m4/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m4_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m4_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m5/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 120,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m5_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 137,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m5_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 154,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m6/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 171,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m6_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 188,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m6_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 205,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m7/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 222,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m7_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 239,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_face_m7_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 256,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_foundation/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 273,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m0/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 290,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m0_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 307,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m0_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 324,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m1/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 341,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m10/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 358,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m10_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 375,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m10_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 392,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m11/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 409,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m11_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 426,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m11_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 443,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m12/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 460,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m12_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 477,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m12_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 494,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m13/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m13_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m13_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m14/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m14_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m14_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m15/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m15_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 120,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m15_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 137,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m1_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 154,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m1_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 171,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m2/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 188,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m2_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 205,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m2_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 222,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m3/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 239,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m3_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 256,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m3_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 273,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m4/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 290,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m4_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 307,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m4_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 324,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m5/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 341,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m5_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 358,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m5_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 375,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m6/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 392,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m6_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 409,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m6_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 426,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m7/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 443,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m7_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 460,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m7_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 477,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m8/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 494,
+   "y": 115
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m8_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m8_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m9/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m9_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_wall_m9_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_win_face/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_win_face_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_win_face_lit/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 120,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_win_face_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 137,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_win_h/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 154,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_win_h_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 171,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_win_h_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 188,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_win_v/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 205,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_win_v_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 222,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/bandit_win_v_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 239,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/bandit_chimney/base",
+   "ox": 3,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 256,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/bandit_door/face_0",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 273,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/bandit_door/face_1",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 290,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/bandit_door/face_2",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 307,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/bandit_door/face_locked",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 324,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/bandit_door/h_0",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 341,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/bandit_door/h_1",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 358,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/bandit_door/h_2",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 375,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/bandit_door/h_locked",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 392,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/bandit_door/v_0",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 409,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/bandit_door/v_1",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 426,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/bandit_door/v_2",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 443,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/bandit_door/v_locked",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 460,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 96,
+   "key": "structure/bandit_hut/roof",
+   "ox": 2,
+   "oy": 96,
+   "page": 0,
+   "w": 100,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 96,
+   "key": "structure/bandit_hut/roof_m",
+   "ox": 2,
+   "oy": 96,
+   "page": 0,
+   "w": 100,
+   "x": 102,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 80,
+   "key": "structure/bandit_tent/roof",
+   "ox": 2,
+   "oy": 80,
+   "page": 0,
+   "w": 84,
+   "x": 203,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 80,
+   "key": "structure/bandit_tent/roof_m",
+   "ox": 2,
+   "oy": 80,
+   "page": 0,
+   "w": 84,
+   "x": 288,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/bandit_floor_a/base_0",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 477,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/bandit_floor_a/base_1",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 494,
+   "y": 132
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/bandit_floor_a_burnt/base_0",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/bandit_floor_a_burnt/base_1",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/bandit_floor_a_ruin/base_0",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/bandit_floor_a_ruin/base_1",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/bandit_floor_b/base_0",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/bandit_floor_b/base_1",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/bandit_floor_b_burnt/base_0",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/bandit_floor_b_burnt/base_1",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 120,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/bandit_floor_b_ruin/base_0",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 137,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/bandit_floor_b_ruin/base_1",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 154,
+   "y": 149
+  }
+ ],
+ "group": "structures_bandit",
+ "pages": [
+  {
+   "file": "art/structures_bandit_atlas_0.png",
+   "h": 256,
+   "w": 512
+  }
+ ],
+ "preload": true,
+ "schema": "art_manifest",
+ "seed": 1009,
+ "set": "structures_bandit",
+ "set_version": 1,
+ "tiles": {
+  "culture": "bandit",
+  "doors": {
+   "bandit_door": {
+    "frames": [
+     "0",
+     "1",
+     "2",
+     "locked"
+    ],
+    "styles": [
+     "face",
+     "h",
+     "v"
+    ]
+   }
+  },
+  "floors": {
+   "bandit_floor_a": {
+    "base_of": "",
+    "buildable": false,
+    "culture": "bandit",
+    "flammable": 0.0,
+    "footstep": "dirt",
+    "interior": true,
+    "move_cost": 1.0,
+    "solid": false,
+    "state": "base",
+    "variants": 2,
+    "weights": [
+     1,
+     1
+    ]
+   },
+   "bandit_floor_a_burnt": {
+    "base_of": "bandit_floor_a",
+    "buildable": false,
+    "culture": "bandit",
+    "flammable": 0.0,
+    "footstep": "ash",
+    "interior": true,
+    "move_cost": 1.0,
+    "solid": false,
+    "state": "burnt",
+    "variants": 2,
+    "weights": [
+     1,
+     1
+    ]
+   },
+   "bandit_floor_a_ruin": {
+    "base_of": "bandit_floor_a",
+    "buildable": false,
+    "culture": "bandit",
+    "flammable": 0.0,
+    "footstep": "dirt",
+    "interior": true,
+    "move_cost": 1.0,
+    "solid": false,
+    "state": "ruin",
+    "variants": 2,
+    "weights": [
+     1,
+     1
+    ]
+   },
+   "bandit_floor_b": {
+    "base_of": "",
+    "buildable": false,
+    "culture": "bandit",
+    "flammable": 0.7,
+    "footstep": "cloth",
+    "interior": true,
+    "move_cost": 1.0,
+    "solid": false,
+    "state": "base",
+    "variants": 2,
+    "weights": [
+     1,
+     1
+    ]
+   },
+   "bandit_floor_b_burnt": {
+    "base_of": "bandit_floor_b",
+    "buildable": false,
+    "culture": "bandit",
+    "flammable": 0.0,
+    "footstep": "ash",
+    "interior": true,
+    "move_cost": 1.0,
+    "solid": false,
+    "state": "burnt",
+    "variants": 2,
+    "weights": [
+     1,
+     1
+    ]
+   },
+   "bandit_floor_b_ruin": {
+    "base_of": "bandit_floor_b",
+    "buildable": false,
+    "culture": "bandit",
+    "flammable": 0.0,
+    "footstep": "cloth",
+    "interior": true,
+    "move_cost": 1.0,
+    "solid": false,
+    "state": "ruin",
+    "variants": 2,
+    "weights": [
+     1,
+     1
+    ]
+   }
+  },
+  "kind": "structures",
+  "origin": "props: base point = bottom centre of the footprint; structure/*: footprint bottom-left",
+  "props": {
+   "bandit_face_m0": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m0_burnt": {
+    "above": false,
+    "base_of": "bandit_face_m0",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m0_ruin": {
+    "above": false,
+    "base_of": "bandit_face_m0",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m1": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m1_burnt": {
+    "above": false,
+    "base_of": "bandit_face_m1",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m1_ruin": {
+    "above": false,
+    "base_of": "bandit_face_m1",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m2": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m2_burnt": {
+    "above": false,
+    "base_of": "bandit_face_m2",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m2_ruin": {
+    "above": false,
+    "base_of": "bandit_face_m2",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m3": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m3_burnt": {
+    "above": false,
+    "base_of": "bandit_face_m3",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m3_ruin": {
+    "above": false,
+    "base_of": "bandit_face_m3",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m4": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m4_burnt": {
+    "above": false,
+    "base_of": "bandit_face_m4",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m4_ruin": {
+    "above": false,
+    "base_of": "bandit_face_m4",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m5": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m5_burnt": {
+    "above": false,
+    "base_of": "bandit_face_m5",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m5_ruin": {
+    "above": false,
+    "base_of": "bandit_face_m5",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m6": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m6_burnt": {
+    "above": false,
+    "base_of": "bandit_face_m6",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m6_ruin": {
+    "above": false,
+    "base_of": "bandit_face_m6",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m7": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m7_burnt": {
+    "above": false,
+    "base_of": "bandit_face_m7",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_face_m7_ruin": {
+    "above": false,
+    "base_of": "bandit_face_m7",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_foundation": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "foundation",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "bandit_wall_m0": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m0_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m0",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m0_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m0",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m1": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m10": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m10_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m10",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m10_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m10",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m11": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m11_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m11",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m11_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m11",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m12": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m12_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m12",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m12_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m12",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m13": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m13_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m13",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m13_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m13",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m14": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m14_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m14",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m14_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m14",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m15": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m15_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m15",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m15_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m15",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m1_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m1",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m1_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m1",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m2": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m2_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m2",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m2_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m2",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m3": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m3_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m3",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m3_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m3",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m4": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m4_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m4",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m4_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m4",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m5": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m5_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m5",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m5_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m5",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m6": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m6_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m6",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m6_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m6",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m7": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m7_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m7",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m7_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m7",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m8": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m8_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m8",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m8_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m8",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m9": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m9_burnt": {
+    "above": false,
+    "base_of": "bandit_wall_m9",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_wall_m9_ruin": {
+    "above": false,
+    "base_of": "bandit_wall_m9",
+    "culture": "bandit",
+    "family": "wall",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_win_face": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "window",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_win_face_burnt": {
+    "above": false,
+    "base_of": "bandit_win_face",
+    "culture": "bandit",
+    "family": "window",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_win_face_lit": {
+    "above": false,
+    "base_of": "bandit_win_face",
+    "culture": "bandit",
+    "family": "window",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_win_face_ruin": {
+    "above": false,
+    "base_of": "bandit_win_face",
+    "culture": "bandit",
+    "family": "window",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_win_h": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "window",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_win_h_burnt": {
+    "above": false,
+    "base_of": "bandit_win_h",
+    "culture": "bandit",
+    "family": "window",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_win_h_ruin": {
+    "above": false,
+    "base_of": "bandit_win_h",
+    "culture": "bandit",
+    "family": "window",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_win_v": {
+    "above": false,
+    "base_of": "",
+    "culture": "bandit",
+    "family": "window",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_win_v_burnt": {
+    "above": false,
+    "base_of": "bandit_win_v",
+    "culture": "bandit",
+    "family": "window",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "bandit_win_v_ruin": {
+    "above": false,
+    "base_of": "bandit_win_v",
+    "culture": "bandit",
+    "family": "window",
+    "flammable": 0.45,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   }
+  },
+  "roofs": {
+   "canvas": {
+    "flammable": 0.9,
+    "pattern": "canvas",
+    "pitch": 0.8,
+    "ramp": [
+     "linen_0",
+     "linen_1",
+     "linen_2",
+     "linen_3"
+    ]
+   },
+   "clay_tile": {
+    "flammable": 0.1,
+    "pattern": "tile",
+    "pitch": 1.0,
+    "ramp": [
+     "red_0",
+     "red_1",
+     "red_2",
+     "red_3"
+    ]
+   },
+   "shingle": {
+    "flammable": 0.8,
+    "pattern": "shingle",
+    "pitch": 1.0,
+    "ramp": [
+     "brown_0",
+     "brown_1",
+     "brown_2",
+     "brown_3"
+    ]
+   },
+   "slate": {
+    "flammable": 0.0,
+    "pattern": "slate",
+    "pitch": 1.0,
+    "ramp": [
+     "shade_1",
+     "shade_2",
+     "shade_3",
+     "shade_4"
+    ]
+   },
+   "slate_blue": {
+    "flammable": 0.0,
+    "pattern": "slate",
+    "pitch": 1.2,
+    "ramp": [
+     "cool_0",
+     "cool_1",
+     "cool_2",
+     "cool_3"
+    ]
+   },
+   "slate_dark": {
+    "flammable": 0.0,
+    "pattern": "slate",
+    "pitch": 1.0,
+    "ramp": [
+     "outline",
+     "shade_1",
+     "shade_2",
+     "shade_3"
+    ]
+   },
+   "thatch": {
+    "flammable": 1.0,
+    "pattern": "thatch",
+    "pitch": 1.2,
+    "ramp": [
+     "brown_1",
+     "gold_0",
+     "gold_1",
+     "gold_2"
+    ]
+   }
+  },
+  "version": 1
+ },
+ "tint_slots": [],
+ "variant_groups": {},
+ "version": 1
+}

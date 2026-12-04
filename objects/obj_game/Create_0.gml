@@ -51,10 +51,16 @@ asset_init(data_bal("art.max_resident_mib", 256), data_bal("art.load_ms", 4), da
 // journal). Registers the chunk render passes (they draw nothing until a map is active) and the map commands.
 map_init(data_bal("chunk.bakes_per_frame", 2), data_bal("chunk.bake_ms", 3), data_bal("chunk.cache_surfaces", 64));
 
+// ---------- Structures (Step 09) ----------
+// After map_init (piece / floor ids come from the tile-def registry): structures.json, render passes, bld / door
+// commands. Its save module is registered right after save_init below.
+bld_init();
+
 // ---------- Save / load (Step 06) ----------
 // After con_init (save commands) and every system that owns persistent state (core rng/sched/ids). Later steps
 // register their own modules from their own init (docs/systems/save.md). State hooks are set below.
 save_init(data_bal("save.autosave_interval_s", 300), data_bal("save.budget_ms", 50));
+bld_register_save();         // Step 09: `structures` module (loads after world_delta, which carries the placements)
 dev_overlay_init();
 selftest_init();
 if (DEBUG) {
@@ -64,6 +70,7 @@ if (DEBUG) {
     selftest_register_asset();
     selftest_register_save();
     selftest_register_map();
+    selftest_register_bld();
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

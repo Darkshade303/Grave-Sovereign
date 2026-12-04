@@ -44,6 +44,11 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `chunk.bakes_per_frame` | number | 2 | 1–16 | obj_game → `map_init` | chunk bakes completed per frame at most |
 | `chunk.bake_ms` | number | 3 | 0.1–50 | obj_game → `map_init` | time slice for chunk baking per frame (a bake over the slice resumes next frame) |
 | `chunk.cache_surfaces` | number | 64 | 4–1024 | obj_game → `map_init` | 512² chunk surfaces kept (LRU; 1 MiB VRAM each) |
+| `structures.roof_fade_s` | number | 0.25 | 1/60–5 | `bld_init` | seconds for a roof to fade fully in or out |
+| `structures.roof_alpha_inside` | number | 0.15 | 0–1 | `bld_init` | roof alpha while the tracked actor is inside |
+| `structures.roof_hysteresis_px` | number | 4 | 0–8 | `bld_init` | half-size of the 4-corner box that decides inside / outside |
+| `structures.door_reach_px` | number | 24 | 4–64 | `bld_init` | `interact` reaches a door whose centre is this close |
+| `structures.door_anim_s` | number | 0.15 | 1/60–2 | `bld_init` | door leaf animation (3 frames) |
 
 ## Rules
 - Later steps add their own top-level section (`combat.*`, `magic.*`, …) and a row per key here **and** in `BALANCE_KEYS` of `tools/validate_data.py` (unknown keys are reported as WARN).
@@ -57,3 +62,4 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | 1 | 05 | added `art.*` (no format change) |
 | 1 | 06 | added `save.*` (no format change) |
 | 1 | 08 | added `chunk.*` (no format change) |
+| 1 | 09 | added `structures.*` (no format change) |

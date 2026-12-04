@@ -23,6 +23,7 @@
 #macro MAP_F_WATER       4
 #macro MAP_F_FLAMMABLE   8
 #macro MAP_F_BUILDABLE   16
+#macro MAP_F_INTERIOR    32          // Step 09: interior floor (structure floors; roof fade / Step 12 lighting)
 #macro MAP_F_SOLID       3
 #macro MAP_COST_BLOCKED  255         // cost byte = move_cost × 32 (1..254); 255 = blocked
 #macro MAP_KEY_LAYER     4294967296  // journal key = layer · 2^32 + y · 65536 + x
@@ -473,11 +474,13 @@ function map_set_terrain(_M, _x, _y, _id, _nolog = false) {
     return true;
 }
 
-/// @function map_set_object(map, x, y, id, [nolog])
+/// @function map_set_object(map, x, y, id, [nolog], [rebake])
 /// @description Sets the prop anchored at (x, y) (bottom-left footprint cell; 0 removes). Footprint cells of the old
 ///              and new prop are re-derived (their chunks' versions +1 once each); chunks the sprite can overhang re-bake.
+///              rebake = false (Step 09 doors: doorway_closed <-> doorway_open draw the same sill) skips the re-bake;
+///              versions still move (collision changed).
 /// @returns {Bool} True if the object changed
-function map_set_object(_M, _x, _y, _id, _nolog = false) {
+function map_set_object(_M, _x, _y, _id, _nolog = false, _rebake = true) {
     _x = floor(_x); _y = floor(_y); _id = floor(_id);
     if (_x < 0 || _y < 0 || _x >= _M.w || _y >= _M.h || _id < 0 || _id > 65535) return false;
     var _ci = (_y >> 5) * _M.cw + (_x >> 5);
@@ -507,10 +510,60 @@ function map_set_object(_M, _x, _y, _id, _nolog = false) {
         }
     }
     for (var _j = 0; _j < _ns; _j++) _M.c_ver[_sc[_j]] += 1;
-    map__dirty_area(_M, _x - 2, _y - 4, _x + _fw + 1, _y);
+    if (_rebake) map__dirty_area(_M, _x - 2, _y - 4, _x + _fw + 1, _y);
     map__journal_put(_M, MapLayer.OBJECT, _x, _y, _id, _nolog);
     map__changed(_M, _ci);
     return true;
+}
+
+/// @function map_set_block(map, x0, y0, w, h, terrains, objects, [nolog])
+/// @description Step 09 batch edit of a w×h rect (structures): terrains[i] / objects[i] (row-major, i = y·w + x;
+///              -1 = leave the cell's value) are written with journal entries, then the cells they can affect are
+///              re-derived once, versions +1 once per chunk, one re-bake area. Same end state as the per-cell setters,
+///              without their per-call derive / dirty overhead. Cells outside the map or not resident are skipped.
+/// @returns {Real} Values changed
+function map_set_block(_M, _x0, _y0, _w, _h, _ter, _obj, _nolog = false) {
+    var _D = global.__mapdefs;
+    var _n = 0;
+    for (var _i = 0; _i < _w * _h; _i++) {
+        var _x = _x0 + (_i mod _w), _y = _y0 + (_i div _w);
+        if (_x < 0 || _y < 0 || _x >= _M.w || _y >= _M.h) continue;
+        var _ci = (_y >> 5) * _M.cw + (_x >> 5);
+        var _b = _M.c_buf[_ci];
+        if (_b == -1) continue;
+        var _o = ((_y & 31) << 5) | (_x & 31);
+        var _t = _ter[_i];
+        if (_t >= 0 && _t <= 255 && buffer_peek(_b, MAP_OFF_TERRAIN + _o, buffer_u8) != _t) {
+            buffer_poke(_b, MAP_OFF_TERRAIN + _o, buffer_u8, _t);
+            map__journal_put(_M, MapLayer.TERRAIN, _x, _y, _t, _nolog);
+            _n += 1;
+        }
+        var _p = _obj[_i];
+        if (_p >= 0 && _p <= 65535) {
+            var _old = buffer_peek(_b, MAP_OFF_OBJECT + (_o << 1), buffer_u16);
+            if (_old != _p) {
+                buffer_poke(_b, MAP_OFF_OBJECT + (_o << 1), buffer_u16, _p);
+                if (_old != 0) _M.c_objs[_ci] -= 1;
+                if (_p != 0) _M.c_objs[_ci] += 1;
+                map__journal_put(_M, MapLayer.OBJECT, _x, _y, _p, _nolog);
+                _n += 1;
+            }
+        }
+    }
+    if (_n == 0) return 0;
+    // objects anchored in the rect cover up to max_fw - 1 cells to the right and max_fh - 1 rows up
+    var _dx0 = max(0, _x0), _dy0 = max(0, _y0 - _D.max_fh + 1);
+    var _dx1 = min(_M.pw - 1, _x0 + _w - 1 + _D.max_fw - 1), _dy1 = min(_M.ph - 1, _y0 + _h - 1);
+    for (var _yy = _dy0; _yy <= _dy1; _yy++) for (var _xx = _dx0; _xx <= _dx1; _xx++) map__derive_cell(_M, _xx, _yy);
+    for (var _cy = _dy0 >> 5; _cy <= _dy1 >> 5; _cy++) {
+        for (var _cx = _dx0 >> 5; _cx <= _dx1 >> 5; _cx++) {
+            var _cc = _cy * _M.cw + _cx;
+            _M.c_ver[_cc] += 1;
+            map__changed(_M, _cc);
+        }
+    }
+    map__dirty_area(_M, _x0 - 2, _y0 - 4, _x0 + _w + _D.max_fw, _y0 + _h);
+    return _n;
 }
 
 /// @function map_set_above(map, x, y, id, [nolog])

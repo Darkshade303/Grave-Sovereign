@@ -1,0 +1,3008 @@
+{
+ "animations": [],
+ "frames": [
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m0/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 203,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m0_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 220,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m0_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 237,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m1/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 114
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m1_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 114
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m1_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 114
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m2/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 114
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m2_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 114
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m2_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 114
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m3/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 114
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m3_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 120,
+   "y": 114
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m3_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 137,
+   "y": 114
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m4/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 154,
+   "y": 114
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m4_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 171,
+   "y": 114
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m4_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 188,
+   "y": 114
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m5/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 205,
+   "y": 114
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m5_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 222,
+   "y": 114
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m5_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 239,
+   "y": 114
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m6/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m6_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m6_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m7/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m7_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_face_m7_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_foundation/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m0/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 120,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m0_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 137,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m0_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 154,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m1/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 171,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m10/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 188,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m10_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 205,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m10_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 222,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m11/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 239,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m11_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m11_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m12/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m12_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m12_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m13/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m13_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m13_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 120,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m14/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 137,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m14_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 154,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m14_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 171,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m15/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 188,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m15_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 205,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m15_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 222,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m1_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 239,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m1_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 165
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m2/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 165
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m2_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 165
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m2_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 165
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m3/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 165
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m3_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 165
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m3_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 165
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m4/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 120,
+   "y": 165
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m4_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 137,
+   "y": 165
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m4_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 154,
+   "y": 165
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m5/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 171,
+   "y": 165
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m5_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 188,
+   "y": 165
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m5_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 205,
+   "y": 165
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m6/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 222,
+   "y": 165
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m6_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 239,
+   "y": 165
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m6_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 182
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m7/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 182
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m7_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 182
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m7_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 182
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m8/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 182
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m8_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 182
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m8_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 182
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m9/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 120,
+   "y": 182
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m9_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 137,
+   "y": 182
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_wall_m9_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 154,
+   "y": 182
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_win_face/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 171,
+   "y": 182
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_win_face_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 188,
+   "y": 182
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_win_face_lit/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 205,
+   "y": 182
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_win_face_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 222,
+   "y": 182
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_win_h/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 239,
+   "y": 182
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_win_h_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 199
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_win_h_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 199
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_win_v/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 199
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_win_v_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 199
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/crypt_win_v_ruin/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 199
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/crypt_chimney/base",
+   "ox": 3,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 199
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/crypt_door/face_0",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 199
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/crypt_door/face_1",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 120,
+   "y": 199
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/crypt_door/face_2",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 137,
+   "y": 199
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/crypt_door/face_locked",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 154,
+   "y": 199
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/crypt_door/h_0",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 171,
+   "y": 199
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/crypt_door/h_1",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 188,
+   "y": 199
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/crypt_door/h_2",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 205,
+   "y": 199
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/crypt_door/h_locked",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 222,
+   "y": 199
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/crypt_door/v_0",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 239,
+   "y": 199
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/crypt_door/v_1",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 216
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/crypt_door/v_2",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 216
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "structure/crypt_door/v_locked",
+   "ox": 0,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 216
+  },
+  {
+   "flip": false,
+   "h": 80,
+   "key": "structure/crypt_entrance/roof",
+   "ox": 2,
+   "oy": 80,
+   "page": 0,
+   "w": 84,
+   "x": 118,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 112,
+   "key": "structure/mausoleum/roof",
+   "ox": 2,
+   "oy": 112,
+   "page": 0,
+   "w": 116,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/crypt_floor_a/base_0",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 216
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/crypt_floor_a/base_1",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 216
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/crypt_floor_a_burnt/base_0",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 216
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/crypt_floor_a_burnt/base_1",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 216
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/crypt_floor_a_ruin/base_0",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 120,
+   "y": 216
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/crypt_floor_a_ruin/base_1",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 137,
+   "y": 216
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/crypt_floor_b/base_0",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 154,
+   "y": 216
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/crypt_floor_b/base_1",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 171,
+   "y": 216
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/crypt_floor_b_burnt/base_0",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 188,
+   "y": 216
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/crypt_floor_b_burnt/base_1",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 205,
+   "y": 216
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/crypt_floor_b_ruin/base_0",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 222,
+   "y": 216
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "tile/crypt_floor_b_ruin/base_1",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 239,
+   "y": 216
+  }
+ ],
+ "group": "structures_crypt",
+ "pages": [
+  {
+   "file": "art/structures_crypt_atlas_0.png",
+   "h": 256,
+   "w": 256
+  }
+ ],
+ "preload": true,
+ "schema": "art_manifest",
+ "seed": 1009,
+ "set": "structures_crypt",
+ "set_version": 1,
+ "tiles": {
+  "culture": "crypt",
+  "doors": {
+   "crypt_door": {
+    "frames": [
+     "0",
+     "1",
+     "2",
+     "locked"
+    ],
+    "styles": [
+     "face",
+     "h",
+     "v"
+    ]
+   }
+  },
+  "floors": {
+   "crypt_floor_a": {
+    "base_of": "",
+    "buildable": false,
+    "culture": "crypt",
+    "flammable": 0.0,
+    "footstep": "stone",
+    "interior": true,
+    "move_cost": 1.0,
+    "solid": false,
+    "state": "base",
+    "variants": 2,
+    "weights": [
+     1,
+     1
+    ]
+   },
+   "crypt_floor_a_burnt": {
+    "base_of": "crypt_floor_a",
+    "buildable": false,
+    "culture": "crypt",
+    "flammable": 0.0,
+    "footstep": "ash",
+    "interior": true,
+    "move_cost": 1.0,
+    "solid": false,
+    "state": "burnt",
+    "variants": 2,
+    "weights": [
+     1,
+     1
+    ]
+   },
+   "crypt_floor_a_ruin": {
+    "base_of": "crypt_floor_a",
+    "buildable": false,
+    "culture": "crypt",
+    "flammable": 0.0,
+    "footstep": "stone",
+    "interior": true,
+    "move_cost": 1.0,
+    "solid": false,
+    "state": "ruin",
+    "variants": 2,
+    "weights": [
+     1,
+     1
+    ]
+   },
+   "crypt_floor_b": {
+    "base_of": "",
+    "buildable": false,
+    "culture": "crypt",
+    "flammable": 0.0,
+    "footstep": "bone",
+    "interior": true,
+    "move_cost": 1.0,
+    "solid": false,
+    "state": "base",
+    "variants": 2,
+    "weights": [
+     1,
+     1
+    ]
+   },
+   "crypt_floor_b_burnt": {
+    "base_of": "crypt_floor_b",
+    "buildable": false,
+    "culture": "crypt",
+    "flammable": 0.0,
+    "footstep": "ash",
+    "interior": true,
+    "move_cost": 1.0,
+    "solid": false,
+    "state": "burnt",
+    "variants": 2,
+    "weights": [
+     1,
+     1
+    ]
+   },
+   "crypt_floor_b_ruin": {
+    "base_of": "crypt_floor_b",
+    "buildable": false,
+    "culture": "crypt",
+    "flammable": 0.0,
+    "footstep": "bone",
+    "interior": true,
+    "move_cost": 1.0,
+    "solid": false,
+    "state": "ruin",
+    "variants": 2,
+    "weights": [
+     1,
+     1
+    ]
+   }
+  },
+  "kind": "structures",
+  "origin": "props: base point = bottom centre of the footprint; structure/*: footprint bottom-left",
+  "props": {
+   "crypt_face_m0": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m0_burnt": {
+    "above": false,
+    "base_of": "crypt_face_m0",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m0_ruin": {
+    "above": false,
+    "base_of": "crypt_face_m0",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m1": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m1_burnt": {
+    "above": false,
+    "base_of": "crypt_face_m1",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m1_ruin": {
+    "above": false,
+    "base_of": "crypt_face_m1",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m2": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m2_burnt": {
+    "above": false,
+    "base_of": "crypt_face_m2",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m2_ruin": {
+    "above": false,
+    "base_of": "crypt_face_m2",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m3": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m3_burnt": {
+    "above": false,
+    "base_of": "crypt_face_m3",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m3_ruin": {
+    "above": false,
+    "base_of": "crypt_face_m3",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m4": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m4_burnt": {
+    "above": false,
+    "base_of": "crypt_face_m4",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m4_ruin": {
+    "above": false,
+    "base_of": "crypt_face_m4",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m5": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m5_burnt": {
+    "above": false,
+    "base_of": "crypt_face_m5",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m5_ruin": {
+    "above": false,
+    "base_of": "crypt_face_m5",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m6": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m6_burnt": {
+    "above": false,
+    "base_of": "crypt_face_m6",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m6_ruin": {
+    "above": false,
+    "base_of": "crypt_face_m6",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m7": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m7_burnt": {
+    "above": false,
+    "base_of": "crypt_face_m7",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_face_m7_ruin": {
+    "above": false,
+    "base_of": "crypt_face_m7",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_foundation": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "foundation",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "crypt_wall_m0": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m0_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m0",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m0_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m0",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m1": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m10": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m10_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m10",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m10_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m10",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m11": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m11_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m11",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m11_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m11",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m12": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m12_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m12",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m12_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m12",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m13": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m13_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m13",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m13_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m13",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m14": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m14_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m14",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m14_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m14",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m15": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m15_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m15",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m15_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m15",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m1_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m1",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m1_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m1",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m2": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m2_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m2",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m2_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m2",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m3": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m3_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m3",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m3_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m3",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m4": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m4_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m4",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m4_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m4",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m5": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m5_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m5",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m5_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m5",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m6": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m6_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m6",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m6_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m6",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m7": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m7_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m7",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m7_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m7",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m8": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m8_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m8",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m8_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m8",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m9": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m9_burnt": {
+    "above": false,
+    "base_of": "crypt_wall_m9",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_wall_m9_ruin": {
+    "above": false,
+    "base_of": "crypt_wall_m9",
+    "culture": "crypt",
+    "family": "wall",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_win_face": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "window",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_win_face_burnt": {
+    "above": false,
+    "base_of": "crypt_win_face",
+    "culture": "crypt",
+    "family": "window",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_win_face_lit": {
+    "above": false,
+    "base_of": "crypt_win_face",
+    "culture": "crypt",
+    "family": "window",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_win_face_ruin": {
+    "above": false,
+    "base_of": "crypt_win_face",
+    "culture": "crypt",
+    "family": "window",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_win_h": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "window",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_win_h_burnt": {
+    "above": false,
+    "base_of": "crypt_win_h",
+    "culture": "crypt",
+    "family": "window",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_win_h_ruin": {
+    "above": false,
+    "base_of": "crypt_win_h",
+    "culture": "crypt",
+    "family": "window",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_win_v": {
+    "above": false,
+    "base_of": "",
+    "culture": "crypt",
+    "family": "window",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_win_v_burnt": {
+    "above": false,
+    "base_of": "crypt_win_v",
+    "culture": "crypt",
+    "family": "window",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "crypt_win_v_ruin": {
+    "above": false,
+    "base_of": "crypt_win_v",
+    "culture": "crypt",
+    "family": "window",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   }
+  },
+  "roofs": {
+   "canvas": {
+    "flammable": 0.9,
+    "pattern": "canvas",
+    "pitch": 0.8,
+    "ramp": [
+     "linen_0",
+     "linen_1",
+     "linen_2",
+     "linen_3"
+    ]
+   },
+   "clay_tile": {
+    "flammable": 0.1,
+    "pattern": "tile",
+    "pitch": 1.0,
+    "ramp": [
+     "red_0",
+     "red_1",
+     "red_2",
+     "red_3"
+    ]
+   },
+   "shingle": {
+    "flammable": 0.8,
+    "pattern": "shingle",
+    "pitch": 1.0,
+    "ramp": [
+     "brown_0",
+     "brown_1",
+     "brown_2",
+     "brown_3"
+    ]
+   },
+   "slate": {
+    "flammable": 0.0,
+    "pattern": "slate",
+    "pitch": 1.0,
+    "ramp": [
+     "shade_1",
+     "shade_2",
+     "shade_3",
+     "shade_4"
+    ]
+   },
+   "slate_blue": {
+    "flammable": 0.0,
+    "pattern": "slate",
+    "pitch": 1.2,
+    "ramp": [
+     "cool_0",
+     "cool_1",
+     "cool_2",
+     "cool_3"
+    ]
+   },
+   "slate_dark": {
+    "flammable": 0.0,
+    "pattern": "slate",
+    "pitch": 1.0,
+    "ramp": [
+     "outline",
+     "shade_1",
+     "shade_2",
+     "shade_3"
+    ]
+   },
+   "thatch": {
+    "flammable": 1.0,
+    "pattern": "thatch",
+    "pitch": 1.2,
+    "ramp": [
+     "brown_1",
+     "gold_0",
+     "gold_1",
+     "gold_2"
+    ]
+   }
+  },
+  "version": 1
+ },
+ "tint_slots": [],
+ "variant_groups": {},
+ "version": 1
+}

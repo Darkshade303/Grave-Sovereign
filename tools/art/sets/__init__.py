@@ -6,4 +6,5 @@ REGISTRY = [
     "test_lazy",
     "terrain",
     "nature",
+    "structures",
 ]

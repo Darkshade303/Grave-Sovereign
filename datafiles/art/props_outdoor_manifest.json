@@ -1,0 +1,1382 @@
+{
+ "animations": [],
+ "frames": [
+  {
+   "flip": false,
+   "h": 31,
+   "key": "prop/banner/base",
+   "ox": 7,
+   "oy": 31,
+   "page": 0,
+   "w": 14,
+   "x": 177,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 31,
+   "key": "prop/banner_burnt/base",
+   "ox": 7,
+   "oy": 31,
+   "page": 0,
+   "w": 14,
+   "x": 192,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 19,
+   "key": "prop/banner_ruin/base",
+   "ox": 6,
+   "oy": 19,
+   "page": 0,
+   "w": 12,
+   "x": 153,
+   "y": 35
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "prop/beam_burnt_1/base",
+   "ox": 8,
+   "oy": 10,
+   "page": 0,
+   "w": 16,
+   "x": 119,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 9,
+   "key": "prop/beam_burnt_2/base",
+   "ox": 8,
+   "oy": 9,
+   "page": 0,
+   "w": 16,
+   "x": 173,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/doorway_closed/base",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 220,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/doorway_open/base",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 237,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 13,
+   "key": "prop/fence_h/base",
+   "ox": 8,
+   "oy": 13,
+   "page": 0,
+   "w": 16,
+   "x": 28,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 13,
+   "key": "prop/fence_h_burnt/base",
+   "ox": 8,
+   "oy": 13,
+   "page": 0,
+   "w": 16,
+   "x": 45,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/fence_h_ruin/base",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/fence_v/base",
+   "ox": 4,
+   "oy": 16,
+   "page": 0,
+   "w": 8,
+   "x": 1,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/fence_v_burnt/base",
+   "ox": 4,
+   "oy": 16,
+   "page": 0,
+   "w": 8,
+   "x": 10,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "prop/fence_v_ruin/base",
+   "ox": 4,
+   "oy": 10,
+   "page": 0,
+   "w": 8,
+   "x": 164,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 18,
+   "key": "prop/grave_plot/base",
+   "ox": 7,
+   "oy": 18,
+   "page": 0,
+   "w": 14,
+   "x": 175,
+   "y": 35
+  },
+  {
+   "flip": false,
+   "h": 18,
+   "key": "prop/grave_plot_burnt/base",
+   "ox": 7,
+   "oy": 18,
+   "page": 0,
+   "w": 14,
+   "x": 190,
+   "y": 35
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/grave_plot_ruin/base",
+   "ox": 7,
+   "oy": 12,
+   "page": 0,
+   "w": 14,
+   "x": 91,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 19,
+   "key": "prop/haystack/base",
+   "ox": 14,
+   "oy": 19,
+   "page": 0,
+   "w": 28,
+   "x": 95,
+   "y": 35
+  },
+  {
+   "flip": false,
+   "h": 19,
+   "key": "prop/haystack_burnt/base",
+   "ox": 14,
+   "oy": 19,
+   "page": 0,
+   "w": 28,
+   "x": 124,
+   "y": 35
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/haystack_ruin/base",
+   "ox": 14,
+   "oy": 12,
+   "page": 0,
+   "w": 28,
+   "x": 62,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 33,
+   "key": "prop/lamppost/base",
+   "ox": 5,
+   "oy": 33,
+   "page": 0,
+   "w": 10,
+   "x": 97,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 33,
+   "key": "prop/lamppost_burnt/base",
+   "ox": 5,
+   "oy": 33,
+   "page": 0,
+   "w": 10,
+   "x": 108,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 19,
+   "key": "prop/lamppost_ruin/base",
+   "ox": 4,
+   "oy": 19,
+   "page": 0,
+   "w": 8,
+   "x": 166,
+   "y": 35
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "prop/rubble_stone_1/base",
+   "ox": 7,
+   "oy": 10,
+   "page": 0,
+   "w": 11,
+   "x": 152,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "prop/rubble_stone_2/base",
+   "ox": 8,
+   "oy": 10,
+   "page": 0,
+   "w": 15,
+   "x": 136,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/rubble_stone_3/base",
+   "ox": 6,
+   "oy": 8,
+   "page": 0,
+   "w": 13,
+   "x": 18,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 9,
+   "key": "prop/rubble_wood_1/base",
+   "ox": 7,
+   "oy": 9,
+   "page": 0,
+   "w": 14,
+   "x": 190,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 9,
+   "key": "prop/rubble_wood_2/base",
+   "ox": 6,
+   "oy": 9,
+   "page": 0,
+   "w": 14,
+   "x": 205,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 33,
+   "key": "prop/saint_statue/base",
+   "ox": 7,
+   "oy": 33,
+   "page": 0,
+   "w": 14,
+   "x": 67,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 33,
+   "key": "prop/saint_statue_burnt/base",
+   "ox": 7,
+   "oy": 33,
+   "page": 0,
+   "w": 14,
+   "x": 82,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 20,
+   "key": "prop/saint_statue_ruin/base",
+   "ox": 7,
+   "oy": 20,
+   "page": 0,
+   "w": 14,
+   "x": 47,
+   "y": 35
+  },
+  {
+   "flip": false,
+   "h": 23,
+   "key": "prop/signpost/base",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 225,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 23,
+   "key": "prop/signpost_burnt/base",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 35
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "prop/signpost_ruin/base",
+   "ox": 4,
+   "oy": 14,
+   "page": 0,
+   "w": 8,
+   "x": 19,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/stairs_down/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 214,
+   "y": 35
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/stairs_down_burnt/base",
+   "ox": 8,
+   "oy": 16,
+   "page": 0,
+   "w": 16,
+   "x": 231,
+   "y": 35
+  },
+  {
+   "flip": false,
+   "h": 11,
+   "key": "prop/stairs_down_ruin/base",
+   "ox": 6,
+   "oy": 11,
+   "page": 0,
+   "w": 12,
+   "x": 106,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 33,
+   "key": "prop/stall/base",
+   "ox": 16,
+   "oy": 33,
+   "page": 0,
+   "w": 32,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 33,
+   "key": "prop/stall_burnt/base",
+   "ox": 16,
+   "oy": 33,
+   "page": 0,
+   "w": 32,
+   "x": 34,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 19,
+   "key": "prop/stall_ruin/base",
+   "ox": 16,
+   "oy": 19,
+   "page": 0,
+   "w": 32,
+   "x": 62,
+   "y": 35
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "prop/torch_pole/base",
+   "ox": 4,
+   "oy": 28,
+   "page": 0,
+   "w": 8,
+   "x": 207,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "prop/torch_pole_burnt/base",
+   "ox": 4,
+   "oy": 28,
+   "page": 0,
+   "w": 8,
+   "x": 216,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 17,
+   "key": "prop/torch_pole_ruin/base",
+   "ox": 4,
+   "oy": 17,
+   "page": 0,
+   "w": 8,
+   "x": 205,
+   "y": 35
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "prop/well/base",
+   "ox": 14,
+   "oy": 32,
+   "page": 0,
+   "w": 28,
+   "x": 119,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "prop/well_burnt/base",
+   "ox": 14,
+   "oy": 32,
+   "page": 0,
+   "w": 28,
+   "x": 148,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 20,
+   "key": "prop/well_ruin/base",
+   "ox": 14,
+   "oy": 20,
+   "page": 0,
+   "w": 28,
+   "x": 18,
+   "y": 35
+  }
+ ],
+ "group": "props_outdoor",
+ "pages": [
+  {
+   "file": "art/props_outdoor_atlas_0.png",
+   "h": 128,
+   "w": 256
+  }
+ ],
+ "preload": true,
+ "schema": "art_manifest",
+ "seed": 1009,
+ "set": "props_outdoor",
+ "set_version": 1,
+ "tiles": {
+  "culture": "",
+  "doors": {},
+  "floors": {},
+  "kind": "structures",
+  "origin": "props: base point = bottom centre of the footprint",
+  "props": {
+   "banner": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "banner_burnt": {
+    "above": false,
+    "base_of": "banner",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "banner_ruin": {
+    "above": false,
+    "base_of": "banner",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.25,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "beam_burnt_1": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "beam",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "beam_burnt_2": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "beam",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "doorway_closed": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "doorway",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "doorway_open": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "doorway",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "fence_h": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.7,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "fence_h_burnt": {
+    "above": false,
+    "base_of": "fence_h",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "fence_h_ruin": {
+    "above": false,
+    "base_of": "fence_h",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.35,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "fence_v": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.7,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "fence_v_burnt": {
+    "above": false,
+    "base_of": "fence_v",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "fence_v_ruin": {
+    "above": false,
+    "base_of": "fence_v",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.35,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "grave_plot": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.1,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "grave_plot_burnt": {
+    "above": false,
+    "base_of": "grave_plot",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "grave_plot_ruin": {
+    "above": false,
+    "base_of": "grave_plot",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.05,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "haystack": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 1.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "haystack_burnt": {
+    "above": false,
+    "base_of": "haystack",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "haystack_ruin": {
+    "above": false,
+    "base_of": "haystack",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.5,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "lamppost": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "lamppost_burnt": {
+    "above": false,
+    "base_of": "lamppost",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "lamppost_ruin": {
+    "above": false,
+    "base_of": "lamppost",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "rubble_stone_1": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "rubble",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "rubble_stone_2": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "rubble",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "rubble_stone_3": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "rubble",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "rubble_wood_1": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "rubble",
+    "flammable": 0.4,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "rubble_wood_2": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "rubble",
+    "flammable": 0.4,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "saint_statue": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "saint_statue_burnt": {
+    "above": false,
+    "base_of": "saint_statue",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "saint_statue_ruin": {
+    "above": false,
+    "base_of": "saint_statue",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "signpost": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "signpost_burnt": {
+    "above": false,
+    "base_of": "signpost",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "signpost_ruin": {
+    "above": false,
+    "base_of": "signpost",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.25,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "stairs_down": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "stairs_down_burnt": {
+    "above": false,
+    "base_of": "stairs_down",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "stairs_down_ruin": {
+    "above": false,
+    "base_of": "stairs_down",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": false,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": true
+   },
+   "stall": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.8,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "stall_burnt": {
+    "above": false,
+    "base_of": "stall",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "stall_ruin": {
+    "above": false,
+    "base_of": "stall",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.4,
+    "footprint": [
+     2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "torch_pole": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "torch_pole_burnt": {
+    "above": false,
+    "base_of": "torch_pole",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "torch_pole_ruin": {
+    "above": false,
+    "base_of": "torch_pole",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.25,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "well": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.1,
+    "footprint": [
+     2,
+     2
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "well_burnt": {
+    "above": false,
+    "base_of": "well",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     2,
+     2
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "well_ruin": {
+    "above": false,
+    "base_of": "well",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.05,
+    "footprint": [
+     2,
+     2
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   }
+  },
+  "roofs": {},
+  "version": 1
+ },
+ "tint_slots": [],
+ "variant_groups": {},
+ "version": 1
+}

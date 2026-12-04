@@ -49,6 +49,13 @@ Built from the manifest `tiles` metadata of the active season's `terrain_*` / `n
 Console: `map demo [on|off]`, `map info`, `map stress`, `map set <terrain> x y [radius]`, `map deltas [n]`, `map season [name]`, `map bench`, `chunks free`, `chunks debug [on|off]`. MAP_DEMO keys: WASD (+ `sprint` Shift = ×4), 1 next season, 2 paint lava r2 at the crosshair, 3 chunks debug, 4 chunks free.
 Selftests (`selftest map`, 13): `map.anim_vbuffers`, `map.blob_masks`, `map.variant_stable`, `map.variant_weights`, `map.dirty_counts`, `map.oob_defaults`, `map.padding`, `map.derived`, `map.surface_loss`, `map.lru`, `map.neighbour_requeue`, `map.delta_roundtrip`, `map.registry_fallback`.
 
+## Step 09 additions (structures)
+- Flag `MAP_F_INTERIOR` (32): set by structure floor terrains (`tiles.floors` of `structures_*` manifests, appended after the base terrains with blend priority 1000 + n; `map_terrain_is_floor(id)`); floors draw no blend overlays (`t_edge0 = -2`).
+- Props from every `tiles.kind == "structures"` manifest join the prop registry (walls, windows, doorways, furniture, rubble); duplicate names keep the first and WARN. `map_defs_builds()` = registry build counter (cached ids must be re-read when it changes).
+- `map_set_block(M, x0, y0, w, h, terrains, objects, [nolog])`: batch write of a rect (-1 = keep), same end state and journal as the per-cell setters (selftest `bld.block_parity`), one derive pass + one dirty area.
+- `map_set_object(M, x, y, id, [nolog], [rebake = true])`: `rebake = false` re-derives flags/cost but does not dirty the art (door collision swap: the sill art is the same).
+- Structures stamp through the journaled setters; their placements are saved in `world_delta.buildings` (see `docs/systems/structures.md`).
+
 ## Measured (fill in after the first F5)
 | Number | Value |
 |---|---|
