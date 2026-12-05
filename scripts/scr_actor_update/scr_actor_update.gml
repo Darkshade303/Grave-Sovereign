@@ -208,6 +208,7 @@ function actor_set_state(_a, _s) {
 
 function actor__state_machine(_a, _steps) {
     var _s = _a.state;
+    if (_s == ActorState.DODGE) return;          // Step 16: the player controller starts and ends the roll
     if (_s == ActorState.DEAD) {
         var _N = _a.anim;
         var _done = _N.layered ? _N.P.finished : _N.S.finished;
@@ -312,7 +313,7 @@ function actor__move(_a, _steps, _separate) {
         _a.kb_y *= _k;
         if (abs(_a.kb_x) + abs(_a.kb_y) < 0.5) { _a.kb_x = 0; _a.kb_y = 0; }
     }
-    actor__face(_a, _a.vel_x, _a.vel_y);
+    if (!_a.face_ctl) actor__face(_a, _a.vel_x, _a.vel_y);     // Step 16: the player controller faces the aim itself
 }
 
 /// @function actor__move_body(actor, map, mx, my)
@@ -556,7 +557,7 @@ function actor__import(_recs) {
         if (is_numeric(_r[$ "mana"])) actor_set_mana(_a, _r.mana);
         if (is_numeric(_r[$ "flags"])) _a.flags = _r.flags;
         var _st = actor_state_from_name(string(_r[$ "state"] ?? "idle"));
-        if (_st != ActorState.DEAD) _a.state = _st;
+        if (_st != ActorState.DEAD && _st != ActorState.DODGE) _a.state = _st;      // a roll is not resumed (Step 16)
         actor_set_faction_override(_a, _r[$ "fo"] ?? "");
         _made += 1;
     }

@@ -68,6 +68,14 @@ function cam_get_smoothing() {
     return global.__cam.smoothing;
 }
 
+/// @function cam_set_follow_k(k)
+/// @description Step 16: follow stiffness (pos += (target - pos) * (1 - e^(-k*DT))); time constant = 1 / k seconds.
+function cam_set_follow_k(_k) {
+    var _C = global.__cam;
+    _C.k = max(0.0001, _k);
+    _C.alpha = 1 - exp(-_C.k * DT);
+}
+
 /// @function cam_shake(amount)
 /// @description Adds trauma (0..1, clamped). Offset grows with trauma^2; trauma decays linearly.
 function cam_shake(_amount) {

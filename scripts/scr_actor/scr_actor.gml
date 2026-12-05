@@ -12,10 +12,12 @@
 #macro ACTOR_KEY_OFF        32768       // chunk / cell key offset (keys stay positive for negative coordinates)
 #macro ACTOR_MAX_LOOK       16
 #macro ACTOR_SELFTEST_MAP   "@selftest"
+#macro ACTOR_F_ROOTED       1           // Step 16: flags bits read by the player controller (Step 19/23 set them)
+#macro ACTOR_F_STUNNED      2
 
 enum ActorKind { PLAYER, NPC, MONSTER, ANIMAL, MINION, COUNT }
 enum ActorTier { ACTIVE, NEAR, FAR }
-enum ActorState { IDLE, WALK, HURT, CAST, DEAD, COUNT }
+enum ActorState { IDLE, WALK, HURT, CAST, DEAD, DODGE, COUNT }   // DODGE: Step 16 (driven by the player controller)
 enum ActorFacing { DOWN, UP, RIGHT, LEFT }
 enum ActorRel { HOSTILE, NEUTRAL, FRIENDLY }
 
@@ -32,6 +34,8 @@ function Actor() constructor {
     ix_map = -1; ix_kind = -1; ix_chunk = -1; ix_cell = -1;
     last_tick = 0; starved = false; abstract_calls = 0; abstract_frame = 0; spawn_x = 0; spawn_y = 0;
     move_speed = 0; pushable = true; faction_override = ""; on_frame_event = undefined;
+    invuln_t = 0;                          // Step 16: seconds of damage immunity left (actor_set_invuln; Step 19 respects it)
+    face_ctl = false;                      // Step 16: true = a controller sets facing / aim_angle (movement does not)
     // components (created lazily from the def, kept across pooling)
     stats = undefined; ai = undefined; anim = undefined; faction = ""; inventory = undefined;   // inventory: TODO(step-30)
 
@@ -39,6 +43,7 @@ function Actor() constructor {
     /// Active actors, ~6 for Near actors at 10 Hz). Near actors skip soft separation (tile collision only).
     static tick_detailed = function(_steps) {
         state_time += _steps * DT;
+        if (invuln_t > 0) invuln_t = max(0, invuln_t - _steps * DT);
         if (global.__actor.prof) { actor__tick_prof(self, _steps); return; }       // `actor prof on`: timed copy
         if (alive && ai != undefined && ai.brain != undefined) ai.brain(self, _steps);  // think hook (inlined)
         actor__state_machine(self, _steps);
@@ -149,7 +154,7 @@ function actor_kind_from_name(_n) {
 /// @function actor_state_name(state)
 /// @returns {String} anim_map key / save name of an ActorState
 function actor_state_name(_s) {
-    static _names = ["idle", "walk", "hurt", "cast", "death"];
+    static _names = ["idle", "walk", "hurt", "cast", "death", "dodge"];
     return (_s >= 0 && _s < ActorState.COUNT) ? _names[_s] : "idle";
 }
 
@@ -486,6 +491,32 @@ function actor_set_stamina(_a, _v) { global.__actor.hook_stat_set(_a, "stamina",
 /// @function actor_get_hp_max(actor)
 /// @returns {Real}
 function actor_get_hp_max(_a) { return global.__actor.hook_stat_get(_a, "hp_max"); }
+/// @function actor_get_stamina_max(actor)
+/// @returns {Real} Stamina cap through the stats hook (Step 16; the def's base_stats until Step 18)
+function actor_get_stamina_max(_a) { return global.__actor.hook_stat_get(_a, "stamina_max"); }
+
+/// @function actor_get_move_mult(actor)
+/// @description Movement speed multiplier through the stats hook (stat name "move_mult"): 1.0 until Step 18 adds
+///              Agility (TODO(step-18)). Non-numeric or <= 0 -> 1.
+/// @returns {Real}
+function actor_get_move_mult(_a) {
+    var _m = global.__actor.hook_stat_get(_a, "move_mult");
+    return (is_numeric(_m) && _m > 0) ? _m : 1;
+}
+
+/// @function actor_set_invuln(actor, seconds)
+/// @description Step 16: damage immunity for at least `seconds` (never shortens a longer one). Counts down in the
+///              actor's detailed tick (game time: stops while paused). Step 19 checks actor_is_invuln before damage.
+function actor_set_invuln(_a, _s) {
+    if (_a == undefined) return;
+    _a.invuln_t = max(_a.invuln_t, _s);
+}
+
+/// @function actor_is_invuln(actor)
+/// @returns {Bool}
+function actor_is_invuln(_a) {
+    return (_a != undefined) && _a.invuln_t > 0;
+}
 
 // =====================================================================================
 // Lifecycle
@@ -566,7 +597,7 @@ function actor__reinit(_a, _D, _aid, _map_id, _px, _py, _o) {
     _a.last_tick = _A.frame; _a.starved = false; _a.abstract_calls = 0; _a.abstract_frame = _A.frame;
     _a.spawn_x = _px; _a.spawn_y = _py;
     _a.move_speed = _D.move_speed; _a.pushable = _D.pushable; _a.faction = _D.faction; _a.faction_override = "";
-    _a.on_frame_event = undefined; _a.inventory = undefined;
+    _a.on_frame_event = undefined; _a.inventory = undefined; _a.invuln_t = 0; _a.face_ctl = false;
     // stats (TODO(step-18): replaced by the stats record)
     if (_a.stats == undefined) _a.stats = { hp: 0, hp_max: 0, mana: 0, mana_max: 0, stamina: 0, stamina_max: 0 };
     var _s = _a.stats;

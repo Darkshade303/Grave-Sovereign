@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_player",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_player",
+  "parent":{
+    "name":"Actors",
+    "path":"folders/Scripts/Actors.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -8,7 +8,7 @@
     {"at": "sunset", "offset": 0, "colour": [240, 140, 100]},
     {"at": "sunset", "offset": 75, "colour": [35, 40, 80]}
   ],
-  "indoor_colour": [70, 60, 55],
+  "indoor_colour": [160, 145, 130],
   "indoor_fade_s": 0.4,
   "weather_mult": {"clear": 1.0, "cloudy": 0.9, "rain": 0.85, "storm": 0.75, "fog": 0.85, "snow": 0.9, "ash": 0.8},
   "moon": {"bonus": 0.35, "colour": [150, 165, 210]},

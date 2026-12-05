@@ -75,5 +75,110 @@
     "hero": "Necromancer",
     "dummy_humanoid": "Wandering dummy",
     "dummy_static": "Training orb"
+  },
+  "interact": {
+    "verb": {
+      "open": "Open",
+      "close": "Close",
+      "read": "Read",
+      "examine": "Examine",
+      "take": "Take",
+      "pull": "Pull",
+      "talk": "Talk",
+      "gather": "Gather",
+      "pray": "Pray",
+      "loot": "Loot",
+      "use": "Use"
+    },
+    "reason": {
+      "locked": "Locked",
+      "empty": "Empty",
+      "cooldown": "Wait {0} s",
+      "taken": "Nothing left",
+      "ruined": "Ruined"
+    },
+    "kind": {
+      "door": "Door",
+      "chest": "Chest",
+      "npc": "Person",
+      "node": "Resource",
+      "shrine": "Shrine",
+      "sign": "Sign",
+      "corpse": "Corpse",
+      "generic": "Object"
+    },
+    "msg": {
+      "unknown_handler": "Nothing happens.",
+      "door_failed": "The door won't move: {0}"
+    },
+    "test": {
+      "chest_name": "Test chest",
+      "chest_opened": "The chest creaks open. It is empty (loot arrives in Step 32).",
+      "sign_text": "Mournvale - 2 miles. Turn back, heretic.",
+      "wall_sign_text": "You found the hidden sign behind the wall.",
+      "examine_text": "A dusty test object. It hums faintly.",
+      "take_text": "You take the test object (inventory arrives in Step 31).",
+      "lever_text": "Clunk. The lever snaps back."
+    }
+  },
+  "player": {
+    "paused": "PAUSED",
+    "paused_hint": "{0}: resume    {1}: controls",
+    "help_title": "Controls",
+    "help_hint": "{0}: close (rebinding arrives in Step 79)",
+    "help_kbm": "Keyboard / mouse",
+    "help_pad": "Gamepad",
+    "unbound": "-",
+    "no_stamina": "Not enough stamina"
+  },
+  "input": {
+    "action": {
+      "move": "Move",
+      "aim": "Aim",
+      "primary": "Primary attack",
+      "secondary": "Secondary",
+      "dodge": "Dodge roll",
+      "interact": "Interact",
+      "sprint": "Sprint",
+      "verb_next": "Next action",
+      "verb_prev": "Previous action",
+      "help": "Controls help",
+      "inventory": "Inventory",
+      "character": "Character",
+      "skill_tree": "Skill tree",
+      "skill_book": "Skill book",
+      "legion": "Legion",
+      "map": "Map",
+      "journal": "Journal",
+      "pause": "Pause",
+      "console": "Console",
+      "ui_nav": "Menu navigate",
+      "ui_accept": "Menu accept",
+      "ui_back": "Menu back",
+      "ui_tab_prev": "Previous tab",
+      "ui_tab_next": "Next tab",
+      "fullscreen": "Fullscreen",
+      "overlay": "Debug overlay",
+      "quicksave": "Quicksave",
+      "quickload": "Quickload",
+      "hotbar_1": "Hotbar 1",
+      "hotbar_2": "Hotbar 2",
+      "hotbar_3": "Hotbar 3",
+      "hotbar_4": "Hotbar 4",
+      "hotbar_5": "Hotbar 5",
+      "hotbar_6": "Hotbar 6",
+      "hotbar_7": "Hotbar 7",
+      "hotbar_8": "Hotbar 8"
+    },
+    "key": {
+      "mouse_left": "LMB",
+      "mouse_right": "RMB",
+      "mouse_middle": "MMB",
+      "mouse_wheelup": "Wheel up",
+      "mouse_wheeldown": "Wheel down",
+      "pad_stick_left": "Left stick",
+      "pad_stick_right": "Right stick",
+      "mouse_pointer": "Mouse"
+    }
   }
 }

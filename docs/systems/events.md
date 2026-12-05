@@ -61,6 +61,8 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `nav_stuck` | `scr_nav_move` (13), `nav_stuck_update` after `nav.stuck_fails` windows of `nav.stuck_window_s` with < `nav.stuck_progress_tiles` progress (`evt_scratch`) | `owner` (string given to `nav_stuck_create`), `tile_x`, `tile_y`, `map_id` | actor AI: give up / pick another goal (Step 15/21), debug |
 | `actor_spawned` | `scr_actor` (15), `actor_create` (`evt_scratch`) | `aid`, `kind` (name), `def_id`, `map_id` | spawners / sim registries (Steps 21, 45), quests (Step 39) |
 | `actor_died` | `scr_actor` (15), `actor_kill` (`evt_scratch`) | `aid`, `kind`, `def_id`, `map_id`, `pos_x`, `pos_y` | loot (32), corpses (25), XP (18), quests, chronicle; dev log line (`scr_actor_dev`) |
+| `footstep` | `scr_player` (16), the hero's rig `footstep` animation event (reused payload) | `actor_id`, `surface` (terrain `t_foot`, else "default"), `pos_x`, `pos_y` (feet anchor) | footstep audio (78), noise / AI hearing (21); `footsteps on` logs it |
+| `interact_done` | `scr_interact` (16), a verb completed (reused payload) | `interactable_id`, `verb_id`, `actor_id` | quests (39), loot (32), chronicle |
 
 ## Animation events (not bus events)
 Rig clip events go to the **player's** `on_event(name, frame, ev)` callback (`scr_anim_rig`, Step 14), not to the bus: they are per character and very frequent. The owner (actor, Step 15) re-emits on the bus what other systems need.

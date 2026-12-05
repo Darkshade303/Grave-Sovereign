@@ -652,6 +652,15 @@ function map_terrain_id(_name) {
     return _id ?? -1;
 }
 
+/// @function map_terrain_footstep(id)
+/// @description Step 16: footstep surface of a terrain (manifest tile metadata `footstep`: grass, dirt, stone, water,
+///              wood, ...); "" for an unknown id or a terrain without one.
+/// @returns {String}
+function map_terrain_footstep(_id) {
+    var _D = global.__mapdefs;
+    return (_id >= 0 && _id < _D.t_count) ? _D.t_foot[_id] : "";
+}
+
 /// @function map_terrain_name(id)
 /// @returns {String} Terrain name ("#<id>" for an id the registry does not know)
 function map_terrain_name(_id) {

@@ -57,9 +57,10 @@ switch (state) {
                 // Step 06: reproducible dev sessions: the DEBUG boot starts a game from rng.master_seed (autoexec may
                 // already have started or loaded one).
                 if (!save_game_active()) save_new_game(data_bal("rng.master_seed", 12345), "normal", "normal", "dev boot: rng.master_seed");
-                // Step 11: the DEBUG boot loads the world, then WORLD_DEMO (MAP_DEMO + banner if it failed).
-                if (!world_loaded() && world_error() == "") world_job_boot(GameState.WORLD_DEMO, GameState.MAP_DEMO);
-                else state_change(world_loaded() ? GameState.WORLD_DEMO : GameState.MAP_DEMO);
+                // Step 11: the DEBUG boot loads the world, then (Step 16) PLAYING with the hero; MAP_DEMO + banner if
+                // it failed. WORLD_DEMO stays available with `world demo on`.
+                if (!world_loaded() && world_error() == "") world_job_boot(GameState.PLAYING, GameState.MAP_DEMO);
+                else state_change(world_loaded() ? GameState.PLAYING : GameState.MAP_DEMO);
             } else {
                 state_change(GameState.MENU);   // TODO(step-17): the menu's New game / Continue start world_job_boot
             }
@@ -88,11 +89,17 @@ switch (state) {
         break;
 
     case GameState.PLAYING:
-        if (input_pressed("pause")) state_change(GameState.PAUSED);   // TODO(step-17): pause menu
+        if (input_pressed("pause")) { state_change(GameState.PAUSED); break; }   // TODO(step-17): pause menu
+        // Step 16: hero (spawn, world follow, input -> controller -> velocity / facing / roll, interaction), F1 help
+        dev_prof_begin("player");
+        actor_player_update();
+        actor_player_ui_update(state);
+        dev_prof_end("player");
         break;
 
     case GameState.PAUSED:
         if (input_pressed("pause")) state_change(GameState.PLAYING);
+        actor_player_ui_update(state);            // Step 16: F1 help works while paused; actors / clock / world stop
         break;
 
     case GameState.MENU:
@@ -109,6 +116,8 @@ if (state == GameState.WORLD_DEMO || state == GameState.PLAYING) world_update();
 var _act_tick = (state == GameState.WORLD_DEMO || state == GameState.MAP_DEMO || state == GameState.PLAYING);
 actor_update(_act_tick, _act_tick || state == GameState.PAUSED);
 actor_dev_update();
+// Step 16: after the hero moved: unstick, world focus, roof / door tracked point, camera target (look-ahead).
+if (state == GameState.PLAYING) actor_player_post_update();
 
 // Step 12: weather (state, ramps, particles, lightning, season art) then lighting (ambient, indoor fade, budget).
 // Visuals are live only where a map scene is shown; the clock and the weather functions run everywhere.

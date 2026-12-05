@@ -2,7 +2,7 @@
 // Passes: GROUND order 10 door leaves (over the baked doorway sill), ABOVE order 10 roofs (alpha = roof fade),
 // WORLD_UI debug (footprints by state, interior cells, doors, anchors, lights, tracked point), GUI debug line.
 // Walls, floors and furniture are map tiles (baked into the chunk surfaces): nothing to draw here for them.
-// Known limit: walls are baked into the ground, so actors always draw over walls (y-sorted walls: TODO(step-16)).
+// Known limit: walls are baked into the ground, so actors always draw over walls (y-sorted walls: not planned yet, see PROJECT_STATE debt).
 // Owner: Step 09. Docs: docs/systems/structures.md.
 
 #macro BLD_DEBUG_GUI_Y 40

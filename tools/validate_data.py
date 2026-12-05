@@ -69,6 +69,9 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "camera.follow_k": ("number", 0.0001, None),
     "camera.shake_decay": ("number", 0.0001, None),
     "camera.shake_max_px": ("number", 0, None),
+    "camera.player_follow_s": ("number", 0.01, 2),
+    "camera.lookahead_px": ("number", 0, 96),
+    "camera.lookahead_mouse_px": ("number", 1, 1000),
     "render.rq_capacity": ("number", 1, 65535),
     "render.rq_margin": ("number", 0, None),
     "art.preload_budget_mib": ("number", 1, 2048),
@@ -155,6 +158,34 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "actors.spawn_nudge_tiles": ("number", 0, 16),
     "actors.death_timeout_s": ("number", 0.1, 60),
     "actors.shadow_alpha": ("number", 0, 1),
+    "player.walk_speed": ("number", 1, 400),
+    "player.accel_frames": ("number", 1, 60),
+    "player.stop_frames": ("number", 1, 60),
+    "player.aim_mouse_s": ("number", 0, 60),
+    "player.aim_hysteresis_deg": ("number", 0, 40),
+    "player.aim_origin_dy": ("number", -32, 0),
+    "player.dodge_px": ("number", 0, 160),
+    "player.dodge_cost": ("number", 0, 1000),
+    "player.dodge_cooldown_s": ("number", 0, 5),
+    "player.iframe_start_s": ("number", 0, 2),
+    "player.iframe_end_s": ("number", 0, 2),
+    "player.stamina_max": ("number", 1, 10000),
+    "player.stamina_regen": ("number", 0, 10000),
+    "player.stamina_delay_s": ("number", 0, 10),
+    "player.sprint_enabled": ("bool", None, None),
+    "player.sprint_mult": ("number", 1, 4),
+    "player.sprint_cost": ("number", 0, 1000),
+    "player.start_search_tiles": ("number", 1, 128),
+    "player.unstick_tiles": ("number", 1, 32),
+    "interact.range_px": ("number", 4, 256),
+    "interact.refresh_hz": ("number", 1, 60),
+    "interact.cone_deg": ("number", 1, 180),
+    "interact.near_px": ("number", 0, 64),
+    "interact.keep_margin": ("number", 0, 1),
+    "interact.query_px": ("number", 16, 512),
+    "interact.door_scan_px": ("number", 16, 256),
+    "interact.cell": ("number", 16, 512),
+    "interact.message_s": ("number", 0.5, 30),
 }
 
 SEASONS = ["spring", "summer", "autumn", "winter"]
@@ -906,7 +937,7 @@ def schema_appearance(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]])
 # ------------------------------------------------------------------------------------------- actor_defs / factions (Step 15)
 
 ACTOR_KINDS = ("player", "npc", "monster", "animal", "minion")
-ACTOR_STATES = ("idle", "walk", "hurt", "cast", "death")
+ACTOR_STATES = ("idle", "walk", "hurt", "cast", "death", "dodge")
 ACTOR_BRAINS = ("none", "dummy_wander")          # brains registered in GML (actor_brain_register)
 ACTOR_FIELDS: dict[str, FieldRule] = {
     "id": ("id", True), "name_key": ("string", True), "kind": ("string", True), "art": ("object", True),

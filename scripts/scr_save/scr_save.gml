@@ -1059,7 +1059,7 @@ function save_load_request(_slot) {
 }
 
 /// @function save_autosave_request(reason)
-/// @description Autosave triggers (timer; shrine activation TODO(step-29), town entry TODO(step-16), rest
+/// @description Autosave triggers (timer; shrine activation TODO(step-29), town entry TODO(step-71), rest
 ///              TODO(step-71)). Never during combat: deferred until the combat flag clears.
 ///              TODO(step-82): Ironman/Hardcore rules.
 /// @returns {Bool} True if queued

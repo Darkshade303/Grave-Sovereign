@@ -5,6 +5,9 @@ if (!is_duplicate) {
     if (state == GameState.ART_TEST) dev_arttest_stop();
     if (state == GameState.MAP_DEMO) dev_mapdemo_stop();
     if (state == GameState.ANIM_TEST) dev_animtest_stop();
+    actor_player_dev_shutdown();   // Step 16: test objects (restores the test wall), debug pass
+    actor_player_shutdown();       // Step 16: GUI pass, device listener
+    actor_interact_shutdown();     // Step 16: interactable registry + cell ds_maps
     actor_dev_shutdown();   // Step 15: churn / inspect highlight pass
     actor_shutdown();       // Step 15: every actor, registries (ds_maps), shadow sprite (before nav / world / map / anim / asset)
     nav_shutdown();         // Step 13: contexts, clearance, fields, cache, graph, overlay (before world / map)

@@ -15,7 +15,10 @@
   "camera": {
     "follow_k": 10,
     "shake_decay": 1.5,
-    "shake_max_px": 6
+    "shake_max_px": 6,
+    "player_follow_s": 0.12,
+    "lookahead_px": 24,
+    "lookahead_mouse_px": 120
   },
   "render": {
     "rq_capacity": 4096,
@@ -56,10 +59,30 @@
   },
   "time": {
     "scale": 1,
-    "start": {"year": 1, "season": "spring", "day": 1, "hour": 8, "minute": 0},
-    "dawn": {"spring": "06:00", "summer": "05:00", "autumn": "06:30", "winter": "07:30"},
-    "dusk": {"spring": "19:00", "summer": "21:00", "autumn": "18:00", "winter": "16:30"},
-    "pause_states": ["PAUSED", "MENU", "LOADING"],
+    "start": {
+      "year": 1,
+      "season": "spring",
+      "day": 1,
+      "hour": 8,
+      "minute": 0
+    },
+    "dawn": {
+      "spring": "06:00",
+      "summer": "05:00",
+      "autumn": "06:30",
+      "winter": "07:30"
+    },
+    "dusk": {
+      "spring": "19:00",
+      "summer": "21:00",
+      "autumn": "18:00",
+      "winter": "16:30"
+    },
+    "pause_states": [
+      "PAUSED",
+      "MENU",
+      "LOADING"
+    ],
     "moon_cycle_days": 14,
     "moon_phases": 8,
     "warp_slice_min": 10,
@@ -111,5 +134,37 @@
     "spawn_nudge_tiles": 4,
     "death_timeout_s": 5,
     "shadow_alpha": 0.3
+  },
+  "player": {
+    "walk_speed": 80,
+    "accel_frames": 4,
+    "stop_frames": 3,
+    "aim_mouse_s": 2,
+    "aim_hysteresis_deg": 10,
+    "aim_origin_dy": -8,
+    "dodge_px": 48,
+    "dodge_cost": 20,
+    "dodge_cooldown_s": 0.15,
+    "iframe_start_s": 0.05,
+    "iframe_end_s": 0.25,
+    "stamina_max": 100,
+    "stamina_regen": 20,
+    "stamina_delay_s": 0.8,
+    "sprint_enabled": false,
+    "sprint_mult": 1.5,
+    "sprint_cost": 10,
+    "start_search_tiles": 32,
+    "unstick_tiles": 8
+  },
+  "interact": {
+    "range_px": 24,
+    "refresh_hz": 20,
+    "cone_deg": 80,
+    "near_px": 10,
+    "keep_margin": 0.15,
+    "query_px": 64,
+    "door_scan_px": 48,
+    "cell": 64,
+    "message_s": 3
   }
 }

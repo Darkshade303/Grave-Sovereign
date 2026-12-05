@@ -121,3 +121,26 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `actors.spawn_nudge_tiles` | number | 4 | 0–16 | `actor_init` | spawn inside a solid: search radius in tiles, else refused |
 | `actors.death_timeout_s` | number | 5 | 0.1–60 | `actor_init` | destroy a dead actor even if its death clip never ends |
 | `actors.shadow_alpha` | number | 0.3 | 0–1 | `actor_init` | blob shadow alpha |
+
+## Step 16 keys (player, interaction, camera)
+| Key | Type | Default | Range | Read by | Meaning |
+|---|---|---|---|---|---|
+| `camera.player_follow_s` | number | 0.12 | 0.01–2 | `actor_player_init` | camera smoothing time constant while following the hero (`cam_set_follow_k(1/s)`) |
+| `camera.lookahead_px` / `camera.lookahead_mouse_px` | number | 24 / 120 | 0–96 / 1–480 | `actor_player_init` | max look-ahead toward the aim; cursor distance for full look-ahead |
+| `player.walk_speed` | number | 80 | 10–400 | `actor_pc_cfg` | walk px/s (× stat `move_mult`) |
+| `player.accel_frames` / `player.stop_frames` | number | 4 / 3 | 1–60 | `actor_pc_cfg` | frames to full speed / to stop |
+| `player.aim_mouse_s` | number | 2 | 0–30 | `actor_pc_cfg` | mouse aims while moved/pressed within this many seconds |
+| `player.aim_hysteresis_deg` | number | 10 | 0–40 | `actor_pc_cfg` | extra degrees past 45 before the 4-way facing flips |
+| `player.aim_origin_dy` | number | -8 | -24–0 | `actor_pc_cfg` | aim origin above the feet (px) |
+| `player.dodge_px` / `player.dodge_cost` / `player.dodge_cooldown_s` | number | 48 / 20 / 0.15 | 0–200 / 0–100 / 0–5 | `actor_pc_cfg` | roll distance, stamina cost, cooldown after the roll |
+| `player.iframe_start_s` / `player.iframe_end_s` | number | 0.05 / 0.25 | 0–1 | `actor_pc_cfg` | i-frame window inside the roll |
+| `player.stamina_max` / `player.stamina_regen` / `player.stamina_delay_s` | number | 100 / 20 / 0.8 | 1–1000 / 0–200 / 0–10 | `actor_pc_cfg` | placeholder max (Step 18 stats), regen per s, delay after spending |
+| `player.sprint_enabled` | bool | false | — | `actor_pc_cfg` | optional sprint (off by design) |
+| `player.sprint_mult` / `player.sprint_cost` | number | 1.5 / 10 | 1–3 / 0–100 | `actor_pc_cfg` | sprint speed factor, stamina per s |
+| `player.start_search_tiles` / `player.unstick_tiles` | number | 32 / 8 | 1–128 / 1–32 | `scr_player` | spawn search radius at Mournvale; push-out radius when inside a solid |
+| `interact.range_px` | number | 24 | 4–128 | `actor_interact_init` | default interactable range |
+| `interact.refresh_hz` | number | 20 | 1–60 | `actor_interact_init` | selection refresh rate |
+| `interact.cone_deg` / `interact.near_px` | number | 80 / 10 | 10–360 / 0–32 | `actor_interact_init` | front cone width; always valid when closer |
+| `interact.keep_margin` | number | 0.15 | 0–1 | `actor_interact_init` | selection hysteresis |
+| `interact.query_px` / `interact.door_scan_px` / `interact.cell` | number | 64 / 48 / 64 | 16–256 / 16–256 / 16–512 | `actor_interact_init` | candidate radius; door adapter radius; registry cell px |
+| `interact.message_s` | number | 3 | 0.5–20 | `actor_interact_init` | message (sign text, results) display time |

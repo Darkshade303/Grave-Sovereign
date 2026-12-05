@@ -17,7 +17,7 @@
 /// Input contexts. Only the top context's actions fire; "system" actions fire in every context. Append only.
 enum InputCtx { GAMEPLAY, UI, DIALOGUE, CONSOLE, CUTSCENE, COUNT }
 enum InputType { BUTTON, AXIS1, AXIS2 }
-enum InputSrcKind { KEY, MOUSE, PAD_BUTTON, PAD_TRIGGER }
+enum InputSrcKind { KEY, MOUSE, PAD_BUTTON, PAD_TRIGGER, MOUSE_WHEEL }   // MOUSE_WHEEL: Step 16 (append only)
 enum InputDevice { KBM, PAD }
 
 // =====================================================================================
@@ -48,6 +48,7 @@ function input_init() {
         // devices
         device: InputDevice.KBM, pad_index: -1, pad_last_event: "none",
         mouse_wx: 0, mouse_wy: 0,
+        mouse_last: -1000000,      // Step 16: input frame of the last mouse move (>= mouse_move_px) or mouse button press
         // stats
         poll_us: 0,
         unknown_warned: {}
@@ -113,6 +114,7 @@ function input__poll_devices(_I) {
         var _kd = _kind[_i];
         if (_kd == InputSrcKind.KEY) _d = keyboard_check(_code[_i]);
         else if (_kd == InputSrcKind.MOUSE) _d = mouse_check_button(_code[_i]);
+        else if (_kd == InputSrcKind.MOUSE_WHEEL) _d = (_code[_i] == 0) ? mouse_wheel_up() : mouse_wheel_down();   // one-frame edge
         else if (_kd == InputSrcKind.PAD_BUTTON) _d = _pad_ok && gamepad_button_check(_pad, _code[_i]);
         else {
             _v = _pad_ok ? gamepad_button_value(_pad, _code[_i]) : 0;
@@ -141,7 +143,9 @@ function input__poll_devices(_I) {
         _I.mouse_wx = _mx;
         _I.mouse_wy = _my;
         _kbm_act = true;
+        _I.mouse_last = _I.frame;                       // Step 16: "mouse moved" for cursor aiming
     }
+    if (mouse_check_button_pressed(mb_any)) _I.mouse_last = _I.frame;
     var _dev = _I.device;
     if (_pad_act && !_kbm_act) _dev = InputDevice.PAD;
     else if (_kbm_act && !_pad_act) _dev = InputDevice.KBM;
@@ -458,6 +462,89 @@ function input_poll_us() {
     return global.__input.poll_us;
 }
 
+/// @function input_mouse_idle_frames()
+/// @description Step 16: input frames since the mouse last moved (>= settings.mouse_move_px) or a mouse button was
+///              pressed (cursor aiming: "mouse used within 2 s"). Huge when the mouse was never used.
+/// @returns {Real}
+function input_mouse_idle_frames() {
+    var _I = global.__input;
+    return _I.frame - _I.mouse_last;
+}
+
+/// @function input__test_mouse_touch()
+/// @description Selftests: marks the mouse as just used (test mode has no hardware polling).
+function input__test_mouse_touch() {
+    global.__input.mouse_last = global.__input.frame;
+}
+
+/// @function input_binding_label(binding)
+/// @description Step 16: display text of one binding ("key:e" -> "E", "pad:a" -> "A", "mouse:left" -> "LMB",
+///              "pad:lb+pad:dup" -> "LB+DUP"). Allocates: call on change, never per frame.
+/// @returns {String}
+function input_binding_label(_text) {
+    if (!is_string(_text) || _text == "") return "";
+    var _parts = string_split(_text, "+");
+    var _out = "";
+    for (var _i = 0; _i < array_length(_parts); _i++) {
+        var _t = string_lower(string_trim(_parts[_i]));
+        var _p = string_pos(":", _t);
+        var _dev = (_p > 1) ? string_copy(_t, 1, _p - 1) : "";
+        var _nm = (_p > 1) ? string_delete(_t, 1, _p) : _t;
+        var _lab;
+        if (_dev == "mouse") {
+            var _k = "input.key.mouse_" + _nm;
+            _lab = data_text_has(_k) ? T(_k) : ("Mouse " + _nm);
+        } else if (string_length(_nm) == 1) _lab = string_upper(_nm);
+        else if (_dev == "key" && (_nm == "space" || _nm == "enter" || _nm == "escape" || _nm == "shift" || _nm == "tab"
+            || _nm == "backspace" || _nm == "ctrl" || _nm == "alt" || _nm == "backtick" || _nm == "insert" || _nm == "delete")) {
+            _lab = string_upper(string_char_at(_nm, 1)) + string_delete(_nm, 1, 1);
+            if (_nm == "escape") _lab = "Esc";
+            if (_nm == "backtick") _lab = "`";
+        } else _lab = string_upper(_nm);
+        _out += ((_i > 0) ? "+" : "") + _lab;
+    }
+    return _out;
+}
+
+/// @function input_action_label(action, device)
+/// @description Step 16: the first binding of an action for a device ("kbm" / "pad") as display text; axis2 actions
+///              give their stick / keys ("W/A/S/D", "Left stick"). "" when unbound. Allocates (cache the result).
+/// @returns {String}
+function input_action_label(_id, _dev) {
+    var _A = input__get(_id);
+    if (_A == undefined) return "";
+    if (_A.type == InputType.AXIS2) {
+        if (_dev == "pad" && _A.stick >= 0) return T((_A.stick == 0) ? "input.key.pad_stick_left" : "input.key.pad_stick_right");
+        if (_dev == "kbm" && _A.pointer) return T("input.key.mouse_pointer");
+        var _dirs = ["up", "left", "down", "right"];
+        var _s = "";
+        for (var _d = 0; _d < 4; _d++) {
+            var _l = input_bind_get(_id, _dev, _dirs[_d]);
+            if (array_length(_l) == 0) continue;
+            _s += ((_s == "") ? "" : "/") + input_binding_label(_l[0]);
+        }
+        return _s;
+    }
+    var _slots = input__slots(_A.type);
+    for (var _j = 0; _j < array_length(_slots); _j++) {
+        var _b = input_bind_get(_id, _dev, _slots[_j]);
+        if (array_length(_b) > 0) return input_binding_label(_b[0]);
+    }
+    return "";
+}
+
+/// @function input_action_ids()
+/// @description Step 16: action ids in input.json order (shared array, read only).
+/// @returns {Array<String>}
+function input_action_ids() {
+    var _I = global.__input;
+    if (!variable_struct_exists(_I, "action_ids")) {
+        _I.action_ids = [];
+        for (var _i = 0; _i < array_length(_I.action_list); _i++) array_push(_I.action_ids, _I.action_list[_i].id);
+    }
+    return _I.action_ids;
+}
+
 // =====================================================================================
 // Context stack
 // =====================================================================================
@@ -738,6 +825,8 @@ function input__parse_source(_text) {
             _code = _I.keymap_key[$ _name];
             return (_code == undefined) ? undefined : { key: _t, kind: InputSrcKind.KEY, code: _code, dev: InputDevice.KBM };
         case "mouse":
+            if (_name == "wheelup") return { key: _t, kind: InputSrcKind.MOUSE_WHEEL, code: 0, dev: InputDevice.KBM };     // Step 16
+            if (_name == "wheeldown") return { key: _t, kind: InputSrcKind.MOUSE_WHEEL, code: 1, dev: InputDevice.KBM };
             _code = _I.keymap_mouse[$ _name];
             return (_code == undefined) ? undefined : { key: _t, kind: InputSrcKind.MOUSE, code: _code, dev: InputDevice.KBM };
         case "pad":

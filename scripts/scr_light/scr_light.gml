@@ -31,7 +31,7 @@ function light_init() {
     global.__light = {
         k_at: [], k_off: [], k_r: [], k_g: [], k_b: [], k_n: 0, k_abs: array_create(4, undefined), k_ord: array_create(4, undefined),
         lum_night: 50,
-        indoor_r: 70, indoor_g: 60, indoor_b: 55, indoor_fade: 0.4,
+        indoor_r: 160, indoor_g: 145, indoor_b: 130, indoor_fade: 0.4,
         wmult: array_create(WeatherState.COUNT, 1),
         moon_bonus: 0.35, moon_r: 150, moon_g: 165, moon_b: 210,
         sdiv: 2, budget: 32, mask_size: [32, 64, 128], mask_spr: [-1, -1, -1], bands: 8, day_skip: 250,
@@ -128,7 +128,7 @@ function light__read_cfg(_G, _doc) {
         _G.k_abs[_s] = _abs;
         _G.k_ord[_s] = _ord;
     }
-    var _ic = data_get(_doc, "indoor_colour", [70, 60, 55]);
+    var _ic = data_get(_doc, "indoor_colour", [160, 145, 130]);
     if (is_array(_ic) && array_length(_ic) == 3) { _G.indoor_r = _ic[0]; _G.indoor_g = _ic[1]; _G.indoor_b = _ic[2]; }
     _G.indoor_fade = max(0.01, data_get(_doc, "indoor_fade_s", 0.4));
     var _wm = data_get(_doc, "weather_mult", {});

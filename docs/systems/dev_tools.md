@@ -148,3 +148,6 @@ No per-frame allocation in the profiler, counters, closed console or hidden over
 - Console lines are clipped at the right edge (no wrapping); the cursor is always at the end of the line (no ←/→ editing).
 - `reload data` re-reads files, but values cached at boot (camera, render queue, scheduler, input bindings) need a restart.
 - Profiler times are inclusive; a scope that throws before its `end` is reported as unmatched at the next frame.
+
+## Step 16 (player + interaction)
+Commands (`scr_player_dev`): `testobjects [clear]`, `speedtest`, `debug interact [on|off]`, `footsteps [on|off]`; F3 section `player` (2 lines). Keys in PLAYING: Esc pause overlay, F1 controls help. Details: `docs/systems/player.md`, `docs/systems/interaction.md`.

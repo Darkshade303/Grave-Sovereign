@@ -71,3 +71,11 @@ Per actor: `aid`, `kind`, `def`, `map`, `x`, `y`, `facing`, `hp`, `mana`, `state
 
 ## Selftests (`actor.*`, 9)
 `hash_vs_brute` (1,000 random bodies of radius 4/12/24, a third on cell borders / map edges; 200 radius + rect + nearest queries vs brute force, order included), `slide` (diagonal into a wall, inside corner, 1-tile gap passes r 6 / blocks r 9), `no_id_reuse` (10,000 create/destroy), `deferred_destroy`, `registry_counts` (2,000 random moves / tier flips / map changes, then a full recount), `save_roundtrip`, `facing_hysteresis`, `anim_fallback`, `relations`.
+
+## Step 16 additions
+- `ActorState.DODGE` (appended; anim map `dodge` → `dodge_roll`); the generic state machine leaves DODGE to its driver; a saved DODGE restores as IDLE.
+- Flags `ACTOR_F_ROOTED` (1, no walking) and `ACTOR_F_STUNNED` (2, no control) — read by the player controller; Step 20 statuses set them.
+- `invuln_t` (s, counts down in `tick_detailed`): `actor_set_invuln(a, s)` (keeps the larger), `actor_is_invuln(a)`; Step 19 damage must check it.
+- `face_ctl` (bool): an external controller owns `facing` (the hero); `actor__face` from velocity is skipped.
+- `actor_get_stamina_max(a)`, `actor_get_move_mult(a)` (stats hook key `move_mult`, default 1).
+- The hero: `docs/systems/player.md`; interactables: `docs/systems/interaction.md`.

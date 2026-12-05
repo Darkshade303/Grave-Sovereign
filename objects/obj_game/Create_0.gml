@@ -101,6 +101,13 @@ nav_init(data_bal("nav", {}));
 // `actors` module, after `maps`). Defs: actor_defs.json + factions.json; budget: balance actors.* (docs/systems/actors.md).
 actor_init(data_bal("actors", {}));
 actor_dev_init();
+
+// ---------- Player controller + interaction (Step 16) ----------
+// After actor_init (the `hero` def, the stats hook), save_init (module `player`, after `actors`), bld_init (doors) and
+// world_init (focus, maps). Tunables: balance player.*, camera.*, interact.* (docs/systems/player.md, interaction.md).
+actor_interact_init(data_bal("interact", {}));
+actor_player_init(data_bal("player", {}), data_bal("camera", {}));
+actor_player_dev_init();
 dev_overlay_init();
 selftest_init();
 if (DEBUG) {
@@ -116,6 +123,7 @@ if (DEBUG) {
     selftest_register_nav();     // Step 13
     selftest_register_anim();    // Step 14
     selftest_register_actor();   // Step 15
+    selftest_register_player();  // Step 16
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();
@@ -134,7 +142,7 @@ state_enter = function(_s) {
     log_info("game", "enter " + util_state_name(_s));
     clock_state_changed(_s);     // Step 12: pause policy (balance time.pause_states)
     // Step 11: the test scenes own the map system while they run: the world is set aside first (no-op when it is
-    // not loaded or already suspended); PLAYING takes it back (the player arrives in Step 16).
+    // not loaded or already suspended); PLAYING takes it back (Step 16: the hero follows the world's focus).
     if (_s == GameState.RENDER_TEST || _s == GameState.ART_TEST || _s == GameState.MAP_DEMO || _s == GameState.ANIM_TEST) { if (world_loaded()) world_suspend(); }
     if (_s == GameState.RENDER_TEST) dev_rtest_start();
     if (_s == GameState.ART_TEST) dev_arttest_start();
@@ -205,6 +213,7 @@ splash_build = function() {
 /// Draws the splash (GUI pass). Registered once; a method of this instance, not a per-frame closure.
 splash_draw = function() {
     if (state == GameState.RENDER_TEST || state == GameState.ART_TEST || state == GameState.MAP_DEMO || state == GameState.WORLD_DEMO || state == GameState.ANIM_TEST) return;
+    if (state == GameState.PLAYING || state == GameState.PAUSED) return;     // Step 16: the game screen
     if (state == GameState.LOADING && world_job_active()) return;     // Step 11: the world load readout owns the screen
     var _font   = draw_get_font();
     var _col    = draw_get_colour();

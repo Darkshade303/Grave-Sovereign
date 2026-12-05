@@ -995,7 +995,7 @@ function bld_door_action(_uid, _d, _action) {
     _p.uid = _I.uid; _p.door = _d;
     _p.state = (_S.st == BLD_DOOR_OPEN) ? "open" : ((_S.st == BLD_DOOR_LOCKED) ? "locked" : "closed");
     evt_emit("door_changed", _p);
-    // TODO(step-16): actors react (NPCs open doors on their path, the player's interact prompt)
+    // Step 16: the player uses doors via scr_interact; TODO(step-21): NPCs open doors on their path
     return "";
 }
 
@@ -1029,6 +1029,58 @@ function bld_door_near(_px, _py, _reach = -1) {
         }
     }
     return _best;
+}
+
+/// @function bld_doors_in_rect(x0, y0, x1, y1, out_uid, out_door, [max])
+/// @description Step 16: doors of intact structures whose tile centre lies in the world px rect, written to the
+///              caller arrays (no allocation; arrays grow only if needed). Interaction registers them as interactables.
+/// @returns {Real} Count
+function bld_doors_in_rect(_x0, _y0, _x1, _y1, _ou, _od, _max = 64) {
+    var _G = global.__bld;
+    var _R = _G.R;
+    if (_R == undefined) return 0;
+    var _n = 0;
+    var _tx0 = floor(_x0 / TILE), _ty0 = floor(_y0 / TILE), _tx1 = floor(_x1 / TILE), _ty1 = floor(_y1 / TILE);
+    for (var _cy = max(0, _ty0) >> 5; _cy <= min(_R.M.ph - 1, max(0, _ty1)) >> 5; _cy++) {
+        for (var _cx = max(0, _tx0) >> 5; _cx <= min(_R.M.pw - 1, max(0, _tx1)) >> 5; _cx++) {
+            var _L = _R.chunk[_cy * _R.M.cw + _cx];
+            if (_L == undefined) continue;
+            for (var _i = 0; _i < array_length(_L); _i++) {
+                var _I = _L[_i];
+                if (_I.state != BLD_INTACT) continue;
+                for (var _d = 0; _d < array_length(_I.C.doors); _d++) {
+                    var _D = _I.C.doors[_d];
+                    var _px = (_I.x + _D.x) * TILE + 8, _py = (_I.y + _D.y) * TILE + 8;
+                    if (_px < _x0 || _py < _y0 || _px > _x1 || _py > _y1) continue;
+                    if (_n >= _max) return _n;
+                    _ou[@ _n] = _I.uid;
+                    _od[@ _n] = _d;
+                    _n += 1;
+                }
+            }
+        }
+    }
+    return _n;
+}
+
+/// @function bld_door_state(uid, door)
+/// @description Step 16: BLD_DOOR_CLOSED / OPEN / LOCKED, or -1 (unknown structure / door, or not intact).
+/// @returns {Real}
+function bld_door_state(_uid, _d) {
+    var _I = bld_instance(_uid);
+    if (_I == undefined || _I.state != BLD_INTACT || _d < 0 || _d >= array_length(_I.doors)) return -1;
+    return _I.doors[_d].st;
+}
+
+/// @function bld_door_tile(uid, door, out)
+/// @description Step 16: door tile -> out[0], out[1] (world tiles). False if unknown.
+/// @returns {Bool}
+function bld_door_tile(_uid, _d, _out) {
+    var _I = bld_instance(_uid);
+    if (_I == undefined || _d < 0 || _d >= array_length(_I.C.doors)) return false;
+    _out[@ 0] = _I.x + _I.C.doors[_d].x;
+    _out[@ 1] = _I.y + _I.C.doors[_d].y;
+    return true;
 }
 
 /// @function bld_interact(px, py)
@@ -1077,7 +1129,7 @@ function bld__door_frame(_S) {
 // =====================================================================================
 
 /// @function bld_set_tracked(px, py, [on])
-/// @description The actor whose position fades roofs (the demo walker / crosshair now; the player: TODO(step-16)).
+/// @description The actor whose position fades roofs (the hero in PLAYING since Step 16; the demo walker / crosshair in the test scenes).
 function bld_set_tracked(_px, _py, _on = true) {
     var _G = global.__bld;
     _G.tracked_x = _px;

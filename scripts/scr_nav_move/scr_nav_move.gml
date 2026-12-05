@@ -246,3 +246,37 @@ function nav_stuck_update(_S, _px, _py, _following) {
     evt_emit("nav_stuck", _p);
     return 2;
 }
+
+// =====================================================================================
+// Tile line of sight (Step 16: interaction selection; reusable by AI)
+// =====================================================================================
+
+/// @function nav_los_tiles(M, ax, ay, bx, by, ix0, iy0, ix1, iy1)
+/// @description Thin line of sight between two world px points over tiles (Amanatides-Woo walk through every tile the
+///              segment touches): false if a SOLID tile (wall, closed door, rock, cliff) lies on it. The start tile and
+///              the inclusive tile rect ix0..ix1 x iy0..iy1 (the target's own tile / footprint) are ignored; pass
+///              ix0 > ix1 to ignore nothing. Water does not block sight. Tiles outside the map block. No allocation.
+///              Cost: one map_get_flags per tile crossed (a 24 px ray crosses <= 4 tiles).
+/// @returns {Bool}
+function nav_los_tiles(_M, _ax, _ay, _bx, _by, _ix0, _iy0, _ix1, _iy1) {
+    if (_M == undefined) return false;
+    var _tx = floor(_ax / TILE), _ty = floor(_ay / TILE);
+    var _gx = floor(_bx / TILE), _gy = floor(_by / TILE);
+    var _dx = _bx - _ax, _dy = _by - _ay;
+    var _sx = (_dx > 0) ? 1 : ((_dx < 0) ? -1 : 0);
+    var _sy = (_dy > 0) ? 1 : ((_dy < 0) ? -1 : 0);
+    var _tdx = (_sx != 0) ? abs(TILE / _dx) : infinity;
+    var _tdy = (_sy != 0) ? abs(TILE / _dy) : infinity;
+    var _tmx = (_sx > 0) ? (((_tx + 1) * TILE - _ax) / _dx) : ((_sx < 0) ? ((_tx * TILE - _ax) / _dx) : infinity);
+    var _tmy = (_sy > 0) ? (((_ty + 1) * TILE - _ay) / _dy) : ((_sy < 0) ? ((_ty * TILE - _ay) / _dy) : infinity);
+    var _guard = abs(_gx - _tx) + abs(_gy - _ty) + 2;
+    while (_guard > 0) {
+        _guard -= 1;
+        if (_tx == _gx && _ty == _gy) return true;
+        if (_tmx < _tmy) { _tmx += _tdx; _tx += _sx; }
+        else { _tmy += _tdy; _ty += _sy; }
+        var _ign = (_tx >= _ix0 && _tx <= _ix1 && _ty >= _iy0 && _ty <= _iy1);
+        if (!_ign && (map_get_flags(_M, _tx, _ty) & MAP_F_SOLID) != 0) return false;
+    }
+    return true;
+}

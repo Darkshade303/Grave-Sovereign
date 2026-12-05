@@ -10,7 +10,7 @@
    "art_group": "hero", "level": 1,
    "base_stats": {"hp": 100, "mana": 50, "stamina": 100, "move_speed": 80},
    "faction": "player", "radius": 5, "hit_radius": 7, "shadow": 12, "pushable": false,
-   "anim_map": {"idle": "idle", "walk": "walk", "hurt": "hurt", "cast": "cast", "death": "death"},
+   "anim_map": {"idle": "idle", "walk": "walk", "hurt": "hurt", "cast": "cast", "death": "death", "dodge": "dodge_roll"},
    "brain": "none"
   },
   {

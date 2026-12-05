@@ -9,7 +9,7 @@ Single object (not the rows format). Ambient keys are relative to each season's 
 |---|---|---|---|---|
 | `schema` | number | – | 1 | file version |
 | `ambient[]` | array of `{at, offset, colour}` | ≥ 2 keys; `at` "sunrise" / "sunset", `offset` −720..720 min, `colour` [r,g,b] | night (35,40,80) −75 → sunrise (230,150,110) → +90 white; sunset −90 white → (240,140,100) → +75 night | outdoor ambient keyframes, linear between keys, wrapping over midnight |
-| `indoor_colour` | [r,g,b] | 0..255 | (70,60,55) | constant ambient inside interiors / indoor maps |
+| `indoor_colour` | [r,g,b] | 0..255 | (160,145,130) (Step 16; was (70,60,55), too dark once the player walks in) | constant ambient inside interiors / indoor maps |
 | `indoor_fade_s` | number | 0.01..10 | 0.4 | fade time in / out of indoors |
 | `weather_mult.<state>` | number | 0..2, all 7 states | clear 1, cloudy .9, rain .85, storm .75, fog .85, snow .9, ash .8 | ambient multiplier, blended by the weather ramps |
 | `moon.bonus` | number | 0..1 | 0.35 | night brightness added toward `moon.colour` at full moon |
