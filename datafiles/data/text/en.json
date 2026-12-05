@@ -74,7 +74,9 @@
   "actor": {
     "hero": "Necromancer",
     "dummy_humanoid": "Wandering dummy",
-    "dummy_static": "Training orb"
+    "dummy_static": "Training orb",
+    "dummy_monster_1": "Grave rat (test, Lv 1)",
+    "dummy_monster_5": "Ghoul (test, Lv 5)"
   },
   "interact": {
     "verb": {
@@ -298,6 +300,137 @@
         "winter": "Winter"
       },
       "no_stamina": "Not enough stamina"
+    },
+    "char": {
+      "title": "Character",
+      "level": "Level {0}",
+      "xp": "XP {0} / {1}",
+      "xp_max": "Maximum level",
+      "attr_points": "Attribute points: {0}",
+      "skill_points": "Skill points: {0}",
+      "no_title": "No title",
+      "confirm": "Confirm",
+      "reset": "Reset",
+      "close": "Close",
+      "attributes": "Attributes",
+      "derived": "Stats",
+      "next_perk": "Next: {0} at {1}",
+      "all_perks": "All perks earned",
+      "spell_tier": "Spell tier: {0}",
+      "tip_minus": "Remove a pending point (Shift: 5)"
+    }
+  },
+  "stats": {
+    "attr": {
+      "might": "Might",
+      "vigor": "Vigor",
+      "agility": "Agility",
+      "intellect": "Intellect",
+      "willpower": "Willpower",
+      "command": "Command"
+    },
+    "attr_desc": {
+      "might": "Raw strength: physical damage, heavier weapons.",
+      "vigor": "Toughness: health, health regen, resistance to poison and disease.",
+      "agility": "Speed and precision: movement, attack speed, critical chance, stamina.",
+      "intellect": "Arcane mind: spell damage, mana, faster spell growth.",
+      "willpower": "Inner resolve: mana regen, resistance to statuses and interrupts.",
+      "command": "Mastery of the dead: legion size, minion health and damage, raise quality."
+    },
+    "stat": {
+      "hp_max": "Health",
+      "mana_max": "Mana",
+      "stamina_max": "Stamina",
+      "hp_regen": "Health regen",
+      "mana_regen": "Mana regen",
+      "stamina_regen": "Stamina regen",
+      "phys_dmg_mult": "Physical damage",
+      "attack_speed_mult": "Attack speed",
+      "crit_chance": "Critical chance",
+      "crit_mult": "Critical damage",
+      "move_speed": "Movement speed",
+      "armor": "Armor",
+      "resist_physical": "Physical resist",
+      "resist_fire": "Fire resist",
+      "resist_frost": "Frost resist",
+      "resist_shock": "Shock resist",
+      "resist_poison": "Poison resist",
+      "resist_necrotic": "Necrotic resist",
+      "resist_holy": "Holy resist",
+      "poison_rating": "Poison rating",
+      "disease_rating": "Disease rating",
+      "knockback_resist": "Knockback resist",
+      "spell_dmg_mult": "Spell damage",
+      "spell_xp_mult": "Spell experience",
+      "status_resist": "Status resist",
+      "interrupt_resist": "Interrupt resist",
+      "legion_capacity": "Legion capacity",
+      "active_minions": "Active minions",
+      "minion_hp_mult": "Minion health",
+      "minion_dmg_mult": "Minion damage",
+      "raise_quality_bonus": "Raise quality"
+    },
+    "group": {
+      "resources": "Resources",
+      "offence": "Offence",
+      "defence": "Defence",
+      "magic": "Magic",
+      "legion": "Legion"
+    },
+    "perk": {
+      "might_heavy_hand": "Heavy Hand",
+      "might_bonebreaker": "Bonebreaker",
+      "might_unstoppable": "Unstoppable",
+      "might_titan_grip": "Titan's Grip",
+      "vigor_thick_blood": "Thick Blood",
+      "vigor_second_wind": "Second Wind",
+      "vigor_plague_ward": "Plague Ward",
+      "vigor_undying": "Undying",
+      "agility_light_feet": "Light Feet",
+      "agility_quick_hands": "Quick Hands",
+      "agility_keen_eye": "Keen Eye",
+      "agility_shadow_dancer": "Shadow Dancer",
+      "intellect_scholar": "Scholar",
+      "intellect_reservoir": "Reservoir",
+      "intellect_dark_insight": "Dark Insight",
+      "intellect_grave_mind": "Grave Mind",
+      "willpower_steady_mind": "Steady Mind",
+      "willpower_iron_will": "Iron Will",
+      "willpower_wellspring": "Wellspring",
+      "willpower_unbroken": "Unbroken",
+      "command_drillmaster": "Drillmaster",
+      "command_grave_lord": "Grave Lord",
+      "command_harvester": "Harvester",
+      "command_warlord": "Warlord"
+    },
+    "title": {
+      "title_l10": "Gravewalker",
+      "title_l20": "Bonecaller",
+      "title_l30": "Crypt Warden",
+      "title_l40": "Deathspeaker",
+      "title_l50": "Lich-Touched",
+      "title_l60": "Dread Marshal",
+      "title_l70": "Sovereign of Ash",
+      "title_l80": "Hollow King",
+      "title_l90": "Eternal Night",
+      "title_l100": "Grave Sovereign"
+    },
+    "msg": {
+      "level_up": "Level {0}!",
+      "level_up_points": "+{0} attribute points, +{1} skill points",
+      "title": "New title: {0}",
+      "milestone": "{0} {1}: milestone reached",
+      "perk": "{0} perk: {1}",
+      "xp": "+{0} XP",
+      "respec_free": "Attributes reset: points refunded",
+      "respec_refused": "Free respec only up to level {0} (shrine respec: later)"
+    },
+    "tip": {
+      "per_point": "{0} {1} per point",
+      "every": "{0} {1} every {2} points",
+      "cap": "(cap {0})",
+      "fed_by": "{0}:",
+      "milestone": "Every {0} points: a milestone bonus"
     }
   }
 }

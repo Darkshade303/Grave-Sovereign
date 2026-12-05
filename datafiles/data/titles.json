@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "notes": "Titles (Step 18): one per 10th hero level (placeholder names). Schema: docs/schemas/titles.md. Later steps add rows earned by infamy (55), fishing (67), story (72-74) and achievements (77) with their own source; Step 18 grants rows with source level.",
+ "rows": [
+  {"id": "title_l10",  "name_key": "stats.title.title_l10",  "source": "level", "level": 10},
+  {"id": "title_l20",  "name_key": "stats.title.title_l20",  "source": "level", "level": 20},
+  {"id": "title_l30",  "name_key": "stats.title.title_l30",  "source": "level", "level": 30},
+  {"id": "title_l40",  "name_key": "stats.title.title_l40",  "source": "level", "level": 40},
+  {"id": "title_l50",  "name_key": "stats.title.title_l50",  "source": "level", "level": 50},
+  {"id": "title_l60",  "name_key": "stats.title.title_l60",  "source": "level", "level": 60},
+  {"id": "title_l70",  "name_key": "stats.title.title_l70",  "source": "level", "level": 70},
+  {"id": "title_l80",  "name_key": "stats.title.title_l80",  "source": "level", "level": 80},
+  {"id": "title_l90",  "name_key": "stats.title.title_l90",  "source": "level", "level": 90},
+  {"id": "title_l100", "name_key": "stats.title.title_l100", "source": "level", "level": 100}
+ ]
+}

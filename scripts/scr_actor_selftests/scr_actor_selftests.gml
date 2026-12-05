@@ -286,7 +286,8 @@ function selftest_actor_save_roundtrip() {
         var _layers = util_deep_copy(_a.anim.layers), _skin = _a.anim.tints[$ "skin"];
         var _data = actor__export(ACTOR_SELFTEST_MAP);
         assert_eq(array_length(_data), 2, "transient actor skipped");
-        var _json = json_stringify({ format: 1, actors: _data });
+        assert_true(!variable_struct_exists(_data[0], "hp"), "actors v2: no hp in the record (stats module owns vitals)");
+        var _json = json_stringify({ format: 2, actors: _data });
         actor__destroy_map_now(ACTOR_SELFTEST_MAP);
         assert_true(actor_get(_ida) == undefined, "destroyed before load");
         var _next = global.idgen.next_id;
@@ -296,7 +297,7 @@ function selftest_actor_save_roundtrip() {
         assert_true(_a2 != undefined && _b2 != undefined, "same ids");
         assert_near(_a2.pos_x, 100.25, 0.0001, "pos x");
         assert_near(_a2.pos_y, 200.5, 0.0001, "pos y");
-        assert_eq(actor_get_hp(_a2), 7, "hp");
+        assert_eq(actor_get_hp(_a2), actor_get_hp_max(_a2), "hp restored by the stats module, not here (full after import)");
         assert_eq(_a2.facing, ActorFacing.LEFT, "facing");
         assert_eq(_a2.flags, 5, "flags");
         assert_eq(util_str_join(_a2.anim.layers, ","), util_str_join(_layers, ","), "look layers");

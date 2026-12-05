@@ -16,8 +16,17 @@ function data_init() {
         types: {},            // name -> type record
         type_names: [],       // registration order
         balance: {},          // parsed balance.json (minus "schema")
-        balance_ok: false
+        balance_ok: false,
+        generation: 0         // Step 18: bumped by every balance / type (re)load (consumers detect `reload data`)
     };
+}
+
+/// @function data_generation()
+/// @description Step 18: a counter bumped by every balance.json load and every type (re)load. Systems that cache
+///              derived tables compare it once per frame and rebuild when it changed.
+/// @returns {Real}
+function data_generation() {
+    return global.__data.generation;
 }
 
 /// @function data_path(rel)
@@ -252,6 +261,7 @@ function data_reload(_name) {
         return -1;
     }
     var _res = data_load_rows(_t.file, _t.validator);
+    global.__data.generation += 1;
     _t.by_id = _res.by_id;
     _t.ids = _res.ids;
     _t.error_count = array_length(_res.errors);
@@ -311,6 +321,7 @@ function data_count(_type) {
 /// @returns {Bool} True if balance.json loaded (otherwise every data_bal call returns its default)
 function data_balance_load() {
     var _D = global.__data;
+    _D.generation += 1;
     var _doc = data_load_json(DATA_BALANCE_FILE);
     if (!is_struct(_doc)) {
         log_error("data", DATA_BALANCE_FILE + " :: - :: - :: missing or not an object - defaults in use");

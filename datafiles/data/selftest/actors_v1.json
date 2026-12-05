@@ -1,0 +1,8 @@
+{
+ "format": 1,
+ "actors": [
+  {"aid": 101, "kind": "player", "def": "hero", "map": "overworld", "x": 512.5, "y": 640, "facing": "down", "hp": 42, "mana": 17, "state": "idle", "flags": 0, "fo": ""},
+  {"aid": 102, "kind": "npc", "def": "dummy_humanoid", "map": "overworld", "x": 530, "y": 650, "facing": "left", "hp": 30, "mana": 0, "state": "walk", "flags": 0, "fo": ""},
+  {"aid": 103, "kind": "monster", "def": "dummy_static", "map": "overworld", "x": 560, "y": 600, "facing": "down", "state": "idle", "flags": 0, "fo": ""}
+ ]
+}

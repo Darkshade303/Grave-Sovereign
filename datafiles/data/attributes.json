@@ -1,0 +1,72 @@
+{
+ "schema": 1,
+ "notes": "The six attributes (Step 18). Schema: docs/schemas/attributes.md. effects = the derived stats one invested/effective point feeds; the numbers per point live in balance.json stats.per_point.<attr>.<stat> (mode add = + per point, pct = + per point x the stat's base). milestone: every stats.milestone_every invested points k grants base x k to each listed stat (base omitted = stats.milestone_mult x that stat's per-point number); perks at 25/50/75/100 invested points are Step 18 modifiers (mods) and/or a flag a later system reads (requires_system).",
+ "rows": [
+  {
+   "id": "might", "name_key": "stats.attr.might", "desc_key": "stats.attr_desc.might", "primary": "phys_dmg_mult",
+   "effects": [{"stat": "phys_dmg_mult", "mode": "add"}],
+   "milestone": {"stats": ["phys_dmg_mult"]},
+   "perks": [
+    {"id": "might_heavy_hand",   "at": 25,  "name_key": "stats.perk.might_heavy_hand",   "mods": [{"stat": "phys_dmg_mult", "op": "add", "value": 0.2}]},
+    {"id": "might_bonebreaker",  "at": 50,  "name_key": "stats.perk.might_bonebreaker",  "mods": [{"stat": "crit_mult", "op": "add", "value": 0.15}]},
+    {"id": "might_unstoppable",  "at": 75,  "name_key": "stats.perk.might_unstoppable",  "mods": [{"stat": "knockback_resist", "op": "add", "value": 0.25}]},
+    {"id": "might_titan_grip",   "at": 100, "name_key": "stats.perk.might_titan_grip",   "mods": [{"stat": "phys_dmg_mult", "op": "add", "value": 0.25}], "flag": "heavy_weapons", "requires_system": "combat"}
+   ]
+  },
+  {
+   "id": "vigor", "name_key": "stats.attr.vigor", "desc_key": "stats.attr_desc.vigor", "primary": "hp_max",
+   "effects": [{"stat": "hp_max", "mode": "add"}, {"stat": "hp_regen", "mode": "add"}, {"stat": "poison_rating", "mode": "add"}, {"stat": "disease_rating", "mode": "add"}],
+   "milestone": {"stats": ["hp_max"]},
+   "perks": [
+    {"id": "vigor_thick_blood",  "at": 25,  "name_key": "stats.perk.vigor_thick_blood",  "mods": [{"stat": "hp_max", "op": "add", "value": 120}]},
+    {"id": "vigor_second_wind",  "at": 50,  "name_key": "stats.perk.vigor_second_wind",  "mods": [{"stat": "hp_regen", "op": "add", "value": 1}]},
+    {"id": "vigor_plague_ward",  "at": 75,  "name_key": "stats.perk.vigor_plague_ward",  "mods": [{"stat": "poison_rating", "op": "add", "value": 10}, {"stat": "disease_rating", "op": "add", "value": 10}]},
+    {"id": "vigor_undying",      "at": 100, "name_key": "stats.perk.vigor_undying",      "mods": [{"stat": "hp_max", "op": "add", "value": 150}], "flag": "cheat_death", "requires_system": "combat"}
+   ]
+  },
+  {
+   "id": "agility", "name_key": "stats.attr.agility", "desc_key": "stats.attr_desc.agility", "primary": "attack_speed_mult",
+   "effects": [{"stat": "move_speed", "mode": "add"}, {"stat": "attack_speed_mult", "mode": "add"}, {"stat": "crit_chance", "mode": "add"}, {"stat": "stamina_max", "mode": "add"}],
+   "milestone": {"stats": ["attack_speed_mult"]},
+   "perks": [
+    {"id": "agility_light_feet",    "at": 25,  "name_key": "stats.perk.agility_light_feet",    "mods": [{"stat": "stamina_max", "op": "add", "value": 15}]},
+    {"id": "agility_quick_hands",   "at": 50,  "name_key": "stats.perk.agility_quick_hands",   "mods": [{"stat": "attack_speed_mult", "op": "add", "value": 0.06}]},
+    {"id": "agility_keen_eye",      "at": 75,  "name_key": "stats.perk.agility_keen_eye",      "mods": [{"stat": "crit_chance", "op": "add", "value": 0.04}]},
+    {"id": "agility_shadow_dancer", "at": 100, "name_key": "stats.perk.agility_shadow_dancer", "mods": [{"stat": "stamina_regen", "op": "add", "value": 3}], "flag": "dodge_refund", "requires_system": "combat"}
+   ]
+  },
+  {
+   "id": "intellect", "name_key": "stats.attr.intellect", "desc_key": "stats.attr_desc.intellect", "primary": "spell_dmg_mult",
+   "effects": [{"stat": "spell_dmg_mult", "mode": "add"}, {"stat": "mana_max", "mode": "add"}, {"stat": "spell_xp_mult", "mode": "add"}],
+   "milestone": {"stats": ["spell_dmg_mult"]},
+   "perks": [
+    {"id": "intellect_scholar",       "at": 25,  "name_key": "stats.perk.intellect_scholar",       "mods": [{"stat": "spell_xp_mult", "op": "add", "value": 0.12}]},
+    {"id": "intellect_reservoir",     "at": 50,  "name_key": "stats.perk.intellect_reservoir",     "mods": [{"stat": "mana_max", "op": "add", "value": 75}]},
+    {"id": "intellect_dark_insight",  "at": 75,  "name_key": "stats.perk.intellect_dark_insight",  "mods": [{"stat": "spell_dmg_mult", "op": "add", "value": 0.2}]},
+    {"id": "intellect_grave_mind",    "at": 100, "name_key": "stats.perk.intellect_grave_mind",    "mods": [{"stat": "spell_dmg_mult", "op": "add", "value": 0.15}], "flag": "spell_cost_down", "requires_system": "spells"}
+   ]
+  },
+  {
+   "id": "willpower", "name_key": "stats.attr.willpower", "desc_key": "stats.attr_desc.willpower", "primary": "mana_regen",
+   "effects": [{"stat": "mana_regen", "mode": "pct"}, {"stat": "status_resist", "mode": "add"}, {"stat": "interrupt_resist", "mode": "add"}],
+   "milestone": {"stats": ["mana_regen"]},
+   "perks": [
+    {"id": "willpower_steady_mind", "at": 25,  "name_key": "stats.perk.willpower_steady_mind", "mods": [{"stat": "interrupt_resist", "op": "add", "value": 0.05}]},
+    {"id": "willpower_iron_will",   "at": 50,  "name_key": "stats.perk.willpower_iron_will",   "mods": [{"stat": "status_resist", "op": "add", "value": 0.08}]},
+    {"id": "willpower_wellspring",  "at": 75,  "name_key": "stats.perk.willpower_wellspring",  "mods": [{"stat": "mana_regen", "op": "add", "value": 0.6}]},
+    {"id": "willpower_unbroken",    "at": 100, "name_key": "stats.perk.willpower_unbroken",    "mods": [{"stat": "status_resist", "op": "add", "value": 0.05}], "flag": "fear_immune", "requires_system": "statuses"}
+   ]
+  },
+  {
+   "id": "command", "name_key": "stats.attr.command", "desc_key": "stats.attr_desc.command", "primary": "minion_hp_mult",
+   "effects": [{"stat": "legion_capacity", "mode": "add"}, {"stat": "minion_hp_mult", "mode": "add"}, {"stat": "minion_dmg_mult", "mode": "add"}, {"stat": "active_minions", "mode": "add"}, {"stat": "raise_quality_bonus", "mode": "add"}],
+   "milestone": {"stats": ["minion_hp_mult", "minion_dmg_mult"]},
+   "perks": [
+    {"id": "command_drillmaster", "at": 25,  "name_key": "stats.perk.command_drillmaster", "mods": [{"stat": "legion_capacity", "op": "add", "value": 5}]},
+    {"id": "command_grave_lord",  "at": 50,  "name_key": "stats.perk.command_grave_lord",  "mods": [{"stat": "minion_hp_mult", "op": "add", "value": 0.12}]},
+    {"id": "command_harvester",   "at": 75,  "name_key": "stats.perk.command_harvester",   "mods": [{"stat": "raise_quality_bonus", "op": "add", "value": 0.06}]},
+    {"id": "command_warlord",     "at": 100, "name_key": "stats.perk.command_warlord",     "mods": [{"stat": "active_minions", "op": "add", "value": 1}], "flag": "legion_banner", "requires_system": "legion"}
+   ]
+  }
+ ]
+}

@@ -186,6 +186,32 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "interact.door_scan_px": ("number", 16, 256),
     "interact.cell": ("number", 16, 512),
     "interact.message_s": ("number", 0.5, 30),
+    # Step 18: stats / progression scalars (stats.defs.* and stats.per_point.* are checked by _balance_stats)
+    "stats.attr_cap": ("number", 1, 1000),
+    "stats.start_points": ("number", 0, 1000),
+    "stats.max_mods": ("number", 8, 64),
+    "stats.milestone_every": ("number", 1, 100),
+    "stats.milestone_mult": ("number", 0, 100),
+    "progression.level_cap": ("number", 2, 1000),
+    "progression.xp_base": ("number", 1, None),
+    "progression.xp_exp": ("number", 0.1, 5),
+    "progression.kills_per_level": ("array", None, None),
+    "progression.diff_up_step": ("number", 0, 1),
+    "progression.diff_up_cap": ("number", 1, 10),
+    "progression.diff_flat_below": ("number", 0, 100),
+    "progression.diff_down_step": ("number", 0, 1),
+    "progression.diff_down_floor": ("number", 0, 1),
+    "progression.attr_points": ("number", 0, 100),
+    "progression.skill_points": ("number", 0, 100),
+    "progression.skill_from_level": ("number", 1, 1000),
+    "progression.tenth_every": ("number", 1, 1000),
+    "progression.tenth_attr_points": ("number", 0, 100),
+    "progression.tenth_skill_points": ("number", 0, 100),
+    "progression.spell_tier_every": ("number", 1, 1000),
+    "progression.spell_tier_max": ("number", 1, 100),
+    "progression.respec_free_until": ("number", 0, 1000),
+    "progression.respec_souls_div": ("number", 1, None),
+    "progression.kill_xp_kinds": ("array", None, None),
 }
 
 SEASONS = ["spring", "summer", "autumn", "winter"]
@@ -262,8 +288,92 @@ def schema_balance(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) ->
         if hi is not None and v > hi:
             rep.error(rel, "-", path, f"{v} is above the maximum {hi}")
     for path in sorted(set(flat) - set(BALANCE_KEYS)):
+        if path.startswith(BALANCE_DYNAMIC):
+            continue                                   # checked by their own helpers (_balance_stats)
         rep.warn(rel, "-", path, "not in the validator's key table (add it to BALANCE_KEYS in tools/validate_data.py)")
     _balance_time_weather(rel, flat, rep)
+    _balance_stats(rel, doc, rep)
+
+
+# Step 18: subtrees with data-defined keys (one entry per stat / attribute), validated by _balance_stats.
+BALANCE_DYNAMIC = ("stats.defs.", "stats.per_point.")
+STATS_ATTRS = ("might", "vigor", "agility", "intellect", "willpower", "command")
+STATS_GROUPS = ("resources", "offence", "defence", "magic", "legion")
+STATS_FMTS = ("int", "per_s", "mult_pct", "pct", "times", "dec1")
+STATS_REQUIRED = ("hp_max", "mana_max", "stamina_max", "hp_regen", "mana_regen", "stamina_regen", "move_speed")
+
+
+def _balance_stats(rel: str, doc: dict, rep: Report) -> None:
+    """stats.defs (every stat: base/min/max/group/order/fmt), stats.per_point (attr -> stat -> number or
+    {per, every, cap}), progression.kills_per_level ([[level, K], ...] ascending) and kill_xp_kinds."""
+    st = doc.get("stats") if isinstance(doc.get("stats"), dict) else {}
+    defs = st.get("defs") if isinstance(st.get("defs"), dict) else {}
+    if not defs:
+        rep.error(rel, "-", "stats.defs", "missing or empty (every stat falls back to a built-in base)")
+    for sid, d in defs.items():
+        p = f"stats.defs.{sid}"
+        if not ID_RE.match(sid):
+            rep.error(rel, "-", p, "stat id must match ^[a-z][a-z0-9_]*$")
+        if sid in STATS_ATTRS:
+            rep.error(rel, "-", p, "attributes are not derived stats (they come from attributes.json)")
+        if not isinstance(d, dict):
+            rep.error(rel, "-", p, "must be an object {base, min, max, group, order, fmt}")
+            continue
+        for k in ("base", "min", "max", "order"):
+            if type_name(d.get(k)) != "number":
+                rep.error(rel, "-", f"{p}.{k}", "missing or not a number")
+        if all(type_name(d.get(k)) == "number" for k in ("base", "min", "max")):
+            if d["min"] > d["max"]:
+                rep.error(rel, "-", p, "min above max")
+            elif not d["min"] <= d["base"] <= d["max"]:
+                rep.error(rel, "-", f"{p}.base", f"{d['base']} outside {d['min']}..{d['max']}")
+        if d.get("group") not in STATS_GROUPS:
+            rep.error(rel, "-", f"{p}.group", f"must be one of {', '.join(STATS_GROUPS)}")
+        if d.get("fmt") not in STATS_FMTS:
+            rep.error(rel, "-", f"{p}.fmt", f"must be one of {', '.join(STATS_FMTS)}")
+        for k in d:
+            if k not in ("base", "min", "max", "group", "order", "fmt"):
+                rep.warn(rel, "-", f"{p}.{k}", "unknown field (typo?)")
+    for sid in STATS_REQUIRED:
+        if defs and sid not in defs:
+            rep.error(rel, "-", f"stats.defs.{sid}", "required stat missing")
+    pp = st.get("per_point") if isinstance(st.get("per_point"), dict) else {}
+    for aid, eff in pp.items():
+        if aid not in STATS_ATTRS:
+            rep.error(rel, "-", f"stats.per_point.{aid}", "unknown attribute")
+            continue
+        if not isinstance(eff, dict):
+            rep.error(rel, "-", f"stats.per_point.{aid}", "must be an object stat -> number | {per, every, cap}")
+            continue
+        for sid, v in eff.items():
+            p = f"stats.per_point.{aid}.{sid}"
+            if defs and sid not in defs:
+                rep.error(rel, "-", p, "not a stat in stats.defs")
+            if type_name(v) == "number":
+                continue
+            if not isinstance(v, dict) or type_name(v.get("per")) != "number":
+                rep.error(rel, "-", p, "number or {per, every, cap} required")
+                continue
+            if "every" in v and (type_name(v["every"]) != "number" or v["every"] < 1):
+                rep.error(rel, "-", f"{p}.every", "number >= 1 required")
+            if "cap" in v and (type_name(v["cap"]) != "number" or v["cap"] < 0):
+                rep.error(rel, "-", f"{p}.cap", "number >= 0 required")
+    pr = doc.get("progression") if isinstance(doc.get("progression"), dict) else {}
+    kp = pr.get("kills_per_level")
+    last = -1.0
+    if not isinstance(kp, list) or not kp:
+        rep.error(rel, "-", "progression.kills_per_level", "non-empty array [[level, kills], ...] required")
+    else:
+        for i, a in enumerate(kp):
+            if not (isinstance(a, list) and len(a) == 2 and all(type_name(x) == "number" for x in a)) or a[1] <= 0:
+                rep.error(rel, "-", f"progression.kills_per_level[{i}]", "must be [level, kills > 0]")
+            elif a[0] < last:
+                rep.error(rel, "-", f"progression.kills_per_level[{i}]", "levels must ascend")
+            else:
+                last = a[0]
+    kk = pr.get("kill_xp_kinds")
+    if not isinstance(kk, list) or any(k not in ACTOR_KINDS for k in kk):
+        rep.error(rel, "-", "progression.kill_xp_kinds", f"array of actor kinds ({', '.join(ACTOR_KINDS)}) required")
 
 
 # ------------------------------------------------------------------------------------------- rows helper
@@ -1157,6 +1267,133 @@ def schema_ui_theme(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -
                 _num(rel, b, k, lo, hi, rep)
 
 
+# ------------------------------------------------------------------------------------------- attributes / titles (Step 18)
+
+ATTR_FIELDS: dict[str, FieldRule] = {
+    "id": ("id", True), "name_key": ("string", True), "desc_key": ("string", False), "primary": ("string", True),
+    "effects": ("array", True), "milestone": ("object", True), "perks": ("array", True), "note": ("string", False),
+}
+TITLE_FIELDS: dict[str, FieldRule] = {
+    "id": ("id", True), "name_key": ("string", True), "source": ("string", True), "level": ("number", False),
+    "note": ("string", False),
+}
+TITLE_SOURCES = ("level", "infamy", "fishing", "story", "achievement")
+
+
+def _stat_ids() -> set[str]:
+    try:
+        b = json.loads((DATA / "balance.json").read_text(encoding="utf-8-sig"))
+        return set(b.get("stats", {}).get("defs", {}))
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return set()
+
+
+def schema_attributes(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """The six attributes: effects (stat + mode add|pct, numbers in balance stats.per_point), milestone stats, perks
+    (id, at 1..cap ascending, mods {stat, op add|mul|ovr, value}, optional flag + requires_system)."""
+    stats = _stat_ids()
+    text = _text_keys()
+    try:
+        pp = json.loads((DATA / "balance.json").read_text(encoding="utf-8-sig")).get("stats", {}).get("per_point", {})
+    except (OSError, json.JSONDecodeError, AttributeError):
+        pp = {}
+    perk_ids: set[str] = set()
+
+    def stat_ok(rid: str, fld: str, sid: Any, rep2: Report) -> None:
+        if not isinstance(sid, str) or (stats and sid not in stats):
+            rep2.error(rel, rid, fld, f"'{sid}' is not a stat in balance.json stats.defs")
+
+    def key_ok(rid: str, fld: str, key: Any, rep2: Report) -> None:
+        if isinstance(key, str) and text and key not in text:
+            rep2.error(rel, rid, fld, f"'{key}' is not a key in data/text/en.json")
+
+    def row_check(rel2: str, rid: str, row: dict, rep2: Report) -> None:
+        if rid not in STATS_ATTRS:
+            rep2.error(rel2, rid, "id", f"must be one of {', '.join(STATS_ATTRS)}")
+        key_ok(rid, "name_key", row.get("name_key"), rep2)
+        key_ok(rid, "desc_key", row.get("desc_key"), rep2)
+        stat_ok(rid, "primary", row.get("primary"), rep2)
+        for i, e in enumerate(row.get("effects") or []):
+            if not isinstance(e, dict):
+                rep2.error(rel2, rid, f"effects[{i}]", "must be {stat, mode}")
+                continue
+            stat_ok(rid, f"effects[{i}].stat", e.get("stat"), rep2)
+            if e.get("mode", "add") not in ("add", "pct"):
+                rep2.error(rel2, rid, f"effects[{i}].mode", "must be add or pct")
+            if isinstance(pp, dict) and e.get("stat") not in (pp.get(rid) or {}):
+                rep2.error(rel2, rid, f"effects[{i}]", f"no number in balance.json stats.per_point.{rid}.{e.get('stat')}")
+        ms = row.get("milestone") if isinstance(row.get("milestone"), dict) else {}
+        if not isinstance(ms.get("stats"), list):
+            rep2.error(rel2, rid, "milestone.stats", "array of stat ids required")
+        for sid in ms.get("stats") or []:
+            stat_ok(rid, "milestone.stats", sid, rep2)
+        if "base" in ms and type_name(ms["base"]) != "number":
+            rep2.error(rel2, rid, "milestone.base", "must be a number")
+        last = 0
+        for i, pk in enumerate(row.get("perks") or []):
+            f = f"perks[{i}]"
+            if not isinstance(pk, dict):
+                rep2.error(rel2, rid, f, "must be an object")
+                continue
+            pid = pk.get("id")
+            if not isinstance(pid, str) or not ID_RE.match(pid):
+                rep2.error(rel2, rid, f"{f}.id", "id must match ^[a-z][a-z0-9_]*$")
+            elif pid in perk_ids:
+                rep2.error(rel2, rid, f"{f}.id", f"duplicate perk id '{pid}'")
+            else:
+                perk_ids.add(pid)
+            at = pk.get("at")
+            if type_name(at) != "number" or not 1 <= at <= 100:
+                rep2.error(rel2, rid, f"{f}.at", "number 1..100 required")
+            elif at < last:
+                rep2.error(rel2, rid, f"{f}.at", "perks must be in ascending order")
+            else:
+                last = at
+            key_ok(rid, f"{f}.name_key", pk.get("name_key"), rep2)
+            for j, m in enumerate(pk.get("mods") or []):
+                mf = f"{f}.mods[{j}]"
+                if not isinstance(m, dict):
+                    rep2.error(rel2, rid, mf, "must be {stat, op, value}")
+                    continue
+                stat_ok(rid, f"{mf}.stat", m.get("stat"), rep2)
+                if m.get("op", "add") not in ("add", "mul", "ovr"):
+                    rep2.error(rel2, rid, f"{mf}.op", "must be add, mul or ovr")
+                if type_name(m.get("value")) != "number":
+                    rep2.error(rel2, rid, f"{mf}.value", "number required")
+            if "flag" in pk and not isinstance(pk["flag"], str):
+                rep2.error(rel2, rid, f"{f}.flag", "must be a string")
+            for k in pk:
+                if k not in ("id", "at", "name_key", "mods", "flag", "requires_system", "note"):
+                    rep2.warn(rel2, rid, f"{f}.{k}", "unknown field (typo?)")
+    ids[rel] = check_rows(rel, doc, rep, ATTR_FIELDS, row_check)
+    missing = [a for a in STATS_ATTRS if a not in ids[rel]]
+    if missing:
+        rep.error(rel, "-", "rows", f"attributes missing: {', '.join(missing)}")
+
+
+def schema_titles(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """Titles: name_key (text), source; source level needs level 1..100 (unique)."""
+    text = _text_keys()
+    levels: set[float] = set()
+
+    def row_check(rel2: str, rid: str, row: dict, rep2: Report) -> None:
+        nk = row.get("name_key")
+        if isinstance(nk, str) and text and nk not in text:
+            rep2.error(rel2, rid, "name_key", f"'{nk}' is not a key in data/text/en.json")
+        src = row.get("source")
+        if src not in TITLE_SOURCES:
+            rep2.error(rel2, rid, "source", f"must be one of {', '.join(TITLE_SOURCES)}")
+        if src == "level":
+            lv = row.get("level")
+            if type_name(lv) != "number" or not 1 <= lv <= 100:
+                rep2.error(rel2, rid, "level", "number 1..100 required for source level")
+            elif lv in levels:
+                rep2.error(rel2, rid, "level", f"two titles at level {lv:g}")
+            else:
+                levels.add(lv)
+    ids[rel] = check_rows(rel, doc, rep, TITLE_FIELDS, row_check)
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "balance": schema_balance,
     "input": schema_input,
@@ -1169,6 +1406,8 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "actor_defs": schema_actor_defs,
     "factions": schema_factions,
     "ui_theme": schema_ui_theme,
+    "attributes": schema_attributes,
+    "titles": schema_titles,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
@@ -1201,6 +1440,10 @@ def schema_for(rel: str) -> str | None:
         return "factions"
     if p.name == "ui_theme.json":
         return "ui_theme"
+    if p.name == "attributes.json":
+        return "attributes"
+    if p.name == "titles.json":
+        return "titles"
     if p.parent.name == "text" or re.match(r"^[a-z]{2}(_[a-z]{2})?\.json$", p.name):
         return "text"
     return None

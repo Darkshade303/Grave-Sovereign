@@ -495,11 +495,12 @@ function actor__draw_one(_a) {
 }
 
 // =====================================================================================
-// Save module `actors` (v1, after maps). Step 18 moves hp / mana into the stats record: bump + migrate then.
+// Save module `actors` (v2, after maps). v1 -> v2 (Step 18): hp / mana left the actor records for the `stats`
+// module; the migration hands v1 vitals to scr_stats (stats_legacy_vitals), applied in the stats fix-up.
 // =====================================================================================
 
 function actor__save_init() {
-    save_register("actors", 1, actor__save_module, actor__load_module, actor__migrate_module, 130, ["maps"]);
+    save_register("actors", 2, actor__save_module, actor__load_module, actor__migrate_module, 130, ["maps"]);
     save_register_fixup("actors", actor__fixup_module);
 }
 
@@ -518,7 +519,7 @@ function actor__export(_map_filter) {
             if (_map_filter != "" && _a.map_id != _map_filter) continue;
             var _rec = {
                 aid: _a.aid, kind: actor_kind_name(_a.kind), def: _a.def_id, map: _a.map_id, x: _a.pos_x, y: _a.pos_y,
-                facing: actor_facing_name(_a.facing), hp: actor_get_hp(_a), mana: actor_get_mana(_a),
+                facing: actor_facing_name(_a.facing),
                 state: actor_state_name(_a.state), flags: _a.flags, fo: _a.faction_override
             };
             // look only for layered actors (no JSON null: json_parse would not give back undefined)
@@ -553,8 +554,6 @@ function actor__import(_recs) {
         var _a = actor_create(_def, string(_r[$ "map"] ?? ""), real(_r[$ "x"] ?? 0), real(_r[$ "y"] ?? 0),
             { aid: _r[$ "aid"], facing: _fc, look: _r[$ "look"], no_nudge: true });
         if (_a == undefined) { _A.load_skipped += 1; continue; }
-        if (is_numeric(_r[$ "hp"])) actor_set_hp(_a, _r.hp);
-        if (is_numeric(_r[$ "mana"])) actor_set_mana(_a, _r.mana);
         if (is_numeric(_r[$ "flags"])) _a.flags = _r.flags;
         var _st = actor_state_from_name(string(_r[$ "state"] ?? "idle"));
         if (_st != ActorState.DEAD && _st != ActorState.DODGE) _a.state = _st;      // a roll is not resumed (Step 16)
@@ -566,18 +565,40 @@ function actor__import(_recs) {
 }
 
 function actor__save_module() {
-    return { format: 1, actors: actor__export("") };
+    return { format: 2, actors: actor__export("") };
 }
 
 /// load_fn: keeps the records for the fix-up (runs after maps / every module). undefined = new game (save_new_game
 /// calls load_fn without a fix-up): every actor is destroyed now.
 function actor__load_module(_d, _bufs) {
     var _A = global.__actor;
-    if (_d == undefined) { actor__destroy_all_now(); _A.pending_load = undefined; return; }
+    if (_d == undefined) { actor__destroy_all_now(); _A.pending_load = undefined; stats_legacy_vitals([]); return; }
     _A.pending_load = (is_struct(_d) && is_array(_d[$ "actors"])) ? _d.actors : [];
+    // Step 18: vitals of a v1 save (moved out of the records by the migration), applied by the stats fix-up
+    stats_legacy_vitals((is_struct(_d) && is_array(_d[$ "legacy_vitals"])) ? _d.legacy_vitals : []);
 }
 
+/// v1 -> v2 (Step 18): every record's hp / mana move to d.legacy_vitals [{aid, hp, mana}] (the stats module owns
+/// vitals from v2). Pure: works on the decoded struct only.
 function actor__migrate_module(_d, _from, _bufs) {
+    if (!is_struct(_d)) return _d;
+    if (_from < 2) {
+        var _leg = [];
+        var _recs = _d[$ "actors"];
+        if (is_array(_recs)) {
+            for (var _i = 0; _i < array_length(_recs); _i++) {
+                var _r = _recs[_i];
+                if (!is_struct(_r)) continue;
+                if (is_numeric(_r[$ "hp"]) || is_numeric(_r[$ "mana"])) {
+                    array_push(_leg, { aid: _r[$ "aid"] ?? 0, hp: _r[$ "hp"] ?? -1, mana: _r[$ "mana"] ?? -1 });
+                }
+                if (variable_struct_exists(_r, "hp")) variable_struct_remove(_r, "hp");
+                if (variable_struct_exists(_r, "mana")) variable_struct_remove(_r, "mana");
+            }
+        }
+        _d.legacy_vitals = _leg;
+        _d.format = 2;
+    }
     return _d;
 }
 

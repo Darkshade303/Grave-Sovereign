@@ -102,6 +102,12 @@ nav_init(data_bal("nav", {}));
 actor_init(data_bal("actors", {}));
 actor_dev_init();
 
+// ---------- Stats, attributes, progression (Step 18) ----------
+// After actor_init (replaces its stats hook: every actor gets a stats record) and save_init (module `stats`, after
+// `actors`). Data: balance stats.* / progression.*, attributes.json, titles.json (docs/systems/stats.md).
+stats_init();
+stats_dev_init();
+
 // ---------- Player controller + interaction (Step 16) ----------
 // After actor_init (the `hero` def, the stats hook), save_init (module `player`, after `actors`), bld_init (doors) and
 // world_init (focus, maps). Tunables: balance player.*, camera.*, interact.* (docs/systems/player.md, interaction.md).
@@ -120,6 +126,7 @@ ui_settings_init();
 hud_init();
 ui_menu_init();
 ui_demo_init();
+ui_character_init();     // Step 18: Character screen (C)
 dev_overlay_init();
 selftest_init();
 if (DEBUG) {
@@ -138,6 +145,7 @@ if (DEBUG) {
     selftest_register_player();  // Step 16
     selftest_register_ui();      // Step 17
     selftest_register_hud();     // Step 17 part B: HUD, settings, menus, character creation
+    selftest_register_stats();   // Step 18: stats, progression, Character screen
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();
@@ -150,6 +158,7 @@ state_prev   = GameState.BOOT;
 state_frames = 0;                 // Steps spent in the current state
 state_next   = GameState.BOOT;    // Step 11: the state being entered, readable by exit hooks (WORLD_DEMO -> LOADING keeps the world)
 loading_frames = 30;              // placeholder LOADING duration (~0.5 s); real loading arrives in later steps
+ui_sim_paused = false;            // Step 18: a pauses_game screen (Character) holds the simulation while PLAYING
 boot_decided = false;             // Step 17 part B: the boot LOADING chose menu / dev skip once
 
 /// Hook run when a state is entered.

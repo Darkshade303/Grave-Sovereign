@@ -53,7 +53,7 @@ function save_init(_autosave_s, _budget_ms) {
     var _dir = game_save_id + SAVE_DIR_REL;
     if (!directory_exists(_dir)) directory_create(_dir);
     save__register_builtin_migrations();
-    save_header_provider("level", function() { return 1; });            // TODO(step-18): player level
+    save_header_provider("level", function() { return 1; });            // default; Step 18 stats_init replaces it (hero level)
     save_header_provider("location", function() { return "test"; });   // replaced by world_init (Step 11): region text key
     save_header_provider("terrain_id", function() { return "none"; }); // replaced by world_init (Step 11): "<seed>:<blueprint sha>"
     save_register_core();

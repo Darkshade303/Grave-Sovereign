@@ -50,6 +50,7 @@ function hud_init() {
         // saving indicator: 0 idle, 1 saving, 2 saved, 3 failed
         sv: { st: 0, t: 0, ok: true, done: false, run_saving: undefined, run_saved: undefined, run_failed: undefined },
         toast_lifted: false,
+        ring_t: -1, ring_life: 1.0,             // Step 18: level-up ring (seconds since; -1 off)
         upd_us: 0, draw_us: 0, us_avg: 0
     };
     for (var _i = 0; _i < HUD_HOT_N; _i++) _H.nc_cd[_i] = ui_text_num_create(FontSize.SMALL);
@@ -57,8 +58,8 @@ function hud_init() {
     _H.nc_lv = ui_text_num_create(FontSize.SMALL);
     global.__hud = _H;
     hud__runs_build();
-    hud_provider_set("vitals", hud__prov_vitals);       // TODO(step-18): real stats (mana_max / stamina_max via Step 18)
-    hud_provider_set("xp", hud__prov_xp);               // TODO(step-18): xp / level
+    hud_provider_set("vitals", hud__prov_vitals);       // Step 18: the stats record (through the actor accessors)
+    hud_provider_set("xp", hud__prov_xp);               // Step 18: hero XP / level
     hud_provider_set("buffs", hud__prov_buffs);         // TODO(step-19): buffs / debuffs
     hud_provider_set("target", hud__prov_target);       // TODO(step-19): combat targeting (console `target` for now)
     hud_provider_set("hotbar", hud__prov_hotbar);       // TODO(step-22): skill cooldowns + icons
@@ -68,6 +69,10 @@ function hud_init() {
     evt_on("save_started", HUD_OWNER, hud__on_save_started);
     evt_on("save_finished", HUD_OWNER, hud__on_save_finished);
     evt_on("save_failed", HUD_OWNER, hud__on_save_failed);
+    evt_on("level_up", HUD_OWNER, hud__on_level_up);            // Step 18
+    evt_on("xp_gained", HUD_OWNER, hud__on_xp_gained);
+    evt_on("attr_milestone", HUD_OWNER, hud__on_attr_milestone);
+    render_register(RenderPass.WORLD_UI, HUD_OWNER, hud__draw_level_ring, 900);   // Step 18: level-up ring on the hero
     render_register(RenderPass.GUI, HUD_OWNER, hud_draw, HUD_GUI_ORDER);
     render_register(RenderPass.GUI, HUD_OWNER, hud_draw_top, HUD_TOP_ORDER);
     dev_overlay_add_section("hud", hud__overlay_lines);
@@ -300,6 +305,7 @@ function hud_update(_state, _dt_in = -1) {
         hud_feed_tick(_H.F, _dt, _H.cfg.f_life);
         if (_H.bn.t >= 0) { _H.bn.t += _dt; if (_H.bn.t > _H.cfg.b_in + _H.cfg.b_hold + _H.cfg.b_out) _H.bn.t = -1; }
         if (_H.flash_st > 0) _H.flash_st -= _dt;
+        if (_H.ring_t >= 0) { _H.ring_t += _dt; if (_H.ring_t > _H.ring_life) _H.ring_t = -1; }
     }
     // values
     var _V = _H.V;
@@ -369,7 +375,7 @@ function hud__key_runs() {
 // Providers (dummies, tagged with their owning step) + hudtest
 // =====================================================================================
 
-function hud__prov_vitals(_V) {               // TODO(step-18): Step 18 stats own the maxima
+function hud__prov_vitals(_V) {               // Step 18: values and maxima from the stats record
     var _a = actor_player_hero();
     if (_a == undefined) return;
     _V.hp = actor_get_hp(_a); _V.hp_max = max(1, actor_get_hp_max(_a));
@@ -377,8 +383,13 @@ function hud__prov_vitals(_V) {               // TODO(step-18): Step 18 stats ow
     _V.st = actor_get_stamina(_a); _V.st_max = max(1, actor_get_stamina_max(_a));
 }
 
-function hud__prov_xp(_V) {                   // TODO(step-18): experience and level
-    _V.xp = 0; _V.xp_max = 100; _V.level = 1;
+function hud__prov_xp(_V) {                   // Step 18: hero XP into the level / XP to the next (full at the cap)
+    var _a = actor_player_hero();
+    if (_a == undefined) { _V.xp = 0; _V.xp_max = 1; _V.level = 1; return; }
+    _V.level = stats_level(_a);
+    var _next = stats_xp_next(_V.level);
+    if (_next <= 0) { _V.xp = 1; _V.xp_max = 1; }
+    else { _V.xp = stats_xp(_a); _V.xp_max = _next; }
 }
 
 function hud__prov_buffs(_V) {                // TODO(step-19): buffs and debuffs
@@ -392,7 +403,7 @@ function hud__prov_target(_V) {               // TODO(step-19): combat targeting
     if (_V.tg_aid != _a.aid) {
         var _D = actor_def(_a.def_id);
         _V.tg_name = (_D != undefined) ? T(_D.name_key) : "?";
-        _V.tg_level = (_D != undefined) ? (_D[$ "level"] ?? 1) : 1;
+        _V.tg_level = stats_level(_a);           // Step 18: the record's level (def level for monsters)
     }
     _V.tg_aid = _a.aid;
     _V.tg_frac = clamp(actor_get_hp(_a) / max(1, actor_get_hp_max(_a)), 0, 1);
@@ -456,6 +467,45 @@ function hud__prov_test(_V, _t) {
 // =====================================================================================
 // Events
 // =====================================================================================
+
+// Step 18: progression feedback (hero only). TODO(step-78): level-up / milestone sounds.
+function hud__on_level_up(_p) {
+    var _H = global.__hud;
+    if (_H == undefined || _p.actor_id != actor_player_aid()) return;
+    ui_toast(T("stats.msg.level_up", [_p.level]), "good", 4);
+    hud_feed(T("stats.msg.level_up_points", [_p.attr_points, _p.skill_points]), "good");
+    if (_p.title_id != "") ui_toast(T("stats.msg.title", [stats_title_name(_p.title_id)]), "accent", 5);
+    _H.ring_t = 0;
+}
+
+function hud__on_xp_gained(_p) {
+    if (global.__hud == undefined || _p.actor_id != actor_player_aid()) return;
+    hud_feed(T("stats.msg.xp", [_p.amount]), "muted");
+}
+
+function hud__on_attr_milestone(_p) {
+    if (global.__hud == undefined || _p.actor_id != actor_player_aid()) return;
+    var _an = T("stats.attr." + _p.attr);
+    if (_p.perk_id != "") ui_toast(T("stats.msg.perk", [_an, T("stats.perk." + _p.perk_id)]), "accent", 5);
+    else hud_feed(T("stats.msg.milestone", [_an, _p.k * stats_registry().ms_every]), "good");
+}
+
+/// WORLD_UI pass: an expanding ring on the hero for ring_life seconds after a level-up.
+function hud__draw_level_ring() {
+    var _H = global.__hud;
+    if (_H == undefined || _H.ring_t < 0) return;
+    var _a = actor_player_hero();
+    if (_a == undefined) return;
+    var _f = clamp(_H.ring_t / max(0.01, _H.ring_life), 0, 1);
+    var _ca = draw_get_alpha(), _cc = draw_get_colour();
+    draw_set_alpha(1 - _f);
+    draw_set_colour(ui_theme_colour("accent"));
+    var _r = 6 + _f * 18;
+    draw_circle(_a.pos_x, _a.pos_y - 6, _r, true);
+    draw_circle(_a.pos_x, _a.pos_y - 6, _r + 1, true);
+    draw_set_alpha(_ca);
+    draw_set_colour(_cc);
+}
 
 function hud__on_region(_p) {
     var _H = global.__hud;

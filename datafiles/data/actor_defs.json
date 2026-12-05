@@ -32,6 +32,28 @@
    "faction": "monsters", "radius": 6, "hit_radius": 8, "shadow": 10, "pushable": false,
    "anim_map": {"idle": "fx/test_orb/bounce"},
    "brain": "none"
+  },
+  {
+   "id": "dummy_monster_1", "name_key": "actor.dummy_monster_1", "kind": "monster",
+   "art": {"type": "layered", "rig": "humanoid",
+           "layers": ["body", "body_smallclothes", "outfit_robe", "outfit_robe_trim", "hair_cropped"],
+           "tints": {"skin": "#8fa67a", "hair": "#3b3240", "dye_a": "#6b3a3a", "dye_b": "#a05050"}},
+   "art_group": "hero", "level": 1,
+   "base_stats": {"hp": 30, "mana": 0, "move_speed": 32},
+   "faction": "monsters", "radius": 5, "hit_radius": 7, "shadow": 12, "pushable": true,
+   "anim_map": {"idle": "idle", "walk": "walk", "hurt": "hurt", "death": "death"},
+   "brain": "dummy_wander", "note": "Step 18 test target (XP): level 1"
+  },
+  {
+   "id": "dummy_monster_5", "name_key": "actor.dummy_monster_5", "kind": "monster",
+   "art": {"type": "layered", "rig": "humanoid",
+           "layers": ["body", "body_smallclothes", "outfit_robe", "outfit_robe_trim", "hair_cropped"],
+           "tints": {"skin": "#6f8a5a", "hair": "#2a2230", "dye_a": "#4a2a5a", "dye_b": "#8050a0"}},
+   "art_group": "hero", "level": 5,
+   "base_stats": {"hp": 80, "mana": 0, "move_speed": 32},
+   "faction": "monsters", "radius": 5, "hit_radius": 7, "shadow": 12, "pushable": true,
+   "anim_map": {"idle": "idle", "walk": "walk", "hurt": "hurt", "death": "death"},
+   "brain": "dummy_wander", "note": "Step 18 test target (XP): level 5"
   }
  ]
 }

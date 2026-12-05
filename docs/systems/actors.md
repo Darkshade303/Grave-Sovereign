@@ -21,7 +21,7 @@
 
 ## Rules for other systems
 - Store **`aid`** (never the struct). The id field is `aid`, not `id` (`id` is a GameMaker built-in instance variable; Feather refuses `.id =`, Step 12). Event payloads use `aid` too.
-- hp / mana / stamina only through `actor_get_hp|mana|stamina`, `actor_set_*` (replaceable hook, `actor_set_stats_hook`; temporary implementation = def `base_stats`, `TODO(step-18)`).
+- hp / mana / stamina only through `actor_get_hp|mana|stamina`, `actor_set_*` (replaceable hook, `actor_set_stats_hook`; Step 18: the stats record of `scr_stats`, docs/systems/stats.md; the default without a stats system = def `base_stats`).
 - Query results are live references for immediate use (this frame); keep their `aid`.
 - Animation frame events go to the actor's optional `on_frame_event(actor, name, frame)`, not the bus. Owners re-emit what others need.
 
@@ -31,7 +31,7 @@
 - Movement / state: `actor_set_pos(a, px, py)`, `actor_set_map(a, map_id, px, py)`, `actor_add_impulse(a, ix, iy)` (px/s, decays at `actors.knockback_decay`/s), `actor_set_state(a, state)`.
 - Queries: `actor_query_radius(map, x, y, r, out, [kind_mask], [exclude_aid], [alive_only], [rel_from_aid], [rel_mask])` → count; `actor_query_rect(map, x0, y0, x1, y1, out, …)` → count; `actor_query_nearest(map, x, y, max, …)` → actor / undefined. Masks: `1 << ActorKind.*` (`ACTOR_KIND_ALL`), `1 << ActorRel.*` (`ACTOR_REL_ALL`).
 - Factions: `actor_faction_of(a)`, `actor_faction_relation(fa, fb)`, `actor_relation(a, b)` (hook), `actor_set_relation_hook(fn)`, `actor_set_faction_override(a, fac)` (`TODO(step-52)` standings).
-- Stats: `actor_get_hp|mana|stamina|hp_max(a)`, `actor_set_hp|mana|stamina(a, v)`, `actor_set_stats_hook(get, set)`.
+- Stats: `actor_get_hp|mana|stamina|hp_max(a)`, `actor_set_hp|mana|stamina(a, v)`, `actor_set_stats_hook(get, set, [init], [tick])`, `actor_get_stat(a, name)` (Step 18).
 - Brains: `actor_brain_register(name, fn(actor, steps))`; temporary `dummy_wander` (`TODO(step-21)`).
 - Names: `actor_kind_name|from_name`, `actor_state_name|from_name`, `actor_facing_name`, `actor_tier_name`.
 - Enums: `ActorKind` (PLAYER, NPC, MONSTER, ANIMAL, MINION, COUNT), `ActorTier` (ACTIVE, NEAR, FAR), `ActorState` (IDLE, WALK, HURT, CAST, DEAD, COUNT), `ActorFacing` (DOWN, UP, RIGHT, LEFT — the rig's direction order), `ActorRel` (HOSTILE, NEUTRAL, FRIENDLY). Append only.
@@ -61,7 +61,7 @@ Desired velocity (brain) + knockback impulses + soft separation go through `nav_
 The rq drawing itself (5–7 layers per humanoid ≈ 1,000–1,400 `asset_draw` for 200) is counted in `draw world`, not in the submission budget.
 
 ## Save module `actors` (v1, order 130, after `maps`)
-Per actor: `aid`, `kind`, `def`, `map`, `x`, `y`, `facing`, `hp`, `mana`, `state`, `flags`, `look` {layers, tints} (layered only), `fo` (faction override). Transient, dead and destroy-pending actors are skipped. Load: `load_fn` keeps the records, the fix-up destroys every actor, recreates them from their defs with their ids (the id generator never moves backwards; it is also restored by `core_ids`), which rebuilds registries and hash; unknown def → skipped, logged, counted. New game (`load_fn(undefined)`) destroys every actor. Step 18 moves hp/mana into the stats record: bump to v2 and migrate.
+Per actor (v2, Step 18; v1 also had `hp`, `mana` → migrated to the `stats` module): `aid`, `kind`, `def`, `map`, `x`, `y`, `facing`, `state`, `flags`, `look` {layers, tints} (layered only), `fo` (faction override). Transient, dead and destroy-pending actors are skipped. Load: `load_fn` keeps the records, the fix-up destroys every actor, recreates them from their defs with their ids (the id generator never moves backwards; it is also restored by `core_ids`), which rebuilds registries and hash; unknown def → skipped, logged, counted. New game (`load_fn(undefined)`) destroys every actor. Step 18 moves hp/mana into the stats record: bump to v2 and migrate.
 
 ## Events
 `actor_spawned` {aid, kind, def_id, map_id}; `actor_died` {aid, kind, def_id, map_id, pos_x, pos_y} (both through `evt_scratch`, copy what you keep). The dev tools log every `actor_died`.
@@ -77,5 +77,5 @@ Per actor: `aid`, `kind`, `def`, `map`, `x`, `y`, `facing`, `hp`, `mana`, `state
 - Flags `ACTOR_F_ROOTED` (1, no walking) and `ACTOR_F_STUNNED` (2, no control) — read by the player controller; Step 20 statuses set them.
 - `invuln_t` (s, counts down in `tick_detailed`): `actor_set_invuln(a, s)` (keeps the larger), `actor_is_invuln(a)`; Step 19 damage must check it.
 - `face_ctl` (bool): an external controller owns `facing` (the hero); `actor__face` from velocity is skipped.
-- `actor_get_stamina_max(a)`, `actor_get_move_mult(a)` (stats hook key `move_mult`, default 1).
+- `actor_get_stamina_max(a)`, `actor_get_move_mult(a)` (stats hook key `move_mult` = the move_speed stat, Step 18; 0 allowed, default 1).
 - The hero: `docs/systems/player.md`; interactables: `docs/systems/interaction.md`.

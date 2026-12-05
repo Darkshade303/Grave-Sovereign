@@ -38,7 +38,7 @@ TOC = array of `{name, module, kind, offset, length, raw_length, crc}`:
 | `timestamp_s` | int | seconds since 1970-01-01 local time (exact in JSON; the "Continue" sort key, `timestamp` breaks ties) |
 | `timestamp_iso` | string | `YYYY-MM-DDTHH:MM:SS` local, for display |
 | `playtime_s` | int | seconds spent in PLAYING (+ DEBUG test scenes) |
-| `level` | int | provider `level` (stub 1, `TODO(step-18)`) |
+| `level` | int | provider `level` (hero level, `stats__header_level`, Step 18) |
 | `location` | string | provider `location`, a text key (stub `"test"`, `TODO(step-11)`) |
 | `difficulty`, `mode` | string | session (`normal`; Normal / Hard / Hardcore / Ironman rules: Step 82) |
 | `world_seed` | int | the game's runtime seed, 1 .. 2³¹−1 |

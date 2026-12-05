@@ -60,10 +60,14 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `weather_lightning` | `scr_weather` (12), each lightning flash during a storm | `region`, `x`, `y` (world px inside the view) | fire spread (Step 54), NPC fear (Step 46), audio |
 | `nav_stuck` | `scr_nav_move` (13), `nav_stuck_update` after `nav.stuck_fails` windows of `nav.stuck_window_s` with < `nav.stuck_progress_tiles` progress (`evt_scratch`) | `owner` (string given to `nav_stuck_create`), `tile_x`, `tile_y`, `map_id` | actor AI: give up / pick another goal (Step 15/21), debug |
 | `actor_spawned` | `scr_actor` (15), `actor_create` (`evt_scratch`) | `aid`, `kind` (name), `def_id`, `map_id` | spawners / sim registries (Steps 21, 45), quests (Step 39) |
-| `actor_died` | `scr_actor` (15), `actor_kill` (`evt_scratch`) | `aid`, `kind`, `def_id`, `map_id`, `pos_x`, `pos_y` | loot (32), corpses (25), XP (18), quests, chronicle; dev log line (`scr_actor_dev`) |
+| `actor_died` | `scr_actor` (15), `actor_kill` (`evt_scratch`) | `aid`, `kind`, `def_id`, `map_id`, `pos_x`, `pos_y` | loot (32), corpses (25), XP (18: temporary hero kill XP, TODO(step-19)), quests, chronicle; dev log line (`scr_actor_dev`) |
 | `footstep` | `scr_player` (16), the hero's rig `footstep` animation event (reused payload) | `actor_id`, `surface` (terrain `t_foot`, else "default"), `pos_x`, `pos_y` (feet anchor) | footstep audio (78), noise / AI hearing (21); `footsteps on` logs it |
 | `interact_done` | `scr_interact` (16), a verb completed (reused payload) | `interactable_id`, `verb_id`, `actor_id` | quests (39), loot (32), chronicle |
 | `ui_feedback` | `scr_ui` (17), on focus move / accept / back / error (disabled widget, refused drop) | `kind` ("focus", "accept", "back", "error"); scratch payload, synchronous | UI sounds (Step 78) |
+| `xp_gained` | `scr_stats_prog` (18), `stats_add_xp` after any level-ups (`evt_scratch`) | `actor_id`, `amount`, `source`, `level`, `xp` | HUD feed (17), spell XP share (24), chronicle |
+| `level_up` | `scr_stats_prog` (18), each level gained (`evt_scratch`) | `actor_id`, `level`, `attr_points`, `skill_points`, `title_id` ("" none), `spell_tier` | HUD toast / ring (17), skill tree (24), chronicle, achievements (77) |
+| `attr_changed` | `scr_stats_prog` (18), commit / dev set / respec, per attribute (`evt_scratch`) | `actor_id`, `attr`, `value` (invested), `delta` | legion capacity (25), UI |
+| `attr_milestone` | `scr_stats_prog` (18), each milestone or perk newly reached (`evt_scratch`) | `actor_id`, `attr`, `k`, `perk_id` ("" none) | HUD message (17), achievements (77) |
 
 ## Animation events (not bus events)
 Rig clip events go to the **player's** `on_event(name, frame, ev)` callback (`scr_anim_rig`, Step 14), not to the bus: they are per character and very frequent. The owner (actor, Step 15) re-emits on the bus what other systems need.

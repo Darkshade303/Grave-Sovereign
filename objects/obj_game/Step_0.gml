@@ -114,10 +114,13 @@ switch (state) {
         break;
 
     case GameState.PLAYING:
-        if (input_pressed("pause")) { state_change(GameState.PAUSED); break; }   // Step 17 part B: pushes the pause menu
-        // Step 16: hero (spawn, world follow, input -> controller -> velocity / facing / roll, interaction), F1 help
+        // Step 18: Character screen (C toggles; its own screen closes it with C / Esc / B too)
+        if (!ui_text_input_active() && input_pressed("character")) ui_character_toggle();
+        if (!ui_sim_paused && input_pressed("pause")) { state_change(GameState.PAUSED); break; }   // Step 17 part B: pushes the pause menu
+        // Step 16: hero (spawn, world follow, input -> controller -> velocity / facing / roll, interaction), F1 help.
+        // Step 18: not while a pauses_game screen (Character) is open: the simulation holds (see _act_tick below).
         dev_prof_begin("player");
-        actor_player_update();
+        if (!ui_sim_paused) actor_player_update();
         actor_player_ui_update(state);
         dev_prof_end("player");
         break;
@@ -137,14 +140,23 @@ switch (state) {
 // Step 17 part B: screens pushed / popped by the state hooks above are applied now (not one frame late).
 ui_flush();
 
+// Step 18: a pauses_game screen over PLAYING (Character) holds actors, the world clock and the stats clock; the
+// clock token is taken / released on the edge.
+var _ui_hold = (state == GameState.PLAYING) && ui_pauses_game();
+if (_ui_hold != ui_sim_paused) {
+    ui_sim_paused = _ui_hold;
+    if (_ui_hold) clock_pause("ui_screen"); else clock_resume("ui_screen");
+}
+
 // Step 11: world runtime (fade, portals, streaming, tracking) after the state logic moved the focus, before the
 // camera. Only where the world is live (WORLD_DEMO now; PLAYING from Step 16).
 if (state == GameState.WORLD_DEMO || state == GameState.PLAYING) world_update();
 
 // Step 15: actors (tiers, budget-sliced ticks, movement, animation, deferred destroys; profiled as "actors"), after
 // the world moved the focus / map and before the camera. Drawn while paused, ticked only where a map scene runs.
-var _act_tick = (state == GameState.WORLD_DEMO || state == GameState.MAP_DEMO || state == GameState.PLAYING);
-actor_update(_act_tick, _act_tick || state == GameState.PAUSED);
+var _act_tick = (state == GameState.WORLD_DEMO || state == GameState.MAP_DEMO || (state == GameState.PLAYING && !ui_sim_paused));
+actor_update(_act_tick, _act_tick || state == GameState.PAUSED || state == GameState.PLAYING);
+stats_update(_act_tick ? DT : 0);     // Step 18: stats clock (modifier expiry) + rebuild after `reload data`
 actor_dev_update();
 // Step 16: after the hero moved: unstick, world focus, roof / door tracked point, camera target (look-ahead).
 if (state == GameState.PLAYING) actor_player_post_update();

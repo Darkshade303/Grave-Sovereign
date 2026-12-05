@@ -80,6 +80,7 @@ function UiWidget(_kind) constructor {
     on_change = undefined;      // (w, value)
     on_context = undefined;     // (w, gui_x, gui_y)
     on_draw = undefined;        // (w, x, y) after the kind's own drawing
+    on_draw_bg = undefined;     // (w, x, y) after the kind's own drawing, before the children (row backgrounds)
     drag_source = undefined;    // (w) -> payload {type, id, count, icon} or undefined
     drop_accepts = undefined;   // (w, payload) -> bool
     on_drop = undefined;        // (w, payload, source) -> bool (true = the drop happened)
@@ -802,6 +803,7 @@ function ui__draw_w(_w, _alpha, _oy) {
     }
     var _clips = (_w.kind == UiKind.SCROLL || _w.kind == UiKind.LIST);
     ui__draw_kind(_w, _alpha, _oy);
+    if (is_callable(_w.on_draw_bg)) _w.on_draw_bg(_w, _w.wx, _w.wy + _oy);
     if (_clips) ui__scissor_set(_c, _oy);
     if (_w.kind == UiKind.LIST) ui__draw_list_rows(_w, _alpha, _oy);
     var _ch = _w.children;

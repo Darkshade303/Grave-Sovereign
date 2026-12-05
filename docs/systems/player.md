@@ -62,7 +62,7 @@ toggles the controls overlay: bindings from `input_action_label(id, dev)` for th
 
 ## Save module `player` (v1, order 140, after `actors`)
 `{format 1, aid}`. Fix-up adopts the saved hero (old save without the module → the first PLAYER actor); missing → a new one
-spawns at the saved focus. Stamina, cooldowns, roll are not saved (TODO(step-18)).
+spawns at the saved focus. Stamina is saved by the `stats` module (Step 18); cooldowns and the roll are not saved.
 
 ## Budgets
 `actor_player_update` + `actor_interact_update` ≤ **0.05 ms** typical, refresh frames ≤ 0.1 ms with ≤ 64 candidates

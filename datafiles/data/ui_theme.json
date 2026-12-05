@@ -26,7 +26,7 @@
     "panel": { "nine": "panel_stone" },
     "parchment": { "nine": "panel_parchment", "text": "ink" },
     "glass": { "nine": "panel_glass" },
-    "tooltip": { "nine": "panel_glass", "font": "small", "max_w": 180, "delay_s": 0.35, "alpha": 0.95 },
+    "tooltip": { "nine": "panel_glass", "font": "body", "max_w": 280, "delay_s": 0.35, "alpha": 0.95 },
     "toast": { "nine": "panel_glass", "font": "body", "life_s": 3, "fade_s": 0.25, "max": 4, "alpha": 0.92 },
     "modal": { "nine": "panel_parchment", "max_w": 220, "dim_alpha": 0.55 },
     "list": { "font": "body", "row_h": 12 },

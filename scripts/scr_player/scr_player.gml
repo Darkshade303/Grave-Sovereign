@@ -108,7 +108,8 @@ function actor_pc_create(_cfg) {
         dodging: false, dodge_t: 0, dodge_dur: _cfg.dodge_dur, dodge_ux: 0, dodge_uy: 1, dodge_prev: 0, dodge_cd: 0,
         dodge_started: false, dodge_ended: false, consume_dodge: false, refused: false, refused_count: 0, post_roll: false,
         iframe: false, iframe_began: false,
-        stam: _cfg.stam_max, stam_max: _cfg.stam_max, stam_idle: 999, sprinting: false
+        stam: _cfg.stam_max, stam_max: _cfg.stam_max, stam_idle: 999, sprinting: false,
+        stam_regen: -1                                    // Step 18: the body's stamina_regen stat (< 0 = cfg.stam_regen)
     };
 }
 
@@ -268,7 +269,7 @@ function actor_pc_step(_C, _I, _px, _py, _mult) {
 
     // stamina: regen after stam_delay seconds without use
     _C.stam_idle += _dt;
-    if (_C.stam_idle >= _cfg.stam_delay - 0.0001 && _C.stam < _C.stam_max) _C.stam = min(_C.stam_max, _C.stam + _cfg.stam_regen * _dt);
+    if (_C.stam_idle >= _cfg.stam_delay - 0.0001 && _C.stam < _C.stam_max) _C.stam = min(_C.stam_max, _C.stam + ((_C.stam_regen >= 0) ? _C.stam_regen : _cfg.stam_regen) * _dt);
 }
 
 // =====================================================================================
@@ -336,6 +337,7 @@ function actor_player_update() {
     _I.stunned = (_a.flags & ACTOR_F_STUNNED) != 0;
     _C.stam = actor_get_stamina(_a);
     _C.stam_max = actor_get_stamina_max(_a);
+    _C.stam_regen = actor_get_stat(_a, "stamina_regen");     // Step 18: Agility perks / modifiers
     actor_pc_step(_C, _I, _a.pos_x, _a.pos_y, actor_get_move_mult(_a));
     actor_set_stamina(_a, _C.stam);
     if (_C.consume_dodge) input_consume("dodge");
@@ -512,8 +514,7 @@ function actor_pc__adopt(_a) {
         if (_ci >= 0 && _fr > 0 && _fps > 0 && _D.clip_name[ActorState.DODGE] != _D.clip_name[ActorState.IDLE]) _dur = _fr / _fps;
     }
     _C.dodge_dur = _dur;
-    // stamina is not saved yet (Step 18): restored to max
-    actor_set_stamina(_a, actor_get_stamina_max(_a));
+    // Step 18: stamina is saved by the `stats` module (no longer restored to max here)
 }
 
 // =====================================================================================

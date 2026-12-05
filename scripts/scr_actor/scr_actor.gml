@@ -44,6 +44,7 @@ function Actor() constructor {
     static tick_detailed = function(_steps) {
         state_time += _steps * DT;
         if (invuln_t > 0) invuln_t = max(0, invuln_t - _steps * DT);
+        if (stats != undefined && global.__actor.hook_stat_tick != undefined) global.__actor.hook_stat_tick(self, _steps);  // Step 18: expiry, regen
         if (global.__actor.prof) { actor__tick_prof(self, _steps); return; }       // `actor prof on`: timed copy
         if (alive && ai != undefined && ai.brain != undefined) ai.brain(self, _steps);  // think hook (inlined)
         actor__state_machine(self, _steps);
@@ -87,6 +88,7 @@ function actor_init(_cfg) {
         fac_index: {}, fac_ids: [], fac_rel: [],
         brains: {},
         hook_stat_get: actor__stat_get_default, hook_stat_set: actor__stat_set_default,
+        hook_stat_init: undefined, hook_stat_tick: undefined,        // Step 18: stats record init / per-tick (scr_stats)
         hook_relation: actor__relation_default,
         frame: 0, live: false, near_cursor: 0, far_cursor: 0,
         cur_map: "", cur_M: undefined, cur_R: undefined, cur_map_name: "", cur_demo_id: "", ref_x: 0, ref_y: 0,
@@ -448,13 +450,13 @@ function actor_set_faction_override(_a, _fac) {
 }
 
 // =====================================================================================
-// Stats hook + accessors (hp / mana / stamina only through these). TODO(step-18): real stats record.
+// Stats hook + accessors (hp / mana / stamina only through these). Step 18: scr_stats installs the real record.
 // =====================================================================================
 
 function actor__stat_get_default(_a, _name) {
     var _s = _a.stats;
-    if (_s == undefined) return 0;
-    return _s[$ _name] ?? 0;
+    if (_s == undefined) return (_name == "move_mult") ? 1 : 0;
+    return _s[$ _name] ?? ((_name == "move_mult") ? 1 : 0);
 }
 
 function actor__stat_set_default(_a, _name, _v) {
@@ -464,13 +466,26 @@ function actor__stat_set_default(_a, _name, _v) {
     _s[$ _name] = clamp(_v, 0, _max);
 }
 
-/// @function actor_set_stats_hook(get_fn, set_fn)
-/// @description get_fn(actor, "hp"|"mana"|"stamina") -> value; set_fn(actor, name, value). undefined = default
-///              (the def's base_stats, TODO(step-18)).
-function actor_set_stats_hook(_get, _set) {
+/// @function actor_set_stats_hook(get_fn, set_fn, [init_fn], [tick_fn])
+/// @description get_fn(actor, name) -> value ("hp"|"mana"|"stamina", "*_max", "move_mult", any stat id);
+///              set_fn(actor, name, value); init_fn(actor, def) (re)initialises actor.stats when an actor is created
+///              or reused from the pool; tick_fn(actor, steps) runs in the detailed tick. undefined = the default
+///              (a plain struct from the def's base_stats). Step 18: scr_stats installs all four.
+function actor_set_stats_hook(_get, _set, _init = undefined, _tick = undefined) {
     var _A = global.__actor;
     _A.hook_stat_get = (_get == undefined) ? actor__stat_get_default : _get;
     _A.hook_stat_set = (_set == undefined) ? actor__stat_set_default : _set;
+    _A.hook_stat_init = _init;
+    _A.hook_stat_tick = _tick;
+}
+
+/// @function actor_get_stat(actor, name)
+/// @description Step 18: any stat by id through the stats hook (e.g. "stamina_regen", "crit_chance"). Allocation-free
+///              but a struct lookup: hot paths cache stats_index and call stats_val.
+/// @returns {Real}
+function actor_get_stat(_a, _name) {
+    var _v = global.__actor.hook_stat_get(_a, _name);
+    return is_numeric(_v) ? _v : 0;
 }
 
 /// @function actor_get_hp(actor)
@@ -499,12 +514,13 @@ function actor_get_mana_max(_a) { return global.__actor.hook_stat_get(_a, "mana_
 function actor_get_stamina_max(_a) { return global.__actor.hook_stat_get(_a, "stamina_max"); }
 
 /// @function actor_get_move_mult(actor)
-/// @description Movement speed multiplier through the stats hook (stat name "move_mult"): 1.0 until Step 18 adds
-///              Agility (TODO(step-18)). Non-numeric or <= 0 -> 1.
+/// @description Movement speed multiplier through the stats hook (stat name "move_mult" = the move_speed stat,
+///              Step 18: Agility + modifiers, clamped 0..2). 0 is valid (an override freezes the actor); a
+///              non-numeric or negative value (default hook, actors without a record) -> 1.
 /// @returns {Real}
 function actor_get_move_mult(_a) {
     var _m = global.__actor.hook_stat_get(_a, "move_mult");
-    return (is_numeric(_m) && _m > 0) ? _m : 1;
+    return (is_numeric(_m) && _m >= 0) ? _m : 1;
 }
 
 /// @function actor_set_invuln(actor, seconds)
@@ -601,10 +617,13 @@ function actor__reinit(_a, _D, _aid, _map_id, _px, _py, _o) {
     _a.spawn_x = _px; _a.spawn_y = _py;
     _a.move_speed = _D.move_speed; _a.pushable = _D.pushable; _a.faction = _D.faction; _a.faction_override = "";
     _a.on_frame_event = undefined; _a.inventory = undefined; _a.invuln_t = 0; _a.face_ctl = false;
-    // stats (TODO(step-18): replaced by the stats record)
-    if (_a.stats == undefined) _a.stats = { hp: 0, hp_max: 0, mana: 0, mana_max: 0, stamina: 0, stamina_max: 0 };
-    var _s = _a.stats;
-    _s.hp = _D.hp; _s.hp_max = _D.hp; _s.mana = _D.mana; _s.mana_max = _D.mana; _s.stamina = _D.stamina; _s.stamina_max = _D.stamina;
+    // stats: Step 18 record (scr_stats hook); the plain struct only when no stats system is installed
+    if (_A.hook_stat_init != undefined) _A.hook_stat_init(_a, _D);
+    else {
+        if (_a.stats == undefined) _a.stats = { hp: 0, hp_max: 0, mana: 0, mana_max: 0, stamina: 0, stamina_max: 0 };
+        var _s = _a.stats;
+        _s.hp = _D.hp; _s.hp_max = _D.hp; _s.mana = _D.mana; _s.mana_max = _D.mana; _s.stamina = _D.stamina; _s.stamina_max = _D.stamina;
+    }
     // ai
     if (_D.brain == "none") { if (_a.ai != undefined) _a.ai.brain = undefined; }
     else {

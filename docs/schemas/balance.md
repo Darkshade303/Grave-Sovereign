@@ -134,7 +134,7 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `player.aim_origin_dy` | number | -8 | -24–0 | `actor_pc_cfg` | aim origin above the feet (px) |
 | `player.dodge_px` / `player.dodge_cost` / `player.dodge_cooldown_s` | number | 48 / 20 / 0.15 | 0–200 / 0–100 / 0–5 | `actor_pc_cfg` | roll distance, stamina cost, cooldown after the roll |
 | `player.iframe_start_s` / `player.iframe_end_s` | number | 0.05 / 0.25 | 0–1 | `actor_pc_cfg` | i-frame window inside the roll |
-| `player.stamina_max` / `player.stamina_regen` / `player.stamina_delay_s` | number | 100 / 20 / 0.8 | 1–1000 / 0–200 / 0–10 | `actor_pc_cfg` | placeholder max (Step 18 stats), regen per s, delay after spending |
+| `player.stamina_max` / `player.stamina_regen` / `player.stamina_delay_s` | number | 100 / 20 / 0.8 | 1–1000 / 0–200 / 0–10 | `actor_pc_cfg` | controller fallback only (Step 18: the hero's `stamina_max` / `stamina_regen` stats are used), delay after spending |
 | `player.sprint_enabled` | bool | false | — | `actor_pc_cfg` | optional sprint (off by design) |
 | `player.sprint_mult` / `player.sprint_cost` | number | 1.5 / 10 | 1–3 / 0–100 | `actor_pc_cfg` | sprint speed factor, stamina per s |
 | `player.start_search_tiles` / `player.unstick_tiles` | number | 32 / 8 | 1–128 / 1–32 | `scr_player` | spawn search radius at Mournvale; push-out radius when inside a solid |
@@ -144,3 +144,23 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `interact.keep_margin` | number | 0.15 | 0–1 | `actor_interact_init` | selection hysteresis |
 | `interact.query_px` / `interact.door_scan_px` / `interact.cell` | number | 64 / 48 / 64 | 16–256 / 16–256 / 16–512 | `actor_interact_init` | candidate radius; door adapter radius; registry cell px |
 | `interact.message_s` | number | 3 | 0.5–20 | `actor_interact_init` | message (sign text, results) display time |
+
+## `stats.*` and `progression.*` (Step 18, read by `scr_stats` / `scr_stats_prog`; docs/systems/stats.md)
+| Key | Type | Default | Range | Read by | Meaning |
+|---|---|---|---|---|---|
+| `stats.attr_cap` | number | 100 | 1–1000 | `stats__build` | max invested points per attribute |
+| `stats.start_points` | number | 0 | 0–1000 | `stats__hook_init` | unspent attribute points of a new hero |
+| `stats.max_mods` | number | 64 | 8–64 | `stats_mod_add` | modifier cap per actor (oldest temporary dropped) |
+| `stats.milestone_every` / `stats.milestone_mult` | number | 10 / 2 | 1–100 / 0–100 | `stats__build` | milestone spacing; milestone base = mult × per-point number (unless `milestone.base`) |
+| `stats.defs.<stat>` | {base, min, max, group, order, fmt} | 31 stats | min ≤ base ≤ max | `stats__build` | derived stat registry; group resources/offence/defence/magic/legion; fmt int/per_s/mult_pct/pct/times/dec1; hp/mana/stamina max+regen and move_speed required |
+| `stats.per_point.<attr>.<stat>` | number or {per, every, cap} | see file | — | `stats__build` | per invested point (every = points per step; cap = max total from the attribute). Might phys +1.5 %; Vigor hp +8, regen +0.05/s, poison/disease +0.5; Agility move +0.4 % (cap 40 %), attack speed +0.4 %, crit +0.25 %, stamina +1; Intellect spell +1.5 %, mana +5, spell XP +0.8 %; Willpower mana regen +2 % of base, status +0.5 %, interrupt +0.3 %; Command legion +1 / 2 pts, minion hp / dmg +1 %, active minions +1 / 25 pts, raise quality +0.5 % |
+| `progression.level_cap` | number | 100 | 2–1000 | `stats__prog_build` | level cap |
+| `progression.xp_base` / `progression.xp_exp` | number | 60 / 1.85 | ≥ 1 / 0.1–5 | `stats__prog_build` | xp_next(L) = round_half_up(base × L^exp) |
+| `progression.kills_per_level` | [[level, K]] | [[1,8],[10,8],[30,25],[60,60],[90,120]] | ascending, K > 0 | `stats_kills_per_level` | even-level kills per level, linear between anchors |
+| `progression.diff_up_step` / `diff_up_cap` / `diff_flat_below` / `diff_down_step` / `diff_down_floor` | number | 0.1 / 1.5 / 4 / 0.15 / 0.1 | — | `stats_diff_mult` | level difference multiplier |
+| `progression.attr_points` / `skill_points` / `skill_from_level` | number | 5 / 1 / 2 | — | `stats__level_up` | per level-up grants |
+| `progression.tenth_every` / `tenth_attr_points` / `tenth_skill_points` | number | 10 / 3 / 1 | — | `stats__level_up` | extra grants (+ title) every 10th level |
+| `progression.spell_tier_every` / `spell_tier_max` | number | 10 / 10 | — | `stats_spell_tier_cap` | min(max, 1 + floor(level / every)) |
+| `progression.respec_free_until` / `respec_souls_div` | number | 10 / 5 | — | `stats_respec` | free respec up to this level; later cost level × invested / div souls (Step 35) |
+| `progression.kill_xp_kinds` | [kind] | ["monster", "animal"] | actor kinds | `stats__on_actor_died` | kinds that give kill XP (temporary wiring) |
+
