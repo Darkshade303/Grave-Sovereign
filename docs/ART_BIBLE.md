@@ -155,17 +155,18 @@ A new category needs a row here and in `CATEGORY_RULES`.
 ## 5. Directions, origin and anchors
 - 4 directions: `down`, `up`, `left`, `right`. **Left = mirror of right** where the art allows: the left frame is written as `flip: true, mirror_of: <right key>` (no atlas space). Assets that are not symmetric (a sword always in the right hand, text, asymmetric heraldry) set `mirror: false` in their generator definition and draw real left frames. The flag is per asset.
 - Origin = **feet centre** for characters and creatures (the y-sort point; Step 03 `rq_submit(feet_y)`).
-- Named anchors, as `[dx, dy]` offsets from the origin (mirrored frames store `-dx`): `hand_main`, `hand_off`, `head`, `cast_point`, `feet`. Creatures may add their own (`mouth`, `tail`); names are `snake_case`. Anchors must lie inside the frame.
+- Named anchors, as `[dx, dy]` offsets from the origin (mirrored frames store `-dx`): humanoids (Step 14) use `hand_r` (main hand), `hand_l` (off hand), `head`, `feet`, `cast_origin`; older test sets still say `hand_main` / `hand_off` / `cast_point`. Creatures may add their own (`mouth`, `tail`); names are `snake_case`. Anchors must lie inside the frame.
 
 ## 6. Animation timing
 | Animation | Frames | FPS | Loop | Notes |
 |---|---|---|---|---|
-| `idle` | 2–4 | 4 | yes | breathing / cloth sway |
-| `walk` | 6 | 10 | yes | contact frames 0 and 3 (`step` events) |
-| `attack` | 4 | 14 | no | `hit_frames`: the impact frame (usually 2) |
-| `cast` | 4 | 12 | no | `events`: `release` on the cast frame (usually 2) |
+| `idle` | 2–4 | 4 | yes | breathing / cloth sway (hero: 4 frames) |
+| `walk` | 6 | 10 | yes | contact frames 0 and 3 (`footstep` events with `foot` r / l) |
+| `attack` | 4 | 14 | no | `hit_frames`: the impact frame (usually 2); hero: `attack_melee`, `_2`, `_3` |
+| `cast` | 4 | 12 | no | `events`: `cast_release` on the cast frame (usually 2) |
 | `hurt` | 2 | 10 | no | |
 | `death` | 5 | 8 | no | holds the last frame; ichor/dust, no gore |
+The full hero clip list (19 clips: dodge, channel, interact, pickup, gathering, fishing, prologue) is in `docs/systems/rig.md`.
 Runtime: frame = ⌊t·fps⌋ from total elapsed time (no drift); hit-frames and events fire exactly once per pass.
 
 ## 7. Naming
@@ -176,10 +177,19 @@ Runtime: frame = ⌊t·fps⌋ from total elapsed time (no drift); hit-frames and
 
 ## 8. Humanoid layers and tint
 Draw order (back to front): **body → legs/boots → outfit → cloak → hair → headgear → off-hand → main-hand**.
-Per-direction overrides: facing `up`, the main-hand and off-hand draw **before** the body (behind it) and the cloak draws **last**; facing `left`/`right`, the far-side hand draws before the body. Each humanoid set lists its override table in its generator definition; Step 14 implements the layered renderer.
+Per-direction overrides: facing `up`, the main-hand and off-hand draw **before** the body (behind it) and the cloak draws **last**; facing `left`/`right`, the far-side hand draws before the body. Step 14 implements this as slot order tables per direction in the rig file (see §8a); the far-side hand facing left / right is the `off_hand` slot.
 - **Tint layers** are authored in the tint-grey ramp (§2) and flagged `tint: <slot>` (slots such as `skin`, `hair`, `cloth_primary`, `cloth_secondary`, `metal`, `leather`). The renderer multiplies by the slot colour: white = the tint colour at full strength.
 - **One draw call per tint layer.** A multi-colour garment is split into several layers (e.g. `outfit_main` + `outfit_trim`), each with its own slot.
 - Untinted layers (faces, bone, glowing runes) use palette colours and no `tint`.
+
+## 8a. Rig & humanoid layers (Step 14)
+- Humanoids are drawn by the **pixel-puppet rig renderer** (`tools/art/rig/`, `docs/systems/rig.md`): one skeleton (`defs/humanoid.json`), clips (`defs/humanoid_clips.json`), layers (`defs/hero_layers.json`). Frame 16×24, origin (8, 23) = feet.
+- **Pixel rules:** palette colours or the 5 tint greys only; alpha 0 / 255; parts rasterised from an 8×8 supersample by majority vote (no anti-aliasing); joints snapped to whole pixels (no shimmer); ramp shading lit from the top-left; 1-px selective outline per layer (lit side = the part's darkest tone, shadow side = palette `outline`); no orphan pixels.
+- **Directions:** `down`, `up`, `right` drawn; `left` = runtime mirror of `right` (`flip: true`).
+- **Slots and order:** `body → outfit → cloak → hair → headgear → off_hand → main_hand` (down); right / left put `off_hand` and `cloak` behind the body; up puts both hands first and the cloak after the outfit. `main_hand` / `off_hand` may switch to `behind` / `front` per frame.
+- **Tint:** each layer has exactly one tint slot (`skin`, `hair`, `dye_a`, `dye_b`) or `none`; colours come from `datafiles/data/appearance.json` (ramp colours, validated).
+- **One set per layer** (`hero_<layer>`); the `body` layer is the timeline (animations, events, anchors).
+- **Quality gate:** `python tools/art/gen_hero.py` (deterministic, < 60 s) + `tools/art/rig/checks.py` (bounds, feet jitter ≤ 1 px, distinct consecutive frames, loop seams, outline, grey levels). Previews: `tools/out/previews/hero/`.
 
 ## 9. Groups and memory
 - Every set declares `group` (default its name) and `preload` (default `true`). Page memory = w×h×4 (a 2048² page = 16 MiB).

@@ -1,0 +1,751 @@
+{
+ "anchors": [
+  "cast_origin",
+  "feet",
+  "hand_l",
+  "hand_r",
+  "head"
+ ],
+ "category": "humanoid",
+ "clips": {
+  "attack_melee": {
+   "events": [],
+   "fps": 14.0,
+   "frames": 4,
+   "hit_frames": [
+    2
+   ],
+   "hold": false,
+   "loop": false,
+   "tags": []
+  },
+  "attack_melee_2": {
+   "events": [],
+   "fps": 14.0,
+   "frames": 4,
+   "hit_frames": [
+    2
+   ],
+   "hold": false,
+   "loop": false,
+   "tags": []
+  },
+  "attack_melee_3": {
+   "events": [],
+   "fps": 14.0,
+   "frames": 4,
+   "hit_frames": [
+    2
+   ],
+   "hold": false,
+   "loop": false,
+   "tags": []
+  },
+  "cast": {
+   "events": [
+    {
+     "frame": 2,
+     "name": "cast_release"
+    }
+   ],
+   "fps": 12.0,
+   "frames": 4,
+   "hit_frames": [],
+   "hold": false,
+   "loop": false,
+   "tags": []
+  },
+  "channel": {
+   "events": [],
+   "fps": 8.0,
+   "frames": 2,
+   "hit_frames": [],
+   "hold": false,
+   "loop": true,
+   "tags": []
+  },
+  "death": {
+   "events": [],
+   "fps": 8.0,
+   "frames": 5,
+   "hit_frames": [],
+   "hold": true,
+   "loop": false,
+   "tags": [
+    "feet_free"
+   ]
+  },
+  "dodge_roll": {
+   "events": [],
+   "fps": 12.0,
+   "frames": 4,
+   "hit_frames": [],
+   "hold": false,
+   "loop": false,
+   "tags": [
+    "feet_free"
+   ]
+  },
+  "fishing_cast": {
+   "events": [],
+   "fps": 8.0,
+   "frames": 3,
+   "hit_frames": [],
+   "hold": false,
+   "loop": false,
+   "tags": []
+  },
+  "fishing_reel": {
+   "events": [],
+   "fps": 8.0,
+   "frames": 3,
+   "hit_frames": [],
+   "hold": false,
+   "loop": true,
+   "tags": []
+  },
+  "fishing_wait": {
+   "events": [],
+   "fps": 3.0,
+   "frames": 2,
+   "hit_frames": [],
+   "hold": false,
+   "loop": true,
+   "tags": []
+  },
+  "gather_swing": {
+   "events": [],
+   "fps": 10.0,
+   "frames": 4,
+   "hit_frames": [
+    2
+   ],
+   "hold": false,
+   "loop": false,
+   "tags": []
+  },
+  "hurt": {
+   "events": [],
+   "fps": 10.0,
+   "frames": 2,
+   "hit_frames": [],
+   "hold": false,
+   "loop": false,
+   "tags": []
+  },
+  "idle": {
+   "events": [],
+   "fps": 4.0,
+   "frames": 4,
+   "hit_frames": [],
+   "hold": false,
+   "loop": true,
+   "tags": []
+  },
+  "interact": {
+   "events": [],
+   "fps": 6.0,
+   "frames": 2,
+   "hit_frames": [],
+   "hold": false,
+   "loop": false,
+   "tags": []
+  },
+  "kneel": {
+   "events": [],
+   "fps": 4.0,
+   "frames": 2,
+   "hit_frames": [],
+   "hold": true,
+   "loop": false,
+   "tags": [
+    "feet_free"
+   ]
+  },
+  "lying": {
+   "events": [],
+   "fps": 1.0,
+   "frames": 1,
+   "hit_frames": [],
+   "hold": true,
+   "loop": false,
+   "tags": [
+    "feet_free"
+   ]
+  },
+  "pickup": {
+   "events": [],
+   "fps": 6.0,
+   "frames": 2,
+   "hit_frames": [],
+   "hold": false,
+   "loop": false,
+   "tags": []
+  },
+  "shackled_walk": {
+   "events": [
+    {
+     "foot": "r",
+     "frame": 0,
+     "name": "footstep"
+    },
+    {
+     "foot": "l",
+     "frame": 2,
+     "name": "footstep"
+    }
+   ],
+   "fps": 6.0,
+   "frames": 4,
+   "hit_frames": [],
+   "hold": false,
+   "loop": true,
+   "tags": []
+  },
+  "walk": {
+   "events": [
+    {
+     "foot": "r",
+     "frame": 0,
+     "name": "footstep"
+    },
+    {
+     "foot": "l",
+     "frame": 3,
+     "name": "footstep"
+    }
+   ],
+   "fps": 10.0,
+   "frames": 6,
+   "hit_frames": [],
+   "hold": false,
+   "loop": true,
+   "tags": []
+  }
+ },
+ "directions": [
+  "down",
+  "up",
+  "right",
+  "left"
+ ],
+ "frame": [
+  16,
+  24
+ ],
+ "frame_z": {
+  "main_hand": {
+   "attack_melee_3_up": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "attack_melee_up": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "fishing_cast_down": [
+    1,
+    0,
+    0
+   ],
+   "fishing_cast_up": [
+    2,
+    0,
+    0
+   ],
+   "gather_swing_down": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "gather_swing_up": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  "off_hand": {
+   "cast_left": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "cast_right": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "channel_left": [
+    2,
+    2
+   ],
+   "channel_right": [
+    2,
+    2
+   ],
+   "interact_left": [
+    2,
+    2
+   ],
+   "interact_right": [
+    2,
+    2
+   ],
+   "pickup_left": [
+    2,
+    2
+   ],
+   "pickup_right": [
+    2,
+    2
+   ]
+  }
+ },
+ "key_format": "humanoid/{layer}/{clip}_{dir}_{frame}",
+ "layers": {
+  "body": {
+   "clips": [
+    "attack_melee",
+    "attack_melee_2",
+    "attack_melee_3",
+    "cast",
+    "channel",
+    "death",
+    "dodge_roll",
+    "fishing_cast",
+    "fishing_reel",
+    "fishing_wait",
+    "gather_swing",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "shackled_walk",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "hero_body",
+   "slot": "body",
+   "sub": 0,
+   "tint": "skin"
+  },
+  "body_smallclothes": {
+   "clips": [
+    "attack_melee",
+    "attack_melee_2",
+    "attack_melee_3",
+    "cast",
+    "channel",
+    "death",
+    "dodge_roll",
+    "fishing_cast",
+    "fishing_reel",
+    "fishing_wait",
+    "gather_swing",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "shackled_walk",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "hero_body_smallclothes",
+   "slot": "body",
+   "sub": 1,
+   "tint": "none"
+  },
+  "cloak_plain": {
+   "clips": [
+    "attack_melee",
+    "attack_melee_2",
+    "attack_melee_3",
+    "cast",
+    "channel",
+    "death",
+    "dodge_roll",
+    "fishing_cast",
+    "fishing_reel",
+    "fishing_wait",
+    "gather_swing",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "shackled_walk",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "hero_cloak_plain",
+   "slot": "cloak",
+   "sub": 0,
+   "tint": "dye_b"
+  },
+  "hair_cropped": {
+   "clips": [
+    "attack_melee",
+    "attack_melee_2",
+    "attack_melee_3",
+    "cast",
+    "channel",
+    "death",
+    "dodge_roll",
+    "fishing_cast",
+    "fishing_reel",
+    "fishing_wait",
+    "gather_swing",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "shackled_walk",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "hero_hair_cropped",
+   "slot": "hair",
+   "sub": 0,
+   "tint": "hair"
+  },
+  "hair_ponytail": {
+   "clips": [
+    "attack_melee",
+    "attack_melee_2",
+    "attack_melee_3",
+    "cast",
+    "channel",
+    "death",
+    "dodge_roll",
+    "fishing_cast",
+    "fishing_reel",
+    "fishing_wait",
+    "gather_swing",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "shackled_walk",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "hero_hair_ponytail",
+   "slot": "hair",
+   "sub": 0,
+   "tint": "hair"
+  },
+  "hair_shoulder": {
+   "clips": [
+    "attack_melee",
+    "attack_melee_2",
+    "attack_melee_3",
+    "cast",
+    "channel",
+    "death",
+    "dodge_roll",
+    "fishing_cast",
+    "fishing_reel",
+    "fishing_wait",
+    "gather_swing",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "shackled_walk",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "hero_hair_shoulder",
+   "slot": "hair",
+   "sub": 0,
+   "tint": "hair"
+  },
+  "hair_swept": {
+   "clips": [
+    "attack_melee",
+    "attack_melee_2",
+    "attack_melee_3",
+    "cast",
+    "channel",
+    "death",
+    "dodge_roll",
+    "fishing_cast",
+    "fishing_reel",
+    "fishing_wait",
+    "gather_swing",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "shackled_walk",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "hero_hair_swept",
+   "slot": "hair",
+   "sub": 0,
+   "tint": "hair"
+  },
+  "headgear_hood_up": {
+   "clips": [
+    "attack_melee",
+    "attack_melee_2",
+    "attack_melee_3",
+    "cast",
+    "channel",
+    "death",
+    "dodge_roll",
+    "fishing_cast",
+    "fishing_reel",
+    "fishing_wait",
+    "gather_swing",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "shackled_walk",
+    "walk"
+   ],
+   "hides": [
+    "hair"
+   ],
+   "native_left": false,
+   "set": "hero_headgear_hood_up",
+   "slot": "headgear",
+   "sub": 0,
+   "tint": "dye_a"
+  },
+  "main_hand_bone_staff": {
+   "clips": [
+    "attack_melee",
+    "attack_melee_2",
+    "attack_melee_3",
+    "cast",
+    "channel",
+    "death",
+    "dodge_roll",
+    "hurt",
+    "idle",
+    "interact",
+    "pickup",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "hero_main_hand_bone_staff",
+   "slot": "main_hand",
+   "sub": 0,
+   "tint": "none"
+  },
+  "main_hand_fishing_rod": {
+   "clips": [
+    "fishing_cast",
+    "fishing_reel",
+    "fishing_wait"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "hero_main_hand_fishing_rod",
+   "slot": "main_hand",
+   "sub": 0,
+   "tint": "none"
+  },
+  "main_hand_pick": {
+   "clips": [
+    "gather_swing"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "hero_main_hand_pick",
+   "slot": "main_hand",
+   "sub": 0,
+   "tint": "none"
+  },
+  "off_hand_grimoire": {
+   "clips": [
+    "attack_melee",
+    "attack_melee_2",
+    "cast",
+    "channel",
+    "hurt",
+    "idle",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "hero_off_hand_grimoire",
+   "slot": "off_hand",
+   "sub": 0,
+   "tint": "none"
+  },
+  "outfit_robe": {
+   "clips": [
+    "attack_melee",
+    "attack_melee_2",
+    "attack_melee_3",
+    "cast",
+    "channel",
+    "death",
+    "dodge_roll",
+    "fishing_cast",
+    "fishing_reel",
+    "fishing_wait",
+    "gather_swing",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "shackled_walk",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "hero_outfit_robe",
+   "slot": "outfit",
+   "sub": 0,
+   "tint": "dye_a"
+  },
+  "outfit_robe_trim": {
+   "clips": [
+    "attack_melee",
+    "attack_melee_2",
+    "attack_melee_3",
+    "cast",
+    "channel",
+    "death",
+    "dodge_roll",
+    "fishing_cast",
+    "fishing_reel",
+    "fishing_wait",
+    "gather_swing",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "shackled_walk",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "hero_outfit_robe_trim",
+   "slot": "outfit",
+   "sub": 1,
+   "tint": "dye_b"
+  },
+  "outfit_shackles": {
+   "clips": [
+    "kneel",
+    "lying",
+    "shackled_walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "hero_outfit_shackles",
+   "slot": "outfit",
+   "sub": 2,
+   "tint": "none"
+  }
+ },
+ "mirror": {
+  "left": "right"
+ },
+ "order": {
+  "down": [
+   "cloak",
+   "body",
+   "outfit",
+   "hair",
+   "headgear",
+   "off_hand",
+   "main_hand"
+  ],
+  "left": [
+   "off_hand",
+   "cloak",
+   "body",
+   "outfit",
+   "hair",
+   "headgear",
+   "main_hand"
+  ],
+  "right": [
+   "off_hand",
+   "cloak",
+   "body",
+   "outfit",
+   "hair",
+   "headgear",
+   "main_hand"
+  ],
+  "up": [
+   "main_hand",
+   "off_hand",
+   "body",
+   "outfit",
+   "cloak",
+   "hair",
+   "headgear"
+  ]
+ },
+ "origin": [
+  8,
+  23
+ ],
+ "rig": "humanoid",
+ "schema": "art_rig",
+ "slots": [
+  "body",
+  "outfit",
+  "cloak",
+  "hair",
+  "headgear",
+  "main_hand",
+  "off_hand"
+ ],
+ "timeline_layer": "body",
+ "tint_slots": [
+  "dye_a",
+  "dye_b",
+  "hair",
+  "skin"
+ ],
+ "version": 1,
+ "z_slots": [
+  "main_hand",
+  "off_hand"
+ ]
+}

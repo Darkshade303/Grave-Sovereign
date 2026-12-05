@@ -1,0 +1,48 @@
+{
+ "schema": 1,
+ "rig": "humanoid",
+ "notes": "Hero appearance choices (Step 14; used by the Step 17 character-creation shell). Every colour is a tint colour derived from an ART_BIBLE ramp: hex = the palette colour at ramp[tone] (tone 0 dark .. 3 highlight); validate_data checks the hex. Tint colours multiply the 5-level grey ramp of the layer sheets (white = the colour at full strength).",
+ "skins": [
+  {"id": "pale", "name_key": "appearance.skin.pale", "ramp": "skin_pale", "tone": 3, "hex": "#f7dcc0"},
+  {"id": "fair", "name_key": "appearance.skin.fair", "ramp": "skin_tan", "tone": 3, "hex": "#e8bb93"},
+  {"id": "tan", "name_key": "appearance.skin.tan", "ramp": "skin_brown", "tone": 3, "hex": "#cf9467"},
+  {"id": "dark", "name_key": "appearance.skin.dark", "ramp": "skin_deep", "tone": 3, "hex": "#a5694a"}
+ ],
+ "hair_colours": [
+  {"id": "black", "name_key": "appearance.hair_colour.black", "ramp": "cloth_black", "tone": 3, "hex": "#807a89"},
+  {"id": "brown", "name_key": "appearance.hair_colour.brown", "ramp": "wood", "tone": 3, "hex": "#bb8f55"},
+  {"id": "auburn", "name_key": "appearance.hair_colour.auburn", "ramp": "cloth_red", "tone": 3, "hex": "#c65a43"},
+  {"id": "blonde", "name_key": "appearance.hair_colour.blonde", "ramp": "sand", "tone": 2, "hex": "#ead08f"},
+  {"id": "ash", "name_key": "appearance.hair_colour.ash", "ramp": "stone", "tone": 3, "hex": "#b0abb5"},
+  {"id": "white", "name_key": "appearance.hair_colour.white", "ramp": "bone", "tone": 3, "hex": "#e6dfcb"}
+ ],
+ "hair_styles": [
+  {"id": "cropped", "name_key": "appearance.hair_style.cropped", "layer": "hair_cropped"},
+  {"id": "shoulder", "name_key": "appearance.hair_style.shoulder", "layer": "hair_shoulder"},
+  {"id": "ponytail", "name_key": "appearance.hair_style.ponytail", "layer": "hair_ponytail"},
+  {"id": "swept", "name_key": "appearance.hair_style.swept", "layer": "hair_swept"}
+ ],
+ "dyes": [
+  {"id": "grave_black", "name_key": "appearance.dye.grave_black", "ramp": "cloth_black", "tone": 3, "hex": "#807a89"},
+  {"id": "void_purple", "name_key": "appearance.dye.void_purple", "ramp": "cloth_purple", "tone": 3, "hex": "#9f6fcc"},
+  {"id": "blood_red", "name_key": "appearance.dye.blood_red", "ramp": "cloth_red", "tone": 3, "hex": "#c65a43"},
+  {"id": "moss_green", "name_key": "appearance.dye.moss_green", "ramp": "cloth_green", "tone": 3, "hex": "#4f8235"},
+  {"id": "deep_blue", "name_key": "appearance.dye.deep_blue", "ramp": "cloth_blue", "tone": 3, "hex": "#538cb3"},
+  {"id": "bone_linen", "name_key": "appearance.dye.bone_linen", "ramp": "cloth_linen", "tone": 3, "hex": "#e6dfcb"},
+  {"id": "ochre", "name_key": "appearance.dye.ochre", "ramp": "cloth_ochre", "tone": 3, "hex": "#dcb744"}
+ ],
+ "robe_presets": [
+  {"id": "necromancer", "name_key": "appearance.robe.necromancer", "dye_a": "grave_black", "dye_b": "void_purple"},
+  {"id": "penitent", "name_key": "appearance.robe.penitent", "dye_a": "bone_linen", "dye_b": "grave_black"},
+  {"id": "crimson", "name_key": "appearance.robe.crimson", "dye_a": "blood_red", "dye_b": "grave_black"},
+  {"id": "mire", "name_key": "appearance.robe.mire", "dye_a": "moss_green", "dye_b": "ochre"},
+  {"id": "frost", "name_key": "appearance.robe.frost", "dye_a": "deep_blue", "dye_b": "bone_linen"}
+ ],
+ "default": {
+  "skin": "pale",
+  "hair_colour": "ash",
+  "hair_style": "shoulder",
+  "robe": "necromancer",
+  "layers": ["body", "body_smallclothes", "outfit_robe", "outfit_robe_trim", "main_hand_bone_staff", "off_hand_grimoire"]
+ }
+}

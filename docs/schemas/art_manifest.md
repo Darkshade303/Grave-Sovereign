@@ -19,6 +19,8 @@ Generated outputs are committed and are the source of truth. Hand-made art may r
 | `pages` | string[] | page PNG paths relative to `datafiles/` |
 | `mib` | number | resident page memory, Σ w·h·4 / 2²⁰, rounded to 4 decimals |
 
+**`rigs`** (Step 14, optional): `["art/rig_humanoid.json", ...]` — rig files (paths relative to `datafiles/`, schema `art_rig`). Every layer's `set` must be listed in `sets`. Read by `anim_init`.
+
 ## <set>_manifest.json
 ```json
 {
@@ -101,6 +103,30 @@ Season atlases of one kind must have identical keys, rects, page sizes and `tile
 | `hit_frames` | int[] | frame indices that fire the `hit` event exactly once per pass |
 | `events` | `{frame, name}[]` | named frame events, fired once per pass |
 
+### Rig slot (`rig`, Step 14)
+Sets built by the rig renderer (`hero_<layer>`) carry one layer each:
+```json
+"rig": { "kind": "humanoid_layer", "version": 1, "rig": "humanoid", "rig_file": "art/rig_humanoid.json",
+         "layer": "body", "slot": "body", "sub": 0, "tint": "skin", "clips": ["idle", "..."], "hides": [],
+         "clip_to": null, "native_left": false, "outline": true, "timeline": true }
+```
+Only the timeline layer (`timeline: true`, the body) carries `animations[]` (events, hit-frames) and frame `anchors` (`hand_r`, `hand_l`, `head`, `feet`, `cast_origin`). Every layer has a frame per supported clip × direction × frame: `humanoid/<layer>/<clip>_<dir>_<n>`; `left` frames are `flip: true` mirrors of `right`.
+
+## rig_<rig>.json (schema `art_rig`, version 1)
+Written by `tools/art/gen_hero.py` / `build.py --set hero`. The runtime reads only this file plus the layer manifests.
+| Field | Type | Meaning |
+|---|---|---|
+| `rig`, `category` | string | rig id, key category (`humanoid`) |
+| `frame`, `origin` | `[w, h]`, `[x, y]` | frame size, feet point |
+| `directions`, `mirror` | string[], `{left: "right"}` | direction order (index = `anim_dir`), mirrored directions |
+| `slots` | string[] | slot ids |
+| `order` | `{dir: slot[]}` | draw order per direction (back to front) |
+| `z_slots`, `frame_z` | string[], `{slot: {"<clip>_<dir>": int[]}}` | per-frame z of a slot: 0 slot order, 1 behind (just before the body slot), 2 front (after everything) |
+| `timeline_layer`, `anchors` | string, string[] | layer with animations / anchors; anchor names |
+| `clips` | `{name: {frames, fps, loop, hold, hit_frames[], events[{frame, name, ...}]}}` | events may carry extra fields (`foot`) |
+| `layers` | `{id: {set, slot, sub, tint, clips[], hides[], native_left}}` | `hides` apply only in clips the hiding layer is drawn in |
+| `tint_slots`, `key_format` | string[], string | `"humanoid/{layer}/{clip}_{dir}_{frame}"` |
+
 ## Failure modes (runtime, never a crash)
 | Problem | Result |
 |---|---|
@@ -122,3 +148,4 @@ Offline, `tools/art/validate.py` reports the same problems before the game sees 
 | 1 | 05 | created |
 | 1 | 07 | `tiles` slot filled for `kind` terrain / nature (sets `terrain_*`, `nature_*`); category `prop`; prop origin rule |
 | 1 | 09 | `tiles.kind` `structures` (sets `structures_<culture>`, `furniture`, `props_outdoor`): `tiles.props` (+ `family`, `culture`, `state`, `base_of`), `tiles.floors` (floor terrains, appended after the base terrains, flag interior, no overlays), `tiles.roofs`, `tiles.doors`; category `structure` (`structure/<id>/roof[_m]`, `structure/<c>_door/<face|h|v>_<0|1|2|locked>`); wall pieces 16×16 origin (8, 16); see `docs/systems/structures.md` |
+| 1 | 14 | index `rigs`; manifest `rig` slot (`kind: humanoid_layer`); rig file schema `art_rig` v1 (`rig_humanoid.json`); one set per hero layer (`hero_<layer>`) |

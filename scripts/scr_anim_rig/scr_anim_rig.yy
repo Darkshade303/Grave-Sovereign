@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_anim_rig",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_anim_rig",
+  "parent":{
+    "name":"Assets",
+    "path":"folders/Scripts/Assets.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

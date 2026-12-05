@@ -4,6 +4,7 @@ if (!is_duplicate) {
     if (state == GameState.RENDER_TEST) dev_rtest_stop();
     if (state == GameState.ART_TEST) dev_arttest_stop();
     if (state == GameState.MAP_DEMO) dev_mapdemo_stop();
+    if (state == GameState.ANIM_TEST) dev_animtest_stop();
     nav_shutdown();         // Step 13: contexts, clearance, fields, cache, graph, overlay (before world / map)
     time_dev_shutdown();    // Step 12: dev listeners + warp readout
     light_shutdown();       // Step 12: light surface, mask sprites, sort list
@@ -13,6 +14,7 @@ if (!is_duplicate) {
     con_shutdown();         // Step 04: history file, console font
     bld_shutdown();         // Step 09: structure registry (before map_shutdown)
     map_shutdown();         // Step 08: active map detached (chunk surfaces), journal, registry subscriptions
+    anim_shutdown();        // Step 14: compiled rigs + the asset_reloaded listener (before asset_shutdown)
     asset_shutdown();       // Step 05: every page sprite + the placeholder (before render: uses nothing from it)
     render_shutdown();      // frees the 1x1 pixel sprite (moved here from obj_game in Step 03)
     input_shutdown();

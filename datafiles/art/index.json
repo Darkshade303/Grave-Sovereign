@@ -1,4 +1,7 @@
 {
+ "rigs": [
+  "art/rig_humanoid.json"
+ ],
  "schema": "art_index",
  "sets": [
   {
@@ -10,6 +13,156 @@
    ],
    "preload": true,
    "set": "furniture"
+  },
+  {
+   "group": "hero",
+   "manifest": "art/hero_body_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/hero_body_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "hero_body"
+  },
+  {
+   "group": "hero",
+   "manifest": "art/hero_body_smallclothes_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/hero_body_smallclothes_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "hero_body_smallclothes"
+  },
+  {
+   "group": "hero",
+   "manifest": "art/hero_cloak_plain_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/hero_cloak_plain_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "hero_cloak_plain"
+  },
+  {
+   "group": "hero",
+   "manifest": "art/hero_hair_cropped_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/hero_hair_cropped_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "hero_hair_cropped"
+  },
+  {
+   "group": "hero",
+   "manifest": "art/hero_hair_ponytail_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/hero_hair_ponytail_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "hero_hair_ponytail"
+  },
+  {
+   "group": "hero",
+   "manifest": "art/hero_hair_shoulder_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/hero_hair_shoulder_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "hero_hair_shoulder"
+  },
+  {
+   "group": "hero",
+   "manifest": "art/hero_hair_swept_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/hero_hair_swept_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "hero_hair_swept"
+  },
+  {
+   "group": "hero",
+   "manifest": "art/hero_headgear_hood_up_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/hero_headgear_hood_up_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "hero_headgear_hood_up"
+  },
+  {
+   "group": "hero",
+   "manifest": "art/hero_main_hand_bone_staff_manifest.json",
+   "mib": 0.25,
+   "pages": [
+    "art/hero_main_hand_bone_staff_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "hero_main_hand_bone_staff"
+  },
+  {
+   "group": "hero",
+   "manifest": "art/hero_main_hand_fishing_rod_manifest.json",
+   "mib": 0.0625,
+   "pages": [
+    "art/hero_main_hand_fishing_rod_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "hero_main_hand_fishing_rod"
+  },
+  {
+   "group": "hero",
+   "manifest": "art/hero_main_hand_pick_manifest.json",
+   "mib": 0.0312,
+   "pages": [
+    "art/hero_main_hand_pick_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "hero_main_hand_pick"
+  },
+  {
+   "group": "hero",
+   "manifest": "art/hero_off_hand_grimoire_manifest.json",
+   "mib": 0.25,
+   "pages": [
+    "art/hero_off_hand_grimoire_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "hero_off_hand_grimoire"
+  },
+  {
+   "group": "hero",
+   "manifest": "art/hero_outfit_robe_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/hero_outfit_robe_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "hero_outfit_robe"
+  },
+  {
+   "group": "hero",
+   "manifest": "art/hero_outfit_robe_trim_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/hero_outfit_robe_trim_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "hero_outfit_robe_trim"
+  },
+  {
+   "group": "hero",
+   "manifest": "art/hero_outfit_shackles_manifest.json",
+   "mib": 0.0625,
+   "pages": [
+    "art/hero_outfit_shackles_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "hero_outfit_shackles"
   },
   {
    "group": "nature",

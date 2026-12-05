@@ -311,6 +311,27 @@ def validate_art_dir(art_dir: Path, pal: Palette, rep: Report, budget_mib: float
     if index.get("schema") != "art_index" or index.get("version") != 1:
         rep.error("index.json", "schema must be 'art_index' version 1")
     entries = index.get("sets") or []
+    # Step 14: rig files (schema art_rig) listed in `rigs`; every layer's set must be in the index
+    set_names = {e.get("set") for e in entries}
+    rigs = index.get("rigs", [])
+    if not isinstance(rigs, list) or any(not isinstance(r, str) for r in rigs):
+        rep.error("index.json", "'rigs' must be a list of datafile paths")
+        rigs = []
+    for r in rigs:
+        rpath = ROOT / "datafiles" / r
+        if not rpath.exists():
+            rep.error("index.json", f"rig file '{r}' not found")
+            continue
+        try:
+            rdoc = json.loads(rpath.read_text(encoding="utf-8-sig"))
+        except ValueError as ex:
+            rep.error(r, f"invalid JSON: {ex}")
+            continue
+        if rdoc.get("schema") != "art_rig" or rdoc.get("version") != 1:
+            rep.error(r, "schema must be 'art_rig' version 1")
+        for lid, info in (rdoc.get("layers") or {}).items():
+            if info.get("set") not in set_names:
+                rep.error(r, f"layer '{lid}' uses set '{info.get('set')}', which index.json does not list")
     n_frames = 0
     preload_mib = 0.0
     names = set()

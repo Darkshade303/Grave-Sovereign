@@ -280,6 +280,14 @@ function asset_reload() {
     return asset__reload_in(global.__asset);
 }
 
+/// @function asset_reload_count()
+/// @description Step 14: how many `reload art` runs finished this session (0 before the first). Listeners of the
+///              per-set event asset_reloaded compare it to react once per reload instead of once per set.
+/// @returns {Real}
+function asset_reload_count() {
+    return global.__asset.reloads;
+}
+
 function asset__reload_in(_S) {
     var _t0 = get_timer();
     var _refs = {};

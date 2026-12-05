@@ -1,0 +1,1772 @@
+{
+ "schema": "art_layer_defs",
+ "version": 1,
+ "rig": "humanoid",
+ "set_prefix": "hero",
+ "group": "hero",
+ "preload": true,
+ "notes": "Necromancer hero layer sheets (Step 14). Head joint pixel = (8, 6); templates with at [4, 4] start at frame pixel (4, 2). Template chars: . empty, ',' empty + never outlined, d/m/l/h tones, o outline tone.",
+ "layers": [
+  {
+   "id": "body",
+   "slot": "body",
+   "sub": 0,
+   "tint": "skin",
+   "clips": "*",
+   "parts": [
+    {
+     "name": "leg_l_up",
+     "group": "leg_l",
+     "shape": "capsule",
+     "a": [
+      "hip_l",
+      0,
+      0
+     ],
+     "b": [
+      "knee_l",
+      0,
+      0
+     ],
+     "r": 1,
+     "shade": "cyl",
+     "z": {
+      "down": 1,
+      "up": 1,
+      "right": 0.5
+     }
+    },
+    {
+     "name": "leg_l_lo",
+     "group": "leg_l",
+     "shape": "capsule",
+     "a": [
+      "knee_l",
+      0,
+      0
+     ],
+     "b": [
+      "foot_l",
+      0,
+      -1
+     ],
+     "r": 1,
+     "shade": "cyl",
+     "z": {
+      "down": 1,
+      "up": 1,
+      "right": 0.5
+     }
+    },
+    {
+     "name": "foot_l",
+     "shape": "rect",
+     "joint": "foot_l",
+     "xy": [
+      -1,
+      -2
+     ],
+     "wh": [
+      2,
+      2
+     ],
+     "shade": "flat",
+     "tone": "m",
+     "z": {
+      "down": 1.1,
+      "up": 1.1,
+      "right": 0.6
+     },
+     "by_dir": {
+      "right": {
+       "xy": [
+        -1,
+        -2
+       ],
+       "wh": [
+        3,
+        2
+       ]
+      }
+     }
+    },
+    {
+     "name": "leg_r_up",
+     "group": "leg_r",
+     "shape": "capsule",
+     "a": [
+      "hip_r",
+      0,
+      0
+     ],
+     "b": [
+      "knee_r",
+      0,
+      0
+     ],
+     "r": 1,
+     "shade": "cyl",
+     "z": {
+      "down": 1,
+      "up": 1,
+      "right": 1
+     }
+    },
+    {
+     "name": "leg_r_lo",
+     "group": "leg_r",
+     "shape": "capsule",
+     "a": [
+      "knee_r",
+      0,
+      0
+     ],
+     "b": [
+      "foot_r",
+      0,
+      -1
+     ],
+     "r": 1,
+     "shade": "cyl",
+     "z": {
+      "down": 1,
+      "up": 1,
+      "right": 1
+     }
+    },
+    {
+     "name": "foot_r",
+     "shape": "rect",
+     "joint": "foot_r",
+     "xy": [
+      -1,
+      -2
+     ],
+     "wh": [
+      2,
+      2
+     ],
+     "shade": "flat",
+     "tone": "l",
+     "z": {
+      "down": 1.1,
+      "up": 1.1,
+      "right": 1.1
+     },
+     "by_dir": {
+      "right": {
+       "xy": [
+        -1,
+        -2
+       ],
+       "wh": [
+        3,
+        2
+       ]
+      }
+     }
+    },
+    {
+     "name": "torso",
+     "shape": "poly",
+     "pts": [
+      [
+       "chest",
+       -3,
+       0
+      ],
+      [
+       "chest",
+       3,
+       0
+      ],
+      [
+       "pelvis",
+       2,
+       1
+      ],
+      [
+       "pelvis",
+       -2,
+       1
+      ]
+     ],
+     "z": 2,
+     "shade": "cyl",
+     "by_dir": {
+      "right": {
+       "pts": [
+        [
+         "chest",
+         -2,
+         0
+        ],
+        [
+         "chest",
+         2,
+         0
+        ],
+        [
+         "pelvis",
+         2,
+         1
+        ],
+        [
+         "pelvis",
+         -2,
+         1
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "arm_l_up",
+     "group": "arm_l",
+     "shape": "capsule",
+     "a": [
+      "shoulder_l",
+      0,
+      0
+     ],
+     "b": [
+      "elbow_l",
+      0,
+      0
+     ],
+     "r": 1,
+     "shade": "cyl",
+     "z": {
+      "down": 3,
+      "up": 3,
+      "right": 0
+     }
+    },
+    {
+     "name": "arm_l_lo",
+     "group": "arm_l",
+     "shape": "capsule",
+     "a": [
+      "elbow_l",
+      0,
+      0
+     ],
+     "b": [
+      "hand_l",
+      0,
+      1
+     ],
+     "r": 1,
+     "shade": "cyl",
+     "z": {
+      "down": 3,
+      "up": 3,
+      "right": 0
+     }
+    },
+    {
+     "name": "arm_r_up",
+     "group": "arm_r",
+     "shape": "capsule",
+     "a": [
+      "shoulder_r",
+      0,
+      0
+     ],
+     "b": [
+      "elbow_r",
+      0,
+      0
+     ],
+     "r": 1,
+     "shade": "cyl",
+     "z": 3,
+     "edge": true
+    },
+    {
+     "name": "arm_r_lo",
+     "group": "arm_r",
+     "shape": "capsule",
+     "a": [
+      "elbow_r",
+      0,
+      0
+     ],
+     "b": [
+      "hand_r",
+      0,
+      1
+     ],
+     "r": 1,
+     "shade": "cyl",
+     "z": 3,
+     "edge": true
+    },
+    {
+     "name": "head",
+     "shape": "ellipse",
+     "joint": "head",
+     "c": [
+      0,
+      0
+     ],
+     "r": [
+      3,
+      3
+     ],
+     "z": 5,
+     "lift": 1
+    },
+    {
+     "name": "eye_r",
+     "detail": true,
+     "shape": "template",
+     "joint": "head",
+     "rows": [
+      "o"
+     ],
+     "off": [
+      -2,
+      0
+     ],
+     "dirs": [
+      "down"
+     ],
+     "rotate": true
+    },
+    {
+     "name": "eye_l",
+     "detail": true,
+     "shape": "template",
+     "joint": "head",
+     "rows": [
+      "o"
+     ],
+     "off": [
+      1,
+      0
+     ],
+     "dirs": [
+      "down"
+     ],
+     "rotate": true
+    },
+    {
+     "name": "eye_side",
+     "detail": true,
+     "shape": "template",
+     "joint": "head",
+     "rows": [
+      "o"
+     ],
+     "off": [
+      1,
+      0
+     ],
+     "dirs": [
+      "right"
+     ],
+     "rotate": true
+    }
+   ]
+  },
+  {
+   "id": "body_smallclothes",
+   "slot": "body",
+   "sub": 1,
+   "tint": "none",
+   "clips": "*",
+   "parts": [
+    {
+     "name": "shorts",
+     "shape": "poly",
+     "ramp": "cloth_brown",
+     "pts": [
+      [
+       "pelvis",
+       -3,
+       0
+      ],
+      [
+       "pelvis",
+       3,
+       0
+      ],
+      [
+       "hip_l",
+       1,
+       3
+      ],
+      [
+       "hip_r",
+       -1,
+       3
+      ]
+     ],
+     "z": 1,
+     "by_dir": {
+      "right": {
+       "pts": [
+        [
+         "pelvis",
+         -2,
+         0
+        ],
+        [
+         "pelvis",
+         2,
+         0
+        ],
+        [
+         "pelvis",
+         2,
+         3
+        ],
+        [
+         "pelvis",
+         -2,
+         3
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "shirt",
+     "shape": "poly",
+     "ramp": "cloth_linen",
+     "pts": [
+      [
+       "chest",
+       -3,
+       0
+      ],
+      [
+       "chest",
+       3,
+       0
+      ],
+      [
+       "pelvis",
+       2,
+       1
+      ],
+      [
+       "pelvis",
+       -2,
+       1
+      ]
+     ],
+     "z": 2,
+     "shade": "cyl",
+     "by_dir": {
+      "right": {
+       "pts": [
+        [
+         "chest",
+         -2,
+         0
+        ],
+        [
+         "chest",
+         2,
+         0
+        ],
+        [
+         "pelvis",
+         2,
+         1
+        ],
+        [
+         "pelvis",
+         -2,
+         1
+        ]
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "outfit_robe",
+   "slot": "outfit",
+   "sub": 0,
+   "tint": "dye_a",
+   "clips": "*",
+   "parts": [
+    {
+     "name": "robe",
+     "group": "robe",
+     "shape": "poly",
+     "z": 2,
+     "pts": [
+      [
+       "chest",
+       -3,
+       0
+      ],
+      [
+       "chest",
+       3,
+       0
+      ],
+      [
+       "pelvis",
+       3,
+       0
+      ],
+      [
+       "hem_l",
+       0,
+       0
+      ],
+      [
+       "hem_r",
+       0,
+       0
+      ],
+      [
+       "pelvis",
+       -3,
+       0
+      ]
+     ],
+     "by_dir": {
+      "right": {
+       "pts": [
+        [
+         "chest",
+         -2,
+         0
+        ],
+        [
+         "chest",
+         2,
+         0
+        ],
+        [
+         "pelvis",
+         2,
+         1
+        ],
+        [
+         "pelvis",
+         -3,
+         1
+        ]
+       ]
+      }
+     },
+     "shade": "cyl"
+    },
+    {
+     "name": "panel_r",
+     "group": "robe",
+     "shape": "poly",
+     "z": 2,
+     "dirs": [
+      "right"
+     ],
+     "pts": [
+      [
+       "pelvis",
+       -3,
+       0
+      ],
+      [
+       "pelvis",
+       2,
+       0
+      ],
+      [
+       "hem_r",
+       3,
+       0
+      ],
+      [
+       "hem_r",
+       -3,
+       0
+      ]
+     ],
+     "shade": "cyl"
+    },
+    {
+     "name": "panel_l",
+     "group": "robe",
+     "shape": "poly",
+     "z": 2,
+     "dirs": [
+      "right"
+     ],
+     "pts": [
+      [
+       "pelvis",
+       -3,
+       0
+      ],
+      [
+       "pelvis",
+       2,
+       0
+      ],
+      [
+       "hem_l",
+       3,
+       0
+      ],
+      [
+       "hem_l",
+       -3,
+       0
+      ]
+     ],
+     "shade": "cyl"
+    },
+    {
+     "name": "sleeve_l_up",
+     "group": "sleeve_l",
+     "shape": "capsule",
+     "a": [
+      "shoulder_l",
+      0,
+      0
+     ],
+     "b": [
+      "elbow_l",
+      0,
+      0
+     ],
+     "r": 1.4,
+     "shade": "cyl",
+     "z": {
+      "down": 3,
+      "up": 3,
+      "right": 0
+     }
+    },
+    {
+     "name": "sleeve_l_lo",
+     "group": "sleeve_l",
+     "shape": "capsule",
+     "a": [
+      "elbow_l",
+      0,
+      0
+     ],
+     "b": [
+      "hand_l",
+      0,
+      -0.6
+     ],
+     "r": [
+      1.4,
+      1.6
+     ],
+     "shade": "cyl",
+     "z": {
+      "down": 3,
+      "up": 3,
+      "right": 0
+     }
+    },
+    {
+     "name": "sleeve_r_up",
+     "group": "sleeve_r",
+     "shape": "capsule",
+     "a": [
+      "shoulder_r",
+      0,
+      0
+     ],
+     "b": [
+      "elbow_r",
+      0,
+      0
+     ],
+     "r": 1.4,
+     "shade": "cyl",
+     "z": 3,
+     "edge": true
+    },
+    {
+     "name": "sleeve_r_lo",
+     "group": "sleeve_r",
+     "shape": "capsule",
+     "a": [
+      "elbow_r",
+      0,
+      0
+     ],
+     "b": [
+      "hand_r",
+      0,
+      -0.6
+     ],
+     "r": [
+      1.4,
+      1.6
+     ],
+     "shade": "cyl",
+     "z": 3,
+     "edge": true
+    },
+    {
+     "name": "collar",
+     "shape": "ellipse",
+     "joint": "chest",
+     "c": [
+      0,
+      1
+     ],
+     "r": [
+      3.6,
+      1.3
+     ],
+     "z": 4,
+     "dirs": [
+      "down"
+     ],
+     "edge": true
+    },
+    {
+     "name": "hood_back",
+     "shape": "ellipse",
+     "joint": "chest",
+     "c": [
+      0,
+      0.5
+     ],
+     "r": [
+      3.2,
+      2.2
+     ],
+     "z": 4,
+     "dirs": [
+      "up"
+     ],
+     "edge": true
+    },
+    {
+     "name": "hood_side",
+     "shape": "ellipse",
+     "joint": "chest",
+     "c": [
+      -2,
+      0.5
+     ],
+     "r": [
+      2.2,
+      2.0
+     ],
+     "z": 4,
+     "dirs": [
+      "right"
+     ],
+     "edge": true
+    },
+    {
+     "name": "fold",
+     "detail": true,
+     "shape": "line",
+     "a": [
+      "pelvis",
+      0,
+      2
+     ],
+     "b": [
+      "root",
+      0,
+      -4
+     ],
+     "tone": "d",
+     "dirs": [
+      "up"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "outfit_robe_trim",
+   "slot": "outfit",
+   "sub": 1,
+   "tint": "dye_b",
+   "clips": "*",
+   "clip_to": "outfit_robe",
+   "outline": false,
+   "parts": [
+    {
+     "name": "hem_band_r",
+     "group": "trim",
+     "shape": "rect",
+     "joint": "hem_r",
+     "xy": [
+      -4,
+      -1
+     ],
+     "wh": [
+      8,
+      1
+     ],
+     "shade": "flat",
+     "tone": "m"
+    },
+    {
+     "name": "hem_band_l",
+     "group": "trim",
+     "shape": "rect",
+     "joint": "hem_l",
+     "xy": [
+      -4,
+      -1
+     ],
+     "wh": [
+      8,
+      1
+     ],
+     "shade": "flat",
+     "tone": "m"
+    },
+    {
+     "name": "cuff_r",
+     "shape": "rect",
+     "joint": "hand_r",
+     "xy": [
+      -2,
+      -2
+     ],
+     "wh": [
+      4,
+      1
+     ],
+     "shade": "flat",
+     "tone": "l",
+     "z": 1
+    },
+    {
+     "name": "cuff_l",
+     "shape": "rect",
+     "joint": "hand_l",
+     "xy": [
+      -2,
+      -2
+     ],
+     "wh": [
+      4,
+      1
+     ],
+     "shade": "flat",
+     "tone": "m",
+     "z": 1
+    },
+    {
+     "name": "belt",
+     "shape": "rect",
+     "joint": "pelvis",
+     "xy": [
+      -4,
+      -1
+     ],
+     "wh": [
+      8,
+      1
+     ],
+     "shade": "flat",
+     "tone": "l",
+     "z": 2
+    },
+    {
+     "name": "collar",
+     "shape": "ellipse",
+     "joint": "chest",
+     "c": [
+      0,
+      1
+     ],
+     "r": [
+      3.6,
+      1.3
+     ],
+     "z": 3,
+     "dirs": [
+      "down"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "headgear_hood_up",
+   "slot": "headgear",
+   "sub": 0,
+   "tint": "dye_a",
+   "clips": "*",
+   "hides": [
+    "hair"
+   ],
+   "parts": [
+    {
+     "name": "hood",
+     "shape": "template",
+     "joint": "head",
+     "at": [
+      4,
+      4
+     ],
+     "z": 1,
+     "by_dir": {
+      "down": {
+       "rows": [
+        "..llmm..",
+        ".llmmmm.",
+        "llm,,mmd",
+        "lm,,,,md",
+        "lm,,,,md",
+        "lm,,,,dd",
+        "mm,,,,dd",
+        "mmd,,ddd",
+        ".mmmddd."
+       ]
+      },
+      "up": {
+       "rows": [
+        "..llmm..",
+        ".llmmmm.",
+        "llmmmmmd",
+        "lmmmmmmd",
+        "lmmmmmdd",
+        "mmmmmmdd",
+        "mmmmmddd",
+        "mmmmdddd",
+        ".mmmddd."
+       ]
+      },
+      "right": {
+       "rows": [
+        ".llmm...",
+        "llmmmm..",
+        "lmmmmm,.",
+        "lmmmm,,,",
+        "mmmmd,,,",
+        "mmmmd,,,",
+        "mmmdd,,,",
+        "mmddd,..",
+        ".mddd..."
+       ]
+      }
+     },
+     "rotate": true
+    }
+   ]
+  },
+  {
+   "id": "hair_cropped",
+   "slot": "hair",
+   "sub": 0,
+   "tint": "hair",
+   "clips": "*",
+   "parts": [
+    {
+     "name": "hair",
+     "shape": "template",
+     "joint": "head",
+     "at": [
+      4,
+      4
+     ],
+     "by_dir": {
+      "down": {
+       "rows": [
+        "..mmmm..",
+        ".mllllm.",
+        ".m,,,,m.",
+        ".,,,,,,.",
+        ".,,,,,,.",
+        ".,,,,,,.",
+        "..,,,,.."
+       ]
+      },
+      "up": {
+       "rows": [
+        "..mmmm..",
+        ".mllllm.",
+        ".mlllmm.",
+        ".mmmmmd.",
+        ".mmmmdd.",
+        ".,dddd,.",
+        "..,,,,.."
+       ]
+      },
+      "right": {
+       "rows": [
+        "..mmmm..",
+        ".mllllm.",
+        ".mlll,,.",
+        ".mm,,,,.",
+        ".md,,,,.",
+        ".,d,,,,.",
+        "..,,,,.."
+       ]
+      }
+     },
+     "rotate": true
+    }
+   ]
+  },
+  {
+   "id": "hair_shoulder",
+   "slot": "hair",
+   "sub": 0,
+   "tint": "hair",
+   "clips": "*",
+   "parts": [
+    {
+     "name": "hair",
+     "shape": "template",
+     "joint": "head",
+     "at": [
+      4,
+      4
+     ],
+     "by_dir": {
+      "down": {
+       "rows": [
+        "..mmmm..",
+        ".mllllm.",
+        "mlm,,mlm",
+        "ml,,,,md",
+        "m,,,,,,d",
+        "m,,,,,,d",
+        "md,,,,dd",
+        ".d....d."
+       ]
+      },
+      "up": {
+       "rows": [
+        "..mmmm..",
+        ".mllllm.",
+        "mlllllmd",
+        "mllllmmd",
+        "mlmmmmmd",
+        "mmmmmmdd",
+        "mmmmmddd",
+        ".ddddd.."
+       ]
+      },
+      "right": {
+       "rows": [
+        "..mmmm..",
+        ".mllllm.",
+        "mllll,,.",
+        "mlll,,,.",
+        "mlm,,,,.",
+        "mmd,,,,.",
+        "mmd,,,..",
+        ".dd....."
+       ]
+      }
+     },
+     "rotate": true
+    }
+   ]
+  },
+  {
+   "id": "hair_ponytail",
+   "slot": "hair",
+   "sub": 0,
+   "tint": "hair",
+   "clips": "*",
+   "parts": [
+    {
+     "name": "hair",
+     "shape": "template",
+     "joint": "head",
+     "at": [
+      4,
+      4
+     ],
+     "by_dir": {
+      "down": {
+       "rows": [
+        "..mmmm..",
+        ".mllllm.",
+        ".ml,,lm.",
+        ".d,,,,d.",
+        ".,,,,,,.",
+        ".,,,,,,.",
+        "..,,,,.."
+       ]
+      },
+      "up": {
+       "rows": [
+        "..mmmm..",
+        ".mllllm.",
+        ".mlllmm.",
+        ".mmlmmd.",
+        ".mmlmdd.",
+        ".,dmd,,.",
+        "..,md,..",
+        "...md...",
+        "...md...",
+        "...d...."
+       ]
+      },
+      "right": {
+       "rows": [
+        "..mmmm..",
+        ".mllllm.",
+        "mlll,,,.",
+        "mmd,,,,.",
+        "dmd,,,,.",
+        "md,,,,,.",
+        "md,,,,..",
+        "d......."
+       ]
+      }
+     },
+     "rotate": true
+    }
+   ]
+  },
+  {
+   "id": "hair_swept",
+   "slot": "hair",
+   "sub": 0,
+   "tint": "hair",
+   "clips": "*",
+   "parts": [
+    {
+     "name": "hair",
+     "shape": "template",
+     "joint": "head",
+     "at": [
+      4,
+      4
+     ],
+     "by_dir": {
+      "down": {
+       "rows": [
+        ".mmmmm..",
+        "mllllmd.",
+        "ml,,,,md",
+        ".,,,,,,.",
+        ".,,,,,,.",
+        ".,,,,,,.",
+        "..,,,,.."
+       ]
+      },
+      "up": {
+       "rows": [
+        ".mmmmm..",
+        "mllllmd.",
+        "mlllmmd.",
+        "mmmmmdd.",
+        ".mmmddd.",
+        ".,mddd,.",
+        "..,dd,.."
+       ]
+      },
+      "right": {
+       "rows": [
+        ".mmmm...",
+        "mllllll.",
+        "mllm,,,.",
+        "mmd,,,,.",
+        ".dd,,,,.",
+        ".,,,,,,.",
+        "..,,,,.."
+       ]
+      }
+     },
+     "rotate": true
+    }
+   ]
+  },
+  {
+   "id": "cloak_plain",
+   "slot": "cloak",
+   "sub": 0,
+   "tint": "dye_b",
+   "clips": "*",
+   "parts": [
+    {
+     "name": "cloak",
+     "group": "cloak",
+     "shape": "poly",
+     "pts": [
+      [
+       "chest",
+       -4,
+       0
+      ],
+      [
+       "chest",
+       4,
+       0
+      ],
+      [
+       "hem_l",
+       1,
+       -1
+      ],
+      [
+       "hem_r",
+       -1,
+       -1
+      ]
+     ],
+     "by_dir": {
+      "up": {
+       "pts": [
+        [
+         "chest",
+         -4,
+         -1
+        ],
+        [
+         "chest",
+         4,
+         -1
+        ],
+        [
+         "hem_l",
+         1,
+         0
+        ],
+        [
+         "hem_r",
+         -1,
+         0
+        ]
+       ]
+      }
+     },
+     "dirs": [
+      "down",
+      "up"
+     ]
+    },
+    {
+     "name": "cape_r",
+     "group": "cloak",
+     "shape": "poly",
+     "dirs": [
+      "right"
+     ],
+     "pts": [
+      [
+       "chest",
+       -3,
+       -1
+      ],
+      [
+       "chest",
+       1,
+       -1
+      ],
+      [
+       "hem_r",
+       0,
+       -1
+      ],
+      [
+       "hem_r",
+       -5,
+       -1
+      ]
+     ]
+    },
+    {
+     "name": "cape_l",
+     "group": "cloak",
+     "shape": "poly",
+     "dirs": [
+      "right"
+     ],
+     "pts": [
+      [
+       "chest",
+       -3,
+       -1
+      ],
+      [
+       "chest",
+       1,
+       -1
+      ],
+      [
+       "hem_l",
+       0,
+       -1
+      ],
+      [
+       "hem_l",
+       -5,
+       -1
+      ]
+     ]
+    },
+    {
+     "name": "clasp_fold",
+     "detail": true,
+     "shape": "line",
+     "a": [
+      "chest",
+      0,
+      1
+     ],
+     "b": [
+      "pelvis",
+      0,
+      6
+     ],
+     "tone": "d",
+     "dirs": [
+      "up"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "main_hand_bone_staff",
+   "slot": "main_hand",
+   "sub": 0,
+   "tint": "none",
+   "clips": {
+    "except": [
+     "fishing_cast",
+     "fishing_wait",
+     "fishing_reel",
+     "gather_swing",
+     "shackled_walk",
+     "kneel",
+     "lying"
+    ]
+   },
+   "parts": [
+    {
+     "name": "shaft",
+     "shape": "line",
+     "a": [
+      "staff_butt",
+      0,
+      0
+     ],
+     "b": [
+      "staff_top",
+      0,
+      1
+     ],
+     "ramp": "bone",
+     "shade": "flat",
+     "tone": "l",
+     "z": 1
+    },
+    {
+     "name": "skull",
+     "shape": "template",
+     "joint": "staff_top",
+     "at": [
+      1,
+      1
+     ],
+     "rotate": true,
+     "ramp": "bone",
+     "z": 2,
+     "rows": [
+      "hll",
+      "dld",
+      ".m."
+     ]
+    },
+    {
+     "name": "glow",
+     "detail": true,
+     "shape": "template",
+     "joint": "staff_top",
+     "at": [
+      1,
+      1
+     ],
+     "rotate": true,
+     "ramp": "necro_green",
+     "tone": "h",
+     "rows": [
+      "...",
+      "h.h",
+      "..."
+     ]
+    },
+    {
+     "name": "spark",
+     "shape": "template",
+     "joint": "staff_top",
+     "at": [
+      0,
+      0
+     ],
+     "off": [
+      0,
+      -2
+     ],
+     "rotate": true,
+     "ramp": "necro_green",
+     "shade": "flat",
+     "tone": "h",
+     "rows": [
+      "h"
+     ],
+     "z": 3,
+     "when": "glow",
+     "unless": "flare"
+    },
+    {
+     "name": "flare",
+     "shape": "template",
+     "joint": "staff_top",
+     "at": [
+      1,
+      1
+     ],
+     "off": [
+      0,
+      -3
+     ],
+     "rotate": true,
+     "ramp": "necro_green",
+     "z": 3,
+     "when": "flare",
+     "rows": [
+      ".l.",
+      "lhl",
+      ".l."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "off_hand_grimoire",
+   "slot": "off_hand",
+   "sub": 0,
+   "tint": "none",
+   "clips": [
+    "idle",
+    "walk",
+    "hurt",
+    "cast",
+    "channel",
+    "attack_melee",
+    "attack_melee_2"
+   ],
+   "parts": [
+    {
+     "name": "closed",
+     "shape": "rect",
+     "joint": "hand_l",
+     "xy": [
+      -1,
+      -3
+     ],
+     "wh": [
+      3,
+      4
+     ],
+     "ramp": "leather",
+     "shade": "cyl",
+     "unless": "book_open"
+    },
+    {
+     "name": "clasp",
+     "detail": true,
+     "shape": "template",
+     "joint": "hand_l",
+     "rows": [
+      "h"
+     ],
+     "off": [
+      0,
+      -2
+     ],
+     "ramp": "metal",
+     "tone": "h",
+     "unless": "book_open"
+    },
+    {
+     "name": "cover",
+     "shape": "rect",
+     "joint": "hand_l",
+     "xy": [
+      -3,
+      -3
+     ],
+     "wh": [
+      6,
+      3
+     ],
+     "ramp": "leather",
+     "shade": "flat",
+     "tone": "m",
+     "when": "book_open"
+    },
+    {
+     "name": "pages",
+     "detail": true,
+     "shape": "rect",
+     "joint": "hand_l",
+     "xy": [
+      -2,
+      -3
+     ],
+     "wh": [
+      4,
+      2
+     ],
+     "ramp": "cloth_linen",
+     "shade": "flat",
+     "tone": "l",
+     "when": "book_open"
+    },
+    {
+     "name": "spine",
+     "detail": true,
+     "shape": "line",
+     "a": [
+      "hand_l",
+      0,
+      -3
+     ],
+     "b": [
+      "hand_l",
+      0,
+      -2
+     ],
+     "ramp": "cloth_linen",
+     "tone": "d",
+     "when": "book_open"
+    }
+   ]
+  },
+  {
+   "id": "main_hand_pick",
+   "slot": "main_hand",
+   "sub": 0,
+   "tint": "none",
+   "clips": [
+    "gather_swing"
+   ],
+   "parts": [
+    {
+     "name": "handle",
+     "shape": "line",
+     "a": [
+      "hand_r",
+      0,
+      2
+     ],
+     "b": [
+      "staff_top",
+      0,
+      1
+     ],
+     "ramp": "wood",
+     "shade": "flat",
+     "tone": "l",
+     "z": 1
+    },
+    {
+     "name": "head",
+     "shape": "template",
+     "joint": "staff_top",
+     "at": [
+      2,
+      0
+     ],
+     "rotate": true,
+     "ramp": "metal",
+     "z": 2,
+     "rows": [
+      "dmllm",
+      "d...d"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "main_hand_fishing_rod",
+   "slot": "main_hand",
+   "sub": 0,
+   "tint": "none",
+   "clips": [
+    "fishing_cast",
+    "fishing_wait",
+    "fishing_reel"
+   ],
+   "parts": [
+    {
+     "name": "rod",
+     "shape": "line",
+     "a": [
+      "hand_r",
+      0,
+      2
+     ],
+     "b": [
+      "staff_top",
+      0,
+      0
+     ],
+     "ramp": "wood",
+     "shade": "flat",
+     "tone": "l",
+     "z": 1
+    },
+    {
+     "name": "reel",
+     "shape": "rect",
+     "joint": "hand_r",
+     "xy": [
+      0,
+      0
+     ],
+     "wh": [
+      1,
+      1
+     ],
+     "ramp": "metal",
+     "shade": "flat",
+     "tone": "m",
+     "z": 2
+    },
+    {
+     "name": "line",
+     "shape": "line",
+     "a": [
+      "staff_top",
+      0,
+      1,
+      "world"
+     ],
+     "b": [
+      "staff_top",
+      0,
+      3,
+      "world"
+     ],
+     "ramp": "cloth_linen",
+     "shade": "flat",
+     "tone": "h",
+     "z": 0,
+     "when": "line"
+    },
+    {
+     "name": "bobber",
+     "shape": "line",
+     "a": [
+      "staff_top",
+      0,
+      4,
+      "world"
+     ],
+     "b": [
+      "staff_top",
+      0,
+      4,
+      "world"
+     ],
+     "ramp": "cloth_red",
+     "shade": "flat",
+     "tone": "l",
+     "z": 0,
+     "when": "line",
+     "unless": "line_bob"
+    },
+    {
+     "name": "bobber_dip",
+     "shape": "line",
+     "a": [
+      "staff_top",
+      0,
+      4,
+      "world"
+     ],
+     "b": [
+      "staff_top",
+      0,
+      5,
+      "world"
+     ],
+     "ramp": "cloth_red",
+     "shade": "flat",
+     "tone": "m",
+     "z": 0,
+     "when": "line_bob"
+    }
+   ]
+  },
+  {
+   "id": "outfit_shackles",
+   "slot": "outfit",
+   "sub": 2,
+   "tint": "none",
+   "clips": [
+    "shackled_walk",
+    "kneel",
+    "lying"
+   ],
+   "parts": [
+    {
+     "name": "chain",
+     "shape": "line",
+     "a": [
+      "hand_r",
+      0,
+      0
+     ],
+     "b": [
+      "hand_l",
+      0,
+      0
+     ],
+     "ramp": "metal",
+     "shade": "flat",
+     "tone": "m",
+     "z": 0
+    },
+    {
+     "name": "cuff_r",
+     "shape": "rect",
+     "joint": "hand_r",
+     "xy": [
+      -1,
+      -1
+     ],
+     "wh": [
+      2,
+      2
+     ],
+     "ramp": "metal",
+     "shade": "flat",
+     "tone": "h",
+     "z": 1
+    },
+    {
+     "name": "cuff_l",
+     "shape": "rect",
+     "joint": "hand_l",
+     "xy": [
+      -1,
+      -1
+     ],
+     "wh": [
+      2,
+      2
+     ],
+     "ramp": "metal",
+     "shade": "flat",
+     "tone": "l",
+     "z": 1
+    }
+   ]
+  }
+ ]
+}

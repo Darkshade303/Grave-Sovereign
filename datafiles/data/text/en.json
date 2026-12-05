@@ -32,5 +32,43 @@
       "test_interior": "Test house",
       "test_dungeon": "Test crypt"
     }
+  },
+  "appearance": {
+    "skin": {
+      "pale": "Pale",
+      "fair": "Fair",
+      "tan": "Tan",
+      "dark": "Dark"
+    },
+    "hair_colour": {
+      "black": "Black",
+      "brown": "Brown",
+      "auburn": "Auburn",
+      "blonde": "Blonde",
+      "ash": "Ash grey",
+      "white": "White"
+    },
+    "hair_style": {
+      "cropped": "Cropped",
+      "shoulder": "Shoulder length",
+      "ponytail": "Ponytail",
+      "swept": "Swept"
+    },
+    "dye": {
+      "grave_black": "Grave black",
+      "void_purple": "Void purple",
+      "blood_red": "Blood red",
+      "moss_green": "Moss green",
+      "deep_blue": "Deep blue",
+      "bone_linen": "Bone linen",
+      "ochre": "Ochre"
+    },
+    "robe": {
+      "necromancer": "Necromancer",
+      "penitent": "Penitent",
+      "crimson": "Crimson",
+      "mire": "Mire",
+      "frost": "Frost"
+    }
   }
 }

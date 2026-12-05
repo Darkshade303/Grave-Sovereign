@@ -46,6 +46,12 @@ con_register_builtins();
 // here synchronously; lazy groups load later through the job queue (docs/systems/art.md).
 asset_init(data_bal("art.max_resident_mib", 256), data_bal("art.load_ms", 4), data_bal("art.unload_after_min", 10));
 
+// ---------- Layered rigs (Step 14) ----------
+// After asset_init: compiles every rig in art/index.json "rigs" against the loaded manifests and recompiles on
+// `reload art` (event asset_reloaded). The ANIM_TEST viewer registers `animtest`.
+anim_init();
+dev_animtest_init();
+
 // ---------- Tile map + chunk renderer (Step 08) ----------
 // After asset_init (the tile-def registry reads the art manifests) and before save_init (world_delta reads the
 // journal). Registers the chunk render passes (they draw nothing until a map is active) and the map commands.
@@ -102,6 +108,7 @@ if (DEBUG) {
     selftest_register_world();   // Step 11 (the tests that need the loaded world run after the boot load)
     selftest_register_time();    // Step 12
     selftest_register_nav();     // Step 13
+    selftest_register_anim();    // Step 14
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();
@@ -121,11 +128,12 @@ state_enter = function(_s) {
     clock_state_changed(_s);     // Step 12: pause policy (balance time.pause_states)
     // Step 11: the test scenes own the map system while they run: the world is set aside first (no-op when it is
     // not loaded or already suspended); PLAYING takes it back (the player arrives in Step 16).
-    if (_s == GameState.RENDER_TEST || _s == GameState.ART_TEST || _s == GameState.MAP_DEMO) { if (world_loaded()) world_suspend(); }
+    if (_s == GameState.RENDER_TEST || _s == GameState.ART_TEST || _s == GameState.MAP_DEMO || _s == GameState.ANIM_TEST) { if (world_loaded()) world_suspend(); }
     if (_s == GameState.RENDER_TEST) dev_rtest_start();
     if (_s == GameState.ART_TEST) dev_arttest_start();
     if (_s == GameState.MAP_DEMO) dev_mapdemo_start();
     if (_s == GameState.WORLD_DEMO) world_dev_start();
+    if (_s == GameState.ANIM_TEST) dev_animtest_start();
     if (_s == GameState.PLAYING && world_loaded()) world_resume();
 };
 
@@ -136,6 +144,7 @@ state_exit = function(_s) {
     if (_s == GameState.ART_TEST) dev_arttest_stop();
     if (_s == GameState.MAP_DEMO) dev_mapdemo_stop();
     if (_s == GameState.WORLD_DEMO) world_dev_stop(state_next);
+    if (_s == GameState.ANIM_TEST) dev_animtest_stop();
 };
 
 /// Change state: exit hook, swap, reset the frame counter, enter hook.
@@ -188,7 +197,7 @@ splash_build = function() {
 
 /// Draws the splash (GUI pass). Registered once; a method of this instance, not a per-frame closure.
 splash_draw = function() {
-    if (state == GameState.RENDER_TEST || state == GameState.ART_TEST || state == GameState.MAP_DEMO || state == GameState.WORLD_DEMO) return;
+    if (state == GameState.RENDER_TEST || state == GameState.ART_TEST || state == GameState.MAP_DEMO || state == GameState.WORLD_DEMO || state == GameState.ANIM_TEST) return;
     if (state == GameState.LOADING && world_job_active()) return;     // Step 11: the world load readout owns the screen
     var _font   = draw_get_font();
     var _col    = draw_get_colour();

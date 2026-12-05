@@ -6,6 +6,7 @@ Usage (PowerShell, any folder):
     python tools\\art\\build.py --set test         build one module's set(s) (repeat --set or use commas)
     python tools\\art\\build.py --set terrain      the 4 terrain season atlases (Step 07); --set nature: props
     python tools\\art\\build.py --set structures   structure kits, furniture, outdoor props (Step 09)
+    python tools\\art\\build.py --set hero         hero layer sheets + rig file (Step 14; gen_hero.py adds checks)
     python tools\\art\\build.py --seed 7           another global art seed (writes datafiles: rebuild without
                                                   --seed before committing)
     python tools\\art\\build.py --plant-oversized  budget-gate demo: adds a huge preload set, must FAIL, writes nothing
@@ -104,7 +105,7 @@ def _check_frames(name: str, frames: list[Frame], pal: Palette) -> None:
 
 
 def _package(meta: dict, frames: list[Frame], anims: list[Anim], pal: Palette, global_seed: int, t0: float,
-             tiles: dict | None = None, vgroups: dict | None = None, module: str = "") -> BuiltSet:
+             tiles: dict | None = None, vgroups: dict | None = None, module: str = "", extra: dict | None = None) -> BuiltSet:
     name = meta["name"]
     group = meta.get("group", name)
     preload = bool(meta.get("preload", True))
@@ -113,7 +114,7 @@ def _package(meta: dict, frames: list[Frame], anims: list[Anim], pal: Palette, g
         placed, page_sizes = pack(frames)
         page_files = [f"art/{name}_atlas_{i}.png" for i in range(len(page_sizes))]
         man = manifest_dict(name, group, preload, global_seed, page_files, page_sizes, placed, frames, anims,
-                            list(meta.get("tint_slots", [])), int(meta.get("version", 1)), tiles, vgroups)
+                            list(meta.get("tint_slots", [])), int(meta.get("version", 1)), tiles, vgroups, extra)
     except PackError as ex:
         raise BuildError(f"set '{name}': {ex}") from ex
     arrays = compose_pages(placed, page_sizes, pal)
@@ -159,7 +160,7 @@ def build_module(mod, pal: Palette, global_seed: int) -> list[BuiltSet]:
     outs = mod.build_sets(global_seed, pal, lambda aid: asset_seed(global_seed, aid))
     mname = mod.__name__.split(".")[-1]
     built = [_package(o["set"], o["frames"], o.get("anims", []), pal, global_seed, t0, o.get("tiles"),
-                      o.get("variant_groups"), mname) for o in outs]
+                      o.get("variant_groups"), mname, o.get("extra")) for o in outs]
     if not getattr(mod, "SAME_LAYOUT", True):             # Step 09: structures_* / furniture / props_outdoor
         return built
     ref = {(f["key"], f["page"], f["x"], f["y"], f["w"], f["h"]) for f in built[0].manifest["frames"]}
@@ -182,14 +183,18 @@ def existing_manifests(out_art: Path) -> dict[str, dict]:
     return out
 
 
-def index_doc(manifests: dict[str, dict]) -> dict:
+def index_doc(manifests: dict[str, dict], rigs: list[str] | None = None) -> dict:
+    """rigs (Step 14): shared rig files (art/rig_<id>.json) read by the GML anim_ helper."""
     sets = []
     for name in sorted(manifests):
         doc = manifests[name]
         sets.append({"set": name, "manifest": f"art/{name}_manifest.json", "group": doc["group"],
                      "preload": doc["preload"], "pages": [p["file"] for p in doc["pages"]],
                      "mib": round(page_mib(doc["pages"]), 4)})
-    return {"schema": "art_index", "version": 1, "sets": sets}
+    doc = {"schema": "art_index", "version": 1, "sets": sets}
+    if rigs:
+        doc["rigs"] = sorted(rigs)
+    return doc
 
 
 def budget_bomb_set(pal: Palette) -> BuiltSet:
@@ -240,8 +245,17 @@ def run(set_names: list[str] | None, seed: int, out_art: Path = OUT_ART, out_pre
     preload_total, per_group = check_budget(manifests, budget)
     if plant_oversized:
         raise BuildError("--plant-oversized: the budget gate did not trigger (budget raised?) - nothing written")
+    # Step 14: extra files a module writes with its sets (e.g. art/rig_humanoid.json); built before anything is written
+    extra: dict[str, bytes] = {}
+    for n in names:
+        mod = load_set_module(n)
+        if hasattr(mod, "extra_files"):
+            extra.update(mod.extra_files([b for b in built if b.module == n], pal))
     # write (only after every set built and the gate passed)
     hashes: dict[str, str] = {}
+    for rel, data in sorted(extra.items()):
+        write_bytes(ROOT / "datafiles" / rel if out_art == OUT_ART else out_art / Path(rel).name, data)
+        hashes[rel] = sha256(data)
     for b in built:
         for old in sorted(out_art.glob(f"{b.name}_atlas_*.png")):
             if f"art/{old.name}" not in b.files:
@@ -249,7 +263,8 @@ def run(set_names: list[str] | None, seed: int, out_art: Path = OUT_ART, out_pre
         for rel, data in sorted(b.files.items()):
             write_bytes(ROOT / "datafiles" / rel if out_art == OUT_ART else out_art / Path(rel).name, data)
             hashes[rel] = sha256(data)
-    idx = json_bytes(index_doc(manifests))
+    rigs = sorted({f"art/{p.name}" for p in out_art.glob("rig_*.json")} | {r for r in extra if r.startswith("art/rig_")})
+    idx = json_bytes(index_doc(manifests, rigs))
     write_bytes(out_art / "index.json", idx)
     hashes["art/index.json"] = sha256(idx)
     if out_preview is not None:

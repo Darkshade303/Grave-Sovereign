@@ -142,7 +142,7 @@ def compose_pages(placed: list[Placed], pages: list[tuple[int, int]], pal: Palet
 def manifest_dict(set_name: str, group: str, preload: bool, seed: int, page_files: list[str],
                   pages: list[tuple[int, int]], placed: list[Placed], frames: list[Frame], anims: list[Anim],
                   tint_slots: list[str], set_version: int, tiles: dict | None = None,
-                  declared_vgroups: dict[str, list[str]] | None = None) -> dict:
+                  declared_vgroups: dict[str, list[str]] | None = None, extra: dict | None = None) -> dict:
     """declared_vgroups: full variant lists for sets that hold only some variants of a group (e.g. one season per
     atlas): the runtime takes the first list it reads, so every season set must declare all four."""
     by_key = {p.frame.sort_key: p for p in placed}
@@ -188,7 +188,7 @@ def manifest_dict(set_name: str, group: str, preload: bool, seed: int, page_file
         if missing:
             raise PackError(f"variant group '{g}': variants {missing} not in the declared list {full}")
         vgroups[g] = list(full)
-    return {
+    doc = {
         "schema": MANIFEST_SCHEMA,
         "version": MANIFEST_VERSION,
         "set": set_name,
@@ -203,6 +203,11 @@ def manifest_dict(set_name: str, group: str, preload: bool, seed: int, page_file
         "variant_groups": {k: v for k, v in sorted(vgroups.items())},   # first variant = default
         "tiles": tiles if tiles is not None else {},     # tile / prop metadata (Step 07: terrain_art.md)
     }
+    for k, v in sorted((extra or {}).items()):          # Step 14: optional slots such as `rig` (humanoid layers)
+        if k in doc:
+            raise PackError(f"extra manifest slot '{k}' would overwrite a standard field")
+        doc[k] = v
+    return doc
 
 
 def json_bytes(doc: dict) -> bytes:

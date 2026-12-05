@@ -1,0 +1,4029 @@
+{
+ "schema": "art_clip_defs",
+ "version": 1,
+ "rig": "humanoid",
+ "notes": "Pose keys: joint -> [dx, dy] or [dx, dy, degrees] added to the rest offset. 'up' usually = 'down' mirrored (back view). Timing follows ART_BIBLE section 6 (deviations listed in docs/systems/rig.md).",
+ "clips": {
+  "idle": {
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {}
+      },
+      {
+       "f": 1,
+       "pose": {
+        "chest": [
+         0,
+         -1
+        ],
+        "hem_r": [
+         0,
+         0
+        ],
+        "hem_l": [
+         0,
+         0
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "chest": [
+         0,
+         -1
+        ],
+        "hem_r": [
+         1,
+         0
+        ],
+        "hem_l": [
+         1,
+         0
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "hem_r": [
+         1,
+         0
+        ],
+        "hem_l": [
+         1,
+         0
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    },
+    "up": {
+     "like": "down",
+     "mirror_x": true
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {}
+      },
+      {
+       "f": 1,
+       "pose": {
+        "chest": [
+         0,
+         -1
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "chest": [
+         0,
+         -1
+        ],
+        "hem_r": [
+         -1,
+         0
+        ],
+        "hem_l": [
+         -1,
+         0
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "hem_r": [
+         -1,
+         0
+        ],
+        "hem_l": [
+         -1,
+         0
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    }
+   }
+  },
+  "walk": {
+   "frames": 6,
+   "fps": 10,
+   "loop": true,
+   "events": [
+    {
+     "frame": 0,
+     "name": "footstep",
+     "foot": "r"
+    },
+    {
+     "frame": 3,
+     "name": "footstep",
+     "foot": "l"
+    }
+   ],
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "foot_l": [
+         0,
+         -2
+        ],
+        "knee_l": [
+         0,
+         -1
+        ],
+        "hem_l": [
+         0,
+         -1
+        ],
+        "hem_r": [
+         -1,
+         0
+        ],
+        "hand_r": [
+         0,
+         1
+        ],
+        "hand_l": [
+         0,
+         -1
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "pelvis": [
+         0,
+         1
+        ],
+        "foot_l": [
+         0,
+         -1
+        ],
+        "knee_l": [
+         0,
+         -1
+        ],
+        "hem_l": [
+         0,
+         -1
+        ],
+        "hem_r": [
+         -1,
+         -1
+        ],
+        "hand_r": [
+         0,
+         1
+        ],
+        "hand_l": [
+         0,
+         -1
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "pelvis": [
+         0,
+         0
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "foot_r": [
+         0,
+         -2
+        ],
+        "knee_r": [
+         0,
+         -1
+        ],
+        "hem_r": [
+         0,
+         -1
+        ],
+        "hem_l": [
+         1,
+         0
+        ],
+        "hand_l": [
+         0,
+         1
+        ],
+        "hand_r": [
+         0,
+         -1
+        ]
+       }
+      },
+      {
+       "f": 4,
+       "pose": {
+        "pelvis": [
+         0,
+         1
+        ],
+        "foot_r": [
+         0,
+         -1
+        ],
+        "knee_r": [
+         0,
+         -1
+        ],
+        "hem_r": [
+         0,
+         -1
+        ],
+        "hem_l": [
+         1,
+         -1
+        ],
+        "hand_l": [
+         0,
+         1
+        ],
+        "hand_r": [
+         0,
+         -1
+        ]
+       }
+      },
+      {
+       "f": 5,
+       "pose": {
+        "pelvis": [
+         0,
+         0
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    },
+    "up": {
+     "like": "down",
+     "mirror_x": true
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "knee_r": [
+         1,
+         0
+        ],
+        "foot_r": [
+         3,
+         0
+        ],
+        "hem_r": [
+         1,
+         0
+        ],
+        "knee_l": [
+         -1,
+         0
+        ],
+        "foot_l": [
+         -3,
+         0
+        ],
+        "hem_l": [
+         -1,
+         0
+        ],
+        "elbow_r": [
+         -1,
+         0
+        ],
+        "hand_r": [
+         -1,
+         0
+        ],
+        "elbow_l": [
+         1,
+         0
+        ],
+        "hand_l": [
+         1,
+         0
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "pelvis": [
+         0,
+         1
+        ],
+        "knee_r": [
+         1,
+         -1
+        ],
+        "foot_r": [
+         2,
+         0
+        ],
+        "hem_r": [
+         0,
+         0
+        ],
+        "knee_l": [
+         -1,
+         -1
+        ],
+        "foot_l": [
+         -2,
+         -1
+        ],
+        "hem_l": [
+         0,
+         0
+        ],
+        "elbow_r": [
+         -1,
+         0
+        ],
+        "hand_r": [
+         0,
+         0
+        ],
+        "elbow_l": [
+         1,
+         0
+        ],
+        "hand_l": [
+         0,
+         0
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "knee_r": [
+         0,
+         0
+        ],
+        "foot_r": [
+         0,
+         0
+        ],
+        "hem_r": [
+         -1,
+         0
+        ],
+        "knee_l": [
+         1,
+         -1
+        ],
+        "foot_l": [
+         1,
+         -2
+        ],
+        "hem_l": [
+         1,
+         0
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "knee_l": [
+         1,
+         0
+        ],
+        "foot_l": [
+         3,
+         0
+        ],
+        "hem_l": [
+         1,
+         0
+        ],
+        "knee_r": [
+         -1,
+         0
+        ],
+        "foot_r": [
+         -3,
+         0
+        ],
+        "hem_r": [
+         -1,
+         0
+        ],
+        "elbow_l": [
+         -1,
+         0
+        ],
+        "hand_l": [
+         -1,
+         0
+        ],
+        "elbow_r": [
+         1,
+         0
+        ],
+        "hand_r": [
+         1,
+         0
+        ]
+       }
+      },
+      {
+       "f": 4,
+       "pose": {
+        "pelvis": [
+         0,
+         1
+        ],
+        "knee_l": [
+         1,
+         -1
+        ],
+        "foot_l": [
+         2,
+         0
+        ],
+        "hem_l": [
+         0,
+         0
+        ],
+        "knee_r": [
+         -1,
+         -1
+        ],
+        "foot_r": [
+         -2,
+         -1
+        ],
+        "hem_r": [
+         0,
+         0
+        ],
+        "elbow_l": [
+         -1,
+         0
+        ],
+        "hand_l": [
+         0,
+         0
+        ],
+        "elbow_r": [
+         1,
+         0
+        ],
+        "hand_r": [
+         0,
+         0
+        ]
+       }
+      },
+      {
+       "f": 5,
+       "pose": {
+        "knee_l": [
+         0,
+         0
+        ],
+        "foot_l": [
+         0,
+         0
+        ],
+        "hem_l": [
+         -1,
+         0
+        ],
+        "knee_r": [
+         1,
+         -1
+        ],
+        "foot_r": [
+         1,
+         -2
+        ],
+        "hem_r": [
+         1,
+         0
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    }
+   }
+  },
+  "hurt": {
+   "frames": 2,
+   "fps": 10,
+   "loop": false,
+   "events": [],
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "chest": [
+         0,
+         1
+        ],
+        "head": [
+         0,
+         1
+        ],
+        "@hand_l": [
+         5,
+         -10
+        ],
+        "@hand_r": [
+         -4,
+         -9,
+         -4
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "chest": [
+         0,
+         1
+        ],
+        "@hand_l": [
+         5,
+         -9
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    },
+    "up": {
+     "like": "down",
+     "flip_x": true
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "pelvis": [
+         -1,
+         0
+        ],
+        "chest": [
+         -1,
+         0
+        ],
+        "head": [
+         -1,
+         1
+        ],
+        "@hand_r": [
+         1,
+         -9,
+         -15
+        ],
+        "@hand_l": [
+         -1,
+         -9
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "chest": [
+         -1,
+         0
+        ],
+        "@hand_r": [
+         2,
+         -8,
+         -8
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    }
+   }
+  },
+  "attack_melee": {
+   "frames": 4,
+   "fps": 14,
+   "loop": false,
+   "hit_frames": [
+    2
+   ],
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "@hand_r": [
+         -4,
+         -14,
+         -25
+        ],
+        "staff_top": [
+         0,
+         9
+        ],
+        "@hand_l": [
+         5,
+         -10
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "chest": [
+         0,
+         -1
+        ],
+        "@hand_r": [
+         -2,
+         -16,
+         0
+        ],
+        "staff_top": [
+         0,
+         7
+        ],
+        "@hand_l": [
+         5,
+         -10
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "pelvis": [
+         0,
+         1
+        ],
+        "chest": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         -3,
+         -7,
+         180
+        ],
+        "staff_top": [
+         0,
+         6
+        ],
+        "staff_butt": [
+         0,
+         -2
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "pelvis": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         -4,
+         -8,
+         150
+        ],
+        "staff_top": [
+         0,
+         4
+        ],
+        "staff_butt": [
+         0,
+         -2
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    },
+    "up": {
+     "like": "down",
+     "flip_x": true,
+     "z": {
+      "main_hand": [
+       "front",
+       "front",
+       "",
+       ""
+      ]
+     }
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "chest": [
+         -1,
+         0
+        ],
+        "head": [
+         -1,
+         0
+        ],
+        "@hand_r": [
+         0,
+         -14,
+         -70
+        ],
+        "staff_top": [
+         0,
+         6
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "@hand_r": [
+         2,
+         -14,
+         20
+        ],
+        "staff_top": [
+         0,
+         5
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "pelvis": [
+         1,
+         1
+        ],
+        "chest": [
+         1,
+         1
+        ],
+        "head": [
+         1,
+         0
+        ],
+        "@hand_r": [
+         2,
+         -9,
+         80
+        ],
+        "staff_top": [
+         0,
+         9
+        ],
+        "staff_butt": [
+         0,
+         -1
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "pelvis": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         2,
+         -9,
+         45
+        ],
+        "staff_top": [
+         0,
+         8
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    }
+   }
+  },
+  "attack_melee_2": {
+   "frames": 4,
+   "fps": 14,
+   "loop": false,
+   "hit_frames": [
+    2
+   ],
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "chest": [
+         1,
+         0
+        ],
+        "@hand_r": [
+         1,
+         -11,
+         35
+        ],
+        "staff_top": [
+         0,
+         5
+        ],
+        "@hand_l": [
+         5,
+         -9
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "@hand_r": [
+         0,
+         -11,
+         -20
+        ],
+        "staff_top": [
+         0,
+         4
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "chest": [
+         -1,
+         0
+        ],
+        "head": [
+         -1,
+         0
+        ],
+        "@hand_r": [
+         -1,
+         -10,
+         -90
+        ],
+        "staff_top": [
+         0,
+         8
+        ],
+        "staff_butt": [
+         0,
+         -1
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "@hand_r": [
+         -3,
+         -9,
+         -20
+        ],
+        "staff_top": [
+         0,
+         5
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    },
+    "up": {
+     "like": "down",
+     "flip_x": true
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "chest": [
+         -1,
+         0
+        ],
+        "@hand_r": [
+         0,
+         -11,
+         -45
+        ],
+        "staff_top": [
+         0,
+         5
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "@hand_r": [
+         1,
+         -11,
+         20
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "pelvis": [
+         1,
+         0
+        ],
+        "chest": [
+         1,
+         0
+        ],
+        "@hand_r": [
+         2,
+         -10,
+         80
+        ],
+        "staff_top": [
+         0,
+         9
+        ],
+        "staff_butt": [
+         0,
+         -1
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "@hand_r": [
+         2,
+         -9,
+         40
+        ],
+        "staff_top": [
+         0,
+         7
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    }
+   }
+  },
+  "attack_melee_3": {
+   "frames": 4,
+   "fps": 14,
+   "loop": false,
+   "hit_frames": [
+    2
+   ],
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "@hand_r": [
+         -2,
+         -15,
+         0
+        ],
+        "@hand_l": [
+         1,
+         -15
+        ],
+        "staff_top": [
+         0,
+         6
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "chest": [
+         0,
+         -1
+        ],
+        "@hand_r": [
+         -1,
+         -6,
+         0
+        ],
+        "@hand_l": [
+         1,
+         -16
+        ],
+        "staff_top": [
+         0,
+         9
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "pelvis": [
+         0,
+         2
+        ],
+        "chest": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         -1,
+         -5,
+         180
+        ],
+        "@hand_l": [
+         1,
+         -5
+        ],
+        "staff_top": [
+         0,
+         8
+        ],
+        "staff_butt": [
+         0,
+         -2
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "pelvis": [
+         0,
+         2
+        ],
+        "chest": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         -1,
+         -6,
+         180
+        ],
+        "@hand_l": [
+         1,
+         -6
+        ],
+        "staff_top": [
+         0,
+         8
+        ],
+        "staff_butt": [
+         0,
+         -2
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    },
+    "up": {
+     "like": "down",
+     "flip_x": true,
+     "z": {
+      "main_hand": [
+       "front",
+       "front",
+       "",
+       ""
+      ]
+     }
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "chest": [
+         -1,
+         0
+        ],
+        "@hand_r": [
+         -1,
+         -15,
+         -30
+        ],
+        "@hand_l": [
+         -1,
+         -14
+        ],
+        "staff_top": [
+         0,
+         5
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "chest": [
+         0,
+         -1
+        ],
+        "@hand_r": [
+         0,
+         -6,
+         0
+        ],
+        "@hand_l": [
+         0,
+         -15
+        ],
+        "staff_top": [
+         0,
+         9
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "pelvis": [
+         1,
+         2
+        ],
+        "chest": [
+         1,
+         1
+        ],
+        "@hand_r": [
+         2,
+         -6,
+         150
+        ],
+        "@hand_l": [
+         1,
+         -7
+        ],
+        "staff_top": [
+         0,
+         7
+        ],
+        "staff_butt": [
+         0,
+         -2
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "pelvis": [
+         1,
+         2
+        ],
+        "chest": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         2,
+         -7,
+         140
+        ],
+        "@hand_l": [
+         1,
+         -8
+        ],
+        "staff_top": [
+         0,
+         7
+        ],
+        "staff_butt": [
+         0,
+         -2
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    }
+   }
+  },
+  "dodge_roll": {
+   "frames": 4,
+   "fps": 12,
+   "loop": false,
+   "tags": [
+    "feet_free"
+   ],
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "pelvis": [
+         0,
+         3
+        ],
+        "chest": [
+         0,
+         1
+        ],
+        "head": [
+         0,
+         1
+        ],
+        "hem_r": [
+         0,
+         -2
+        ],
+        "hem_l": [
+         0,
+         -2
+        ],
+        "@hand_r": [
+         -4,
+         -7,
+         -5
+        ],
+        "@hand_l": [
+         4,
+         -7
+        ],
+        "staff_top": [
+         0,
+         2
+        ],
+        "staff_butt": [
+         0,
+         -2
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "pelvis": [
+         0,
+         5
+        ],
+        "chest": [
+         0,
+         2
+        ],
+        "head": [
+         0,
+         2
+        ],
+        "knee_r": [
+         1,
+         -2
+        ],
+        "knee_l": [
+         -1,
+         -2
+        ],
+        "@hand_r": [
+         -3,
+         -6,
+         -15
+        ],
+        "@hand_l": [
+         3,
+         -6
+        ],
+        "staff_top": [
+         0,
+         5
+        ],
+        "staff_butt": [
+         0,
+         -3
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "root": [
+         0,
+         -2
+        ],
+        "pelvis": [
+         0,
+         5
+        ],
+        "chest": [
+         0,
+         3
+        ],
+        "head": [
+         0,
+         3
+        ],
+        "knee_r": [
+         1,
+         -3
+        ],
+        "knee_l": [
+         -1,
+         -3
+        ],
+        "@hand_r": [
+         -2,
+         -6,
+         15
+        ],
+        "@hand_l": [
+         2,
+         -6
+        ],
+        "staff_top": [
+         0,
+         5
+        ],
+        "staff_butt": [
+         0,
+         -3
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "pelvis": [
+         0,
+         2
+        ],
+        "chest": [
+         0,
+         1
+        ],
+        "hem_r": [
+         0,
+         -1
+        ],
+        "hem_l": [
+         0,
+         -1
+        ],
+        "@hand_r": [
+         -4,
+         -8,
+         -5
+        ],
+        "staff_top": [
+         0,
+         2
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    },
+    "up": {
+     "like": "down",
+     "flip_x": true
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "pelvis": [
+         1,
+         3
+        ],
+        "chest": [
+         1,
+         1
+        ],
+        "head": [
+         1,
+         1
+        ],
+        "@hand_r": [
+         3,
+         -7,
+         15
+        ],
+        "staff_top": [
+         0,
+         3
+        ],
+        "staff_butt": [
+         0,
+         -2
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "pelvis": [
+         0,
+         4
+        ],
+        "chest": [
+         1,
+         2
+        ],
+        "head": [
+         2,
+         2
+        ],
+        "knee_r": [
+         2,
+         -3
+        ],
+        "knee_l": [
+         2,
+         -3
+        ],
+        "hem_r": [
+         -1,
+         -3
+        ],
+        "hem_l": [
+         -1,
+         -3
+        ],
+        "foot_l": [
+         -2,
+         -1
+        ],
+        "@hand_r": [
+         2,
+         -6,
+         20
+        ],
+        "staff_top": [
+         0,
+         5
+        ],
+        "staff_butt": [
+         0,
+         -3
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "pelvis": [
+         -1,
+         4
+        ],
+        "chest": [
+         1,
+         3
+        ],
+        "head": [
+         2,
+         3
+        ],
+        "knee_r": [
+         2,
+         -3
+        ],
+        "knee_l": [
+         2,
+         -3
+        ],
+        "hem_r": [
+         -1,
+         -4
+        ],
+        "hem_l": [
+         -1,
+         -4
+        ],
+        "foot_r": [
+         -2,
+         -1
+        ],
+        "@hand_r": [
+         1,
+         -5,
+         -20
+        ],
+        "staff_top": [
+         0,
+         5
+        ],
+        "staff_butt": [
+         0,
+         -3
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "pelvis": [
+         1,
+         2
+        ],
+        "chest": [
+         1,
+         1
+        ],
+        "@hand_r": [
+         3,
+         -8,
+         8
+        ],
+        "staff_top": [
+         0,
+         2
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    }
+   }
+  },
+  "death": {
+   "frames": 5,
+   "fps": 8,
+   "loop": false,
+   "hold": true,
+   "tags": [
+    "feet_free"
+   ],
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "chest": [
+         0,
+         1
+        ],
+        "head": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         -4,
+         -9,
+         -4
+        ],
+        "@hand_l": [
+         5,
+         -10
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "pelvis": [
+         0,
+         3
+        ],
+        "chest": [
+         0,
+         1
+        ],
+        "head": [
+         0,
+         1
+        ],
+        "knee_r": [
+         0,
+         -2
+        ],
+        "knee_l": [
+         0,
+         -2
+        ],
+        "@hand_r": [
+         -4,
+         -6,
+         -8
+        ],
+        "staff_top": [
+         0,
+         2
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "pelvis": [
+         0,
+         5
+        ],
+        "chest": [
+         0,
+         2
+        ],
+        "head": [
+         0,
+         2
+        ],
+        "knee_r": [
+         0,
+         -3
+        ],
+        "knee_l": [
+         0,
+         -3
+        ],
+        "@hand_r": [
+         -4,
+         -4,
+         -12
+        ],
+        "staff_top": [
+         0,
+         4
+        ],
+        "staff_butt": [
+         0,
+         -3
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "root": [
+         2,
+         -4,
+         -35
+        ],
+        "pelvis": [
+         0,
+         5
+        ],
+        "chest": [
+         0,
+         2
+        ],
+        "head": [
+         0,
+         2
+        ],
+        "@hand_r": [
+         -2,
+         -6,
+         30
+        ],
+        "staff_top": [
+         0,
+         6
+        ],
+        "staff_butt": [
+         0,
+         -4
+        ]
+       }
+      },
+      {
+       "f": 4,
+       "pose": {
+        "root": [
+         4,
+         -5,
+         -90
+        ],
+        "pelvis": [
+         0,
+         6
+        ],
+        "chest": [
+         0,
+         2
+        ],
+        "head": [
+         0,
+         2
+        ],
+        "knee_r": [
+         0,
+         -2
+        ],
+        "knee_l": [
+         0,
+         -2
+        ],
+        "hem_r": [
+         0,
+         -2
+        ],
+        "hem_l": [
+         0,
+         -2
+        ],
+        "elbow_r": [
+         1,
+         0
+        ],
+        "hand_r": [
+         3,
+         0,
+         0
+        ],
+        "staff_top": [
+         0,
+         6
+        ],
+        "staff_butt": [
+         0,
+         -4
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    },
+    "up": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "chest": [
+         0,
+         1
+        ],
+        "head": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         4,
+         -9,
+         4
+        ],
+        "@hand_l": [
+         -5,
+         -10
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "pelvis": [
+         0,
+         3
+        ],
+        "chest": [
+         0,
+         1
+        ],
+        "head": [
+         0,
+         1
+        ],
+        "knee_r": [
+         0,
+         -2
+        ],
+        "knee_l": [
+         0,
+         -2
+        ],
+        "@hand_r": [
+         3,
+         -6,
+         8
+        ],
+        "staff_top": [
+         0,
+         2
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "pelvis": [
+         0,
+         5
+        ],
+        "chest": [
+         0,
+         2
+        ],
+        "head": [
+         0,
+         2
+        ],
+        "knee_r": [
+         0,
+         -3
+        ],
+        "knee_l": [
+         0,
+         -3
+        ],
+        "@hand_r": [
+         3,
+         -4,
+         12
+        ],
+        "staff_top": [
+         0,
+         4
+        ],
+        "staff_butt": [
+         0,
+         -3
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "root": [
+         -2,
+         -4,
+         25
+        ],
+        "pelvis": [
+         0,
+         5
+        ],
+        "chest": [
+         0,
+         2
+        ],
+        "head": [
+         0,
+         2
+        ],
+        "@hand_r": [
+         2,
+         -6,
+         -30
+        ],
+        "staff_top": [
+         0,
+         8
+        ],
+        "staff_butt": [
+         0,
+         -4
+        ]
+       }
+      },
+      {
+       "f": 4,
+       "pose": {
+        "root": [
+         -5,
+         -5,
+         90
+        ],
+        "pelvis": [
+         0,
+         6
+        ],
+        "chest": [
+         0,
+         2
+        ],
+        "head": [
+         0,
+         2
+        ],
+        "knee_r": [
+         0,
+         -2
+        ],
+        "knee_l": [
+         0,
+         -2
+        ],
+        "hem_r": [
+         0,
+         -2
+        ],
+        "hem_l": [
+         0,
+         -2
+        ],
+        "elbow_r": [
+         -1,
+         0
+        ],
+        "hand_r": [
+         -3,
+         0,
+         0
+        ],
+        "staff_top": [
+         0,
+         6
+        ],
+        "staff_butt": [
+         0,
+         -4
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "pelvis": [
+         -1,
+         0
+        ],
+        "chest": [
+         -1,
+         0
+        ],
+        "head": [
+         -1,
+         1
+        ],
+        "@hand_r": [
+         1,
+         -9,
+         -15
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "pelvis": [
+         -1,
+         3
+        ],
+        "chest": [
+         -1,
+         1
+        ],
+        "head": [
+         -1,
+         1
+        ],
+        "knee_r": [
+         2,
+         -2
+        ],
+        "knee_l": [
+         2,
+         -2
+        ],
+        "@hand_r": [
+         1,
+         -6,
+         -20
+        ],
+        "staff_top": [
+         0,
+         2
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "pelvis": [
+         -1,
+         5
+        ],
+        "chest": [
+         -1,
+         2
+        ],
+        "head": [
+         -1,
+         1
+        ],
+        "knee_r": [
+         3,
+         -3
+        ],
+        "knee_l": [
+         3,
+         -3
+        ],
+        "@hand_r": [
+         1,
+         -4,
+         -30
+        ],
+        "staff_top": [
+         0,
+         4
+        ],
+        "staff_butt": [
+         0,
+         -3
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "root": [
+         3,
+         -3,
+         -35
+        ],
+        "pelvis": [
+         0,
+         5
+        ],
+        "chest": [
+         0,
+         2
+        ],
+        "head": [
+         0,
+         2
+        ],
+        "@hand_r": [
+         -2,
+         -6,
+         30
+        ],
+        "staff_top": [
+         0,
+         6
+        ],
+        "staff_butt": [
+         0,
+         -4
+        ]
+       }
+      },
+      {
+       "f": 4,
+       "pose": {
+        "root": [
+         4,
+         -5,
+         -90
+        ],
+        "pelvis": [
+         0,
+         6
+        ],
+        "chest": [
+         0,
+         2
+        ],
+        "head": [
+         0,
+         2
+        ],
+        "knee_r": [
+         0,
+         -2
+        ],
+        "knee_l": [
+         0,
+         -2
+        ],
+        "hem_r": [
+         0,
+         -2
+        ],
+        "hem_l": [
+         0,
+         -2
+        ],
+        "elbow_r": [
+         1,
+         0
+        ],
+        "hand_r": [
+         3,
+         0,
+         0
+        ],
+        "staff_top": [
+         0,
+         6
+        ],
+        "staff_butt": [
+         0,
+         -4
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    }
+   }
+  },
+  "cast": {
+   "frames": 4,
+   "fps": 12,
+   "loop": false,
+   "events": [
+    {
+     "frame": 2,
+     "name": "cast_release"
+    }
+   ],
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "@hand_r": [
+         -4,
+         -8,
+         0
+        ],
+        "@hand_l": [
+         4,
+         -9
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "chest": [
+         0,
+         -1
+        ],
+        "@hand_r": [
+         -4,
+         -9,
+         5
+        ],
+        "@hand_l": [
+         4,
+         -10
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "@hand_r": [
+         -3,
+         -9,
+         10
+        ],
+        "@hand_l": [
+         4,
+         -10
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "@hand_r": [
+         -4,
+         -8,
+         0
+        ],
+        "@hand_l": [
+         4,
+         -9
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      }
+     ],
+     "ease": "step",
+     "flags": {
+      "0": [
+       "book_open"
+      ],
+      "1": [
+       "book_open",
+       "glow"
+      ],
+      "2": [
+       "book_open",
+       "glow",
+       "flare"
+      ],
+      "3": [
+       "book_open"
+      ]
+     }
+    },
+    "up": {
+     "like": "down",
+     "flip_x": true
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "@hand_r": [
+         2,
+         -8,
+         0
+        ],
+        "@hand_l": [
+         4,
+         -9
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "chest": [
+         0,
+         -1
+        ],
+        "@hand_r": [
+         2,
+         -9,
+         5
+        ],
+        "@hand_l": [
+         4,
+         -10
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "pelvis": [
+         1,
+         0
+        ],
+        "@hand_r": [
+         3,
+         -9,
+         10
+        ],
+        "@hand_l": [
+         4,
+         -10
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "@hand_r": [
+         2,
+         -8,
+         3
+        ],
+        "@hand_l": [
+         4,
+         -9
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      }
+     ],
+     "ease": "step",
+     "flags": {
+      "0": [
+       "book_open"
+      ],
+      "1": [
+       "book_open",
+       "glow"
+      ],
+      "2": [
+       "book_open",
+       "glow",
+       "flare"
+      ],
+      "3": [
+       "book_open"
+      ]
+     },
+     "z": {
+      "off_hand": [
+       "front",
+       "front",
+       "front",
+       "front"
+      ]
+     }
+    }
+   }
+  },
+  "channel": {
+   "frames": 2,
+   "fps": 8,
+   "loop": true,
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "@hand_r": [
+         -3,
+         -9,
+         5
+        ],
+        "@hand_l": [
+         4,
+         -10
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "chest": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         -3,
+         -8,
+         5
+        ],
+        "@hand_l": [
+         4,
+         -9
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      }
+     ],
+     "ease": "step",
+     "flags": {
+      "0": [
+       "book_open",
+       "glow"
+      ],
+      "1": [
+       "book_open",
+       "glow",
+       "flare"
+      ]
+     }
+    },
+    "up": {
+     "like": "down",
+     "flip_x": true
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "@hand_r": [
+         2,
+         -9,
+         5
+        ],
+        "@hand_l": [
+         4,
+         -10
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "chest": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         2,
+         -8,
+         5
+        ],
+        "@hand_l": [
+         4,
+         -9
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      }
+     ],
+     "ease": "step",
+     "flags": {
+      "0": [
+       "book_open",
+       "glow"
+      ],
+      "1": [
+       "book_open",
+       "glow",
+       "flare"
+      ]
+     },
+     "z": {
+      "off_hand": [
+       "front",
+       "front"
+      ]
+     }
+    }
+   }
+  },
+  "interact": {
+   "frames": 2,
+   "fps": 6,
+   "loop": false,
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "@hand_l": [
+         4,
+         -7
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "chest": [
+         0,
+         1
+        ],
+        "@hand_l": [
+         3,
+         -5
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    },
+    "up": {
+     "like": "down",
+     "flip_x": true
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "@hand_l": [
+         5,
+         -10
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "chest": [
+         1,
+         0
+        ],
+        "@hand_l": [
+         5,
+         -11
+        ]
+       }
+      }
+     ],
+     "ease": "step",
+     "z": {
+      "off_hand": [
+       "front",
+       "front"
+      ]
+     }
+    }
+   }
+  },
+  "pickup": {
+   "frames": 2,
+   "fps": 6,
+   "loop": false,
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "pelvis": [
+         0,
+         3
+        ],
+        "chest": [
+         0,
+         1
+        ],
+        "head": [
+         0,
+         1
+        ],
+        "knee_r": [
+         0,
+         -1
+        ],
+        "knee_l": [
+         0,
+         -1
+        ],
+        "hem_r": [
+         0,
+         -3
+        ],
+        "hem_l": [
+         0,
+         -3
+        ],
+        "@hand_l": [
+         3,
+         -2
+        ],
+        "@hand_r": [
+         -5,
+         -6,
+         0
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "pelvis": [
+         0,
+         1
+        ],
+        "hem_r": [
+         0,
+         -1
+        ],
+        "hem_l": [
+         0,
+         -1
+        ],
+        "@hand_l": [
+         4,
+         -6
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    },
+    "up": {
+     "like": "down",
+     "flip_x": true
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "pelvis": [
+         0,
+         3
+        ],
+        "chest": [
+         1,
+         1
+        ],
+        "head": [
+         1,
+         1
+        ],
+        "knee_r": [
+         2,
+         -1
+        ],
+        "knee_l": [
+         2,
+         -1
+        ],
+        "hem_r": [
+         0,
+         -3
+        ],
+        "hem_l": [
+         0,
+         -3
+        ],
+        "@hand_l": [
+         5,
+         -2
+        ],
+        "@hand_r": [
+         2,
+         -6,
+         0
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "pelvis": [
+         0,
+         1
+        ],
+        "hem_r": [
+         0,
+         -1
+        ],
+        "hem_l": [
+         0,
+         -1
+        ],
+        "@hand_l": [
+         4,
+         -6
+        ]
+       }
+      }
+     ],
+     "ease": "step",
+     "z": {
+      "off_hand": [
+       "front",
+       "front"
+      ]
+     }
+    }
+   }
+  },
+  "gather_swing": {
+   "frames": 4,
+   "fps": 10,
+   "loop": false,
+   "hit_frames": [
+    2
+   ],
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "@hand_r": [
+         -2,
+         -14,
+         -15
+        ],
+        "@hand_l": [
+         -1,
+         -12
+        ],
+        "staff_top": [
+         0,
+         5
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "chest": [
+         0,
+         -1
+        ],
+        "@hand_r": [
+         -2,
+         -16,
+         0
+        ],
+        "@hand_l": [
+         -1,
+         -14
+        ],
+        "staff_top": [
+         0,
+         6
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "pelvis": [
+         0,
+         1
+        ],
+        "chest": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         -2,
+         -8,
+         180
+        ],
+        "@hand_l": [
+         -1,
+         -9
+        ],
+        "staff_top": [
+         0,
+         6
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "pelvis": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         -3,
+         -9,
+         150
+        ],
+        "@hand_l": [
+         -2,
+         -10
+        ],
+        "staff_top": [
+         0,
+         5
+        ]
+       }
+      }
+     ],
+     "ease": "step",
+     "z": {
+      "main_hand": [
+       "behind",
+       "behind",
+       "",
+       ""
+      ]
+     }
+    },
+    "up": {
+     "like": "down",
+     "flip_x": true,
+     "z": {
+      "main_hand": [
+       "front",
+       "front",
+       "",
+       ""
+      ]
+     }
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "chest": [
+         -1,
+         0
+        ],
+        "@hand_r": [
+         0,
+         -14,
+         -60
+        ],
+        "@hand_l": [
+         1,
+         -13
+        ],
+        "staff_top": [
+         0,
+         5
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "@hand_r": [
+         1,
+         -15,
+         -10
+        ],
+        "@hand_l": [
+         2,
+         -14
+        ],
+        "staff_top": [
+         0,
+         5
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "pelvis": [
+         1,
+         1
+        ],
+        "chest": [
+         1,
+         1
+        ],
+        "@hand_r": [
+         1,
+         -8,
+         165
+        ],
+        "@hand_l": [
+         1,
+         -9
+        ],
+        "staff_top": [
+         0,
+         6
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "pelvis": [
+         1,
+         1
+        ],
+        "@hand_r": [
+         1,
+         -9,
+         140
+        ],
+        "@hand_l": [
+         1,
+         -10
+        ],
+        "staff_top": [
+         0,
+         7
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    }
+   }
+  },
+  "fishing_cast": {
+   "frames": 3,
+   "fps": 8,
+   "loop": false,
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "@hand_r": [
+         -3,
+         -13,
+         10
+        ],
+        "@hand_l": [
+         -2,
+         -11
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "chest": [
+         0,
+         -1
+        ],
+        "@hand_r": [
+         -2,
+         -12,
+         -28
+        ],
+        "@hand_l": [
+         -1,
+         -11
+        ],
+        "staff_top": [
+         0,
+         4
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "@hand_r": [
+         -2,
+         -11,
+         -152
+        ],
+        "@hand_l": [
+         0,
+         -10
+        ],
+        "staff_top": [
+         0,
+         5
+        ]
+       }
+      }
+     ],
+     "ease": "step",
+     "z": {
+      "main_hand": [
+       "behind",
+       "",
+       ""
+      ]
+     }
+    },
+    "up": {
+     "like": "down",
+     "flip_x": true,
+     "z": {
+      "main_hand": [
+       "front",
+       "",
+       ""
+      ]
+     }
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "chest": [
+         -1,
+         0
+        ],
+        "@hand_r": [
+         1,
+         -12,
+         -40
+        ],
+        "@hand_l": [
+         2,
+         -11
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "@hand_r": [
+         2,
+         -12,
+         10
+        ],
+        "@hand_l": [
+         3,
+         -11
+        ],
+        "staff_top": [
+         0,
+         3
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "@hand_r": [
+         2,
+         -10,
+         30
+        ],
+        "@hand_l": [
+         2,
+         -9
+        ],
+        "staff_top": [
+         0,
+         6
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    }
+   }
+  },
+  "fishing_wait": {
+   "frames": 2,
+   "fps": 3,
+   "loop": true,
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "@hand_r": [
+         -2,
+         -11,
+         -152
+        ],
+        "@hand_l": [
+         0,
+         -10
+        ],
+        "staff_top": [
+         0,
+         5
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "@hand_r": [
+         -2,
+         -11,
+         -149
+        ],
+        "@hand_l": [
+         0,
+         -9
+        ],
+        "staff_top": [
+         0,
+         5
+        ],
+        "chest": [
+         0,
+         1
+        ]
+       }
+      }
+     ],
+     "ease": "step",
+     "flags": {
+      "0": [
+       "line"
+      ],
+      "1": [
+       "line",
+       "line_bob"
+      ]
+     }
+    },
+    "up": {
+     "like": "down",
+     "flip_x": true
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "@hand_r": [
+         2,
+         -10,
+         30
+        ],
+        "@hand_l": [
+         2,
+         -9
+        ],
+        "staff_top": [
+         0,
+         6
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "@hand_r": [
+         2,
+         -9,
+         32
+        ],
+        "@hand_l": [
+         2,
+         -8
+        ],
+        "staff_top": [
+         0,
+         6
+        ],
+        "chest": [
+         0,
+         1
+        ]
+       }
+      }
+     ],
+     "ease": "step",
+     "flags": {
+      "0": [
+       "line"
+      ],
+      "1": [
+       "line",
+       "line_bob"
+      ]
+     }
+    }
+   }
+  },
+  "fishing_reel": {
+   "frames": 3,
+   "fps": 8,
+   "loop": true,
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "@hand_r": [
+         -2,
+         -11,
+         -152
+        ],
+        "@hand_l": [
+         -1,
+         -11
+        ],
+        "staff_top": [
+         0,
+         5
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "@hand_r": [
+         -2,
+         -11,
+         -158
+        ],
+        "@hand_l": [
+         0,
+         -9
+        ],
+        "staff_top": [
+         0,
+         5
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "@hand_r": [
+         -2,
+         -11,
+         -155
+        ],
+        "@hand_l": [
+         -1,
+         -9
+        ],
+        "staff_top": [
+         0,
+         5
+        ],
+        "chest": [
+         0,
+         1
+        ]
+       }
+      }
+     ],
+     "ease": "step",
+     "flags": {
+      "0": [
+       "line"
+      ],
+      "1": [
+       "line"
+      ],
+      "2": [
+       "line",
+       "line_bob"
+      ]
+     }
+    },
+    "up": {
+     "like": "down",
+     "flip_x": true
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "@hand_r": [
+         2,
+         -10,
+         30
+        ],
+        "@hand_l": [
+         1,
+         -10
+        ],
+        "staff_top": [
+         0,
+         6
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "@hand_r": [
+         2,
+         -10,
+         25
+        ],
+        "@hand_l": [
+         2,
+         -8
+        ],
+        "staff_top": [
+         0,
+         6
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "@hand_r": [
+         2,
+         -10,
+         28
+        ],
+        "@hand_l": [
+         1,
+         -9
+        ],
+        "staff_top": [
+         0,
+         6
+        ],
+        "chest": [
+         0,
+         1
+        ]
+       }
+      }
+     ],
+     "ease": "step",
+     "flags": {
+      "0": [
+       "line"
+      ],
+      "1": [
+       "line"
+      ],
+      "2": [
+       "line",
+       "line_bob"
+      ]
+     }
+    }
+   }
+  },
+  "shackled_walk": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true,
+   "events": [
+    {
+     "frame": 0,
+     "name": "footstep",
+     "foot": "r"
+    },
+    {
+     "frame": 2,
+     "name": "footstep",
+     "foot": "l"
+    }
+   ],
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "head": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         -1,
+         -8,
+         0
+        ],
+        "@hand_l": [
+         1,
+         -8
+        ],
+        "foot_l": [
+         0,
+         -1
+        ],
+        "knee_l": [
+         0,
+         -1
+        ],
+        "hem_l": [
+         0,
+         -1
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "head": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         -1,
+         -8,
+         0
+        ],
+        "@hand_l": [
+         1,
+         -8
+        ],
+        "pelvis": [
+         0,
+         1
+        ],
+        "chest": [
+         0,
+         0
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "head": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         -1,
+         -8,
+         0
+        ],
+        "@hand_l": [
+         1,
+         -8
+        ],
+        "foot_r": [
+         0,
+         -1
+        ],
+        "knee_r": [
+         0,
+         -1
+        ],
+        "hem_r": [
+         0,
+         -1
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "head": [
+         0,
+         2
+        ],
+        "@hand_r": [
+         -1,
+         -8,
+         0
+        ],
+        "@hand_l": [
+         1,
+         -8
+        ],
+        "pelvis": [
+         0,
+         1
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    },
+    "up": {
+     "like": "down",
+     "flip_x": true
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "head": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         3,
+         -8,
+         0
+        ],
+        "@hand_l": [
+         3,
+         -8
+        ],
+        "foot_r": [
+         2,
+         0
+        ],
+        "knee_r": [
+         1,
+         0
+        ],
+        "foot_l": [
+         -2,
+         0
+        ],
+        "knee_l": [
+         -1,
+         0
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "head": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         3,
+         -8,
+         0
+        ],
+        "@hand_l": [
+         3,
+         -8
+        ],
+        "pelvis": [
+         0,
+         1
+        ],
+        "foot_r": [
+         1,
+         0
+        ],
+        "foot_l": [
+         -1,
+         -1
+        ],
+        "knee_l": [
+         0,
+         -1
+        ]
+       }
+      },
+      {
+       "f": 2,
+       "pose": {
+        "head": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         3,
+         -8,
+         0
+        ],
+        "@hand_l": [
+         3,
+         -8
+        ],
+        "foot_l": [
+         2,
+         0
+        ],
+        "knee_l": [
+         1,
+         0
+        ],
+        "foot_r": [
+         -2,
+         0
+        ],
+        "knee_r": [
+         -1,
+         0
+        ]
+       }
+      },
+      {
+       "f": 3,
+       "pose": {
+        "head": [
+         0,
+         2
+        ],
+        "@hand_r": [
+         3,
+         -8,
+         0
+        ],
+        "@hand_l": [
+         3,
+         -8
+        ],
+        "pelvis": [
+         0,
+         1
+        ],
+        "foot_l": [
+         1,
+         0
+        ],
+        "foot_r": [
+         -1,
+         -1
+        ],
+        "knee_r": [
+         0,
+         -1
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    }
+   }
+  },
+  "kneel": {
+   "frames": 2,
+   "fps": 4,
+   "loop": false,
+   "hold": true,
+   "tags": [
+    "feet_free"
+   ],
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "pelvis": [
+         0,
+         4
+        ],
+        "knee_r": [
+         0,
+         -2
+        ],
+        "knee_l": [
+         0,
+         -2
+        ],
+        "head": [
+         0,
+         1
+        ],
+        "@hand_r": [
+         -1,
+         -5,
+         0
+        ],
+        "@hand_l": [
+         1,
+         -5
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "pelvis": [
+         0,
+         4
+        ],
+        "knee_r": [
+         0,
+         -2
+        ],
+        "knee_l": [
+         0,
+         -2
+        ],
+        "head": [
+         0,
+         2
+        ],
+        "@hand_r": [
+         -1,
+         -5,
+         0
+        ],
+        "@hand_l": [
+         1,
+         -5
+        ],
+        "chest": [
+         0,
+         1
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    },
+    "up": {
+     "like": "down",
+     "flip_x": true
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "pelvis": [
+         -1,
+         4
+        ],
+        "knee_r": [
+         3,
+         -2
+        ],
+        "knee_l": [
+         3,
+         -2
+        ],
+        "foot_r": [
+         -3,
+         0
+        ],
+        "foot_l": [
+         -3,
+         0
+        ],
+        "head": [
+         1,
+         1
+        ],
+        "@hand_r": [
+         3,
+         -5,
+         0
+        ],
+        "@hand_l": [
+         3,
+         -5
+        ]
+       }
+      },
+      {
+       "f": 1,
+       "pose": {
+        "pelvis": [
+         -1,
+         4
+        ],
+        "knee_r": [
+         3,
+         -2
+        ],
+        "knee_l": [
+         3,
+         -2
+        ],
+        "foot_r": [
+         -3,
+         0
+        ],
+        "foot_l": [
+         -3,
+         0
+        ],
+        "head": [
+         1,
+         2
+        ],
+        "@hand_r": [
+         3,
+         -5,
+         0
+        ],
+        "@hand_l": [
+         3,
+         -5
+        ],
+        "chest": [
+         1,
+         1
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    }
+   }
+  },
+  "lying": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false,
+   "hold": true,
+   "tags": [
+    "feet_free"
+   ],
+   "dirs": {
+    "down": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "root": [
+         4,
+         -5,
+         -90
+        ],
+        "pelvis": [
+         0,
+         6
+        ],
+        "chest": [
+         0,
+         2
+        ],
+        "head": [
+         0,
+         2
+        ],
+        "knee_r": [
+         0,
+         -2
+        ],
+        "knee_l": [
+         0,
+         -2
+        ],
+        "hem_r": [
+         0,
+         -2
+        ],
+        "hem_l": [
+         0,
+         -2
+        ],
+        "elbow_r": [
+         1,
+         0
+        ],
+        "hand_r": [
+         3,
+         0,
+         0
+        ],
+        "staff_top": [
+         0,
+         6
+        ],
+        "staff_butt": [
+         0,
+         -4
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    },
+    "up": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "root": [
+         -5,
+         -5,
+         90
+        ],
+        "pelvis": [
+         0,
+         6
+        ],
+        "chest": [
+         0,
+         2
+        ],
+        "head": [
+         0,
+         2
+        ],
+        "knee_r": [
+         0,
+         -2
+        ],
+        "knee_l": [
+         0,
+         -2
+        ],
+        "hem_r": [
+         0,
+         -2
+        ],
+        "hem_l": [
+         0,
+         -2
+        ],
+        "elbow_r": [
+         -1,
+         0
+        ],
+        "hand_r": [
+         -3,
+         0,
+         0
+        ],
+        "staff_top": [
+         0,
+         6
+        ],
+        "staff_butt": [
+         0,
+         -4
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    },
+    "right": {
+     "keys": [
+      {
+       "f": 0,
+       "pose": {
+        "root": [
+         4,
+         -5,
+         -90
+        ],
+        "pelvis": [
+         0,
+         6
+        ],
+        "chest": [
+         0,
+         2
+        ],
+        "head": [
+         0,
+         2
+        ],
+        "knee_r": [
+         0,
+         -2
+        ],
+        "knee_l": [
+         0,
+         -2
+        ],
+        "hem_r": [
+         0,
+         -2
+        ],
+        "hem_l": [
+         0,
+         -2
+        ],
+        "elbow_r": [
+         1,
+         0
+        ],
+        "hand_r": [
+         3,
+         0,
+         0
+        ],
+        "staff_top": [
+         0,
+         6
+        ],
+        "staff_butt": [
+         0,
+         -4
+        ]
+       }
+      }
+     ],
+     "ease": "step"
+    }
+   }
+  }
+ }
+}

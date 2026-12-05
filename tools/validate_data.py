@@ -3,7 +3,8 @@
 Usage (PowerShell, any folder):
     python tools\\validate_data.py                      every file in datafiles/data/ (selftest/ fixtures skipped)
     python tools\\validate_data.py --file <path>        one file; schema picked by name (balance.json, input.json,
-                                                       text/<lang>.json, structures.json) or forced with --schema
+                                                       text/<lang>.json, structures.json,
+                                                       appearance.json, ...) or forced with --schema
 Output: one line per problem in the GML loader's format `file :: id :: field :: message` (prefixed ERROR/WARN),
 then `validate_data: N files, E errors, W warnings`. Exit code 1 on any error.
 
@@ -143,7 +144,8 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
 
 SEASONS = ["spring", "summer", "autumn", "winter"]
 WEATHER_STATES = ["clear", "cloudy", "rain", "storm", "fog", "snow", "ash"]
-GAME_STATES = {"BOOT", "MENU", "LOADING", "PLAYING", "PAUSED", "RENDER_TEST", "ART_TEST", "MAP_DEMO", "WORLD_DEMO"}
+GAME_STATES = {"BOOT", "MENU", "LOADING", "PLAYING", "PAUSED", "RENDER_TEST", "ART_TEST", "MAP_DEMO", "WORLD_DEMO",
+               "ANIM_TEST"}
 HM_RE = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 
 
@@ -769,6 +771,123 @@ def schema_lighting(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -
 
 # ------------------------------------------------------------------------------------------- registry
 
+# ------------------------------------------------------------------------------------------- appearance.json (Step 14)
+
+APPEARANCE_LISTS = {          # list -> (needs ramp/tone/hex, extra field)
+    "skins": (True, None), "hair_colours": (True, None), "hair_styles": (False, "layer"), "dyes": (True, None),
+    "robe_presets": (False, None),
+}
+HEX_RE = re.compile(r"^#[0-9a-f]{6}$")
+
+
+def _text_keys(lang: str = "en") -> set[str]:
+    keys: set[str] = set()
+    for f in sorted((DATA / "text").glob(f"{lang}*.json")):
+        try:
+            doc = json.loads(f.read_text(encoding="utf-8-sig"))
+        except (json.JSONDecodeError, OSError):
+            continue
+
+        def walk(node: Any, prefix: str) -> None:
+            for k, v in node.items():
+                full = f"{prefix}.{k}" if prefix else k
+                if isinstance(v, dict):
+                    walk(v, full)
+                elif isinstance(v, str):
+                    keys.add(full)
+        if isinstance(doc, dict):
+            walk({k: v for k, v in doc.items() if k != "schema"}, "")
+    return keys
+
+
+def schema_appearance(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """Hero appearance choices: ids, colours derived from ART_BIBLE ramps (hex == palette ramp[tone]), hair-style
+    layers that exist in the rig file with slot `hair`, default look ids and layers, name keys present in en.json."""
+    if not isinstance(doc, dict):
+        rep.error(rel, "-", "-", "root must be an object")
+        return
+    if doc.get("schema") != 1:
+        rep.error(rel, "-", "schema", "must be 1")
+    pal_path = ROOT / "tools" / "art" / "palette.json"
+    try:
+        pal = json.loads(pal_path.read_text(encoding="utf-8-sig"))
+        hexes = [c["hex"].lower() for c in pal["colors"]]
+        ramps = pal["ramps"]
+    except (OSError, json.JSONDecodeError, KeyError, TypeError) as ex:
+        rep.error(rel, "-", "-", f"cannot read tools/art/palette.json ({ex})")
+        return
+    rig_rel = f"art/rig_{doc.get('rig')}.json"
+    rig_path = ROOT / "datafiles" / rig_rel
+    layers: dict = {}
+    if rig_path.exists():
+        try:
+            layers = json.loads(rig_path.read_text(encoding="utf-8-sig")).get("layers", {})
+        except (OSError, json.JSONDecodeError) as ex:
+            rep.error(rel, "-", "rig", f"cannot read {rig_rel} ({ex})")
+    else:
+        rep.error(rel, "-", "rig", f"rig file datafiles/{rig_rel} not found (python tools/art/gen_hero.py)")
+    text = _text_keys()
+    found: dict[str, set[str]] = {}
+    for lst, (coloured, extra) in APPEARANCE_LISTS.items():
+        rows = doc.get(lst)
+        if not isinstance(rows, list) or not rows:
+            rep.error(rel, "-", lst, "must be a non-empty array")
+            continue
+        seen: set[str] = set()
+        for r in rows:
+            rid = r.get("id") if isinstance(r, dict) else None
+            if not isinstance(rid, str) or not ID_RE.match(rid):
+                rep.error(rel, str(rid), "id", "missing or not snake_case")
+                continue
+            if rid in seen:
+                rep.error(rel, rid, "id", f"duplicate in {lst}")
+            seen.add(rid)
+            nk = r.get("name_key")
+            if not isinstance(nk, str) or nk not in text:
+                rep.error(rel, rid, "name_key", f"{json.dumps(nk)} is not a key in text/en.json")
+            if coloured:
+                ramp, tone, hx = r.get("ramp"), r.get("tone"), r.get("hex")
+                if ramp not in ramps:
+                    rep.error(rel, rid, "ramp", f"unknown ramp {json.dumps(ramp)}")
+                elif not isinstance(tone, int) or not 0 <= tone < len(ramps[ramp]):
+                    rep.error(rel, rid, "tone", "must be an index into the ramp (0 dark .. 3 highlight)")
+                elif not isinstance(hx, str) or not HEX_RE.match(hx):
+                    rep.error(rel, rid, "hex", "must be #rrggbb (lowercase)")
+                elif hexes[ramps[ramp][tone]] != hx:
+                    rep.error(rel, rid, "hex", f"{hx} is not {ramp}[{tone}] = {hexes[ramps[ramp][tone]]}")
+            if extra == "layer" and layers:
+                lid = r.get("layer")
+                if lid not in layers:
+                    rep.error(rel, rid, "layer", f"{json.dumps(lid)} is not a layer of {rig_rel}")
+                elif layers[lid].get("slot") != "hair":
+                    rep.error(rel, rid, "layer", f"layer '{lid}' is not in the hair slot")
+        found[lst] = seen
+    dyes = found.get("dyes", set())
+    for r in doc.get("robe_presets") or []:
+        if isinstance(r, dict):
+            for f in ("dye_a", "dye_b"):
+                if r.get(f) not in dyes:
+                    rep.error(rel, str(r.get("id")), f, f"{json.dumps(r.get(f))} is not a dye id")
+    dflt = doc.get("default")
+    if not isinstance(dflt, dict):
+        rep.error(rel, "default", "-", "must be an object")
+    else:
+        for f, lst in (("skin", "skins"), ("hair_colour", "hair_colours"), ("hair_style", "hair_styles"),
+                       ("robe", "robe_presets")):
+            if dflt.get(f) not in found.get(lst, set()):
+                rep.error(rel, "default", f, f"{json.dumps(dflt.get(f))} is not an id of {lst}")
+        dl = dflt.get("layers")
+        if not isinstance(dl, list) or not dl:
+            rep.error(rel, "default", "layers", "must be a non-empty array of layer ids")
+        elif layers:
+            for lid in dl:
+                if lid not in layers:
+                    rep.error(rel, "default", "layers", f"{json.dumps(lid)} is not a layer of {rig_rel}")
+                elif layers[lid].get("slot") == "hair":
+                    rep.error(rel, "default", "layers", f"'{lid}' is a hair layer: choose it with hair_style")
+    ids["data/appearance.json"] = set().union(*found.values()) if found else set()
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "balance": schema_balance,
     "input": schema_input,
@@ -777,6 +896,7 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "maps": schema_maps,
     "climate": schema_climate,
     "lighting": schema_lighting,
+    "appearance": schema_appearance,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
@@ -799,6 +919,8 @@ def schema_for(rel: str) -> str | None:
         return "climate"
     if p.name == "lighting.json":
         return "lighting"
+    if p.name == "appearance.json":
+        return "appearance"
     if p.parent.name == "text" or re.match(r"^[a-z]{2}(_[a-z]{2})?\.json$", p.name):
         return "text"
     return None

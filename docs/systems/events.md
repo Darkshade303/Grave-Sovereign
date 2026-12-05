@@ -60,4 +60,12 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `weather_lightning` | `scr_weather` (12), each lightning flash during a storm | `region`, `x`, `y` (world px inside the view) | fire spread (Step 54), NPC fear (Step 46), audio |
 | `nav_stuck` | `scr_nav_move` (13), `nav_stuck_update` after `nav.stuck_fails` windows of `nav.stuck_window_s` with < `nav.stuck_progress_tiles` progress (`evt_scratch`) | `owner` (string given to `nav_stuck_create`), `tile_x`, `tile_y`, `map_id` | actor AI: give up / pick another goal (Step 15/21), debug |
 
+## Animation events (not bus events)
+Rig clip events go to the **player's** `on_event(name, frame, ev)` callback (`scr_anim_rig`, Step 14), not to the bus: they are per character and very frequent. The owner (actor, Step 15) re-emits on the bus what other systems need.
+| Name | Clips | Extra fields | Intended consumer |
+|---|---|---|---|
+| `footstep` | `walk` (f0 r, f3 l), `shackled_walk` (f0 r, f2 l) | `foot` ("l" \| "r") | footstep audio (Step 78), dust / noise (Step 21) |
+| `cast_release` | `cast` (f2) | — | spell spawn at anchor `cast_origin` (Step 22) |
+| `hit` | `attack_melee*` (f2), `gather_swing` (f2) | — (from `hit_frames`) | melee hit test (Step 19), gathering (Step 66) |
+
 Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev_bench_none`.

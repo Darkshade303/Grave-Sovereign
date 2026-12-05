@@ -7,4 +7,5 @@ REGISTRY = [
     "terrain",
     "nature",
     "structures",
+    "hero",
 ]

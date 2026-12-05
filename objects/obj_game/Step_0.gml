@@ -83,6 +83,10 @@ switch (state) {
         world_dev_update();
         break;
 
+    case GameState.ANIM_TEST:
+        dev_animtest_update();
+        break;
+
     case GameState.PLAYING:
         if (input_pressed("pause")) state_change(GameState.PAUSED);   // TODO(step-17): pause menu
         break;

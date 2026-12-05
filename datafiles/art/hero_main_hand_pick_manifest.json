@@ -1,0 +1,220 @@
+{
+ "animations": [],
+ "frames": [
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_down_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_down_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_down_2",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_down_3",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 1
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_left_0",
+   "mirror_of": "humanoid/main_hand_pick/gather_swing_right_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 1
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_left_1",
+   "mirror_of": "humanoid/main_hand_pick/gather_swing_right_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 1
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_left_2",
+   "mirror_of": "humanoid/main_hand_pick/gather_swing_right_2",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 1
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_left_3",
+   "mirror_of": "humanoid/main_hand_pick/gather_swing_right_3",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_right_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_right_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_right_2",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_right_3",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_up_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_up_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_up_2",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/main_hand_pick/gather_swing_up_3",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 26
+  }
+ ],
+ "group": "hero",
+ "pages": [
+  {
+   "file": "art/hero_main_hand_pick_atlas_0.png",
+   "h": 64,
+   "w": 128
+  }
+ ],
+ "preload": true,
+ "rig": {
+  "clip_to": null,
+  "clips": [
+   "gather_swing"
+  ],
+  "hides": [],
+  "kind": "humanoid_layer",
+  "layer": "main_hand_pick",
+  "native_left": false,
+  "outline": true,
+  "rig": "humanoid",
+  "rig_file": "art/rig_humanoid.json",
+  "slot": "main_hand",
+  "sub": 0,
+  "timeline": false,
+  "tint": "none",
+  "version": 1
+ },
+ "schema": "art_manifest",
+ "seed": 1009,
+ "set": "hero_main_hand_pick",
+ "set_version": 1,
+ "tiles": {},
+ "tint_slots": [],
+ "variant_groups": {},
+ "version": 1
+}

@@ -1,0 +1,48 @@
+{
+ "schema": "art_rig_def",
+ "version": 1,
+ "id": "humanoid",
+ "notes": "16x24 humanoid (Step 14). World origin = feet centre (frame pixel 8, 23); y up is negative. Rest offsets are relative to the parent joint. Facing right, the hero's right side is the near side (towards the camera); 'up' is the back view. Feet hang off the root (not the pelvis) so a body bob never pushes them through the ground.",
+ "category": "humanoid",
+ "frame": [16, 24],
+ "origin": [8, 23],
+ "directions": ["down", "up", "right"],
+ "mirror": {"left": "right"},
+ "joints": [
+  {"name": "root", "parent": null, "rest": {"all": [0, 0]}},
+  {"name": "pelvis", "parent": "root", "rest": {"all": [0, -9]}},
+  {"name": "chest", "parent": "pelvis", "rest": {"all": [0, -5]}},
+  {"name": "head", "parent": "chest", "rest": {"all": [0, -3]}},
+  {"name": "shoulder_r", "parent": "chest", "rest": {"down": [-4, 1], "up": [4, 1], "right": [0, 1]}},
+  {"name": "elbow_r", "parent": "shoulder_r", "rest": {"down": [0, 3], "up": [0, 3], "right": [1, 3]}},
+  {"name": "hand_r", "parent": "elbow_r", "rest": {"down": [-1, 2], "up": [1, 2], "right": [1, 2]}},
+  {"name": "staff_top", "parent": "hand_r", "rest": {"all": [0, -12]}},
+  {"name": "staff_butt", "parent": "hand_r", "rest": {"all": [0, 6]}},
+  {"name": "shoulder_l", "parent": "chest", "rest": {"down": [4, 1], "up": [-4, 1], "right": [1, 1]}},
+  {"name": "elbow_l", "parent": "shoulder_l", "rest": {"all": [0, 3]}},
+  {"name": "hand_l", "parent": "elbow_l", "rest": {"all": [0, 2]}},
+  {"name": "hip_r", "parent": "pelvis", "rest": {"down": [-2, 0], "up": [2, 0], "right": [0, 0]}},
+  {"name": "knee_r", "parent": "hip_r", "rest": {"all": [0, 4]}},
+  {"name": "hem_r", "parent": "knee_r", "rest": {"down": [-2, 3], "up": [2, 3], "right": [0, 3]}},
+  {"name": "hip_l", "parent": "pelvis", "rest": {"down": [2, 0], "up": [-2, 0], "right": [0, 0]}},
+  {"name": "knee_l", "parent": "hip_l", "rest": {"all": [0, 4]}},
+  {"name": "hem_l", "parent": "knee_l", "rest": {"down": [2, 3], "up": [-2, 3], "right": [0, 3]}},
+  {"name": "foot_r", "parent": "root", "rest": {"down": [-2, 0], "up": [2, 0], "right": [0, 0]}},
+  {"name": "foot_l", "parent": "root", "rest": {"down": [2, 0], "up": [-2, 0], "right": [0, 0]}}
+ ],
+ "anchors": {
+  "hand_r": ["hand_r", 0, 0],
+  "hand_l": ["hand_l", 0, 0],
+  "head": ["head", 0, 0],
+  "feet": ["root", 0, 0],
+  "cast_origin": ["staff_top", 0, 0]
+ },
+ "slots": ["body", "outfit", "cloak", "hair", "headgear", "main_hand", "off_hand"],
+ "order": {
+  "down": ["cloak", "body", "outfit", "hair", "headgear", "off_hand", "main_hand"],
+  "up": ["main_hand", "off_hand", "body", "outfit", "cloak", "hair", "headgear"],
+  "right": ["off_hand", "cloak", "body", "outfit", "hair", "headgear", "main_hand"]
+ },
+ "z_slots": ["main_hand", "off_hand"],
+ "swap_lr_dirs": ["up"]
+}
