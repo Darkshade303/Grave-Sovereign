@@ -445,7 +445,8 @@
       "active_minions": "Active minions",
       "minion_hp_mult": "Minion health",
       "minion_dmg_mult": "Minion damage",
-      "raise_quality_bonus": "Raise quality"
+      "raise_quality_bonus": "Raise quality",
+      "cooldown_mult": "Cooldown"
     },
     "group": {
       "resources": "Resources",
@@ -538,5 +539,57 @@
     "vulnerability": "Vulnerability",
     "shield": "Shield",
     "curse": "Curse"
+  },
+  "spell": {
+    "test_bolt": {
+      "name": "Test Bolt",
+      "desc": "A dev projectile.",
+      "evo_heavy": "Heavy Bolt",
+      "evo_swift": "Swift Bolt"
+    },
+    "test_beam": {
+      "name": "Test Beam",
+      "desc": "A dev channelled drain."
+    },
+    "test_nova": {
+      "name": "Test Nova",
+      "desc": "A dev 1.5 s area slow."
+    },
+    "test_blink": {
+      "name": "Test Blink",
+      "desc": "A dev teleport."
+    },
+    "msg": {
+      "unknown": "Unknown spell",
+      "planned": "Not yet available",
+      "tier": "Your level is too low for that spell",
+      "control": "You cannot cast right now",
+      "busy": "You are busy",
+      "cooldown": "On cooldown",
+      "gcd": "Not ready yet",
+      "mana": "Not enough mana",
+      "stamina": "Not enough stamina",
+      "hp": "Not enough health",
+      "souls": "Not enough souls",
+      "target": "No target",
+      "range": "Out of range",
+      "los": "No line of sight",
+      "not_implemented": "That magic is not understood yet",
+      "corpse": "No corpse there",
+      "blocked": "Something is in the way",
+      "dead": "You are dead",
+      "interrupted": "Interrupted",
+      "level_up": "{0} reached level {1}",
+      "mastery": "{0}: mastery at level {1}"
+    }
+  },
+  "school": {
+    "reanimation": "Reanimation",
+    "death_magic": "Death Magic",
+    "blood_life": "Blood Life",
+    "curses_hexes": "Curses Hexes",
+    "spirit_shadow": "Spirit Shadow",
+    "survival_craft": "Survival Craft",
+    "dominion": "Dominion"
   }
 }

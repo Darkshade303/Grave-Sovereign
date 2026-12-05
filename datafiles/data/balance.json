@@ -1,4 +1,7 @@
 {
+  "spells": {"mana_regen_pause_s": 0.8, "gcd_s": 0.5, "cooldown_floor_s": 0.25, "move_mult_cast": 0.6, "move_mult_channel": 0.4,
+    "interrupt_min_cast_s": 1.0, "interrupt_hit_frac": 0.08, "interrupt_cd_cap_s": 1.0, "cancel_refund": 0.5, "channel_range_slack": 1.25,
+    "xp_rate": 0.42, "xp_base": 40, "xp_growth": 1.45, "level_cap": 10, "pick_radius_px": 32, "pool_casts": 32, "pool_zones": 16},
   "schema": 1,
   "core": {
     "log": {
@@ -208,6 +211,7 @@
       "spell_xp_mult":       {"base": 1,    "min": 0, "max": 100,     "group": "magic",     "order": 2,  "fmt": "mult_pct"},
       "status_resist":       {"base": 0,    "min": 0, "max": 1,       "group": "magic",     "order": 3,  "fmt": "pct"},
       "interrupt_resist":    {"base": 0,    "min": 0, "max": 1,       "group": "magic",     "order": 4,  "fmt": "pct"},
+      "cooldown_mult":       {"base": 1,    "min": 0, "max": 10,      "group": "magic",     "order": 5,  "fmt": "mult_pct"},
       "legion_capacity":     {"base": 6,    "min": 0, "max": 10000,   "group": "legion",    "order": 1,  "fmt": "int"},
       "active_minions":      {"base": 2,    "min": 0, "max": 100,     "group": "legion",    "order": 2,  "fmt": "int"},
       "minion_hp_mult":      {"base": 1,    "min": 0, "max": 100,     "group": "legion",    "order": 3,  "fmt": "mult_pct"},

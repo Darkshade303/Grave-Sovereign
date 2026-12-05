@@ -187,6 +187,23 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "interact.cell": ("number", 16, 512),
     "interact.message_s": ("number", 0.5, 30),
     # Step 18: stats / progression scalars (stats.defs.* and stats.per_point.* are checked by _balance_stats)
+    "spells.mana_regen_pause_s": ("number", 0, None),
+    "spells.gcd_s": ("number", 0, None),
+    "spells.cooldown_floor_s": ("number", 0, None),
+    "spells.move_mult_cast": ("number", 0, None),
+    "spells.move_mult_channel": ("number", 0, None),
+    "spells.interrupt_min_cast_s": ("number", 0, None),
+    "spells.interrupt_hit_frac": ("number", 0, None),
+    "spells.interrupt_cd_cap_s": ("number", 0, None),
+    "spells.cancel_refund": ("number", 0, None),
+    "spells.channel_range_slack": ("number", 0, None),
+    "spells.xp_rate": ("number", 0, None),
+    "spells.xp_base": ("number", 0, None),
+    "spells.xp_growth": ("number", 0, None),
+    "spells.level_cap": ("number", 0, None),
+    "spells.pick_radius_px": ("number", 0, None),
+    "spells.pool_casts": ("number", 0, None),
+    "spells.pool_zones": ("number", 0, None),
     "stats.attr_cap": ("number", 1, 1000),
     "stats.start_points": ("number", 0, 1000),
     "stats.max_mods": ("number", 8, 64),
@@ -1780,6 +1797,74 @@ def _art_frame_keys() -> set[str]:
     return out
 
 
+def schema_spells(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """Step 22: schools, defaults and spell rows (docs/schemas/spells.md)."""
+    schools = {s.get("id") for s in doc.get("schools", []) if isinstance(s, dict)}
+    projs, statuses = _ids_of("projectiles.json"), _ids_of("statuses.json")
+    kinds = {"damage", "heal", "status", "projectile", "area", "chain", "drain", "aura", "teleport", "summon", "raise"}
+    types = {"physical", "fire", "frost", "shock", "poison", "necrotic", "holy"}
+    seen: set[str] = set()
+
+    def effects(rid: str, lst: Any, where: str) -> None:
+        if not isinstance(lst, list):
+            rep.error(rel, rid, where, "must be an array of effects")
+            return
+        for e in lst:
+            k = e.get("kind") if isinstance(e, dict) else None
+            if k not in kinds:
+                rep.error(rel, rid, where, f"unknown effect kind {k!r}")
+                continue
+            if k in ("damage", "drain") and (e.get("type") not in types or type_name(e.get("base")) != "number"):
+                rep.error(rel, rid, where, f"{k} needs a damage type and a numeric base")
+            if k == "status" and e.get("status") not in statuses:
+                rep.error(rel, rid, where, f"'{e.get('status')}' is not a status id")
+            if k == "projectile" and e.get("projectile") not in projs:
+                rep.error(rel, rid, where, f"'{e.get('projectile')}' is not a projectile id")
+            if k in ("projectile", "area", "chain", "aura"):
+                effects(rid, e.get("effects"), where)
+
+    for row in doc.get("rows", []):
+        rid = str(row.get("id"))
+        if not ID_RE.match(rid) or rid in seen:
+            rep.error(rel, rid, "id", "missing, malformed or duplicate")
+        seen.add(rid)
+        if row.get("school") not in schools:
+            rep.error(rel, rid, "school", "not in schools[]")
+        if row.get("tier") not in range(1, 11):
+            rep.error(rel, rid, "tier", "1..10")
+        if row.get("status") not in ("live", "planned"):
+            rep.error(rel, rid, "status", "live|planned")
+        if row.get("target") not in ("self", "direction", "point", "actor", "area", "corpse"):
+            rep.error(rel, rid, "target", "self|direction|point|actor|area|corpse")
+        cast = row.get("cast") if isinstance(row.get("cast"), dict) else {}
+        if cast.get("mode") not in ("instant", "cast", "channel"):
+            rep.error(rel, rid, "cast.mode", "instant|cast|channel")
+        cost = row.get("cost")
+        if not isinstance(cost, dict) or any(k not in ("mana", "stamina", "hp", "souls") or type_name(v) != "number" or v < 0 for k, v in cost.items()):
+            rep.error(rel, rid, "cost", "{mana, stamina, hp, souls} numbers >= 0")
+        effects(rid, row.get("effects"), "effects")
+        for ms, lst in (row.get("evolutions") or {}).items():
+            if ms not in ("5", "10"):
+                rep.error(rel, rid, "evolutions", "keys are 5 and 10")
+            for evo in lst:
+                for k in ("add_effects", "replace_effects"):
+                    if k in evo.get("patch", {}):
+                        effects(rid, evo["patch"][k], f"evolutions.{ms}.{k}")
+        if not row.get("level_curve"):
+            lv = row.get("levels")
+            if not isinstance(lv, list) or len(lv) != 10:
+                rep.error(rel, rid, "levels", "10 rows required (or level_curve)")
+                continue
+            for key, sign in (("power", 1), ("cost", -1), ("cooldown", -1), ("range", 1), ("duration", 1)):
+                vals = [r.get(key) for r in lv]
+                if any(type_name(v) != "number" for v in vals) or any((b - a) * sign < 0 for a, b in zip(vals, vals[1:])):
+                    rep.error(rel, rid, f"levels.{key}", "numbers, monotonic")
+    for sid in doc.get("defaults", {}).get("known", []) + doc.get("defaults", {}).get("debug_known", []):
+        if sid not in seen:
+            rep.error(rel, "-", "defaults", f"'{sid}' is not a spell id")
+    ids[rel] = seen
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "balance": schema_balance,
     "input": schema_input,
@@ -1799,6 +1884,7 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "statuses": schema_statuses,
     "projectiles": schema_projectiles,
     "vfx": schema_vfx,
+    "spells": schema_spells,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
@@ -1837,6 +1923,8 @@ def schema_for(rel: str) -> str | None:
         return "attributes"
     if p.name == "titles.json":
         return "titles"
+    if p.name == "spells.json":
+        return "spells"
     if p.name in ("attacks.json", "statuses.json", "projectiles.json", "vfx.json"):
         return p.stem
     if p.parent.name == "text" or re.match(r"^[a-z]{2}(_[a-z]{2})?\.json$", p.name):

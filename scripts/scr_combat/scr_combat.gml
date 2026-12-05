@@ -69,7 +69,7 @@ function combat_init(_cfg) {
         q_out: array_create(64, undefined),
         dmg_p: { target_id: 0, attacker_id: 0, owner_id: 0, amount: 0, absorbed: 0, type: "", crit: false, immune: false, killed: false, dot: false, source_id: "", pos_x: 0, pos_y: 0 },
         kill_p: { victim_id: 0, def_id: "", level: 1, pos_x: 0, pos_y: 0, map_id: "", credit: { kind: "none", actor_id: -1, owner_id: -1, source_id: "" },
-                  contributors: [], contributor_n: 0 },
+                  contributors: [], contributor_n: 0, spell_id: "" },
         sta_p: { actor_id: 0, status: "", stacks: 0, duration: 0, source_id: 0 },
         ste_p: { actor_id: 0, status: "", reason: "" },
         noise_p: { pos_x: 0, pos_y: 0, radius: 0, source_id: 0 },
@@ -708,6 +708,7 @@ function combat__die(_t) {
         if (_i < _B.con_n) { _c.actor_id = _B.con_aid[_i]; _c.kind = combat_credit_name(_B.con_kind[_i]); _c.owner_id = _B.con_owner[_i]; _c.damage = _B.con_dmg[_i]; _c.share = _B.con_dmg[_i] / _tot; }
         else { _c.actor_id = -1; _c.kind = "none"; _c.owner_id = -1; _c.damage = 0; _c.share = 0; }
     }
+    _p.spell_id = spell_exists(_B.last_src) ? _B.last_src : "";     // Step 22
     evt_emit("actor_killed", _p);
 }
 

@@ -16,6 +16,7 @@ function combat_hit_init(_C) {
     _C.p_owner = array_create(_n, -1); _C.p_hn = array_create(_n, 0); _C.p_pierce = array_create(_n, 0);
     _C.p_hit = array_create(_n, undefined); _C.p_snap = array_create(_n, undefined); _C.p_P = array_create(_n, undefined);
     _C.p_free = array_create(_n, 0);
+    _C.p_life = array_create(_n, 1); _C.p_cast = array_create(_n, undefined); _C.p_gen = array_create(_n, 0); _C.p_fx = array_create(_n, undefined);   // Step 22
     for (var _i = 0; _i < _n; _i++) {
         _C.p_hit[_i] = array_create(COMBAT_PROJ_HITS, -1);
         _C.p_snap[_i] = combat__snap_new();
@@ -44,6 +45,7 @@ function combat_hit_clear() {
     var _n = _C.cfg.proj_cap;
     for (var _i = 0; _i < _n; _i++) { _C.p_live[_i] = false; _C.p_free[_i] = _n - 1 - _i; }
     _C.p_free_n = _n; _C.p_live_n = 0;
+    for (var _k = 0; _k < _n; _k++) _C.p_cast[_k] = undefined;
     _C.hero.buf = 0; _C.hero.chain = 0; _C.hero.idle = 99;
 }
 
@@ -329,7 +331,7 @@ function combat_hero_post(_a, _Ctl) {
         _H.idle += DT;
         if (_H.idle > _C.cfg.chain_reset_s) _H.chain = 0;
     }
-    var _blocked = (_a.flags & (ACTOR_F_STUNNED | ACTOR_F_FEARED)) != 0 || _B.stagger_t > 0;
+    var _blocked = (_a.flags & (ACTOR_F_STUNNED | ACTOR_F_FEARED)) != 0 || _B.stagger_t > 0 || spell_is_casting(_a.aid);
     if (_H.buf > 0 && !_blocked && _a.alive && _a.hitstop <= 0
         && _a.state != ActorState.ATTACK && _a.state != ActorState.DODGE && _a.state != ActorState.HURT) {
         var _n = array_length(_C.cfg.combo);
@@ -420,9 +422,44 @@ function combat_fire_projectile(_a, _id, _ang) {
     _C.p_owner[_i] = _a.aid;
     _C.p_hn[_i] = 0;
     _C.p_pierce[_i] = _P.pierce;
+    _C.p_life[_i] = _P.life;
+    _C.p_cast[_i] = undefined;
     var _S = _C.p_snap[_i];
     combat_snapshot(_S, _a, _A, (_a.cb != undefined) ? _a.cb.base_ovr : -1);
     _S.ang = _ang;
+    _C.p_P[_i].play(_P.anim, false, true);
+    _C.p_live_n += 1;
+    _C.p_fired += 1;
+    _C.p_peak = max(_C.p_peak, _C.p_live_n);
+    return true;
+}
+
+/// @function combat_fire_projectile_cast(actor, proj_def, angle, life_s, cast, effect)
+/// @description Step 22: a spell projectile. Hits call spell_projectile_hit (the cast's snapshot) instead of
+///              combat_deal; life_s <= 0 = the def's lifetime. No allocation.
+/// @returns {Bool}
+function combat_fire_projectile_cast(_a, _P, _ang, _life, _cast, _fx) {
+    var _C = global.__combat;
+    if (_C.p_free_n <= 0) { _C.p_dropped += 1; return false; }
+    _C.p_free_n -= 1;
+    var _i = _C.p_free[_C.p_free_n];
+    _C.p_live[_i] = true;
+    _C.p_def[_i] = _P;
+    _C.p_x[_i] = _a.pos_x + lengthdir_x(_a.radius + _P.radius, _ang);
+    _C.p_y[_i] = _a.pos_y - 6 + lengthdir_y(_a.radius + _P.radius, _ang);
+    _C.p_vx[_i] = lengthdir_x(_P.speed, _ang);
+    _C.p_vy[_i] = lengthdir_y(_P.speed, _ang);
+    _C.p_age[_i] = 0;
+    _C.p_map[_i] = _a.map_id;
+    _C.p_owner[_i] = _a.aid;
+    _C.p_hn[_i] = 0;
+    _C.p_pierce[_i] = _P.pierce;
+    _C.p_life[_i] = (_life > 0) ? _life : _P.life;
+    _C.p_cast[_i] = _cast;
+    _C.p_gen[_i] = _cast.gen;
+    _C.p_fx[_i] = _fx;
+    var _S = _C.p_snap[_i];
+    _S.att = _cast.S.att; _S.fac = _cast.S.fac; _S.ff = false; _S.ang = _ang;
     _C.p_P[_i].play(_P.anim, false, true);
     _C.p_live_n += 1;
     _C.p_fired += 1;
@@ -437,6 +474,8 @@ function combat__proj_free(_i) {
     _C.p_free[_C.p_free_n] = _i;
     _C.p_free_n += 1;
     _C.p_live_n -= 1;
+    var _cast = _C.p_cast[_i];
+    if (_cast != undefined) { _C.p_cast[_i] = undefined; spell_projectile_end(_cast, _C.p_gen[_i]); }
 }
 
 /// @function combat_projectile_count()
@@ -459,7 +498,7 @@ function combat_projectiles_update(_map_id, _M) {
         if (!_C.p_live[_i]) continue;
         var _P = _C.p_def[_i];
         _C.p_age[_i] += DT;
-        if (_C.p_age[_i] >= _P.life || _C.p_map[_i] != _map_id || _M == undefined) { combat__proj_free(_i); continue; }
+        if (_C.p_age[_i] >= _C.p_life[_i] || _C.p_map[_i] != _map_id || _M == undefined) { combat__proj_free(_i); continue; }
         _C.p_P[_i].advance(1);
         var _S = _C.p_snap[_i];
         var _x = _C.p_x[_i], _y = _C.p_y[_i];
@@ -491,7 +530,8 @@ function combat_projectiles_update(_map_id, _M) {
                 if (_seen) continue;
                 if (_C.p_hn[_i] < COMBAT_PROJ_HITS) { _hl[_C.p_hn[_i]] = _t.aid; _C.p_hn[_i] += 1; }
                 _S.ox = _px - lengthdir_x(4, _S.ang); _S.oy = _py + 6 - lengthdir_y(4, _S.ang);   // knock away from the flight
-                combat_deal(_S, _t);
+                if (_C.p_cast[_i] != undefined) spell_projectile_hit(_C.p_cast[_i], _C.p_gen[_i], _C.p_fx[_i], _t);
+                else combat_deal(_S, _t);
                 combat_noise(_px, _py, _C.cfg.noise_impact, _S.att);
                 _C.p_pierce[_i] -= 1;
                 if (_C.p_pierce[_i] < 0) { _gone = true; break; }

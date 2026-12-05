@@ -304,7 +304,7 @@ function stats__record_new() {
         m_n: 0, m_sid: array_create(STATS_MOD_CAP, ""), m_stat: array_create(STATS_MOD_CAP, -1), m_op: array_create(STATS_MOD_CAP, 0),
         m_val: array_create(STATS_MOD_CAP, 0), m_src: array_create(STATS_MOD_CAP, ""), m_exp: array_create(STATS_MOD_CAP, 0),
         m_prio: array_create(STATS_MOD_CAP, 0), m_seq: array_create(STATS_MOD_CAP, 0), m_auto: array_create(STATS_MOD_CAP, false),
-        next_exp: infinity,
+        next_exp: infinity, mana_pause: 0,
         ms_reached: array_create(STATS_ATTR_N, 0), perk_n: array_create(STATS_ATTR_N, 0), flags: {}
     };
     return _R;
@@ -573,6 +573,15 @@ function stats_damage(_a, _amt) {
     return _old - _R.hp;
 }
 
+/// @function stats_mana_pause(actor, secs)
+/// @description Step 22: mana regen holds for secs after a spend.
+function stats_mana_pause(_a, _secs) {
+    var _R = _a.stats;
+    if (!stats__is_rec(_R)) return;
+    _R.mana_pause = _secs;
+    _R.regen = true;
+}
+
 /// @function stats_heal(actor, amount)
 /// @returns {Real} The hp actually restored
 function stats_heal(_a, _amt) {
@@ -759,13 +768,15 @@ function stats_tick(_a, _steps) {
     if (!stats__is_rec(_R)) return;
     var _S = global.__stats;
     if (_S.now >= _R.next_exp) stats__expire(_R);
+    var _dt = _steps * DT;
+    var _paused = _R.mana_pause > 0;                // Step 22: no mana regen right after a spend
+    if (_paused) _R.mana_pause -= _dt;
     if (!_R.regen || !_a.alive) return;
     var _G = _S.G;
-    var _dt = _steps * DT;
     var _hm = stats_val(_a, _G.ix_hp_max), _mm = stats_val(_a, _G.ix_mana_max);
     var _v = _R.val;
     if (_R.hp < _hm) _R.hp = min(_hm, _R.hp + _v[_G.ix_hp_regen] * _dt);
-    if (_R.mana < _mm) _R.mana = min(_mm, _R.mana + _v[_G.ix_mana_regen] * _dt);
+    if (!_paused && _R.mana < _mm) _R.mana = min(_mm, _R.mana + _v[_G.ix_mana_regen] * _dt);
     _R.regen = (_R.hp < _hm) || (_R.mana < _mm);
     _S.ticks += 1;
 }

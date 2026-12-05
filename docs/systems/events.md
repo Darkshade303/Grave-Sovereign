@@ -86,3 +86,6 @@ Rig clip events go to the **player's** `on_event(name, frame, ev)` callback (`sc
 | `hit` | `attack_melee*` (f2), `gather_swing` (f2) | — (from `hit_frames`) | melee hit test (Step 19: `combat_swing_event`, forwarded by the hero / `combat__on_frame_event`), gathering (Step 66) |
 
 Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev_bench_none`.
+
+## Step 22 (spells)
+`spell_cast_started`, `spell_cast_completed`, `spell_cast_interrupted`, `spell_learned`, `spell_level_up`, `spell_mastery`: `{actor_id, spell_id, level, reason}` (scratch). `actor_killed` gained `spell_id`. Details: spells.md.

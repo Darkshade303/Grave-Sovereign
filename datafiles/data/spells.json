@@ -1,0 +1,270 @@
+{
+ "schema": 1,
+ "notes": "Spells (Step 22). Schema: docs/schemas/spells.md. cost on a channel is charged per second.",
+ "schools": [
+  {
+   "id": "reanimation",
+   "name_key": "school.reanimation"
+  },
+  {
+   "id": "death_magic",
+   "name_key": "school.death_magic"
+  },
+  {
+   "id": "blood_life",
+   "name_key": "school.blood_life"
+  },
+  {
+   "id": "curses_hexes",
+   "name_key": "school.curses_hexes"
+  },
+  {
+   "id": "spirit_shadow",
+   "name_key": "school.spirit_shadow"
+  },
+  {
+   "id": "survival_craft",
+   "name_key": "school.survival_craft"
+  },
+  {
+   "id": "dominion",
+   "name_key": "school.dominion"
+  }
+ ],
+ "defaults": {
+  "known": [],
+  "hotbar": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "debug_known": [
+   "test_bolt",
+   "test_beam",
+   "test_nova",
+   "test_blink"
+  ]
+ },
+ "rows": [
+  {
+   "id": "test_bolt",
+   "school": "death_magic",
+   "tier": 1,
+   "tags": [
+    "dev"
+   ],
+   "status": "live",
+   "requires_system": "",
+   "cost": {
+    "mana": 8
+   },
+   "cooldown_s": 1.5,
+   "cast": {
+    "mode": "instant",
+    "time_s": 0,
+    "tick_s": 0,
+    "max_s": 0,
+    "move_mult": 0.6,
+    "interruptible": true,
+    "gcd": true
+   },
+   "target": "direction",
+   "range_px": 160,
+   "shape": {},
+   "effects": [
+    {
+     "kind": "projectile",
+     "projectile": "bolt",
+     "effects": [
+      {
+       "kind": "damage",
+       "type": "necrotic",
+       "base": 12
+      }
+     ]
+    }
+   ],
+   "taint": 0,
+   "name_key": "spell.test_bolt.name",
+   "desc_key": "spell.test_bolt.desc",
+   "icon": "icon/spell/test_bolt",
+   "vfx": {},
+   "level_curve": true,
+   "evolutions": {
+    "5": [
+     {
+      "id": "heavy",
+      "name_key": "spell.test_bolt.evo_heavy",
+      "desc_key": "spell.test_bolt.evo_heavy",
+      "icon": "icon/spell/test_bolt",
+      "patch": {
+       "mult": {
+        "power": 1.25,
+        "cost": 1.2
+       }
+      }
+     },
+     {
+      "id": "swift",
+      "name_key": "spell.test_bolt.evo_swift",
+      "desc_key": "spell.test_bolt.evo_swift",
+      "icon": "icon/spell/test_bolt",
+      "patch": {
+       "mult": {
+        "cooldown": 0.75
+       }
+      }
+     }
+    ]
+   },
+   "passives": [],
+   "unlock": {}
+  },
+  {
+   "id": "test_beam",
+   "school": "blood_life",
+   "tier": 1,
+   "tags": [
+    "dev",
+    "drain"
+   ],
+   "status": "live",
+   "requires_system": "",
+   "cost": {
+    "mana": 8
+   },
+   "cooldown_s": 2.0,
+   "cast": {
+    "mode": "channel",
+    "time_s": 0,
+    "tick_s": 0.5,
+    "max_s": 5,
+    "move_mult": 0.4,
+    "interruptible": true,
+    "gcd": true
+   },
+   "target": "actor",
+   "range_px": 112,
+   "shape": {},
+   "effects": [
+    {
+     "kind": "drain",
+     "type": "necrotic",
+     "base": 5,
+     "share": 0.5
+    }
+   ],
+   "taint": 0,
+   "name_key": "spell.test_beam.name",
+   "desc_key": "spell.test_beam.desc",
+   "icon": "icon/spell/test_beam",
+   "vfx": {},
+   "level_curve": true,
+   "evolutions": {},
+   "passives": [],
+   "unlock": {}
+  },
+  {
+   "id": "test_nova",
+   "school": "death_magic",
+   "tier": 1,
+   "tags": [
+    "dev"
+   ],
+   "status": "live",
+   "requires_system": "",
+   "cost": {
+    "mana": 18
+   },
+   "cooldown_s": 4.0,
+   "cast": {
+    "mode": "cast",
+    "time_s": 1.5,
+    "tick_s": 0,
+    "max_s": 0,
+    "move_mult": 0.6,
+    "interruptible": true,
+    "gcd": true
+   },
+   "target": "self",
+   "range_px": 0,
+   "shape": {
+    "radius": 56
+   },
+   "effects": [
+    {
+     "kind": "area",
+     "at": "self",
+     "radius": 56,
+     "effects": [
+      {
+       "kind": "damage",
+       "type": "necrotic",
+       "base": 16
+      },
+      {
+       "kind": "status",
+       "status": "slow",
+       "duration": 3
+      }
+     ]
+    }
+   ],
+   "taint": 0,
+   "name_key": "spell.test_nova.name",
+   "desc_key": "spell.test_nova.desc",
+   "icon": "icon/spell/test_nova",
+   "vfx": {},
+   "level_curve": true,
+   "evolutions": {},
+   "passives": [],
+   "unlock": {}
+  },
+  {
+   "id": "test_blink",
+   "school": "spirit_shadow",
+   "tier": 1,
+   "tags": [
+    "dev",
+    "utility"
+   ],
+   "status": "live",
+   "requires_system": "",
+   "cost": {
+    "mana": 10
+   },
+   "cooldown_s": 3.0,
+   "cast": {
+    "mode": "instant",
+    "time_s": 0,
+    "tick_s": 0,
+    "max_s": 0,
+    "move_mult": 0.6,
+    "interruptible": true,
+    "gcd": false
+   },
+   "target": "point",
+   "range_px": 96,
+   "shape": {},
+   "effects": [
+    {
+     "kind": "teleport"
+    }
+   ],
+   "taint": 0,
+   "name_key": "spell.test_blink.name",
+   "desc_key": "spell.test_blink.desc",
+   "icon": "icon/spell/test_blink",
+   "vfx": {},
+   "level_curve": true,
+   "evolutions": {},
+   "passives": [],
+   "unlock": {}
+  }
+ ]
+}

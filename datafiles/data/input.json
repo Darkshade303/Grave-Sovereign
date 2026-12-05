@@ -26,6 +26,7 @@
     { "id": "hotbar_6", "type": "button", "contexts": ["gameplay"], "kbm": ["key:6"], "pad": ["pad:lb+pad:dright"] },
     { "id": "hotbar_7", "type": "button", "contexts": ["gameplay"], "kbm": ["key:7"], "pad": ["pad:lb+pad:ddown"] },
     { "id": "hotbar_8", "type": "button", "contexts": ["gameplay"], "kbm": ["key:8"], "pad": ["pad:lb+pad:dleft"] },
+    { "id": "spell_cancel", "type": "button", "contexts": ["gameplay"], "kbm": ["key:q"], "pad": ["pad:y"] },
     { "id": "dodge", "type": "button", "contexts": ["gameplay"], "buffer_ms": 150,
       "kbm": ["key:space"], "pad": ["pad:b"] },
     { "id": "interact", "type": "button", "contexts": ["gameplay"], "buffer_ms": 120,

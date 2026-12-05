@@ -339,7 +339,7 @@ function actor_player_update() {
     _C.stam_max = actor_get_stamina_max(_a);
     _C.stam_regen = actor_get_stat(_a, "stamina_regen");     // Step 18: Agility perks / modifiers
     var _cm = combat_hero_pre(_a, _I);                       // Step 19: primary buffer, x0.35 while attacking, no roll in windup
-    actor_pc_step(_C, _I, _a.pos_x, _a.pos_y, actor_get_move_mult(_a) * _cm);
+    actor_pc_step(_C, _I, _a.pos_x, _a.pos_y, actor_get_move_mult(_a) * _cm * spell_hero_move_mult(_a));   // Step 22
     actor_set_stamina(_a, _C.stam);
     if (_C.consume_dodge) input_consume("dodge");
     if (_C.refused) {
@@ -357,6 +357,7 @@ function actor_player_update() {
     }
     if (_C.iframe_began) actor_set_invuln(_a, _C.cfg.if_end - _C.cfg.if_start - 0.0001);
     if (_C.dodge_ended && _a.state == ActorState.DODGE) actor_set_state(_a, ActorState.IDLE);
+    spell_hero_input(_a, _C);                                 // Step 22: hotbar casts, cancel
     combat_hero_post(_a, _C);                                 // Step 19: combo swings (a roll cancels the recovery)
     // damage cancels a hold (Step 19 deals damage; any hp drop counts)
     var _hp = actor_get_hp(_a);

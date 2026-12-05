@@ -31,15 +31,15 @@ function hud_init() {
             s_min: data_get(_si, "min_s", 1.0), s_done: data_get(_si, "done_s", 1.5)
         },
         on: true, test: false, test_t: 0, shown: false, dt: 0,
-        providers: {}, order: ["vitals", "xp", "buffs", "target", "hotbar", "minions", "taint"],
+        providers: {}, order: ["vitals", "xp", "buffs", "target", "hotbar", "minions", "taint", "cast"],
         V: hud_values_create(),
         L: hud_layout_create(), lw: -1, lh: -1,
         // caches (runs rebuilt on change only)
         nc_hp: ui_text_num_create(FontSize.SMALL), nc_mana: ui_text_num_create(FontSize.SMALL), nc_st: ui_text_num_create(FontSize.SMALL),
         nc_lv: undefined, lv_val: -1, lv_run: undefined,
         name_txt: undefined, name_run: undefined,
-        nc_cd: array_create(HUD_HOT_N, undefined), nc_stack: array_create(HUD_BUFF_MAX, undefined),
-        key_runs: array_create(HUD_HOT_N, undefined), key_dev: -1,
+        nc_cd: array_create(HUD_HOT_N, undefined), nc_slv: array_create(HUD_HOT_N, undefined), nc_stack: array_create(HUD_BUFF_MAX, undefined),
+        key_runs: array_create(HUD_HOT_N, undefined), key_dev: -1, cast_key: "", cast_run: undefined,
         clock_min: -1, clock_run: undefined, date_key: -1, date_run: undefined, wx_icons: [], map_run: undefined,
         flash_st: 0,
         // target frame
@@ -55,6 +55,7 @@ function hud_init() {
         upd_us: 0, draw_us: 0, us_avg: 0
     };
     for (var _i = 0; _i < HUD_HOT_N; _i++) _H.nc_cd[_i] = ui_text_num_create(FontSize.SMALL);
+    for (var _k = 0; _k < HUD_HOT_N; _k++) _H.nc_slv[_k] = ui_text_num_create(FontSize.BODY);     // Step 22: spell level
     for (var _j = 0; _j < HUD_BUFF_MAX; _j++) _H.nc_stack[_j] = ui_text_num_create(FontSize.SMALL);
     _H.nc_lv = ui_text_num_create(FontSize.SMALL);
     global.__hud = _H;
@@ -96,6 +97,8 @@ function hud_values_create() {
         buff_n: 0, buff_icon: array_create(HUD_BUFF_MAX, -1), buff_stacks: array_create(HUD_BUFF_MAX, 0),
         buff_frac: array_create(HUD_BUFF_MAX, 1), buff_bad: array_create(HUD_BUFF_MAX, false),
         hot_icon: array_create(HUD_HOT_N, -1), hot_cd: array_create(HUD_HOT_N, 0), hot_cd_max: array_create(HUD_HOT_N, 1),
+        hot_gcd: 0, hot_level: array_create(HUD_HOT_N, 0), hot_nomana: array_create(HUD_HOT_N, false),   // Step 22
+        cast_id: "", cast_frac: 0, cast_flash: 0,
         minion_n: 0, minion_frac: array_create(12, 1), minion_icon: array_create(12, -1),
         tg_aid: -1, tg_name: "", tg_level: 1, tg_frac: 1, tg_status_n: 0, tg_status: array_create(HUD_STATUS_MAX, -1)
     };
@@ -658,7 +661,13 @@ function hud__draw_hotbar(_H, _V, _L) {
         if (_fr >= 0) asset_draw(_fr, _x, _y, false, c_white, 1, 1);
         else ui_nine_draw("panel_glass", "base", _x, _y, _s, _s, 1);
         var _ic = _V.hot_icon[_i];
-        if (_ic >= 0) asset_draw(_ic, _x + floor((_s - 12) / 2), _y + floor((_s - 12) / 2), false, c_white, 1, 1);
+        if (_ic >= 0) {
+            // the missing-art placeholder is anchored at its feet (8, 15), real icons at their top-left corner
+            var _miss = (asset_frame_status(_ic) == 2);
+            asset_draw(_ic, _x + floor((_s - asset_frame_w(_ic)) / 2) + (_miss ? 8 : 0), _y + floor((_s - asset_frame_h(_ic)) / 2) + (_miss ? 15 : 0), false, c_white, 1, 1);
+        }
+        if (_V.hot_nomana[_i]) render_rect(_x + 2, _y + 2, _s - 4, _s - 4, c_blue, 0.45);
+        if (_V.hot_gcd > 0 && _V.hot_level[_i] > 0 && _V.hot_cd[_i] <= 0) hud__sweep(_x + _s / 2, _y + _s / 2, _s / 2 - 2, clamp(_V.hot_gcd, 0, 1), _sh);
         var _cd = _V.hot_cd[_i];
         if (_cd > 0) {
             hud__sweep(_x + _s / 2, _y + _s / 2, _s / 2 - 2, clamp(_cd / max(0.01, _V.hot_cd_max[_i]), 0, 1), _sh);
@@ -670,7 +679,19 @@ function hud__draw_hotbar(_H, _V, _L) {
         }
         var _kr = _H.key_runs[_i];
         if (_kr != undefined) ui_text_draw_run(_kr, _x + 2, _y + 1, ui_theme_colour("muted"), 1, 0, 0, UiFx.OUTLINE, _sh);
+        if (_V.hot_level[_i] > 0) {                                   // spell level, bottom-right
+            var _lr2 = ui_text_num_set(_H.nc_slv[_i], _V.hot_level[_i]);
+            ui_text_draw_run(_lr2, _x + _s - 2 - _lr2.w, _y + _s - 10, ui_theme_colour("text"), 1, 0, 0, UiFx.OUTLINE, _sh);
+        }
     }
+    // Step 22: cast bar above the hotbar (red flash on a forced interrupt)
+    var _bw = 8 * _s + 7 * _g;
+    if (_V.cast_id != "") {
+        ui_bar_draw(_hb[0], _hb[1] - 16, _bw, _V.cast_frac, "xp", false, 1);
+        if (_H.cast_key != _V.cast_id) { _H.cast_key = _V.cast_id; _H.cast_run = ui_text_build(spell_name(_V.cast_id), FontSize.BODY, 0); }
+        ui_text_draw_run(_H.cast_run, _hb[0], _hb[1] - 29, ui_theme_colour("text"), 1, 0.5, _bw, UiFx.OUTLINE, _sh);
+    }
+    if (_V.cast_flash > 0) render_rect(_hb[0], _hb[1] - 16, _bw, 8, c_red, clamp(_V.cast_flash * 2.5, 0, 1));
     var _xp = _L.xp;
     ui_bar_draw(_xp[0], _xp[1], _xp[2], _V.xp / max(1, _V.xp_max), "xp", true, 1);
     if (_H.lv_run != undefined) ui_text_draw_run(_H.lv_run, _xp[0] - 4 - _H.lv_run.w, _xp[1] - 5, ui_theme_colour("text"), 1, 0, 0, UiFx.SHADOW, _sh);

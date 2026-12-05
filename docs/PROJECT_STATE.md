@@ -1,7 +1,7 @@
 # PROJECT STATE — Grave Sovereign (project `GraveSovereign`, pack name "NM")
 > **Claude: keep this file under ~600 lines.** One line per fact; details go to `docs/systems/<system>.md`; update at the end of every step, part, fix and content pack; chat mode = output the complete file in one code block.
 
-Last updated: `2026-12-05` · after `Step 21 part B (spawn zones; selftest 239/239; playtest partly done)` · written by `Claude Code`
+Last updated: `2026-12-06` · after `Step 22 spell framework (247/247; playtest pending)` · written by `Claude Code`
 
 ## 1. Project meta
 | Item | Value |
@@ -43,6 +43,7 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `19 combat-core` | `Done 2026-12-05 (selftest 229/229, owner playtest: all acceptance checks OK)` | 2026-12-05 | GML (Combat: `scr_combat`, `scr_combat_status`, `scr_combat_hit`, `scr_combat_fx`, `scr_combat_selftests`; Debug: `scr_combat_dev`): data attacks / statuses / projectiles / vfx .json + def `combat` block; one pipeline (snapshot at fire time → pure resolve: immunity, variance ±10 % + crit per target from the `combat` stream, vulnerability / weakness, armor / resist mitigation 100/(100+x) clamped ×2 → `combat_deal`: shields, `stats_damage`, credit, hero 0.35 s i-frames, statuses on hit, knockback / poise / hit-stop / shake, numbers, VFX, noise → `actor_damaged`); 11 statuses (refresh / extend / stack / independent, decay, stun diminishing, tag immunity, stat mods `status:<id>`, control flags), death → corpse ring (200) → loot hook → kill XP to the killer (hero 100 %, minion 50 % to owner; Step 18 listener removed) → `actor_killed`; hero combo on `primary` (3 swings, buffer 0.2 s, chain reset 0.5 s, ×0.35 move, roll cancels recovery), swings on the rig `hit` event (1 hash query, arc / rect / circle, LOS, max_targets), projectiles (SoA pool 256, swept sub-steps), gamepad aim assist, damage numbers (BODY / TITLE crits, pool 64, DoT merge), effects pool (vfx.json), DPS meter, `debug combat`, dummies `training_dummy` / `dummy_armored` / `dummy_striker` / `dummy_shooter`; save module `combat` v1; 11 console commands; 18 selftests (expected 229 + 4 manual). Art set `combat` (slashes ×3 × 4 dirs, sparks, 3 puffs, death puff, bolt, 11 status icons 12×12; deterministic; reviewed twice). `check_all` ALL OK (lint 0/0, 97 files; data 21 files 0/0). |
 | `21 monster-ai-and-spawn-zones` | `Part A done (playtested); Part B runs, acceptance partly reported` | 2026-12-05 | AI: `scr_ai`, `scr_ai_sense`, `scr_ai_selftests` (AI), `scr_ai_dev` (Debug); `monster` brain replaces `dummy_wander` for creatures; balance `ai.*`; species sight / howl / goblin flee and attack telegraphs edited; 4 selftests (235/235 passed). `check_all` ALL OK. Part B (zones, culling, loot, spawn save) not started. `docs/systems/ai.md` |
 | `21 B spawn zones` | `Runs (239/239); playtest partly reported` | 2026-12-06 | `scr_spawn`, `scr_spawn_selftests` (AI), `scr_spawn_dev` (Debug); zones from world_meta, respawn, culling, `zone_kill`, purse, save module `spawn` (v1, order 139), `spawn_hints` / `drops.item`, balance `spawn.*`; elite XP x3; `stats_set_level_flat`, `ai_pack_join`; console `zones`, `zone fill/clear/respawn`, `loot`, `debug zones`; 4 selftests (expected 239 + 4 manual). `docs/systems/spawning.md` |
+| `22 spell-framework-and-hotbar` | `Runs (247/247); acceptance playtest pending` | 2026-12-06 | `scr_spell`, `scr_spell_cast`, `scr_spell_selftests` (Magic), `scr_spell_dev` (Debug); `spells.json` (4 dev spells), `spells` save module, hotbar + cast bar; 8 selftests (247 passed after one test fix); `check_all` ALL OK; `docs/systems/spells.md`, `docs/schemas/spells.md` |
 
 ## 4. File inventory
 | Path | Purpose | Owner step |
@@ -122,6 +123,7 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `tools/check_env.py` | environment check (Python/pillow/numpy, project files, script folders, .gitignore) → `ENV OK` (Step 02: checks balance/en/core docs instead of the probe) | 01 |
 | `tools/requirements.txt` | `pillow>=11.0`, `numpy>=2.0` | 01 |
 | `.gitignore`, `.gitattributes` | IDE-generated + `tools/out/`, `__pycache__/`, `*.pyc`, `.venv/` (datafiles NOT ignored) | 01 |
+| `scr_spell`, `scr_spell_cast`, `scr_spell_selftests` (Magic), `scr_spell_dev` (Debug); `datafiles/data/spells.json`; `docs/systems/spells.md`, `docs/schemas/spells.md` | spell framework | 22 |
 
 ## 5. Public API index
 **Bootstrap** → `docs/systems/bootstrap.md`
@@ -253,6 +255,8 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 - misc: `combat_noise(x, y, r, src)`, `combat_set_god|god`, `combat_revive`, `combat_hero_dead`, `combat_in_combat` (save provider), `combat_corpse_count|clear`, `combat_fx_spawn(vfx, x, y, ang, [map])`, `combat_fx_spawn_named`, `combat_fx_number(a, v, type, crit, kind)`, `combat_dps_reset|5s`; dev/tests `combat_dev_init`, `selftest_register_combat`
 - elsewhere (19): `actor_set_combat_hook(init, tick)`, `actor__brains()`, Actor fields `hitstop`, `clip_ovr`, `anim_rate`, `cb`; `stats_kill_xp_kind(kind)`
 
+**Spells** → `docs/systems/spells.md` (Step 22; full signatures there)
+
 **Time / weather / lighting** → `docs/systems/time_weather.md` (Step 12)
 - clock: `clock_init(cfg)`, `clock_update`, `clock_state_changed(state)`, `clock_pause|resume(reason)`, `clock_paused`, `clock_pause_reasons`, `clock_add(min)`, `clock_minutes_until_hm(h,m)`, `clock_minutes_until_season(i)`, `clock_warp_begin(min,[auto])`, `clock_warp_slice|cancel|active|progress|stats`, `clock_set_scale(x)`, `clock_scale`, `clock_total|frac|minute_of_day|minute_f|hour|day_index|day|season|year|weekday`, `clock_season_name([i])`, `clock_season_index(name)`, `clock_dawn_min|dusk_min([s])`, `clock_sun_progress`, `clock_is_night`, `clock_moon_phase|moon_phases|moon_light`, `clock_format(total)`, `clock_string`, `clock_export|import(d)`, `clock_update_us`, `clock_events_fired`; pure: `clock_parse_hm(s,def)`, `clock_compose(y,s,d,h,m)`, `clock_fields(total,out)`, `clock_moon_phase_of(di,cycle,phases)`; private-clock core `clock__create|tick|advance_to|pause|resume|warp_begin|warp_slice|warp_step|warp_cancel|export|import(C,…)`
 - weather: `weather_init(cfg)`, `weather_shutdown`, `weather_update(live,shelter)`, `weather_state|state_id([region])`, `weather_state_at(region,block)`, `weather_state_name(st)`, `weather_state_from_name(n)`, `weather_block`, `weather_block_minutes`, `weather_region`, `weather_regions`, `weather_displayed`, `weather_intensity`, `weather_wind|temperature|visibility|wetness([region])`, `weather_season_of(region)`, `weather_flash`, `weather_set_force(st,[region])`, `weather_clear_force`, `weather_particle_count`, `weather_stats`; hooks `weather_fire_spread_mult`, `weather_fishing_mod`, `weather_ai_vision_mult`, `weather_shelter_urgency`
@@ -320,6 +324,7 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | File | Schema doc | Rows | Owner step |
 |---|---|---|---|
 | `datafiles/data/balance.json` | `docs/schemas/balance.md` | nested (32 keys; `camera.*`, `render.*` added in 03; `art.*` in 05; `save.*` in 06; `chunk.*` in 08; `structures.*` in 09; `world.*` in 11; `time.*`, `weather.*` in 12; `nav.*` (16) in 13; `actors.*` (15) in 15 — 93 leaf keys incl. `schema`; Step 18: `stats.*` (5 scalars + `defs` 31 stats + `per_point`), `progression.*` (22)) | 02 |
+| `datafiles/data/spells.json` | `docs/schemas/spells.md` | 4 dev spells, 7 schools | 22 |
 | `datafiles/data/maps.json` (type `maps`) | `docs/schemas/maps.md` | 3 rows (`overworld`, `test_interior`, `test_dungeon`) | 11 |
 | `datafiles/world/maps/<id>.json` (small maps) | `docs/schemas/map_file.md` | 2 files | 11 |
 | `design/world_dressing.json` (offline) | `docs/schemas/world_dressing.md` | names, buildings, walls, portals, scatter | 11 |
@@ -362,6 +367,7 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `stats` | 1 | 135 (after `actors`) + fix-up | `{format 1, records: [{aid, hp, mana, st, lv, xp, inv[6], ap, sp (attribute profile only), mods [{s, op, v, src, rem, p}] (not milestones / perks: regenerated)}]}` ordered by aid; fix-up applies by id after the actors fix-up, then v1 legacy vitals; absent (old save) → full vitals | 18 |
 | `combat` | 1 | 137 (after `stats`) + fix-up | `{format 1, statuses [{aid, s, rem, stk, dur, acc, src, ck, ow, pool}], corpses [{def, lv, x, y, map, t, ck, ca, face, look?}]}`; fix-up restores statuses exactly (no events) and corpses; projectiles / effects / swings / poise / god not saved | 19 |
 | `player` | 1 | 140 (after `actors`) + fix-up | `{format 1, aid}` (Step 18: stamina is in `stats`, no longer reset to max on adopt); fix-up adopts the hero (old save → first PLAYER actor); missing → respawn at the saved focus; new game → spawn at the `world_meta` start | 16 |
+| `spellbook` | 1 | 138 (after `stats`) | known, level, XP, evolutions, hotbar, cooldowns | 22 |
 | `test_state` (DEBUG only) | 1 | 900 | `{counter}` (v0 `{count}` migrates) | 06 |
 Global migrations: v0 → v1 (header `terrain_id`, `mode`). Step 18: header `level` = hero level (`stats__header_level`). Step 11: header `terrain_id` = `world_terrain_id()`, `location` = region/map name key; a save from another world is refused on load (pre-Step-11 `none` accepted with a WARN). Not saved: art state, input overrides (settings file), console files.
 
@@ -487,11 +493,13 @@ Created in the IDE by the user: the blank project (Blank Game, GML Code) and its
 | `TODO(step-32/35/45)` | purse waits for inventory / economy; respawn timers have no catch-up; console-spawned monsters keep no home / pack over a load | `scr_spawn` | 21 B |
 | — | no slime family in world data (slimes fill rat / ghoul / boar / crow / wolf hints); zones without art-batch-1 families stay empty; NPC / monster footsteps make no noise | `monsters.json` `spawn_hints` | 21 |
 | `TODO(step-45/58/59/60)` | `ai_tick_abstract` only rests; no stealth multiplier; tactic hook unused; Near tier has no cone / pack alerts | `scr_ai`, `scr_ai_sense` | 21 A |
+| `TODO(step-23/24/25/31/47)` | spells: art / VFX, souls + raise + corpse targets, summon, item slots, monster casting | `scr_spell*` | 22 |
 
 ## 15. Known issues
 Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 | ID | Sev | System / step | Symptom (one line) | Status | Workaround |
 |---|---|---|---|---|---|
+| `KI-024` | S3 | spells / 22 | Step 22 compiles, 247/247 (spell.snapshot used a neutral target: fixed; hotbar placeholder centred, level number on slots); unverified: acceptance 2-12, cost | Open | F5, report `SELFTEST:` and red lines |
 | `KI-023` | S3 | spawning / 21 B | 2026-12-06: compiles, 239/239; owner confirmed Mournvale start and the bigger loot feed; owner OK: cull / return, loot save / load; 120 green slimes (135 actors): 54 FPS (target 58, 1 % low 33.8), actors 9.72 ms avg / 19.17 max (sim target 3.5, see KI-016), AI share 6.8 ms (budget 1.5; AI off: actors 6.7 ms, 60 FPS; AI on: 15.6 ms, 47 FPS; rays at the 100 cap) -> travel ray every 0.25 s instead of every tick, monster noise skipped (re-measured 2026-12-06, 121 Active: AI 4.2 ms (still over 1.5), rays 23, actors 13.9 ms, 50 FPS; AI off: actors 7.3 ms, 60 FPS; accepted by the owner 2026-12-06; option if fights stutter: steer at 20 Hz); HUD 1.2 ms vs 0.8 also seen; unreported: First Blood playtest, spawn cost; F3 `ai` section fixed (never showed in part A) | Open | F5, report `SELFTEST:` and red lines |
 | `KI-022` | S3 | AI / 21 A | Step 21 part A GML written without running GameMaker; unverified: compile / Feather, 4 `ai.*` selftests, acceptance 1-5, AI cost | Closed 2026-12-05: 235/235, owner playtest OK ("monsters do not attack first" = level 17 hero, the level-gap rule) | — |
 | `KI-021` | S3 | combat / 19 | Step 19 GML (6 new scripts; edits in scr_actor, scr_actor_update, scr_player, scr_stats_prog, obj_game) written without running GameMaker; Python side verified (check_all ALL OK, validator catches planted errors, art deterministic). Unverified: compile / Feather, 18 `combat.*` selftests (expect 229 passed), acceptance tests 1–10 (dmg / status / god / save in Part A; combo timing, dodge vs striker / shooter, kill XP, `shoot` ×50 + F3 ≤ 1.0 ms, gamepad aim assist in Part B) | Closed 2026-12-05. First run (2026-12-05): compiles, **211 passed, 18 failed** — every `combat.*` test 'did not return true' (the runner needs `return true`; no assert failed in the log) → fixed (18 × `return true`). Second run (2026-12-05): **SELFTEST 229/229**, 60 FPS (1 % low 59.3), combat 0.006 ms, log 32 errors (same count as Step 18). Owner playtest (2026-12-05): every acceptance check worked | — |
@@ -665,6 +673,8 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 | 2026-12-05 | Step 19 rules: DoT ticks ignore i-frames and never grant the hero's post-hit i-frames; "poise ×2 while winding up" = poise damage halved in a windup; status icons `status/icon/<id>` (art category `status` 12×12); brains registrable before `actor_init` (`combat_register_brains()` first); the dead hero is never destroyed by the state machine | a dodge does not cleanse; art validator categories; defs compile without errors; "freeze on the last frame" until Step 29 |
 
 ## 17. Next step
+Step 22 written 2026-12-06 (KI-024): owner runs the checklist, then **Step 23: Starter spells, VFX and icons**. Decisions: `spell_xp_rate` 0.42; pad hotbar stays on the d-pad (face buttons clash with Step 16).
+
 Step 19 done 2026-12-05 (selftest 229/229, owner playtest: all acceptance checks OK; KI-021 closed). Still open: KI-014 (Step 13 re-run), KI-012 (Step 11 checklist), KI-005 (Step 04 checklist). Next: **Step 20: Monster art batch 1 (levels 1–10) and wildlife** in a new session.
 
 Step 20 part A done 2026-12-05 (offline checks OK; owner playtest 2026-12-05 OK; `kill all` spares the hero; corpse art redone; nav.budget_200 limit 2.5 ms; selftest and corpses confirmed by owner): 18 species + elite/mutant/undead + corpses (`docs/systems/monsters.md`), `spawn all`, `creature clip`. Debt: creature attacks/damage/ai not used (Step 21); corpse decay stages drawn only from Step 24; bestiary viewer and humanoid monsters = Part B. Next: **Step 20 part B** in a new session.
