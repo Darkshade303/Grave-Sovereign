@@ -29,6 +29,12 @@ dev_prof_end("input");
 con_update();
 dev_overlay_update();
 
+// Step 17: UI screens (real time; runs while paused): mouse / navigation / text input / drag, layout, tooltips,
+// toasts, then queued push / pop. Before the state logic so a screen consumes its input first.
+dev_prof_begin("ui");
+ui_update();
+dev_prof_end("ui");
+
 dev_prof_begin("window");
 render_update_window();
 dev_prof_end("window");
@@ -37,8 +43,10 @@ dev_prof_begin("state");
 
 // Step 06: quicksave / quickload (system actions F5 / F9; queued, executed at the end of this Step).
 // TODO(step-82): disabled in Ironman.
-if (input_pressed("quicksave")) save_quicksave();
-if (input_pressed("quickload")) save_quickload();
+if (!ui_text_input_active()) {     // Step 17: F5 / F9 never fire while a text field is being edited
+    if (input_pressed("quicksave")) save_quicksave();
+    if (input_pressed("quickload")) save_quickload();
+}
 
 // Top-level state machine
 switch (state) {
@@ -86,6 +94,10 @@ switch (state) {
 
     case GameState.ANIM_TEST:
         dev_animtest_update();
+        break;
+
+    case GameState.UI_DEMO:
+        ui_demo_update();          // Step 17 (console `uidemo`)
         break;
 
     case GameState.PLAYING:

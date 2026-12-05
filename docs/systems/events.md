@@ -63,6 +63,7 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `actor_died` | `scr_actor` (15), `actor_kill` (`evt_scratch`) | `aid`, `kind`, `def_id`, `map_id`, `pos_x`, `pos_y` | loot (32), corpses (25), XP (18), quests, chronicle; dev log line (`scr_actor_dev`) |
 | `footstep` | `scr_player` (16), the hero's rig `footstep` animation event (reused payload) | `actor_id`, `surface` (terrain `t_foot`, else "default"), `pos_x`, `pos_y` (feet anchor) | footstep audio (78), noise / AI hearing (21); `footsteps on` logs it |
 | `interact_done` | `scr_interact` (16), a verb completed (reused payload) | `interactable_id`, `verb_id`, `actor_id` | quests (39), loot (32), chronicle |
+| `ui_feedback` | `scr_ui` (17), on focus move / accept / back / error (disabled widget, refused drop) | `kind` ("focus", "accept", "back", "error"); scratch payload, synchronous | UI sounds (Step 78) |
 
 ## Animation events (not bus events)
 Rig clip events go to the **player's** `on_event(name, frame, ev)` callback (`scr_anim_rig`, Step 14), not to the bus: they are per character and very frequent. The owner (actor, Step 15) re-emits on the bus what other systems need.

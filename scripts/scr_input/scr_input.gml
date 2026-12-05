@@ -631,6 +631,15 @@ function input_ctx_name(_ctx) {
     return "ctx_" + string(_ctx);
 }
 
+/// @function input_ctx_top_owner()
+/// @description Owner token of the top context after queued pushes / pops (the one input_ctx_pop would check).
+/// @returns {String}
+function input_ctx_top_owner() {
+    var _I = global.__input;
+    var _d = array_length(_I.pend_owner);
+    return (_d > 0) ? string(_I.pend_owner[_d - 1]) : "";
+}
+
 /// @function input_ctx_describe()
 /// @returns {String} e.g. "gameplay(base) > ui(render_test)" — allocates; for readouts/logs only
 function input_ctx_describe() {

@@ -1064,6 +1064,82 @@ def schema_factions(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -
     ids[rel] = check_rows(rel, doc, rep, FACTION_FIELDS, row_check)
 
 
+
+UI_THEME_COLOURS = ("text", "muted", "accent", "good", "bad", "warn", "mana", "ink", "shadow", "dim", "row_hover",
+                    "row_select", "disabled", "title")
+UI_THEME_NINES = ("panel_stone", "panel_parchment", "panel_glass", "button", "focus_ring", "input", "tab",
+                  "bar_frame", "bar_frame_thin", "scroll_track", "scroll_thumb")
+UI_THEME_FONTS = ("small", "body", "title")
+
+
+def schema_ui_theme(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """Step 17: data/ui_theme.json (docs/schemas/ui_theme.md)."""
+    if not isinstance(doc, dict):
+        rep.error(rel, "-", "-", "root must be an object")
+        return
+    known = {"schema", "version", "gui_scale", "colours", "spacing", "fonts", "styles", "anim", "drag"}
+    for k in doc:
+        if k not in known:
+            rep.warn(rel, "-", k, "unknown field (typo?)")
+    if doc.get("schema") != "ui_theme":
+        rep.error(rel, "-", "schema", 'must be "ui_theme"')
+    _num(rel, doc, "gui_scale", 0, 8, rep)
+    cols = doc.get("colours")
+    if not isinstance(cols, dict):
+        rep.error(rel, "-", "colours", "must be an object {token: \"#rrggbb\"}")
+        cols = {}
+    for k, v in cols.items():
+        if not isinstance(v, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", v):
+            rep.error(rel, "-", f"colours.{k}", 'must be "#rrggbb"')
+    for k in UI_THEME_COLOURS:
+        if k not in cols:
+            rep.error(rel, "-", f"colours.{k}", "required colour token missing")
+    sp = doc.get("spacing")
+    if not isinstance(sp, dict):
+        rep.error(rel, "-", "spacing", "must be an object {xs, s, m}")
+    else:
+        for k in ("xs", "s", "m"):
+            _num(rel, sp, k, 0, 64, rep)
+    fonts = doc.get("fonts", {})
+    if not isinstance(fonts, dict):
+        rep.error(rel, "-", "fonts", "must be an object")
+        fonts = {}
+    for k, v in fonts.items():
+        if v not in UI_THEME_FONTS:
+            rep.error(rel, "-", f"fonts.{k}", f"must be one of {', '.join(UI_THEME_FONTS)}")
+    styles = doc.get("styles")
+    if not isinstance(styles, dict):
+        rep.error(rel, "-", "styles", "must be an object {style: {...}}")
+        styles = {}
+    for name, st in styles.items():
+        f = f"styles.{name}"
+        if not isinstance(st, dict):
+            rep.error(rel, "-", f, "must be an object")
+            continue
+        if "nine" in st and st["nine"] not in UI_THEME_NINES:
+            rep.error(rel, "-", f + ".nine", f"unknown 9-slice '{st['nine']}' (ui kit: {', '.join(UI_THEME_NINES)})")
+        if "font" in st and st["font"] not in UI_THEME_FONTS:
+            rep.error(rel, "-", f + ".font", f"must be one of {', '.join(UI_THEME_FONTS)}")
+        if "text" in st and st["text"] not in cols:
+            rep.error(rel, "-", f + ".text", f"unknown colour token '{st['text']}'")
+        for k, lo, hi in (("max_w", 40, 960), ("delay_s", 0, 5), ("life_s", 0.5, 60), ("fade_s", 0, 5), ("max", 1, 16),
+                          ("alpha", 0, 1), ("dim_alpha", 0, 1), ("row_h", 6, 64), ("min_w", 0, 400)):
+            if k in st:
+                _num(rel, st, k, lo, hi, rep)
+    anim = doc.get("anim")
+    if not isinstance(anim, dict):
+        rep.error(rel, "-", "anim", "must be an object {open_s, slide_px, bar_rate}")
+    else:
+        _num(rel, anim, "open_s", 0, 2, rep)
+        _num(rel, anim, "slide_px", 0, 64, rep)
+        _num(rel, anim, "bar_rate", 0.1, 100, rep)
+    drag = doc.get("drag")
+    if not isinstance(drag, dict):
+        rep.error(rel, "-", "drag", "must be an object {threshold_px}")
+    else:
+        _num(rel, drag, "threshold_px", 1, 32, rep)
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "balance": schema_balance,
     "input": schema_input,
@@ -1075,6 +1151,7 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "appearance": schema_appearance,
     "actor_defs": schema_actor_defs,
     "factions": schema_factions,
+    "ui_theme": schema_ui_theme,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
@@ -1105,6 +1182,8 @@ def schema_for(rel: str) -> str | None:
         return "actor_defs"
     if p.name == "factions.json":
         return "factions"
+    if p.name == "ui_theme.json":
+        return "ui_theme"
     if p.parent.name == "text" or re.match(r"^[a-z]{2}(_[a-z]{2})?\.json$", p.name):
         return "text"
     return None

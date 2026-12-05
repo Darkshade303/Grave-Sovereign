@@ -8,4 +8,6 @@ REGISTRY = [
     "nature",
     "structures",
     "hero",
+    "ui",
+    "font",
 ]

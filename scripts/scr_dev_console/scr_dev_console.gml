@@ -650,7 +650,7 @@ function con_update() {
     if (!_C.ui) return;
     con__sync_log();
     if (!_C.open) {
-        if (input_pressed("console")) con_open();
+        if (input_pressed("console") && !ui_text_input_active()) con_open();   // Step 17: not while typing in a text field
         return;
     }
     dev_prof_begin("console");

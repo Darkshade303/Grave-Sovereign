@@ -149,3 +149,5 @@ Offline, `tools/art/validate.py` reports the same problems before the game sees 
 | 1 | 07 | `tiles` slot filled for `kind` terrain / nature (sets `terrain_*`, `nature_*`); category `prop`; prop origin rule |
 | 1 | 09 | `tiles.kind` `structures` (sets `structures_<culture>`, `furniture`, `props_outdoor`): `tiles.props` (+ `family`, `culture`, `state`, `base_of`), `tiles.floors` (floor terrains, appended after the base terrains, flag interior, no overlays), `tiles.roofs`, `tiles.doors`; category `structure` (`structure/<id>/roof[_m]`, `structure/<c>_door/<face|h|v>_<0|1|2|locked>`); wall pieces 16×16 origin (8, 16); see `docs/systems/structures.md` |
 | 1 | 14 | index `rigs`; manifest `rig` slot (`kind: humanoid_layer`); rig file schema `art_rig` v1 (`rig_humanoid.json`); one set per hero layer (`hero_<layer>`) |
+
+**Step 17 slots:** `font` (font set: glyph metrics) and `ui` (ui set: 9-slices, slots, bars, cursors, icons) — `docs/schemas/font_manifest.md`.

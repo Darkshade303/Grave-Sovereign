@@ -54,6 +54,8 @@ BUILTIN_PREFIXED = {
     "font_get_texture", "font_get_uvs", "font_get_info", "font_replace_sprite", "font_replace_sprite_ext",
     "font_set_cache_size", "font_texture_page_size", "font_enable_sdf", "font_sdf_spread", "font_get_sdf_enabled",
     "font_get_sdf_spread", "font_enable_effects", "font_cache_glyph",
+    "asset_get_index", "asset_get_type", "asset_get_ids", "asset_get_tags", "asset_has_tags", "asset_add_tags",
+    "asset_remove_tags", "asset_clear_tags",
 }
 
 DEPRECATED = {

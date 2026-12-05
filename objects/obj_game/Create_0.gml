@@ -108,6 +108,13 @@ actor_dev_init();
 actor_interact_init(data_bal("interact", {}));
 actor_player_init(data_bal("player", {}), data_bal("camera", {}));
 actor_player_dev_init();
+
+// ---------- UI kit, text engine, widgets (Step 17 part A) ----------
+// After asset_init (the `ui` / `font` art sets preload), input_init (UI actions + contexts), render_init (GUI passes,
+// scale events) and con_init (uidemo, uiscale, fonttest, toast). Theme: data/ui_theme.json (docs/systems/ui.md).
+font_init();
+ui_init();
+ui_demo_init();
 dev_overlay_init();
 selftest_init();
 if (DEBUG) {
@@ -124,6 +131,7 @@ if (DEBUG) {
     selftest_register_anim();    // Step 14
     selftest_register_actor();   // Step 15
     selftest_register_player();  // Step 16
+    selftest_register_ui();      // Step 17
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();
@@ -143,12 +151,13 @@ state_enter = function(_s) {
     clock_state_changed(_s);     // Step 12: pause policy (balance time.pause_states)
     // Step 11: the test scenes own the map system while they run: the world is set aside first (no-op when it is
     // not loaded or already suspended); PLAYING takes it back (Step 16: the hero follows the world's focus).
-    if (_s == GameState.RENDER_TEST || _s == GameState.ART_TEST || _s == GameState.MAP_DEMO || _s == GameState.ANIM_TEST) { if (world_loaded()) world_suspend(); }
+    if (_s == GameState.RENDER_TEST || _s == GameState.ART_TEST || _s == GameState.MAP_DEMO || _s == GameState.ANIM_TEST || _s == GameState.UI_DEMO) { if (world_loaded()) world_suspend(); }
     if (_s == GameState.RENDER_TEST) dev_rtest_start();
     if (_s == GameState.ART_TEST) dev_arttest_start();
     if (_s == GameState.MAP_DEMO) dev_mapdemo_start();
     if (_s == GameState.WORLD_DEMO) world_dev_start();
     if (_s == GameState.ANIM_TEST) dev_animtest_start();
+    if (_s == GameState.UI_DEMO) ui_demo_start();     // Step 17
     if (_s == GameState.PLAYING && world_loaded()) world_resume();
 };
 
@@ -160,6 +169,7 @@ state_exit = function(_s) {
     if (_s == GameState.MAP_DEMO) dev_mapdemo_stop();
     if (_s == GameState.WORLD_DEMO) world_dev_stop(state_next);
     if (_s == GameState.ANIM_TEST) dev_animtest_stop();
+    if (_s == GameState.UI_DEMO) ui_demo_stop();      // Step 17
 };
 
 /// Change state: exit hook, swap, reset the frame counter, enter hook.
@@ -212,7 +222,7 @@ splash_build = function() {
 
 /// Draws the splash (GUI pass). Registered once; a method of this instance, not a per-frame closure.
 splash_draw = function() {
-    if (state == GameState.RENDER_TEST || state == GameState.ART_TEST || state == GameState.MAP_DEMO || state == GameState.WORLD_DEMO || state == GameState.ANIM_TEST) return;
+    if (state == GameState.RENDER_TEST || state == GameState.ART_TEST || state == GameState.MAP_DEMO || state == GameState.WORLD_DEMO || state == GameState.ANIM_TEST || state == GameState.UI_DEMO) return;
     if (state == GameState.PLAYING || state == GameState.PAUSED) return;     // Step 16: the game screen
     if (state == GameState.LOADING && world_job_active()) return;     // Step 11: the world load readout owns the screen
     var _font   = draw_get_font();

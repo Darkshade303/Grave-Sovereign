@@ -1,0 +1,40 @@
+{
+  "schema": "ui_theme",
+  "version": 1,
+  "gui_scale": 0,
+  "colours": {
+    "text": "#e6dfcb",
+    "muted": "#8c826b",
+    "accent": "#dcb744",
+    "good": "#37a457",
+    "bad": "#c65a43",
+    "warn": "#ee9530",
+    "mana": "#538cb3",
+    "ink": "#1e1a25",
+    "shadow": "#0d0a11",
+    "dim": "#0d0a11",
+    "row_hover": "#36313f",
+    "row_select": "#565061",
+    "disabled": "#565061",
+    "focus": "#dcb744",
+    "title": "#fbeea0",
+    "backdrop": "#141118"
+  },
+  "spacing": { "xs": 4, "s": 8, "m": 12 },
+  "fonts": { "small": "small", "body": "body", "title": "title" },
+  "styles": {
+    "button": { "nine": "button", "font": "body", "min_w": 40 },
+    "panel": { "nine": "panel_stone" },
+    "parchment": { "nine": "panel_parchment", "text": "ink" },
+    "glass": { "nine": "panel_glass" },
+    "tooltip": { "nine": "panel_glass", "font": "small", "max_w": 180, "delay_s": 0.35, "alpha": 0.95 },
+    "toast": { "nine": "panel_glass", "font": "body", "life_s": 3, "fade_s": 0.25, "max": 4, "alpha": 0.92 },
+    "modal": { "nine": "panel_parchment", "max_w": 220, "dim_alpha": 0.55 },
+    "list": { "font": "body", "row_h": 12 },
+    "tab": { "nine": "tab", "font": "body" },
+    "input": { "nine": "input", "font": "body" },
+    "menu": { "nine": "panel_glass", "font": "body" }
+  },
+  "anim": { "open_s": 0.15, "slide_px": 8, "bar_rate": 4 },
+  "drag": { "threshold_px": 4 }
+}

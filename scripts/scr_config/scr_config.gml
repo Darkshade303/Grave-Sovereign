@@ -35,7 +35,8 @@ enum GameState {
     ART_TEST,       // Step 05 art test scene (console `art test [on|off]`)
     MAP_DEMO,       // Step 08 map + chunk renderer demo (console `map demo [on|off]`)
     WORLD_DEMO,     // Step 11 overworld streaming demo: free camera over the generated world (console `world demo`)
-    ANIM_TEST       // Step 14 layered rig viewer (console `animtest [clip] [dir]`, `animtest off`)
+    ANIM_TEST,      // Step 14 layered rig viewer (console `animtest [clip] [dir]`, `animtest off`)
+    UI_DEMO         // Step 17 UI kit demo: every widget, drag-and-drop, focus (console `uidemo`)
 }
 
 /// @function util_state_name(state)
@@ -53,6 +54,7 @@ function util_state_name(_state) {
         case GameState.MAP_DEMO: return "MAP_DEMO";
         case GameState.WORLD_DEMO: return "WORLD_DEMO";
         case GameState.ANIM_TEST: return "ANIM_TEST";
+        case GameState.UI_DEMO: return "UI_DEMO";
     }
     return "STATE_" + string(_state);
 }

@@ -53,6 +53,7 @@
     { "id": "ui_back", "type": "button", "contexts": ["ui", "dialogue"], "kbm": ["key:escape", "key:backspace"], "pad": ["pad:b"] },
     { "id": "ui_tab_prev", "type": "button", "contexts": ["ui"], "repeat": true, "kbm": ["key:q"], "pad": ["pad:lb"] },
     { "id": "ui_tab_next", "type": "button", "contexts": ["ui"], "repeat": true, "kbm": ["key:e"], "pad": ["pad:rb"] },
+    { "id": "ui_focus_next", "type": "button", "contexts": ["ui"], "kbm": ["key:tab"], "pad": [] },
 
     { "id": "fullscreen", "type": "button", "contexts": ["system"], "kbm": ["key:f11"], "pad": [] },
     { "id": "overlay", "type": "button", "contexts": ["system"], "kbm": ["key:f3"], "pad": [] },

@@ -43,6 +43,9 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
     ("art-rig", lambda: _art_tool("rig/checks.py"), False, lambda: bool(_art_tool("rig/checks.py"))),
     ("art-rig-selftest", lambda: _art_tool("rig/checks.py") + ["--selftest"], True,
      lambda: bool(_art_tool("rig/checks.py"))),
+    # Step 17: UI kit + bitmap font: committed manifests / atlases match their checks (no regeneration)
+    ("art-ui", lambda: _art_tool("gen_ui.py") + ["--check"], False, lambda: bool(_art_tool("gen_ui.py"))),
+    ("art-font", lambda: _art_tool("gen_font.py") + ["--check"], False, lambda: bool(_art_tool("gen_font.py"))),
     # Step 10: committed world outputs (header, hashes, meta schema, test file) — no regeneration
     ("world", lambda: [str(TOOLS / "worldgen" / "validate.py"), "--fast"], False,
      lambda: (TOOLS / "worldgen" / "validate.py").exists()),

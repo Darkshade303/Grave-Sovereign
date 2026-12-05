@@ -1,0 +1,1140 @@
+{
+ "animations": [],
+ "frames": [
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icon/ui_demo_bone/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 175,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icon/ui_demo_coins/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 200,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icon/ui_demo_gem/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 225,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icon/ui_demo_potion/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 1,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icon/ui_demo_scroll/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 26,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icon/ui_demo_sword/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 51,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 6,
+   "key": "ui/bar_fill/enemy",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 224,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 6,
+   "key": "ui/bar_fill/hp",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 226,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 6,
+   "key": "ui/bar_fill/mana",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 228,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 6,
+   "key": "ui/bar_fill/soul",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 230,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 6,
+   "key": "ui/bar_fill/stamina",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 232,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 6,
+   "key": "ui/bar_fill/taint",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 234,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 6,
+   "key": "ui/bar_fill/white",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 236,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 6,
+   "key": "ui/bar_fill/xp",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 238,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 2,
+   "key": "ui/bar_fill_thin/enemy",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 10,
+   "y": 83
+  },
+  {
+   "flip": false,
+   "h": 2,
+   "key": "ui/bar_fill_thin/hp",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 12,
+   "y": 83
+  },
+  {
+   "flip": false,
+   "h": 2,
+   "key": "ui/bar_fill_thin/mana",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 14,
+   "y": 83
+  },
+  {
+   "flip": false,
+   "h": 2,
+   "key": "ui/bar_fill_thin/soul",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 16,
+   "y": 83
+  },
+  {
+   "flip": false,
+   "h": 2,
+   "key": "ui/bar_fill_thin/stamina",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 18,
+   "y": 83
+  },
+  {
+   "flip": false,
+   "h": 2,
+   "key": "ui/bar_fill_thin/taint",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 20,
+   "y": 83
+  },
+  {
+   "flip": false,
+   "h": 2,
+   "key": "ui/bar_fill_thin/white",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 22,
+   "y": 83
+  },
+  {
+   "flip": false,
+   "h": 2,
+   "key": "ui/bar_fill_thin/xp",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 1,
+   "x": 24,
+   "y": 83
+  },
+  {
+   "flip": false,
+   "h": 10,
+   "key": "ui/bar_frame/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 211,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 4,
+   "key": "ui/bar_frame_thin/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 8,
+   "x": 240,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "ui/button/disabled",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 151,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "ui/button/focused",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 168,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "ui/button/hover",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 185,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "ui/button/normal",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 202,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "ui/button/pressed",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 219,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 15,
+   "key": "ui/cursor/arrow",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 10,
+   "x": 236,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 11,
+   "key": "ui/cursor/crosshair",
+   "ox": 5,
+   "oy": 5,
+   "page": 0,
+   "w": 11,
+   "x": 191,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 13,
+   "key": "ui/cursor/hand",
+   "ox": 3,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 52,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 11,
+   "key": "ui/cursor/text",
+   "ox": 3,
+   "oy": 5,
+   "page": 0,
+   "w": 7,
+   "x": 203,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 2,
+   "key": "ui/divider/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 8,
+   "x": 1,
+   "y": 83
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/focus_ring/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 65,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/arrow_down",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 78,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/arrow_left",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 91,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/arrow_right",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 104,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/arrow_up",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 117,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/bag",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 130,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/check",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 143,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/close",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 156,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/coin",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 169,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/exclaim",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 182,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/eye",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 195,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/gear",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 208,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/heart",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 221,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/hourglass",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 234,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/lock",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 1,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/mana",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 14,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/minus",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 27,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/plus",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 40,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/question",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 53,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/shield",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 66,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/skull",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 79,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/soul",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 92,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/stamina",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 105,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/star",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 118,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/sword",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 131,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/input/focused",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 144,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/input/normal",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 157,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "ui/panel_glass/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 76,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "ui/panel_parchment/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 101,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "ui/panel_stone/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 126,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/scroll_thumb/hover",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 6,
+   "x": 170,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/scroll_thumb/normal",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 6,
+   "x": 177,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/scroll_track/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 6,
+   "x": 184,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "ui/slot/drop_bad",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 28,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "ui/slot/drop_ok",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 28,
+   "x": 30,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "ui/slot/empty",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 28,
+   "x": 59,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "ui/slot/hover",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 28,
+   "x": 88,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "ui/slot/locked",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 28,
+   "x": 117,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "ui/slot/selected",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 28,
+   "x": 146,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "ui/tab/active",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "ui/tab/hover",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 14,
+   "key": "ui/tab/normal",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 55
+  }
+ ],
+ "group": "ui",
+ "pages": [
+  {
+   "file": "art/ui_atlas_0.png",
+   "h": 128,
+   "w": 256
+  }
+ ],
+ "preload": true,
+ "schema": "art_manifest",
+ "seed": 1009,
+ "set": "ui",
+ "set_version": 1,
+ "tiles": {},
+ "tint_slots": [],
+ "ui": {
+  "bar": {
+   "fill_h": 6,
+   "fill_h_thin": 2,
+   "fills": {
+    "enemy": "ui/bar_fill/enemy",
+    "hp": "ui/bar_fill/hp",
+    "mana": "ui/bar_fill/mana",
+    "soul": "ui/bar_fill/soul",
+    "stamina": "ui/bar_fill/stamina",
+    "taint": "ui/bar_fill/taint",
+    "white": "ui/bar_fill/white",
+    "xp": "ui/bar_fill/xp"
+   },
+   "fills_thin": {
+    "enemy": "ui/bar_fill_thin/enemy",
+    "hp": "ui/bar_fill_thin/hp",
+    "mana": "ui/bar_fill_thin/mana",
+    "soul": "ui/bar_fill_thin/soul",
+    "stamina": "ui/bar_fill_thin/stamina",
+    "taint": "ui/bar_fill_thin/taint",
+    "white": "ui/bar_fill_thin/white",
+    "xp": "ui/bar_fill_thin/xp"
+   },
+   "frame": "bar_frame",
+   "frame_thin": "bar_frame_thin"
+  },
+  "cursors": {
+   "arrow": "ui/cursor/arrow",
+   "crosshair": "ui/cursor/crosshair",
+   "hand": "ui/cursor/hand",
+   "text": "ui/cursor/text"
+  },
+  "demo_icons": {
+   "bone": "icon/ui_demo_bone/base",
+   "coins": "icon/ui_demo_coins/base",
+   "gem": "icon/ui_demo_gem/base",
+   "potion": "icon/ui_demo_potion/base",
+   "scroll": "icon/ui_demo_scroll/base",
+   "sword": "icon/ui_demo_sword/base"
+  },
+  "divider": "ui/divider/base",
+  "icon_size": 12,
+  "icons": {
+   "arrow_down": "ui/icon/arrow_down",
+   "arrow_left": "ui/icon/arrow_left",
+   "arrow_right": "ui/icon/arrow_right",
+   "arrow_up": "ui/icon/arrow_up",
+   "bag": "ui/icon/bag",
+   "check": "ui/icon/check",
+   "close": "ui/icon/close",
+   "coin": "ui/icon/coin",
+   "exclaim": "ui/icon/exclaim",
+   "eye": "ui/icon/eye",
+   "gear": "ui/icon/gear",
+   "heart": "ui/icon/heart",
+   "hourglass": "ui/icon/hourglass",
+   "lock": "ui/icon/lock",
+   "mana": "ui/icon/mana",
+   "minus": "ui/icon/minus",
+   "plus": "ui/icon/plus",
+   "question": "ui/icon/question",
+   "shield": "ui/icon/shield",
+   "skull": "ui/icon/skull",
+   "soul": "ui/icon/soul",
+   "stamina": "ui/icon/stamina",
+   "star": "ui/icon/star",
+   "sword": "ui/icon/sword"
+  },
+  "nine": {
+   "bar_frame": {
+    "b": 3,
+    "h": 10,
+    "l": 3,
+    "pad": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "r": 3,
+    "states": {
+     "base": "ui/bar_frame/base"
+    },
+    "t": 3,
+    "w": 12
+   },
+   "bar_frame_thin": {
+    "b": 1,
+    "h": 4,
+    "l": 2,
+    "pad": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "r": 2,
+    "states": {
+     "base": "ui/bar_frame_thin/base"
+    },
+    "t": 1,
+    "w": 8
+   },
+   "button": {
+    "b": 4,
+    "h": 16,
+    "l": 4,
+    "pad": [
+     6,
+     3,
+     6,
+     3
+    ],
+    "r": 4,
+    "states": {
+     "disabled": "ui/button/disabled",
+     "focused": "ui/button/focused",
+     "hover": "ui/button/hover",
+     "normal": "ui/button/normal",
+     "pressed": "ui/button/pressed"
+    },
+    "t": 4,
+    "w": 16
+   },
+   "focus_ring": {
+    "b": 5,
+    "h": 12,
+    "l": 5,
+    "pad": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "r": 5,
+    "states": {
+     "base": "ui/focus_ring/base"
+    },
+    "t": 5,
+    "w": 12
+   },
+   "input": {
+    "b": 3,
+    "h": 12,
+    "l": 3,
+    "pad": [
+     4,
+     3,
+     4,
+     3
+    ],
+    "r": 3,
+    "states": {
+     "focused": "ui/input/focused",
+     "normal": "ui/input/normal"
+    },
+    "t": 3,
+    "w": 12
+   },
+   "panel_glass": {
+    "b": 5,
+    "h": 24,
+    "l": 5,
+    "pad": [
+     6,
+     5,
+     6,
+     5
+    ],
+    "r": 5,
+    "states": {
+     "base": "ui/panel_glass/base"
+    },
+    "t": 5,
+    "w": 24
+   },
+   "panel_parchment": {
+    "b": 6,
+    "h": 24,
+    "l": 6,
+    "pad": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "r": 6,
+    "states": {
+     "base": "ui/panel_parchment/base"
+    },
+    "t": 6,
+    "w": 24
+   },
+   "panel_stone": {
+    "b": 6,
+    "h": 24,
+    "l": 6,
+    "pad": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "r": 6,
+    "states": {
+     "base": "ui/panel_stone/base"
+    },
+    "t": 6,
+    "w": 24
+   },
+   "scroll_thumb": {
+    "b": 4,
+    "h": 12,
+    "l": 0,
+    "pad": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "r": 0,
+    "states": {
+     "hover": "ui/scroll_thumb/hover",
+     "normal": "ui/scroll_thumb/normal"
+    },
+    "t": 4,
+    "w": 6
+   },
+   "scroll_track": {
+    "b": 3,
+    "h": 12,
+    "l": 0,
+    "pad": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "r": 0,
+    "states": {
+     "base": "ui/scroll_track/base"
+    },
+    "t": 3,
+    "w": 6
+   },
+   "tab": {
+    "b": 2,
+    "h": 14,
+    "l": 4,
+    "pad": [
+     6,
+     3,
+     6,
+     2
+    ],
+    "r": 4,
+    "states": {
+     "active": "ui/tab/active",
+     "hover": "ui/tab/hover",
+     "normal": "ui/tab/normal"
+    },
+    "t": 4,
+    "w": 16
+   }
+  },
+  "schema": "ui_kit",
+  "slot": {
+   "icon": 24,
+   "icon_off": 2,
+   "size": 28,
+   "states": {
+    "drop_bad": "ui/slot/drop_bad",
+    "drop_ok": "ui/slot/drop_ok",
+    "empty": "ui/slot/empty",
+    "hover": "ui/slot/hover",
+    "locked": "ui/slot/locked",
+    "selected": "ui/slot/selected"
+   }
+  },
+  "version": 1
+ },
+ "variant_groups": {},
+ "version": 1
+}

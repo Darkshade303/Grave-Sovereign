@@ -5,6 +5,16 @@
  "schema": "art_index",
  "sets": [
   {
+   "group": "font",
+   "manifest": "art/font_manifest.json",
+   "mib": 0.25,
+   "pages": [
+    "art/font_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "font"
+  },
+  {
    "group": "furniture",
    "manifest": "art/furniture_manifest.json",
    "mib": 0.25,
@@ -333,6 +343,16 @@
    ],
    "preload": false,
    "set": "test_lazy"
+  },
+  {
+   "group": "ui",
+   "manifest": "art/ui_manifest.json",
+   "mib": 0.125,
+   "pages": [
+    "art/ui_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "ui"
   }
  ],
  "version": 1
