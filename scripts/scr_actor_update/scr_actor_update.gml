@@ -369,6 +369,7 @@ function actor__anim_update(_a, _steps) {
             _N.S.play(_h, (_a.state == ActorState.DEAD) ? true : undefined, false);
             _N.flip = _D.sheet_flip[_ix];
         }
+        _N.S.rate = _a.anim_rate;                 // Step 21: attack windups
         _N.S.advance(_steps);
     }
 }

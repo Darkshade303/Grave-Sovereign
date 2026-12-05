@@ -42,14 +42,15 @@ def run() -> int:
             frames[f["key"]] = pages[f["page"]][f["y"]:f["y"] + f["h"], f["x"]:f["x"] + f["w"]]
         anims.update({a["key"]: a for a in man["animations"]})
     for sp in S.species():
-        clips = F.clips_for(sp)
+        clips = S.clips_of(sp)
         for name, (lo, hi, flo, fhi) in REQUIRED.items():
             c = clips.get(name)
             if c is None or not lo <= len(c["poses"]) <= hi or not flo <= c["fps"] <= fhi:
                 errs.append(f"{sp['id']} :: {name} :: missing or wrong frame count / fps")
         for variant in S.variants_of(sp):
             aid = S.art_id(sp, variant)
-            names = sorted(clips) + (["rise"] if variant == "undead" else [])
+            rises = variant == "undead" or "rise" in sp.get("also", [])
+            names = sorted(clips) + (["rise"] if rises else [])
             for clip in names:
                 for d in S.DIRS:
                     where = f"{aid} :: {clip} :: {d}"
@@ -66,7 +67,7 @@ def run() -> int:
                     arrs = [frames[k][:, :, 3] == 255 for k in a["frames"]]
                     if any(R.orphans(m).any() for m in arrs):
                         errs.append(f"{where} :: orphan pixel")
-                    if clip == "idle" and sp["rig"] not in ("winged", "arachnid"):
+                    if clip == "idle" and sp["rig"] not in ("winged", "arachnid", "wraith"):
                         low = [int(np.nonzero(m.any(axis=1))[0].max()) for m in arrs]
                         if max(low) - min(low) > 1:
                             errs.append(f"{where} :: feet jitter {max(low) - min(low)} px")

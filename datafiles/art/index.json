@@ -197,7 +197,7 @@
   {
    "group": "monsters_start",
    "manifest": "art/monsters_elite_manifest.json",
-   "mib": 2.0,
+   "mib": 4.0,
    "pages": [
     "art/monsters_elite_atlas_0.png"
    ],

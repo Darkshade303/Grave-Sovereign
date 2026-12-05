@@ -72,7 +72,9 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `actor_killed` | `scr_combat` (19), after actor_kill + corpse + loot hook + XP (reused payload; `credit` / `contributors` structs reused too) | `victim_id`, `def_id`, `level`, `pos_x`, `pos_y`, `map_id`, `credit` {kind, actor_id, owner_id, source_id}, `contributors` [4 × {actor_id, kind, owner_id, damage, share}], `contributor_n` | corpses (24), loot (32), quests (39), reputation / crime (52), chronicle; dev log line (`scr_combat_dev`) |
 | `status_applied` | `scr_combat_status` (19), `combat_status_apply` (reused payload) | `actor_id`, `status`, `stacks`, `duration` (remaining s), `source_id` | HUD, AI (21), audio (78) |
 | `status_ended` | `scr_combat_status` (19), expiry / removal / emptied shield (not on death) | `actor_id`, `status`, `reason` (expired \| removed \| absorbed) | HUD, AI (21) |
-| `noise_made` | `scr_combat` (19), hits 160 px, impacts 120 px, deaths 240 px (reused payload) | `pos_x`, `pos_y`, `radius`, `source_id` | AI hearing (21) |
+| `noise_made` | `scr_combat` (19), hits 160 px, impacts 120 px, deaths 240 px (reused payload) | `pos_x`, `pos_y`, `radius`, `source_id` | AI hearing (21, `ai__on_noise`) |
+| `monster_aggro` | `scr_ai` (21), `ai_engage` (reused payload) | `actor_id`, `target_id` | music / quests (later) |
+| `monster_flee` | `scr_ai` (21), `ai__flee` (reused payload) | `actor_id` | chronicle (later) |
 
 ## Animation events (not bus events)
 Rig clip events go to the **player's** `on_event(name, frame, ev)` callback (`scr_anim_rig`, Step 14), not to the bus: they are per character and very frequent. The owner (actor, Step 15) re-emits on the bus what other systems need.

@@ -258,7 +258,8 @@ function combat__build() {
             max_targets: clamp(_ar[$ "max_targets"] ?? 1, 1, COMBAT_HIT_MAX), kb: _ar[$ "knockback"] ?? 0, poise: _ar[$ "poise_damage"] ?? 0,
             hs: combat__hitstop_frames(_ar[$ "hitstop"] ?? "normal"), crit: _ar[$ "crit"] ?? true, ff: ((_ar[$ "friendly_fire"] ?? "hostile") == "all"),
             vfx: combat__vfx_ref(_ar[$ "vfx"] ?? "", "attacks", _ar.id), impact: combat__vfx_ref(_ar[$ "impact_vfx"] ?? "", "attacks", _ar.id),
-            shake: _ar[$ "shake"] ?? 0, proj: undefined, soh: []
+            shake: _ar[$ "shake"] ?? 0, proj: undefined, soh: [],
+            ai_weight: _ar[$ "ai_weight"] ?? 1, ai_min_range: _ar[$ "ai_min_range"] ?? 0, hp_below: _ar[$ "hp_below"] ?? 1     // Step 21
         };
         if (_A.shape == CombatShape.PROJECTILE) {
             _A.proj = _C.projs[$ _ar[$ "projectile"] ?? ""];
@@ -368,7 +369,7 @@ function combat__cb_new() {
         con_aid: array_create(COMBAT_CON_MAX, -1), con_kind: array_create(COMBAT_CON_MAX, 0), con_owner: array_create(COMBAT_CON_MAX, -1),
         con_dmg: array_create(COMBAT_CON_MAX, 0), con_n: 0, dmg_total: 0,
         // misc
-        idle_t: 0, owner_id: -1, ai_cd: 0, dot_t: -1, dot_amt: 0, dot_type: 0, in_combat_t: 99
+        idle_t: 0, owner_id: -1, ai_cd: 0, base_ovr: -1, dot_t: -1, dot_amt: 0, dot_type: 0, in_combat_t: 99
     };
 }
 
@@ -385,7 +386,7 @@ function combat__hook_init(_a, _D) {
     _B.sw = undefined; _B.sw_fired = false; _B.sw_t = 0; _B.sw_hn = 0; _B.sw_timed = false;
     _B.last_kind = CombatCredit.NONE; _B.last_aid = -1; _B.last_owner = -1; _B.last_src = "";
     _B.con_n = 0; _B.dmg_total = 0;
-    _B.idle_t = 0; _B.owner_id = -1; _B.ai_cd = 0; _B.dot_t = -1; _B.dot_amt = 0; _B.in_combat_t = 99;
+    _B.idle_t = 0; _B.owner_id = -1; _B.ai_cd = 0; _B.base_ovr = -1; _B.dot_t = -1; _B.dot_amt = 0; _B.in_combat_t = 99;
     if (_D.kind == ActorKind.PLAYER) _C.hero_dead = false;
 }
 

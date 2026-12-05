@@ -439,10 +439,14 @@ function selftest_actor_creature_raise() {
             var _row = data_row(_types[_t], _ids[_i]);
             var _r = _row[$ "raise"];
             assert_true(_r.tier >= 1 && _r.tier <= 10, _row.id + " tier");
-            if (!_r.allowed) continue;
+            if (!_r.allowed && _r.requires == "") continue;      // gated rows (bandits) need the undead def too
             assert_true(is_string(_r.undead_def) && actor_def(_r.undead_def) != undefined, _row.id + " undead_def");
             assert_true(asset_anim_exists("creature/" + _r.undead_def + "/rise_down"), _row.id + " rise clip");
+            if (_row.family == "bandit") assert_true(!_r.allowed && _r.requires != "", _row.id + " bandits are gated");
         }
     }
+    var _w = data_row("monsters", "wolf");
+    var _s1 = dev_bestiary_stats(_w, _w.level_min, false), _s2 = dev_bestiary_stats(_w, _w.level_min + 5, false), _se = dev_bestiary_stats(_w, _w.level_min, true);
+    assert_true(_s2.hp > _s1.hp && _se.hp == _s1.hp * 2, "level growth and elite multiplier");
     return true;
 }

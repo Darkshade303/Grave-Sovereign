@@ -36,6 +36,11 @@ One row per attack (melee swing, projectile shot, dev hit). Damage goes through 
 | `shake` | number | no | 0..1 trauma before scaling (hero involved only) |
 | `status_on_hit` | array | no | `{id, chance 0..1, duration (s, -1 = status default), stacks}`; chance × (1 − status_resist, cap 80 %) |
 | `note` | string | no | free text |
+| `ai_weight` | number | no | 1; monster pick weight (0 = never) |
+| `ai_min_range` | number | no | 0 px; monster uses it only farther than this |
+| `hp_below` | number | no | 1; usable only at or below this own hp fraction |
+
+Monster rows (Step 20/21) carry `telegraph_s` >= 0.4; monster damage = species `damage` x `mult`.
 
 Rows (Step 19): `hero_staff_1..3`, `dummy_strike`, `test_bolt`, `dev_dmg`.
 

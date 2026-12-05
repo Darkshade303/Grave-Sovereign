@@ -72,6 +72,15 @@
     }
   },
   "monster": {
+    "skeleton": "Skeleton",
+    "zombie": "Zombie",
+    "goblin_grunt": "Goblin grunt",
+    "goblin_archer": "Goblin archer",
+    "goblin_shaman": "Goblin shaman",
+    "bandit_thug": "Bandit thug",
+    "bandit_archer": "Bandit archer",
+    "bandit_cutthroat": "Bandit cutthroat",
+    "cairn_wraith": "Cairn wraith",
     "green_slime": "Green slime",
     "blue_slime": "Blue slime",
     "giant_rat": "Giant rat",
@@ -92,6 +101,15 @@
     "frog": "Frog"
   },
   "bestiary": {
+    "skeleton": "Old soldiers who were never told the war had ended.",
+    "zombie": "Buried without rites, and restless for it.",
+    "goblin_grunt": "Brave exactly as long as its friends outnumber you.",
+    "goblin_archer": "It shoots, runs, and shoots again.",
+    "goblin_shaman": "The only goblin the others are afraid of.",
+    "bandit_thug": "Some were farmers before the tithe took everything.",
+    "bandit_archer": "Watches the roads from the heather.",
+    "bandit_cutthroat": "You will not hear this one coming.",
+    "cairn_wraith": "The cairns of the moor keep more than bones.",
     "green_slime": "A quivering lump that dissolves whatever it settles on.",
     "blue_slime": "Colder and denser than its green cousin.",
     "giant_rat": "Fat on the refuse of the villages, and bold in numbers.",

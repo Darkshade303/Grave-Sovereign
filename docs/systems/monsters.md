@@ -1,6 +1,11 @@
 # System: monsters and wildlife (Step 20)
 
-Status: **Part A done** (rig creatures, animals, art, data, spawnable). Part B: humanoid-layer monsters + bestiary viewer.
+Status: **Part A done and tested; Part B done (2026-12-05).**
+
+## Part B
+- `tools/art/creatures/humanoid.py` + `tools/art/rig/defs/monster_layers.json`: skeleton, zombie, 3 goblins, 3 bandits composited from the hero rig / layers and baked into the same creature sheets (no runtime layering: equipment cannot change; deviation). Tint layers map onto a ramp per species; goblins drop two pixel rows; undead natives get necro-green minion eyes.
+- Cairn wraith: family rig `wraith` (24x32).
+- Viewer: `scripts/scr_dev_bestiary` (console `bestiary`), a pausing UI screen; level stepper buttons instead of a slider.
 
 ## Files
 | Path | Role |
@@ -39,3 +44,8 @@ manifest carries a `creatures` slot (`frame, shadow, size, rig, clips, direction
 4. Belly patches looked like stripes -> rounded.
 5. Dead animals looked like they were standing -> side view, sprawled legs.
 6. Front / back views too narrow -> wider body.
+
+## Review pass (Part B, owner feedback: previews unrecognisable, art should look better)
+1. Bestiary zoom capped at 5x with a 2x copy; text column wraps; opens facing right.
+2. Jointed hind legs, haunches, shoulders, ruffs, brow and nose, longer wolf / fox legs, redrawn rat, bat finger bones, spider thighs, slime gloss and core, feathers.
+3. Humanoids: eyes and brows, goblin fangs, torn zombie, straps and buckles.

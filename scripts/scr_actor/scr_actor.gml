@@ -63,6 +63,7 @@ function Actor() constructor {
 
     /// Abstract update for Far actors. Stub: counts calls. TODO(step-45): abstract behaviour (routes, ETAs, outcomes).
     static tick_abstract = function(_dt_big) {
+        if (ai != undefined && ai.brain == ai_brain) ai_tick_abstract(self, _dt_big);     // Step 21
         abstract_calls += 1;
         global.__actor.abstract_calls += 1;
     };
@@ -297,6 +298,7 @@ function actor__def_compile(_row) {
         layered: (_art.type == "layered"), rig: _art[$ "rig"] ?? "", layers: [], tints: {}, random_look: _art[$ "random_look"] ?? false,
         clip: array_create(ActorState.COUNT, -1), clip_name: array_create(ActorState.COUNT, ""),
         corpse: -1, corpse_key: "", combat_row: _row[$ "combat"], creature: "", variant: "", damage: 0,   // Step 20
+        ai_row: _row[$ "ai"], attacks: _row[$ "attacks"] ?? [],             // Step 21
         dirs: array_create(4, 0), sheet: array_create(ActorState.COUNT * 4, -1), sheet_flip: array_create(ActorState.COUNT * 4, false)
     };
     _D.group_core = (_D.art_group == "core");
@@ -404,7 +406,7 @@ function actor__creature_row(_row, _kind, _prefix, _elite) {
         pushable: _row[$ "pushable"] ?? true,
         anim_map: { idle: _base + "idle_{dir}", walk: _base + "move_{dir}", hurt: _base + "hurt_{dir}",
                     death: _base + "death_{dir}", attack: _base + "attack_{dir}", cast: _base + "attack_{dir}" },
-        brain: "dummy_wander",                                  // TODO(step-21): row.ai
+        brain: "monster", ai: _row.ai, attacks: _row[$ "attacks"] ?? [],     // Step 21 (scr_ai)
         combat: { resists: _row[$ "resists"] ?? {}, immune: _row[$ "immune"] ?? [], tags: _tags,
                   ichor: (_prefix == "undead_") ? "bone" : (_row[$ "ichor"] ?? "ichor") }
     };
@@ -424,7 +426,7 @@ function actor__creatures_build(_A, _type, _kind) {
             if (_D == undefined) { _A.def_errors += 1; continue; }
             _D.creature = _row.id;
             _D.variant = _vars[_v];
-            _D.damage = _row.base_stats.damage * ((_vars[_v] == "elite_") ? (_elite[$ "damage"] ?? 1.3) : 1);   // TODO(step-21): used by AI attacks
+            _D.damage = _row.base_stats.damage * ((_vars[_v] == "elite_") ? (_elite[$ "damage"] ?? 1.3) : 1);   // Step 21: monster attack base
             _D.corpse_key = "creature/" + _r.id + "/corpse_fresh";
             _D.corpse = asset_frame(_D.corpse_key);
             _A.defs[$ _D.id] = _D;

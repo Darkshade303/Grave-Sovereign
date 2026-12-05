@@ -78,6 +78,7 @@ function actor_dev__spawn(_def, _n, _report) {
     actor_dev__centre(_c);
     var _r = global.rng.sim;
     var _made = 0;
+    var _pack = [];
     for (var _i = 0; _i < _n; _i++) {
         var _ok = false;
         for (var _try = 0; _try < 40 && !_ok; _try++) {
@@ -86,9 +87,11 @@ function actor_dev__spawn(_def, _n, _report) {
             var _px = _c[0] + lengthdir_x(_dist, _ang), _py = _c[1] + lengthdir_y(_dist, _ang);
             if (_px < _D.radius || _py < _D.radius || _px > _M.w * TILE - _D.radius || _py > _M.h * TILE - _D.radius) continue;
             if (!nav_circle_free(_M, _px, _py, _D.radius)) continue;
-            if (actor_create(_def, _id, _px, _py) != undefined) { _made += 1; _ok = true; }
+            var _new = actor_create(_def, _id, _px, _py);
+            if (_new != undefined) { _made += 1; _ok = true; array_push(_pack, _new); }
         }
     }
+    if (_made > 1) ai_pack_create(_pack);             // Step 21: one command = one pack (monsters only)
     if (_report) {
         if (_made == _n) con_ok("spawned " + string(_made) + " " + _def);
         else con_warn("spawned " + string(_made) + " of " + string(_n) + " " + _def + " (no free spot for the rest)");

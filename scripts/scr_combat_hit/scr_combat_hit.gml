@@ -127,6 +127,11 @@ function combat_attack_start(_a, _id, _ang, _rate = 1) {
     } else {
         _B.sw_hit_t = ((_A.telegraph > 0) ? _A.telegraph : _A.window_s) / max(0.1, _spd * _rate);
         _B.sw_end_t = _B.sw_hit_t + 0.2 / max(0.1, _spd * _rate);
+        // Step 21: sheet creatures stretch the windup so the hit frame (2) lands when the swing hits
+        if (!_D.layered) {
+            var _fps2 = asset_anim_fps(_D.sheet[ActorState.ATTACK * 4 + _a.facing]);
+            if (_fps2 > 0) _a.anim_rate = (2 / _fps2) / max(0.01, _B.sw_hit_t);
+        }
     }
     actor__set_state(_a, ActorState.ATTACK);
     _a.vel_x = 0; _a.vel_y = 0;
@@ -190,7 +195,7 @@ function combat_swing_fire(_a) {
     var _A = _B.sw;
     _B.sw_fired = true;
     var _S = _C.S;
-    combat_snapshot(_S, _a, _A);
+    combat_snapshot(_S, _a, _A, _B.base_ovr);
     _S.ang = _B.sw_ang;
     var _ox = _a.pos_x, _oy = _a.pos_y;
     var _reach = (_A.shape == CombatShape.CIRCLE) ? (_A.radius + abs(_A.offset)) : _A.range;
@@ -416,7 +421,7 @@ function combat_fire_projectile(_a, _id, _ang) {
     _C.p_hn[_i] = 0;
     _C.p_pierce[_i] = _P.pierce;
     var _S = _C.p_snap[_i];
-    combat_snapshot(_S, _a, _A);
+    combat_snapshot(_S, _a, _A, (_a.cb != undefined) ? _a.cb.base_ovr : -1);
     _S.ang = _ang;
     _C.p_P[_i].play(_P.anim, false, true);
     _C.p_live_n += 1;

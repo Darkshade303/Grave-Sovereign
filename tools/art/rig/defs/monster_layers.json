@@ -1,0 +1,69 @@
+{
+ "schema": "art_layer_defs",
+ "version": 1,
+ "rig": "humanoid",
+ "set_prefix": "monster",
+ "group": "monsters_start",
+ "preload": false,
+ "notes": "Step 20 part B: extra humanoid layers for monsters, composited with hero layers and baked into creature sheets (tools/art/creatures/humanoid.py). Fixed-colour parts use ramps that variants swap by layer.",
+ "layers": [
+  {"id": "body_skeleton", "slot": "body", "sub": 0, "tint": "skin", "parts": [
+   {"name": "leg_l", "shape": "line", "a": ["hip_l", 0, 0], "b": ["knee_l", 0, 0], "tone": "m", "shade": "flat", "z": 1},
+   {"name": "shin_l", "shape": "line", "a": ["knee_l", 0, 0], "b": ["foot_l", 0, -1], "tone": "m", "shade": "flat", "z": 1},
+   {"name": "leg_r", "shape": "line", "a": ["hip_r", 0, 0], "b": ["knee_r", 0, 0], "tone": "l", "shade": "flat", "z": 1},
+   {"name": "shin_r", "shape": "line", "a": ["knee_r", 0, 0], "b": ["foot_r", 0, -1], "tone": "l", "shade": "flat", "z": 1},
+   {"name": "foot_l", "shape": "rect", "joint": "foot_l", "xy": [-1, -1], "wh": [2, 1], "shade": "flat", "tone": "m", "z": 1.1},
+   {"name": "foot_r", "shape": "rect", "joint": "foot_r", "xy": [-1, -1], "wh": [2, 1], "shade": "flat", "tone": "l", "z": 1.1},
+   {"name": "spine", "shape": "line", "a": ["chest", 0, 0], "b": ["pelvis", 0, 0], "tone": "m", "shade": "flat", "z": 2},
+   {"name": "rib_1", "shape": "line", "a": ["chest", -2, 0], "b": ["chest", 2, 0], "tone": "l", "shade": "flat", "z": 2},
+   {"name": "rib_2", "shape": "line", "a": ["chest", -2, 2], "b": ["chest", 2, 2], "tone": "l", "shade": "flat", "z": 2},
+   {"name": "hips", "shape": "line", "a": ["pelvis", -2, 0], "b": ["pelvis", 2, 0], "tone": "l", "shade": "flat", "z": 2},
+   {"name": "arm_l", "shape": "line", "a": ["shoulder_l", 0, 0], "b": ["elbow_l", 0, 0], "tone": "m", "shade": "flat", "z": 3},
+   {"name": "fore_l", "shape": "line", "a": ["elbow_l", 0, 0], "b": ["hand_l", 0, 1], "tone": "m", "shade": "flat", "z": 3},
+   {"name": "arm_r", "shape": "line", "a": ["shoulder_r", 0, 0], "b": ["elbow_r", 0, 0], "tone": "l", "shade": "flat", "z": 3},
+   {"name": "fore_r", "shape": "line", "a": ["elbow_r", 0, 0], "b": ["hand_r", 0, 1], "tone": "l", "shade": "flat", "z": 3},
+   {"name": "skull", "shape": "ellipse", "joint": "head", "c": [0, 0], "r": [3, 3], "z": 5, "lift": 1},
+   {"name": "socket_r", "detail": true, "shape": "template", "joint": "head", "rows": ["o", "o"], "off": [-2, 0], "dirs": ["down"], "rotate": true},
+   {"name": "socket_l", "detail": true, "shape": "template", "joint": "head", "rows": ["o", "o"], "off": [1, 0], "dirs": ["down"], "rotate": true},
+   {"name": "socket_side", "detail": true, "shape": "template", "joint": "head", "rows": ["o", "o"], "off": [1, 0], "dirs": ["right"], "rotate": true},
+   {"name": "teeth", "detail": true, "shape": "template", "joint": "head", "rows": ["o.o"], "off": [-1, 2], "dirs": ["down"], "rotate": true}
+  ]},
+  {"id": "ears_goblin", "slot": "headgear", "sub": 0, "tint": "skin", "parts": [
+   {"name": "ear_a", "shape": "poly", "pts": [["head", -2, -1], ["head", -7, -3], ["head", -2, 2]], "tone": "m", "shade": "flat", "z": 1, "dirs": ["down", "up"]},
+   {"name": "ear_b", "shape": "poly", "pts": [["head", 2, -1], ["head", 7, -3], ["head", 2, 2]], "tone": "l", "shade": "flat", "z": 1, "dirs": ["down", "up"]},
+   {"name": "ear_side", "shape": "poly", "pts": [["head", -1, -1], ["head", -6, -3], ["head", -1, 2]], "tone": "l", "shade": "flat", "z": 1, "dirs": ["right"]},
+   {"name": "nose", "shape": "rect", "joint": "head", "xy": [3, 0], "wh": [2, 1], "tone": "m", "shade": "flat", "z": 2, "dirs": ["right"]}
+  ]},
+  {"id": "jerkin", "slot": "outfit", "sub": 0, "tint": "none", "parts": [
+   {"name": "vest", "shape": "poly", "ramp": "leather", "pts": [["chest", -3, 0], ["chest", 3, 0], ["pelvis", 3, 2], ["pelvis", -3, 2]], "z": 1, "shade": "cyl", "by_dir": {"right": {"pts": [["chest", -2, 0], ["chest", 2, 0], ["pelvis", 2, 2], ["pelvis", -2, 2]]}}},
+   {"name": "belt", "shape": "line", "ramp": "cloth_black", "a": ["pelvis", -2, 0], "b": ["pelvis", 2, 0], "tone": "m", "shade": "flat", "z": 2}
+  ]},
+  {"id": "trousers", "slot": "outfit", "sub": -1, "tint": "none", "parts": [
+   {"name": "thigh_l", "group": "leg_l", "shape": "capsule", "ramp": "cloth_brown", "a": ["hip_l", 0, 0], "b": ["knee_l", 0, 0], "r": 1, "shade": "cyl", "z": 1},
+   {"name": "shin_l", "group": "leg_l", "shape": "capsule", "ramp": "cloth_brown", "a": ["knee_l", 0, 0], "b": ["foot_l", 0, -1], "r": 1, "shade": "cyl", "z": 1},
+   {"name": "thigh_r", "group": "leg_r", "shape": "capsule", "ramp": "cloth_brown", "a": ["hip_r", 0, 0], "b": ["knee_r", 0, 0], "r": 1, "shade": "cyl", "z": 1},
+   {"name": "shin_r", "group": "leg_r", "shape": "capsule", "ramp": "cloth_brown", "a": ["knee_r", 0, 0], "b": ["foot_r", 0, -1], "r": 1, "shade": "cyl", "z": 1}
+  ]},
+  {"id": "mask", "slot": "headgear", "sub": 1, "tint": "none", "parts": [
+   {"name": "scarf", "shape": "rect", "ramp": "cloth_red", "joint": "head", "xy": [-3, 1], "wh": [6, 2], "tone": "m", "shade": "flat", "z": 3, "dirs": ["down"]},
+   {"name": "scarf_side", "shape": "rect", "ramp": "cloth_red", "joint": "head", "xy": [0, 1], "wh": [3, 2], "tone": "m", "shade": "flat", "z": 3, "dirs": ["right"]},
+   {"name": "knot", "shape": "rect", "ramp": "cloth_red", "joint": "head", "xy": [-2, 0], "wh": [4, 1], "tone": "d", "shade": "flat", "z": 3, "dirs": ["up"]}
+  ]},
+  {"id": "sword", "slot": "main_hand", "sub": 0, "tint": "none", "parts": [
+   {"name": "blade", "shape": "line", "ramp": "metal", "a": ["hand_r", 0, -1], "b": ["hand_r", 0, -7], "tone": "h", "shade": "flat", "z": 1},
+   {"name": "guard", "shape": "line", "ramp": "holy_gold", "a": ["hand_r", -1, -1], "b": ["hand_r", 1, -1], "tone": "m", "shade": "flat", "z": 2}
+  ]},
+  {"id": "dagger", "slot": "main_hand", "sub": 0, "tint": "none", "parts": [
+   {"name": "blade", "shape": "line", "ramp": "metal", "a": ["hand_r", 0, -1], "b": ["hand_r", 0, -4], "tone": "h", "shade": "flat", "z": 1}
+  ]},
+  {"id": "club", "slot": "main_hand", "sub": 0, "tint": "none", "parts": [
+   {"name": "haft", "shape": "line", "ramp": "wood", "a": ["hand_r", 0, 1], "b": ["hand_r", 0, -3], "tone": "m", "shade": "flat", "z": 1},
+   {"name": "knob", "shape": "ellipse", "ramp": "wood", "joint": "hand_r", "c": [0, -5], "r": [1.6, 2.2], "z": 2}
+  ]},
+  {"id": "bow", "slot": "off_hand", "sub": 0, "tint": "none", "parts": [
+   {"name": "limb_up", "shape": "line", "ramp": "wood", "a": ["hand_l", 2, 0], "b": ["hand_l", 0, -5], "tone": "l", "shade": "flat", "z": 2},
+   {"name": "limb_dn", "shape": "line", "ramp": "wood", "a": ["hand_l", 2, 0], "b": ["hand_l", 0, 5], "tone": "l", "shade": "flat", "z": 2},
+   {"name": "string", "shape": "line", "ramp": "bone", "a": ["hand_l", 0, -5], "b": ["hand_l", 0, 5], "tone": "m", "shade": "flat", "z": 1}
+  ]}
+ ]
+}

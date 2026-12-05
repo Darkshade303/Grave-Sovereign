@@ -129,7 +129,9 @@ def blob(s, d, p):
     out = [ell("body", fx, cy, rx, ry),
            poly("body", [(fx - rx, cy), (fx + rx, cy), (fx + rx * 0.8, -p["hop"] + fy), (fx - rx * 0.8, -p["hop"] + fy)],
                 group=True)]
-    out.append(px("body", fx - rx * 0.45, cy - ry * 0.45, d=True, t=3))
+    out.append(ell("body", fx + rx * 0.15, cy + ry * 0.3, rx * 0.45, ry * 0.4, d=True, t=0))        # core seen through
+    out.append(line("body", fx - rx * 0.7, -p["hop"] + fy - 1, fx + rx * 0.7, -p["hop"] + fy - 1, d=True, t=0))
+    out.append(cap("body", fx - rx * 0.55, cy - ry * 0.25, fx - rx * 0.2, cy - ry * 0.6, 0.9, d=True, t=3))   # gloss
     if p_.get("bubble") and p["flat"] < 0.5:
         out.append(px("body", fx + rx * 0.35, cy + ry * 0.35, d=True, t=2))
         out.append(px("body", fx - rx * 0.2, cy + ry * 0.55, d=True, t=2))
@@ -168,15 +170,25 @@ def quadruped(s, d, p):
             up = max(0.0, phase) * 1.2 if st else 0.0
             foot = (x + swing + flat * leg * 0.6, -up - p["hop"] - flat * (0 if near else 2))
             role = "body" if near else "dark"
-            return [cap(role, x, by + body_r * 0.3, foot[0], foot[1] - 0.5, legw + 0.2, legw, bone=near),
-                    px("dark", foot[0], foot[1] - 0.5, d=True, t=1)]
+            rear = x < cx
+            hipy = by + body_r * 0.35
+            # hind legs bend backwards at the hock, fore legs are straight: reads as an animal, not a table
+            kx = x + swing * 0.5 + (-1.3 if rear else 0.2) * (1 - flat)
+            ky = (hipy + foot[1]) * 0.5 + 0.3
+            o = [cap(role, x, hipy, kx, ky, legw + (1.1 if rear else 0.5), legw + 0.1, bone=near),
+                 cap(role, kx, ky, foot[0], foot[1] - 0.8, legw + 0.1, legw * 0.75, bone=near, edge=near)]
+            o.append(cap("dark", foot[0] - 0.2, foot[1] - 0.5, foot[0] + 1.0, foot[1] - 0.5, 0.6, d=True, t=1))
+            return o
 
         out += side_leg(cx - half + 1.5, -st, False) + side_leg(cx + half + 0.5, st, False)
         tx, ty = cx - half - body_r * 0.7, by - body_r * 0.3
         t = q["tail"]
         sway = st * 1.0
         if t == "bush":
-            out.append(cap("body", tx + 1, ty, tx - ln * 0.27, ty + 1.5 - sway + flat * 3, h * 0.17 + 0.4, h * 0.1))
+            mx, my = tx - ln * 0.16, ty + 0.6 - sway * 0.5 + flat * 2
+            out.append(cap("body", tx + 1, ty, mx, my, h * 0.12 + 0.3, h * 0.19 + 0.2))
+            out.append(cap("body", mx, my, tx - ln * 0.29, ty + 3.0 - sway + flat * 3, h * 0.19 + 0.2, 0.4))
+            out.append(px("belly", tx - ln * 0.27, ty + 2.6 - sway + flat * 3, d=True, t=2))
         elif t == "curl":
             out.append(line("body", tx, ty, tx - 2, ty - 2))
             out.append(px("body", tx - 1, ty - 3))
@@ -187,6 +199,15 @@ def quadruped(s, d, p):
             out.append(cap("belly" if t == "stub" else "body", tx + 0.5, ty, tx - 1.5, ty - 1, 1.1, 0.8))
         out.append(cap("body", cx - half, by, cx + half, by, body_r, body_r * 1.05))
         out.append(ell("belly", cx + half * 0.15, by + body_r * 0.85, half * 0.75, body_r * 0.42, d=True, t=1))
+        if q.get("ruff") or q.get("antler"):
+            out.append(cap("dark", cx - half * 0.9, by - body_r * 0.75, cx + half * 0.7, by - body_r * 0.8, body_r * 0.2,
+                           d=True, t=2))                                   # darker back line
+        if not q.get("wool"):
+            out.append(ell("body", cx + half * 0.75, by + 0.2, body_r * 0.8, body_r * 0.95, edge=True))     # shoulder
+        if q.get("ruff"):
+            for i in range(4):
+                rx_, ry_ = cx + half + body_r * 0.35 - i * 0.5, by - body_r * 0.5 + i * body_r * 0.4
+                out.append(tri("belly", (rx_ - 1.5, ry_ - 1), (rx_ + 2.2, ry_ + 1.6), (rx_ - 1.5, ry_ + 1.5)))
         if q.get("wool"):
             for i in range(5):
                 wx = cx - half + i * half * 0.5
@@ -211,13 +232,21 @@ def quadruped(s, d, p):
         er = q["ear"]
         out.append(tri("dark", (hx - hr * 0.2, hy - hr * 0.5), (hx - hr * 0.1, hy - hr - er * 0.8), (hx + hr * 0.5, hy - hr * 0.6)))
         out.append(tri(hrole, (hx - hr * 0.9, hy - hr * 0.4), (hx - hr * 0.9, hy - hr - er), (hx - hr * 0.1, hy - hr * 0.7)))
-        out.append(ell(hrole, hx, hy, hr, hr * 0.88))
+        out.append(line("skin", hx - hr * 0.55, hy - hr - er * 0.35, hx - hr * 0.5, hy - hr * 0.6, d=True, t=1))
+        out.append(ell(hrole, hx, hy, hr, hr * 0.88, edge=True))
+        if not q.get("darkhead"):
+            out.append(ell("belly", hx + hr * 0.45, hy + hr * 0.55, hr * 0.55, hr * 0.28, d=True, t=1))
         sn = q["snout"]
         mo = 1.2 if p["mouth"] else 0.0
         out.append(cap(hrole, hx + hr * 0.4, hy + hr * 0.15, hx + hr * 0.5 + sn, hy + hr * 0.3 - mo * 0.5, hr * 0.48, hr * 0.34))
         if p["mouth"]:
             out.append(cap("dark", hx + hr * 0.3, hy + hr * 0.75, hx + hr * 0.4 + sn * 0.75, hy + hr * 0.6 + mo, 0.8))
-        out.append(px("dark", hx + hr * 0.5 + sn, hy + hr * 0.2 - mo * 0.5, d=True, t=0))
+        out.append(ell("dark", hx + hr * 0.45 + sn, hy + hr * 0.18 - mo * 0.5, 0.9, 0.8, d=True, t=0))
+        if p["eyes"]:
+            out.append(line("dark", hx - 0.2, hy - hr * 0.42, hx + hr * 0.6, hy - hr * 0.38, d=True, t=0))   # brow
+        if p["mouth"]:
+            out += [px("beak", hx + hr * 0.5 + sn * 0.6, hy + hr * 0.55, d=True, t=3),
+                    px("beak", hx + hr * 0.4 + sn * 0.3, hy + hr * 0.6, d=True, t=3)]
         if q.get("tusk"):
             out.append(line("beak", hx + hr * 0.5 + sn * 0.5, hy + hr * 0.7, hx + hr * 0.5 + sn * 0.8, hy - 0.5, d=False))
         if q.get("antler"):
@@ -291,6 +320,11 @@ def quadruped(s, d, p):
             y0 = body_cy - depth - bw * 0.7 + i * 3
             out.append(tri("dark", (-1.5, y0 + 2), (0, y0 - 1.5), (1.5, y0 + 2)))
     out += front_leg(-bw * 0.55, st, "body", 0) + front_leg(bw * 0.55, -st, "body", 0)
+    if not q.get("wool"):
+        for sg in (-1, 1):
+            out.append(ell("body", sg * bw * 0.55, body_cy + body_r * 0.15, bw * 0.45, body_r * 0.75, edge=True))
+        if back:
+            out.append(line("dark", 0, body_cy - depth - bw * 0.5, 0, body_cy - 1, d=True, t=1))
     if back:
         t = q["tail"]
         ty = body_cy + body_r * 0.1
@@ -304,7 +338,9 @@ def quadruped(s, d, p):
         else:
             out.append(ell("belly", 0, ty - 1, 1.7, 1.9, edge=True))
     else:
-        out.append(ell("belly", 0, body_cy + body_r * 0.25, bw * 0.55, body_r * 0.5, d=True, t=1))
+        for i, fx_ in enumerate((-bw * 0.25, 0.0, bw * 0.25)):
+            out.append(tri("belly", (fx_ - 1.5, body_cy - 1), (fx_, body_cy + body_r * (0.75 if i == 1 else 0.5)),
+                           (fx_ + 1.5, body_cy - 1), d=True, t=1))
         if q.get("mane"):
             out.append(ell("dark", hx, hy + 1.5, hr + 1.2, hr + 0.5, edge=True))
         out += head_parts()
@@ -334,7 +370,8 @@ def critter(s, d, p):
             if p["throat"]:
                 out.append(ell("belly", lx + 3.6, cy + 0.8, 1.6 + p["throat"], 1.4 + p["throat"]))
             else:
-                out.append(ell("belly", lx + 1, cy + 1.2, 2.8, 1.0, d=True, t=2))
+                out.append(cap("belly", lx - 0.5, cy + 1.6, lx + 3.0, cy + 0.9, 0.7, d=True, t=1))
+                out += [px("body", lx - 2.0, cy - 1.2, d=True, t=3), px("body", lx - 0.2, cy - 0.2, d=True, t=0)]
             out.append(cap("body", lx + 2, cy + 1, lx + 3, -p["hop"] - 0.5, 0.9, 0.7))
             if p["eyes"]:
                 out += [ell("body", lx + 2.5, cy - 3, 1.4, 1.2), dot(s, lx + 2.5, cy - 3)]
@@ -343,11 +380,35 @@ def critter(s, d, p):
                 out.append(cap("body", sg * 3, cy, sg * (5 + st * 0.5), -p["hop"] - 0.5 - max(0, st) * 1.5, 1.5, 0.9, bone=sg > 0))
             out.append(ell("body", 0, cy + ly * 0, 4.4, 3.0 * sq + 0.3))
             if not back:
-                out.append(ell("belly", 0, cy + 1.2, 2.4 + p["throat"], 1.3 + p["throat"], d=p["throat"] == 0, t=2))
+                out.append(ell("belly", 0, cy + 1.3, 1.8 + p["throat"], 1.2 + p["throat"], d=p["throat"] == 0, t=1))
             for sg in (-1, 1):
                 out.append(ell("body", sg * 2.4, cy - 2.6 * sq, 1.5, 1.4, edge=True))
                 if not back and p["eyes"]:
                     out.append(dot(s, sg * 2.4 - 0.3, cy - 2.8 * sq))
+        return out
+
+    if kind == "rat" and side:
+        cy = -4.2 * sq - lift
+        w = st * 0.7
+        for a, b in (((lx - 3.5, cy + 1.5), (lx - 5.2, cy + 2.8)), ((lx - 5.2, cy + 2.8), (lx - 6.4, cy + 1.2 + w)),
+                     ((lx - 6.4, cy + 1.2 + w), (lx - 6.0, cy - 1.8 + w))):
+            out.append(line("skin", a[0], a[1], b[0], b[1], t=2))
+        out.append(ell("body", lx - 1.6, cy - 0.4, 3.2, 3.4 * sq + 0.2))                  # arched haunch
+        out.append(cap("body", lx - 0.8, cy + 0.4, lx + 1.8, cy + 0.8, 2.6, 2.0))
+        for x0, ph in ((-2.4, st), (1.6, -st)):
+            fx_ = lx + x0 + ph * 1.5
+            out.append(line("body", lx + x0, cy + 2.2, fx_, -max(0, ph) - 1.0, bone=True, t=1))
+            out.append(line("skin", fx_, -max(0, ph) - 0.5, fx_ + 1.2, -max(0, ph) - 0.5, t=2))
+        hx, hy = lx + 2.8 + hdx * 0.8, cy + 0.4 + hdy
+        out.append(poly("body", [(hx - 1.5, hy - 2.0), (hx + 1.0, hy - 1.8), (hx + 4.4, hy + 0.8), (hx + 4.0, hy + 1.8),
+                                 (hx - 1.0, hy + 2.0)], edge=True))
+        out.append(ell("body", hx - 1.0, hy - 2.8, 1.5, 1.6, edge=True))
+        out.append(px("skin", hx - 1.0, hy - 2.7, d=True, t=2))
+        out.append(px("skin", hx + 4.2, hy + 0.9, d=True, t=2))
+        if p["mouth"]:
+            out += [line("skin", hx + 1.5, hy + 2.6, hx + 3.5, hy + 3.0, t=1), px("beak", hx + 3.6, hy + 2.0, d=True, t=3)]
+        if p["eyes"]:
+            out.append(px("eye", hx + 1.0, hy - 0.4, d=True, t=3, eye=True))
         return out
 
     rabbit = kind == "rabbit"
@@ -447,7 +508,8 @@ def bird(s, d, p):
 
     if side:
         out += legs([(lx - 1, -st), (lx + 1, st)])
-        out.append(tri("wing", (lx - rx + 1, cy - 1), (lx - rx - 3, cy - (3 if chick else 0.5)), (lx - rx + 0.5, cy + 1.5)))
+        out.append(tri("wing", (lx - rx + 1, cy - 1), (lx - rx - 3.5, cy - (3.5 if chick else 1.2)), (lx - rx + 0.5, cy + 1.5)))
+        out.append(tri("wing", (lx - rx + 1, cy), (lx - rx - 3, cy + (-1 if chick else 1.4)), (lx - rx + 0.5, cy + 1.8)))
         out.append(ell("body", lx, cy, rx, ry * (1 - flat * 0.4)))
         if song:
             out.append(ell("belly", lx + 0.8, cy + 0.9, 2.0, 1.3, d=True, t=2))
@@ -468,6 +530,8 @@ def bird(s, d, p):
             out.append(poly("wing", [(wx + 2, wy), (wx - 1, wy - wing * 5), (wx - 4, wy - wing * 3), (wx - 2.5, wy + 1)], edge=True))
         else:
             out.append(ell("wing", wx - 0.3, wy + 0.4, rx * 0.65, ry * 0.5, edge=True, bone=True))
+            out += [line("wing", wx - 2.2, wy + 0.2, wx + 0.5, wy + 1.2, d=True, t=0),
+                    px("wing", wx - 0.5, wy - 0.4, d=True, t=3)]
         return out
 
     out += legs([(-1.5, -st), (1.5, st)])
@@ -525,13 +589,18 @@ def winged(s, d, p):
             out.append(px("eye", hx + 1.2, hy + 1.2, d=True, t=0))
         if p["eyes"]:
             out.append(dot(s, hx + 0.6, hy - 0.5))
-        out.append(poly("wing", [(lx + 1, cy), (lx - 1.5, tip - 1), (lx - 3, tip + 2.5), (lx - 1.5, cy + 2.5), (lx + 0.5, cy + 2.5)],
+        out.append(poly("wing", [(lx + 1, cy), (lx - 1.5, tip - 1.5), (lx - 5, tip + 1.5), (lx - 3, tip + 2.5),
+                                 (lx - 3.5, cy + 2.5), (lx - 1.5, cy + 1.2), (lx - 0.5, cy + 3), (lx + 1, cy + 1.5)],
                         edge=True, bone=True))
+        out.append(line("body", lx + 1, cy, lx - 4.5, tip + 1.2, d=True, t=2))
         out.append(line("body", lx + 1, cy, lx - 1.5, tip - 1, d=True, t=2))
     else:
         for sg in (-1, 1):
-            out.append(poly("wing", [(sg * 1.5, cy - 1), (sg * 4.5, tip - 1.5), (sg * 7.5, tip), (sg * 6.5, tip + 3),
-                                     (sg * 4.5, cy + 1), (sg * 3.5, cy + 3), (sg * 1.5, cy + 1.5)], bone=sg > 0))
+            out.append(poly("wing", [(sg * 1.5, cy - 1), (sg * 4.2, tip - 2), (sg * 7.8, tip - 0.5), (sg * 7.0, tip + 4),
+                                     (sg * 5.6, tip + 2.2), (sg * 4.6, cy + 3), (sg * 3.2, cy + 0.8), (sg * 1.5, cy + 2.5)],
+                            bone=sg > 0))
+            out.append(line("body", sg * 4.2, tip - 2, sg * 5.6, tip + 2.2, d=True, t=1))
+            out.append(line("body", sg * 1.0, cy + 3.5, sg * 1.2, cy + 5, t=1))
             out.append(line("body", sg * 1.5, cy - 1, sg * 4.5, tip - 1.5, d=True, t=1))
         out.append(ell("body", 0, cy + 1, 2.4, 2.8, edge=True))
         hy = cy - 1.5 + p["head"][1] * 0.6
@@ -543,6 +612,7 @@ def winged(s, d, p):
                 out += [dot(s, -1.8, hy - 0.4), dot(s, 1.0, hy - 0.4)]
             if p["mouth"]:
                 out.append(ell("eye", 0, hy + 1.4, 1.1, 0.8, d=True, t=0))
+            out += [px("beak", -1.2, hy + 1.5, d=True, t=3), px("beak", 0.6, hy + 1.5, d=True, t=3)]   # fangs
     return out
 
 
@@ -559,7 +629,8 @@ def arachnid(s, d, p):
     out = []
 
     def leg(ax, ay, kx, ky, fx, fy, role="leg", bone=False):
-        return [line(role, ax, ay, kx, ky, bone=bone), line(role, kx, ky, fx, fy, bone=bone)]
+        return [cap(role, ax, ay, kx, ky, 0.9, 0.7, bone=bone), line(role, kx, ky, fx, fy, bone=bone),
+                px(role, kx, ky, d=True, t=3)]
 
     curl = 1 - flat * 0.5
     if side:
@@ -568,6 +639,8 @@ def arachnid(s, d, p):
             out += leg(lx + reach * 0.2, cy, lx + reach * 0.75 * curl, cy - 5 + flat * 7, lx + (reach + ph) * curl, -1 - up - p["hop"], "leg")
         out.append(ell("body", lx - 4, cy - 0.5, 4.8, 4.0 - flat))
         out.append(ell("mark", lx - 5, cy - 2.2, 2.0, 1.2, d=True, t=2))
+        out += [px("mark", lx - 6.5, cy + 0.2, d=True, t=1), px("mark", lx - 3.5, cy + 0.6, d=True, t=1),
+                px("leg", lx - 6, cy - 3, d=True, t=3)]
         out.append(ell("body", lx + 2.5 + p["head"][0], cy + 0.5 + p["head"][1], 3.0, 2.6, edge=True))
         for i, (reach, ph) in enumerate(((-7, -st), (-2, st), (6, -st), (10, st))):
             up = max(0, ph) * 1.5
@@ -576,6 +649,7 @@ def arachnid(s, d, p):
         if p["eyes"]:
             out += [dot(s, hx, hy - 0.5), dot(s, hx + 1.5, hy + 0.3)]
         out.append(line("leg", hx + 1, hy + 2, hx + 2 + (1 if p["mouth"] else 0), hy + 3.5))
+        out.append(px("beak", hx + 2 + (1 if p["mouth"] else 0), hy + 4, d=True, t=3))
     else:
         for sg in (-1, 1):
             for i, (dx_, dy_) in enumerate(((8.5, -6), (10.5, -2), (10.5, 2), (8, 5))):
@@ -603,7 +677,40 @@ def arachnid(s, d, p):
     return out
 
 
-FAMILIES = {"blob": blob, "quadruped": quadruped, "critter": critter, "bird": bird, "winged": winged, "arachnid": arachnid}
+def wraith(s, d, p):
+    """A floating hooded shroud: no legs, ragged tails, two cold eyes."""
+    flat = p["flat"]
+    cy = -17.0 - p["bob"] - p["hop"] + flat * 11
+    side, back = d == "right", d == "up"
+    lx = p["lunge"] if side else 0
+    cy += 0 if side else p["lunge"] * (-0.5 if back else 0.5)
+    sway = p["step"] * 1.5
+    w = 5.0 + flat * 2
+    low = min(-3.0, cy + 13)
+    out = []
+    for sg in (-1, 1):                                  # arms
+        reach = 5 + (p["lunge"] if p["mouth"] else 0)
+        ax = lx + (reach if side else sg * (w + 2))
+        out.append(cap("body", lx + sg * 2, cy + 3, ax, cy + 6 - (4 if p["mouth"] else 0) + sg, 1.6, 0.8))
+        out.append(px("skin", ax, cy + 6 - (4 if p["mouth"] else 0) + sg))
+        if side:
+            break
+    out.append(poly("body", [(lx - w * 0.6, cy), (lx + w * 0.6, cy), (lx + w, low - 3), (lx + w * 0.5 + sway, low + 2),
+                             (lx + w * 0.15, low - 2), (lx - sway * 0.5, low + 3), (lx - w * 0.35, low - 2),
+                             (lx - w * 0.75 + sway, low + 1), (lx - w, low - 4)]))
+    hx, hy = lx + (1.0 if side else 0) + p["head"][0], cy - 1 + p["head"][1]
+    out.append(ell("body", hx, hy, 4.2, 4.4, edge=True))
+    if not back:
+        fx = hx + (1.2 if side else 0)
+        out.append(ell("dark", fx, hy + 0.8, 2.2 if side else 2.8, 2.9, d=True, t=0))
+        if p["eyes"]:
+            out += [eye(fx + 0.4, hy)] if side else [eye(fx - 1.6, hy), eye(fx + 1.0, hy)]
+        if p["mouth"]:
+            out.append(px("skin", fx - 0.3, hy + 2.4, d=True, t=1))
+    return out
+
+
+FAMILIES = {"wraith": wraith, "blob": blob, "quadruped": quadruped, "critter": critter, "bird": bird, "winged": winged, "arachnid": arachnid}
 
 
 # ------------------------------------------------------------------------------------------- clips
@@ -628,7 +735,7 @@ def clips_for(sp: dict) -> dict[str, dict]:
     """{clip: {fps, loop, hit: [..], events: [(f, name)], poses: [pose per frame]}} for one species."""
     rig = sp["rig"]
     kind = sp["params"].get("kind", "")
-    blobby, flyer = rig == "blob", rig == "winged"
+    blobby, flyer = rig == "blob", rig in ("winged", "wraith")
     hop_gait = kind in ("rabbit", "frog", "songbird")
 
     def C(fps, loop, poses, hit=(), events=()):
@@ -712,6 +819,9 @@ def clips_for(sp: dict) -> dict[str, dict]:
                 c = C(8, True, _frames(head=[(0, 0), (1, drop), (0, 1), (1, drop)], mouth=[False, True, False, True]))
         elif name == "flee":
             c = move(14, True)
+        elif name == "wail":
+            c = C(8, False, _frames(bob=[0, 2, 3, 3, 1], head=[(0, 0), (0, -1), (0, -2), (0, -2), (0, 0)],
+                                    mouth=[False, True, True, True, False]), hit=[2])
         elif name == "croak":
             c = C(6, False, _frames(throat=[0.5, 1.5, 2.0, 0.5], mouth=[False, True, True, False]), events=[(2, "croak")])
         else:

@@ -13,6 +13,7 @@ import numpy as np
 from atlas import Anim, Frame
 from canvas import TRANSPARENT, Canvas
 from creatures import families as F
+from creatures import humanoid as H
 from creatures import render as CR
 from palette import load_palette
 from rig import raster as R
@@ -23,6 +24,10 @@ VARIANTS = ("normal", "elite", "mutant", "undead")
 SAME_LAYOUT = False
 SETS = [{"name": "monsters" if v == "normal" else f"monsters_{v}", "group": "monsters_start", "preload": False,
          "version": 1, "tint_slots": []} for v in VARIANTS]
+
+
+def clips_of(sp: dict) -> dict[str, dict]:
+    return H.clips_for(sp, load_palette()) if sp["rig"] == "humanoid" else F.clips_for(sp)
 
 
 def species() -> list[dict]:
@@ -59,7 +64,7 @@ def frame_origin(sp: dict) -> tuple[int, int]:
 def _anchors(sp: dict, d: str, ox: int, oy: int) -> dict:
     w, h = sp["frame"]
     top = {"blob": 8, "quadruped": sp["params"].get("h", 8) + sp["params"].get("leg", 4), "critter": 7, "bird": 8,
-           "winged": 14, "arachnid": 11}[sp["rig"]]
+           "winged": 14, "arachnid": 11, "humanoid": 20, "wraith": 22}[sp["rig"]]
     cy = -min(oy, max(2, int(round(top * 0.5))))
     reach = min(w - ox - 1, w // 3)
     ay = {"down": (0, min(h - oy - 1, 1)), "up": (0, max(-oy, cy - 3)), "right": (reach, cy)}[d]
@@ -123,6 +128,8 @@ def fit_scale(sp: dict, variant: str, d: str, pal) -> float:
 
 def draw_frame(sp: dict, variant: str, d: str, pose: dict, fi: int, pal):
     """The final frame: rendered on a padded grid, then moved by whole pixels into the species' frame."""
+    if sp["rig"] == "humanoid":
+        return H.draw(sp, variant, d, pose if "rig" in pose else {"rig": "idle", "f": 0}, fi, pal), 0
     w, h = sp["frame"]
     ox, oy = frame_origin(sp)
     cv, mask = _raw(sp, variant, _wide(sp), d, pose, fi, pal, fit_scale(sp, variant, d, pal))
@@ -146,19 +153,22 @@ def _raw(sp: dict, variant: str, grid: R.Grid, d: str, pose: dict, fi: int, pal,
     if variant in ("elite", "mutant"):
         ramps.update(sp[variant])
         parts = parts + accent(sp, variant, d, parts)
-    if variant == "undead":
+    if variant == "undead" and not sp.get("undead_native"):
         for role in list(ramps) + ["belly", "dark", "skin", "beak", "mark", "leg", "wing", "comb"]:
             if role in CR.UNDEAD_RAMP:
                 ramps[role] = CR.UNDEAD_RAMP[role]
         ramps["eye"] = "ghost_blue"
         parts = CR.parts_for_undead(parts, 0)
+    elif variant == "undead":
+        ramps["eye"] = "necro_green"
     cv, mask, eyes = CR.render(grid, _scale(parts, k), ramps, pal)
     if variant == "undead":
-        big = sp["frame"][0] >= 24
+        big = sp["frame"][0] >= 24 and not sp.get("undead_native")
         anchor = (grid.ox, grid.oy - (8 if big else 4))
-        CR.tear(cv, mask, anchor, [(-grid.w, -3), (grid.w // 5, -grid.h)] + ([(-3, -grid.h), (grid.w, 1)] if big else []))
+        if not sp.get("undead_native"):
+          CR.tear(cv, mask, anchor, [(-grid.w, -3), (grid.w // 5, -grid.h)] + ([(-3, -grid.h), (grid.w, 1)] if big else []))
         if pose["eyes"]:
-            CR.glow_eyes(cv, eyes, pal, "ghost_blue", fi % 2 == 0)
+            CR.glow_eyes(cv, eyes, pal, "necro_green" if sp.get("undead_native") else "ghost_blue", fi % 2 == 0)
     stray = R.orphans(cv.mask())
     cv.px[stray] = TRANSPARENT
     return cv, cv.mask()
@@ -208,7 +218,7 @@ def build_variant(sp: dict, variant: str, pal, corpse_seed: int) -> tuple[list[F
     aid = art_id(sp, variant)
     frames: list[Frame] = []
     anims: list[Anim] = []
-    clips = F.clips_for(sp)
+    clips = clips_of(sp)
     death_last = None
     for clip, c in sorted(clips.items()):
         for d in DIRS:
@@ -221,7 +231,7 @@ def build_variant(sp: dict, variant: str, pal, corpse_seed: int) -> tuple[list[F
                 if clip == "death" and d == "down" and i == len(c["poses"]) - 1:
                     death_last = cv
             anims.append(Anim(f"creature/{aid}/{clip}_{d}", keys, c["fps"], c["loop"], c["hit"], c["events"]))
-    if variant == "undead":
+    if variant == "undead" or "rise" in sp.get("also", []):
         for d in DIRS:
             stand = draw_frame(sp, variant, d, F.base_pose(), 0, pal)[0]
             ys = np.nonzero(stand.mask().any(axis=1))[0]
@@ -256,7 +266,7 @@ def build_sets(global_seed: int, pal, seed_fn) -> list[dict]:
                 continue
             frames += f
             anims += a
-            clips = sorted(F.clips_for(sp)) + (["rise"] if variant == "undead" else [])
+            clips = sorted(clips_of(sp)) + (["rise"] if f"creature/{art_id(sp, variant)}/rise_down" in {x.key for x in a} else [])
             info[art_id(sp, variant)] = {"frame": sp["frame"], "shadow": sp["shadow"], "size": size_class(sp),
                                          "rig": sp["rig"], "clips": sorted(clips), "directions": list(DIRS)}
         out.append({"set": meta, "frames": frames, "anims": anims, "extra": {"creatures": info}})

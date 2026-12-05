@@ -11,14 +11,14 @@
    "params": {"rx": 5.5, "ry": 5.5, "bubble": 1}, "specials": ["squish"]},
 
   {"id": "giant_rat", "rig": "critter", "frame": [16, 16], "shadow": 10, "hostile": true, "undead": true,
-   "ramps": {"body": "cloth_brown", "belly": "skin_brown", "skin": "skin_tan", "eye": "ichor"},
-   "elite": {"body": "cloth_black", "eye": "fire"}, "mutant": {"body": "poison"},
+   "ramps": {"body": "cloth_brown", "belly": "cloth_linen", "dark": "cloth_black", "skin": "skin_tan", "eye": "fire"},
+   "elite": {"body": "cloth_black", "eye": "holy_gold"}, "mutant": {"body": "poison"},
    "params": {"kind": "rat"}, "specials": []},
   {"id": "rabbit", "rig": "critter", "frame": [16, 16], "shadow": 8, "hostile": false, "undead": false,
    "ramps": {"body": "cloth_linen", "belly": "cloth_linen", "skin": "skin_pale", "eye": "cloth_black"},
    "params": {"kind": "rabbit"}, "specials": ["graze", "flee"]},
   {"id": "frog", "rig": "critter", "frame": [16, 16], "shadow": 8, "hostile": false, "undead": false,
-   "ramps": {"body": "cloth_green", "belly": "sand", "skin": "cloth_green", "eye": "cloth_black"},
+   "ramps": {"body": "cloth_green", "belly": "sand", "skin": "cloth_green", "eye": "holy_gold"},
    "params": {"kind": "frog"}, "specials": ["croak", "flee"]},
 
   {"id": "carrion_crow", "rig": "bird", "frame": [16, 16], "shadow": 8, "hostile": true, "undead": true,
@@ -44,15 +44,15 @@
 
   {"id": "fox", "rig": "quadruped", "frame": [24, 24], "shadow": 14, "hostile": false, "undead": false,
    "ramps": {"body": "fire", "belly": "cloth_linen", "dark": "leather", "eye": "cloth_black"},
-   "params": {"len": 10, "h": 6, "leg": 4, "head": 3, "ear": 3, "snout": 2.5, "tail": "bush"}, "specials": ["graze", "flee"]},
+   "params": {"len": 9.5, "h": 5.5, "leg": 5.5, "head": 3, "ear": 3.5, "snout": 3, "tail": "bush", "ruff": 1}, "specials": ["graze", "flee"]},
   {"id": "wolf", "rig": "quadruped", "frame": [32, 32], "shadow": 20, "hostile": true, "undead": true,
-   "ramps": {"body": "stone", "belly": "cloth_linen", "dark": "cloth_black", "eye": "holy_gold"},
+   "ramps": {"body": "stone", "belly": "cloth_linen", "dark": "cloth_black", "skin": "skin_brown", "eye": "holy_gold"},
    "elite": {"body": "cloth_black", "belly": "stone", "eye": "ichor"}, "mutant": {"body": "cloth_brown", "belly": "poison", "eye": "necro_green"},
-   "params": {"len": 15, "h": 9, "leg": 7, "head": 4.5, "ear": 3, "snout": 3.5, "tail": "bush"}, "specials": ["howl", "pounce"]},
+   "params": {"len": 14, "h": 8.5, "leg": 9, "head": 4.5, "ear": 3, "snout": 3.5, "tail": "bush", "ruff": 1}, "specials": ["howl", "pounce"]},
   {"id": "dire_wolf", "rig": "quadruped", "frame": [40, 32], "shadow": 28, "hostile": true, "undead": true,
    "ramps": {"body": "cloth_black", "belly": "stone", "dark": "cloth_black", "eye": "ichor"},
    "elite": {"body": "cloth_red", "belly": "cloth_black", "eye": "holy_gold"}, "mutant": {"body": "void_purple", "belly": "stone", "eye": "necro_green"},
-   "params": {"len": 21, "h": 12, "leg": 8, "head": 6, "ear": 3.5, "snout": 4.5, "tail": "bush", "mane": 1}, "specials": ["howl", "pounce"]},
+   "params": {"len": 19, "h": 11, "leg": 10, "head": 6, "ear": 3.5, "snout": 4.5, "tail": "bush", "mane": 1, "ruff": 1}, "specials": ["howl", "pounce"]},
   {"id": "wild_boar", "rig": "quadruped", "frame": [32, 32], "shadow": 22, "hostile": true, "undead": true,
    "ramps": {"body": "leather", "belly": "cloth_brown", "dark": "cloth_black", "eye": "ichor"},
    "elite": {"body": "cloth_black", "belly": "leather", "eye": "fire"}, "mutant": {"body": "cloth_red", "belly": "poison"},
@@ -68,6 +68,16 @@
    "params": {"len": 15, "h": 11, "leg": 4, "head": 4.5, "ear": 3, "snout": 3, "tail": "curl", "headdrop": 2}, "specials": ["graze", "flee"]},
   {"id": "cow", "rig": "quadruped", "frame": [40, 32], "shadow": 28, "hostile": false, "undead": false,
    "ramps": {"body": "cloth_linen", "belly": "skin_pale", "dark": "cloth_black", "eye": "cloth_black"},
-   "params": {"len": 21, "h": 13, "leg": 8, "head": 5.5, "ear": 3, "snout": 3.5, "tail": "tuft", "horn": 1, "patches": 1}, "specials": ["graze", "flee"]}
+   "params": {"len": 21, "h": 13, "leg": 8, "head": 5.5, "ear": 3, "snout": 3.5, "tail": "tuft", "horn": 1, "patches": 1}, "specials": ["graze", "flee"]},
+
+  {"id": "skeleton", "also": ["rise"], "rig": "humanoid", "frame": [16, 24], "shadow": 12, "hostile": true, "undead": true, "layers": [["body_skeleton", "bone"], ["sword", "metal"]], "params": {}, "ramps": {}, "specials": [], "eye": "fire", "undead_native": true, "elite": {"sword": "holy_gold"}, "undead_layers": {"body_skeleton": "cloth_linen"}},
+  {"id": "zombie", "face": "slack", "ragged": true, "also": ["rise"], "rig": "humanoid", "frame": [16, 24], "shadow": 12, "hostile": true, "undead": true, "layers": [["body", "poison"], ["body_smallclothes", null], ["outfit_robe", "cloth_brown"]], "params": {}, "ramps": {}, "specials": [], "eye": "ichor", "undead_native": true, "elite": {"outfit_robe": "cloth_red"}, "undead_layers": {"body": "cloth_green", "outfit_robe": "cloth_black"}},
+  {"id": "goblin_grunt", "face": "fangs", "rig": "humanoid", "frame": [16, 24], "shadow": 10, "hostile": true, "undead": true, "layers": [["body", "cloth_green"], ["ears_goblin", "cloth_green"], ["body_smallclothes", null], ["jerkin", "leather"], ["club", "wood"]], "params": {}, "ramps": {}, "specials": [], "eye": "holy_gold", "short": true, "elite": {"body": "grass_autumn", "ears_goblin": "grass_autumn"}, "undead_layers": {"body": "stone", "ears_goblin": "stone", "jerkin": "cloth_black"}},
+  {"id": "goblin_archer", "face": "fangs", "rig": "humanoid", "frame": [16, 24], "shadow": 10, "hostile": true, "undead": true, "layers": [["body", "cloth_green"], ["ears_goblin", "cloth_green"], ["body_smallclothes", null], ["jerkin", "cloth_brown"], ["bow", "wood"]], "params": {}, "ramps": {}, "specials": ["shoot"], "eye": "holy_gold", "short": true, "elite": {"body": "grass_autumn", "ears_goblin": "grass_autumn"}, "undead_layers": {"body": "stone", "ears_goblin": "stone", "jerkin": "cloth_black"}},
+  {"id": "goblin_shaman", "face": "fangs", "rig": "humanoid", "frame": [16, 24], "shadow": 10, "hostile": true, "undead": true, "layers": [["body", "cloth_green"], ["ears_goblin", "cloth_green"], ["body_smallclothes", null], ["outfit_robe", "cloth_purple"], ["main_hand_bone_staff", null]], "params": {}, "ramps": {}, "specials": ["cast"], "eye": "holy_gold", "short": true, "elite": {"body": "grass_autumn", "ears_goblin": "grass_autumn"}, "undead_layers": {"body": "stone", "ears_goblin": "stone", "jerkin": "cloth_black"}},
+  {"id": "bandit_thug", "rig": "humanoid", "frame": [16, 24], "shadow": 12, "hostile": true, "undead": true, "layers": [["body", "skin_tan"], ["body_smallclothes", null], ["trousers", "cloth_brown"], ["jerkin", "leather"], ["mask", "cloth_red"], ["hair_cropped", "leather"], ["club", "wood"]], "params": {}, "ramps": {}, "specials": [], "elite": {"jerkin": "metal", "mask": "cloth_black"}, "undead_layers": {"body": "stone", "jerkin": "cloth_black", "mask": "cloth_black"}},
+  {"id": "bandit_archer", "rig": "humanoid", "frame": [16, 24], "shadow": 12, "hostile": true, "undead": true, "layers": [["body", "skin_tan"], ["body_smallclothes", null], ["trousers", "cloth_brown"], ["jerkin", "leather"], ["mask", "cloth_red"], ["headgear_hood_up", "cloth_green"], ["bow", "wood"]], "params": {}, "ramps": {}, "specials": ["shoot"], "elite": {"jerkin": "metal", "mask": "cloth_black"}, "undead_layers": {"body": "stone", "jerkin": "cloth_black", "mask": "cloth_black"}},
+  {"id": "bandit_cutthroat", "rig": "humanoid", "frame": [16, 24], "shadow": 12, "hostile": true, "undead": true, "layers": [["body", "skin_tan"], ["body_smallclothes", null], ["trousers", "cloth_brown"], ["jerkin", "leather"], ["mask", "cloth_red"], ["headgear_hood_up", "cloth_black"], ["cloak_plain", "cloth_black"], ["dagger", "metal"]], "params": {}, "ramps": {}, "specials": [], "elite": {"jerkin": "metal", "mask": "cloth_black"}, "undead_layers": {"body": "stone", "jerkin": "cloth_black", "mask": "cloth_black"}},
+  {"id": "cairn_wraith", "rig": "wraith", "frame": [24, 32], "shadow": 12, "hostile": true, "undead": true, "undead_native": true, "ramps": {"body": "ghost_blue", "dark": "cloth_black", "eye": "fire", "skin": "bone"}, "elite": {"body": "void_purple", "eye": "holy_gold"}, "params": {}, "specials": ["wail"]}
  ]
 }
