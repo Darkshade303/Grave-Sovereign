@@ -24,7 +24,7 @@ function ai_init(_c) {
             leash_px: data_get(_c, "leash_px", 224), leash_max_px: data_get(_c, "leash_max_px", 288),
             return_ignore_s: data_get(_c, "return_ignore_s", 3), home_regen_s: data_get(_c, "home_regen_s", 5),
             home_px: data_get(_c, "home_px", 12), investigate_look_s: data_get(_c, "investigate_look_s", 2),
-            lost_s: data_get(_c, "lost_sight_s", 5), repath_s: data_get(_c, "repath_s", 0.5), repath_move_px: data_get(_c, "repath_move_px", 48),
+            lost_s: data_get(_c, "lost_sight_s", 5), repath_s: data_get(_c, "repath_s", 0.5), travel_ray_s: data_get(_c, "travel_ray_s", 0.25), repath_move_px: data_get(_c, "repath_move_px", 48),
             alert_hop_s: data_get(_c, "alert_hop_s", 0.5), howl_radius_px: data_get(_c, "howl_radius_px", 320),
             morale_ally_death: data_get(_c, "morale_ally_death", 0.15), morale_penalty: data_get(_c, "morale_penalty", 0.25),
             morale_flee: data_get(_c, "morale_flee", 0.25), morale_radius_px: data_get(_c, "morale_radius_px", 160),
@@ -37,7 +37,7 @@ function ai_init(_c) {
         },
         on: true, debug: false, tactic: undefined, test_map: undefined, test_hero: -1,
         vision_mult: 1, frame: 0, rays: 0, rays_last: 0, us: 0, us_last: 0, paths: 0, thinks: 0,
-        q: array_create(64, undefined),
+        q: array_create(64, undefined), noise_src: -1, noise_frame: -100,
         ev_aggro: { actor_id: -1, target_id: -1 }, ev_flee: { actor_id: -1 }
     };
     evt_on("noise_made", AI_OWNER, ai__on_noise);
@@ -124,7 +124,7 @@ function ai__reset(_a, _m) {
     _m.pack = undefined; _m.alert_t = -1; _m.seen_dmg = 0;
     _m.los = false; _m.lost_t = 0; _m.ignore_t = 0; _m.home_t = -1; _m.flee_s = 0;
     _m.think_acc = _a.aid mod global.__ai.cfg.think_frames;
-    _m.path_h = -1; _m.path_n = 0; _m.path_i = 0; _m.repath_t = 0; _m.path_tx = 0; _m.path_ty = 0;
+    _m.path_h = -1; _m.path_n = 0; _m.path_i = 0; _m.clear = true; _m.travel_t = 0; _m.repath_t = 0; _m.path_tx = 0; _m.path_ty = 0;
     _m.special = ""; _m.phase = 0; _m.dx = 0; _m.dy = 0; _m.hit_done = false;
     for (var _i = 0; _i < AI_ATK_CAP; _i++) _m.cd[_i] = 0;
     nav_stuck_reset(_m.stuck, _a.pos_x, _a.pos_y);
@@ -222,6 +222,7 @@ function ai_brain(_a, _steps) {
     }
     _m.t += _dt;
     _m.repath_t += _dt;
+    _m.travel_t -= _dt;
     if (_m.ignore_t > 0) _m.ignore_t -= _dt;
     if (_m.charge_cd > 0) _m.charge_cd -= _dt;
     for (var _i = 0; _i < AI_ATK_CAP; _i++) if (_m.cd[_i] > 0) _m.cd[_i] -= _dt;
@@ -460,6 +461,8 @@ function ai__path_drop(_m) {
     if (_m.path_h >= 0) { nav_release(_m.path_h); _m.path_h = -1; }
     _m.path_n = 0;
     _m.path_i = 0;
+    _m.clear = true;
+    _m.travel_t = 0;           // a new goal: look at once
 }
 
 /// Straight when the way is clear (ray), else a Step 13 path (re-asked at most every repath_s, and only when the goal
@@ -479,12 +482,14 @@ function ai__travel(_a, _m, _x, _y, _sp) {
         _m.path_n = _n;
         _m.path_i = 0;
     }
-    var _clear = (_a.ai.stall < 0.3);
-    if (_clear && (_m.path_n == 0 || _m.repath_t >= _G.cfg.repath_s) && _G.rays < _G.cfg.los_cap) {
+    // the way ahead is looked at a few times a second, never every tick (cost: owner's 120-slime test)
+    if (_m.travel_t <= 0 && _G.rays < _G.cfg.los_cap) {
         _G.rays += 1;
-        _clear = ai_los(_M, _a.pos_x, _a.pos_y, _x, _y);
-        if (_clear) { _m.path_n = 0; _m.repath_t = 0; }
-    } else if (_m.path_n > 0) _clear = false;
+        _m.clear = ai_los(_M, _a.pos_x, _a.pos_y, _x, _y);
+        _m.travel_t = _G.cfg.travel_ray_s + (_a.aid mod 6) * DT;
+        if (_m.clear) { _m.path_n = 0; _m.repath_t = 0; }
+    }
+    var _clear = (_m.clear && _a.ai.stall < 0.3);
     if (_clear) { ai__toward(_a, _x, _y, _sp); return; }
     if (_m.path_h < 0 && _m.repath_t >= _G.cfg.repath_s
         && (_m.path_n == 0 || _m.path_i >= _m.path_n || point_distance(_m.path_tx, _m.path_ty, _x, _y) > _G.cfg.repath_move_px)) {

@@ -117,6 +117,11 @@ function ai__on_noise(_p) {
     var _G = global.__ai;
     if (!_G.on) return;
     var _src = actor_get(_p.source_id);
+    // monsters ignore their own kind, and one source is heard once per 0.25 s: skip the (crowd-sized) query
+    if (_src != undefined && _src.kind == ActorKind.MONSTER) return;
+    if (_p.source_id == _G.noise_src && _G.frame - _G.noise_frame < 15) return;
+    _G.noise_src = _p.source_id;
+    _G.noise_frame = _G.frame;
     var _map = (_src != undefined) ? _src.map_id : actor_current_map_id();
     if (_map == "") return;
     var _q = _G.q;

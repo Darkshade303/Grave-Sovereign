@@ -224,6 +224,7 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "ai.home_px": ("number", 0, 10000),
     "ai.investigate_look_s": ("number", 0, 10000),
     "ai.lost_sight_s": ("number", 0, 10000),
+    "ai.travel_ray_s": ("number", 0.05, 2),
     "ai.repath_s": ("number", 0, 10000),
     "ai.repath_move_px": ("number", 0, 10000),
     "ai.alert_hop_s": ("number", 0, 10000),

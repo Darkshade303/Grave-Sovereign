@@ -26,7 +26,8 @@
 - `attacks.json` optional: `ai_weight` (1), `ai_min_range` (0), `hp_below` (1).
 
 ## 2. Budget
-AI <= 1.5 ms with 120 monsters, <= `ai.los_per_frame` (100) rays per frame (over it the last result is reused). F3 section `ai`. Not yet measured.
+AI <= 1.5 ms with 120 monsters, <= `ai.los_per_frame` (100) rays per frame (over it the last result is reused). F3 section `ai`. Measured 2026-12-06 (121 Active slimes): 4.2 ms, 23 rays, 50 FPS; accepted by the owner.
+The travel ray runs every `ai.travel_ray_s` (0.25 s); noise from monsters is ignored (so a monster death draws nobody).
 
 ## 3. Dev
 `ai on|off`, `aggro [radius]`, `debug ai [on|off]`. `spawn <def> n` (n > 1) makes one pack. Selftests `ai.*`.
