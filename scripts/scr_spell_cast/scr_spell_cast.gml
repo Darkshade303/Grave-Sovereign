@@ -30,7 +30,8 @@ function spell_cast_init() {
         damage: spell__fx_damage, heal: spell__fx_heal, status: spell__fx_status, projectile: spell__fx_projectile,
         area: spell__fx_area, chain: spell__fx_chain, drain: spell__fx_drain, aura: spell__fx_aura,
         teleport: spell__fx_teleport, summon: spell__fx_stub, raise: spell__fx_stub,    // TODO(step-25) summon, TODO(step-24) raise
-        spikes: spell__fx_spikes, cone: spell__fx_cone, corpse_blast: spell__fx_corpse_blast, placeholder: spell__fx_stub
+        spikes: spell__fx_spikes, cone: spell__fx_cone, corpse_blast: spell__fx_corpse_blast, placeholder: spell__fx_stub,
+        raise_dead: spell__fx_raise, harvest: spell__fx_harvest
     };
     evt_on("actor_damaged", SPELL_OWNER, spell__on_damaged);
     evt_on("actor_died", SPELL_OWNER, spell__on_died);
@@ -161,6 +162,14 @@ function spell_can_cast(_a, _id, _aim, _level = 0) {
         if (spell_cooldown_left(_id) > 0) return "cooldown";
         if (_R.gcd && _G.book.gcd > 0) return "gcd";
     }
+    // Step 24: raise / harvest refusals come before the cost ones (corpse, species, capacity, active, souls, mana)
+    var _first = (array_length(_R.effects) > 0) ? _R.effects[0][$ "kind"] : "";
+    if (_first == "raise_dead" || _first == "harvest") {
+        var _uid = spell__corpse_of(_a, _R, _aim);
+        if (_uid < 0) return "corpse";
+        var _no = (_first == "raise_dead") ? legion_raise_check(_a, _uid) : spell__harvest_check(_uid);
+        if (_no != "") return _no;
+    }
     var _scale = (_R.mode == "channel") ? _R.tick_s : 1;
     if (actor_get_mana(_a) < _R.cost.mana * _scale - 0.001) return "mana";
     if (actor_get_stamina(_a) < _R.cost.stamina * _scale - 0.001) return "stamina";
@@ -178,9 +187,35 @@ function spell_can_cast(_a, _id, _aim, _level = 0) {
 
 /// The corpse a cast would use: the aimed one while it exists and is in range, else the in-range one nearest the aim.
 function spell__corpse_of(_a, _R, _aim) {
-    if (combat_corpse_index(_aim.aid) >= 0
+    if (combat_corpse_index(_aim.aid) >= 0 && !spell_corpse_reserved(_aim.aid)
         && point_distance(_a.pos_x, _a.pos_y, combat_corpse_pos_x(_aim.aid), combat_corpse_pos_y(_aim.aid)) <= _R.range) return _aim.aid;
-    return combat_corpse_find(_a.map_id, _a.pos_x, _a.pos_y, _R.range, _aim.x, _aim.y);
+    var _uid = combat_corpse_find(_a.map_id, _a.pos_x, _a.pos_y, _R.range, _aim.x, _aim.y);
+    return spell_corpse_reserved(_uid) ? -1 : _uid;
+}
+
+/// @function spell_corpse_reserved(corpse_id)
+/// @returns {Bool} A cast is working on it: not culled, harvested, consumed or raised by another cast.
+function spell_corpse_reserved(_uid) {
+    if (_uid < 0 || !variable_global_exists("__spell") || global.__spell == undefined) return false;
+    var _G = global.__spell;
+    for (var _i = 0; _i < _G.cfg.pool; _i++) {
+        var _c = _G.pool[_i];
+        if (_c.phase == SpellPhase.CASTING && _c.R.target == "corpse" && _c.tid == _uid) return true;
+    }
+    return false;
+}
+
+function spell__harvest_check(_uid) {
+    var _c = corpse_info(_uid);
+    if (_c == undefined) return "corpse";
+    if ((_c.flags & CORPSE_F_HARVESTED) != 0) return "harvested";
+    return (_c.stage >= CorpseStage.BONES) ? "bones" : "";
+}
+
+/// @function spell_reason_text(code)
+/// @returns {String} The refusal message (capacity and soul messages carry numbers)
+function spell_reason_text(_why) {
+    return (_why == "capacity" || _why == "need_souls") ? T("spell.msg." + _why, legion_reason_args()) : T("spell.msg." + _why);
 }
 
 /// @function spell_is_placeholder(resolved)
@@ -205,8 +240,8 @@ function spell_vfx_scale(_R) {
 }
 
 /// @function spell_souls(caster)
-/// @returns {Real} Stub until Step 24. TODO(step-24)
-function spell_souls(_a) { return 0; }
+/// @returns {Real} The hero's Soul Essence
+function spell_souls(_a) { return soul_count(); }
 
 // =====================================================================================
 // Cast pipeline
@@ -405,6 +440,13 @@ function spell__tick_cast(_c, _dt) {
     if (_a.state == ActorState.IDLE || _a.state == ActorState.WALK) actor_set_state(_a, ActorState.CAST);
     _c.t += _dt;
     if (_c.phase == SpellPhase.CASTING) {
+        // Step 24: raise / harvest break when the corpse goes or is left behind (mana stays spent)
+        var _k = (array_length(_R.effects) > 0) ? _R.effects[0][$ "kind"] : "";
+        if ((_k == "raise_dead" || _k == "harvest") && (combat_corpse_index(_c.tid) < 0
+            || point_distance(_a.pos_x, _a.pos_y, combat_corpse_pos_x(_c.tid), combat_corpse_pos_y(_c.tid)) > _R.range * global.__spell.cfg.slack)) {
+            spell_interrupt(_c.aid, "forced");
+            return;
+        }
         if (_c.t >= _R.time_s - 0.0001) {
             actor_set_state(_a, ActorState.IDLE);
             spell__resolve_cast(_c, _a);
@@ -748,6 +790,31 @@ function spell__fx_corpse_blast(_c, _e, _a, _t, _x, _y) {
     _c.base_add = 0;
 }
 
+/// Step 24: Raise Dead. XP 3 on success, 1 on failure (instead of the usual formula).
+function spell__fx_raise(_c, _e, _a, _t, _x, _y) {
+    if (_a == undefined) return;
+    var _end = spell__vfx(_c.R, "end");
+    var _out = legion_raise(_a, _c.tid, _c.R.level);
+    if (_out != "raised" && _out != "failed") { if (_c.book) hud_feed(spell_reason_text(_out), "warn"); _c.book = false; return; }
+    if (_c.map == actor_current_map_id()) for (var _w = -1; _w <= 1; _w++) combat_vfx_spawn(_end, _x + _w * 9, _y - abs(_w) * 3, 0, 1, -1, 1.2);
+    if (_c.book) {
+        spell_add_xp(_c.R[$ "id"], (_out == "raised") ? 3 : 1);
+        if (global.__spell.book_aid < 0) hud_feed(T((_out == "raised") ? "corpse.msg.raised" : "corpse.msg.failed"), (_out == "raised") ? "good" : "warn");
+    }
+    _c.book = false;
+}
+
+/// Step 24: Soul Harvest.
+function spell__fx_harvest(_c, _e, _a, _t, _x, _y) {
+    var _q = corpse_info(_c.tid);
+    if (_a == undefined || _q == undefined) return;
+    var _n = soul_yield(_q.level, _q.rarity, _q.stage, actor_get_stat(_a, "soul_yield_mult"));
+    corpse_set_flag(_c.tid, CORPSE_F_HARVESTED);
+    soul_add(_n);
+    if (_c.map == actor_current_map_id()) combat_vfx_spawn(spell__vfx(_c.R, "end"), _x, _y, 0, 1, -1, 1.2);
+    if (_c.book && global.__spell.book_aid < 0) ui_toast(T("corpse.msg.souls", [_n]), "good");
+}
+
 /// Moves toward the aim point, stopping before the first blocked spot.
 function spell__fx_teleport(_c, _e, _a, _t, _x, _y) {
     if (_a == undefined) return;
@@ -808,7 +875,7 @@ function spell_hero_aim(_a, _Ctl, _id) {
 
 function spell__hero_try(_a, _Ctl, _id) {
     var _why = (spell_def(_id) == undefined) ? "unknown" : spell_cast(_a, _id, spell_hero_aim(_a, _Ctl, _id));
-    if (_why != "") hud_feed(T("spell.msg." + _why), "warn");
+    if (_why != "") hud_feed(spell_reason_text(_why), "warn");
 }
 
 /// @function spell_hero_move_mult(hero)

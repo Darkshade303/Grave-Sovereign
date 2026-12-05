@@ -160,6 +160,8 @@ actor_update(_act_tick, _act_tick || state == GameState.PAUSED || state == GameS
 spawn_update(state == GameState.PLAYING && !ui_sim_paused);     // Step 21 B: zones, culling
 stats_update(_act_tick ? DT : 0);     // Step 18: stats clock (modifier expiry) + rebuild after `reload data`
 spell_update(_act_tick);              // Step 22: cooldowns, casts, channels, zones
+corpse_update(_act_tick);             // Step 24: decay, corpse targets
+legion_update(_act_tick);
 combat_update(_act_tick);             // Step 19: projectiles, effects, numbers, DPS (profiled as "combat")
 actor_dev_update();
 // Step 16: after the hero moved: unstick, world focus, roof / door tracked point, camera target (look-ahead).

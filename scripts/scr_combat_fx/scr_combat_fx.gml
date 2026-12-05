@@ -161,7 +161,8 @@ function combat__submit_fx() {
         }
     }
     var _cap = _C.cfg.corpse_cap;
-    for (var _c = 0; _c < _C.c_n; _c++) {
+    var _shown = 0;
+    for (var _c = _C.c_n - 1; _c >= 0 && _shown < global.__corpse.cfg.draw_max; _c--) {
         var _k = (_C.c_head + _c) mod _cap;
         if (_C.c_map[_k] != _cur) continue;
         if (_C.c_look[_k] == undefined) {                       // Step 20: sheet creatures with a corpse sprite
@@ -172,6 +173,7 @@ function combat__submit_fx() {
         if (_cx < _vx || _cy < _vy || _cx > _vx + _vw || _cy > _vy + _vh) continue;
         if (_C.c_victim[_k] >= 0 && actor_get(_C.c_victim[_k]) != undefined) continue;   // still playing its death clip
         rq_submit(_q, _cy - 1, 0, _C.c_drawer, _k);
+        _shown += 1;
     }
 }
 
@@ -181,7 +183,11 @@ function combat__draw_effect(_j) {
 
 function combat__draw_corpse(_k) {
     var _C = global.__combat;
-    if (_C.c_look[_k] == undefined) { asset_draw(_C.c_fr[_k], floor(_C.c_x[_k]), floor(_C.c_y[_k])); return; }
+    if (_C.c_look[_k] == undefined) {
+        var _fr = corpse__frame(_C, _k);
+        asset_draw((_fr >= 0) ? _fr : _C.c_fr[_k], floor(_C.c_x[_k]), floor(_C.c_y[_k]), false, c_white, _C.c_fade[_k]);
+        return;
+    }
     anim_draw(_C.c_look[_k], _C.c_ci[_k], _C.c_di[_k], _C.c_fr[_k], floor(_C.c_x[_k]), floor(_C.c_y[_k]));
 }
 

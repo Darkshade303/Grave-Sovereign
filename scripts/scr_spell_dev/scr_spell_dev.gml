@@ -38,7 +38,7 @@ function spell_dev__cmd_cast(_a) {
     var _h = actor_player_hero();
     if (_h == undefined) { con_error("no hero"); return; }
     var _why = spell_cast(_h, _a.id, spell_hero_aim(_h, actor_player_control(), _a.id), _a.level);
-    if (_why == "") con_ok("cast " + _a.id); else con_warn("refused: " + T("spell.msg." + _why) + " (" + _why + ")");
+    if (_why == "") con_ok("cast " + _a.id); else con_warn("refused: " + spell_reason_text(_why) + " (" + _why + ")");
 }
 
 function spell_dev__cmd_learn(_a) {

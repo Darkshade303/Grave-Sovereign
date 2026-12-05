@@ -17,7 +17,7 @@
 /// @description Creates the named streams (world, loot, combat, ai, sim, quest, cosmetic) and seeds them.
 ///              balance rng.master_seed is only the pre-game default: Step 06's new-game hook calls rng_seed_all(world_seed).
 function rng_init(_master) {
-    global.rng_stream_names = ["world", "loot", "combat", "ai", "sim", "quest", "cosmetic"];
+    global.rng_stream_names = ["world", "loot", "combat", "ai", "sim", "quest", "cosmetic", "raise"];
     global.rng = {};
     var _n = array_length(global.rng_stream_names);
     for (var _i = 0; _i < _n; _i++) {

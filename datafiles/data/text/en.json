@@ -446,7 +446,10 @@
       "minion_hp_mult": "Minion health",
       "minion_dmg_mult": "Minion damage",
       "raise_quality_bonus": "Raise quality",
-      "cooldown_mult": "Cooldown"
+      "cooldown_mult": "Cooldown",
+      "corpse_decay_mult": "Corpse decay",
+      "soul_yield_mult": "Soul yield",
+      "raise_fail_reduction": "Raise failure reduction"
     },
     "group": {
       "resources": "Resources",
@@ -540,6 +543,12 @@
     "shield": "Shield",
     "curse": "Curse"
   },
+  "corpse": {
+    "verb": {"raise": "Raise", "harvest": "Harvest Soul", "inspect": "Inspect", "loot": "Loot"},
+    "stage": {"fresh": "fresh", "rotting": "rotting", "bones": "bones", "gone": "gone"},
+    "msg": {"loot": "Nothing to take yet", "inspect": "{0}, level {1}, {2}, {3}", "raisable": "can be raised",
+      "not_raisable": "cannot be raised", "raised": "The dead rise", "failed": "The raising fails", "souls": "+{0} Souls"}
+  },
   "spell": {
     "bone_shard": {
       "name": "Bone Shard",
@@ -571,11 +580,11 @@
     },
     "soul_harvest": {
       "name": "Soul Harvest",
-      "desc": "Not yet available."
+      "desc": "Draw a soul from a corpse."
     },
     "raise_dead": {
       "name": "Raise Dead",
-      "desc": "Not yet available."
+      "desc": "Raise a corpse as your servant."
     },
     "test_bolt": {
       "name": "Test Bolt",
@@ -597,6 +606,13 @@
     },
     "msg": {
       "placeholder": "Placeholder (Step 24)",
+      "norise": "This cannot be raised",
+      "requires": "You need the Dominion perk",
+      "harvested": "Its soul is already harvested",
+      "bones": "Only bones: no soul left",
+      "capacity": "Needs {0}, free {1}",
+      "active": "Active minion limit reached",
+      "need_souls": "Needs {0} Souls",
       "unknown": "Unknown spell",
       "planned": "Not yet available",
       "tier": "Your level is too low for that spell",

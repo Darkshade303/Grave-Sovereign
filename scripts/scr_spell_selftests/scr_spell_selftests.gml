@@ -269,15 +269,6 @@ function selftest_spell_damage() {
         assert_true(_lost > 0 && _lost <= ceil(5 * _m * 1.1) + 1, "drain tick " + string(_lost));
         assert_near(actor_get_hp(_c) - _hp0, _lost * 0.5, 1, "heals half");
         spell_interrupt(_c.aid, "end");
-        // placeholders spend nothing
-        var _uid = combat_corpse_add_at("training_dummy", 1, 130, 100, ACTOR_SELFTEST_MAP);
-        assert_eq(selftest__sp_cast(_st, "raise_dead", { x: 130, y: 100, angle: 0, aid: _uid }), "", "raise casts");
-        selftest__sp_run(2.1);
-        assert_near(actor_get_mana(_c), 100, 0.001, "no mana");
-        assert_near(spell_cooldown_left("raise_dead"), 0, 0.000001, "no cooldown");
-        assert_near(spell_xp("raise_dead"), 0, 0.000001, "no xp");
-        assert_true(combat_corpse_index(_uid) >= 0, "corpse stays");
-        combat_corpse_remove(_uid, "selftest");
     } finally { selftest__sp_end(_st); }
     return true;
 }

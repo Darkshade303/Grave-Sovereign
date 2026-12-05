@@ -85,7 +85,7 @@ function ai__map(_a) {
 /// @function ai_component(actor)
 /// @returns {Struct|Undefined} The AI memory of a monster (undefined: no monster brain / not yet thought)
 function ai_component(_a) {
-    if (_a == undefined || _a.ai == undefined || _a.ai.brain != ai_brain) return undefined;
+    if (_a == undefined || _a.ai == undefined || (_a.ai.brain != ai_brain && _a.ai.brain != legion_brain)) return undefined;
     var _m = _a.ai[$ "m"];
     if (_m == undefined) {
         _m = { aid: -1, path: array_create(AI_PATH_CAP * 2, 0), cd: array_create(AI_ATK_CAP, 0), stuck: nav_stuck_create(AI_OWNER), path_h: -1 };

@@ -793,16 +793,20 @@ function combat__corpse_alloc(_C) {
     _C.c_ci = array_create(_n, -1); _C.c_di = array_create(_n, 0); _C.c_fr = array_create(_n, 0);
     _C.c_uid = array_create(_n, -1); _C.c_next_uid = 1; _C.rem_p = { reason: "" }; _C.rem_p[$ "id"] = -1;
     _C.c_n = 0; _C.c_head = 0;
+    corpse__alloc(_C, _n);
 }
 
 function combat__corpse_add(_t, _lv) {
-    if (_t.map_id == ACTOR_SELFTEST_MAP) return;          // selftests never leave records in the live registry
+    if (_t.map_id == ACTOR_SELFTEST_MAP || _t.kind == ActorKind.MINION) return;          // no records for selftests / minions
     var _C = global.__combat;
     var _B = _t.cb;
     var _N = _t.anim;
     var _layers = undefined, _tints = undefined;
     if (_N != undefined && _N.layered) { _layers = util_deep_copy(_N.layers); _tints = util_struct_copy(_N.tints); }
+    corpse__make_room(_t.map_id, _t.pos_x, _t.pos_y);
+    var _uid = _C.c_next_uid;
     combat__corpse_put(_t.def_id, _lv, _t.pos_x, _t.pos_y, _t.map_id, clock_total(), _B.last_kind, _B.last_aid, _t.aid, _layers, _tints, _t.facing);
+    evt_emit("corpse_created", { corpse_id: _uid });
 }
 
 /// Stores one record (oldest dropped when full). Builds the corpse's look once (layered defs).
@@ -815,6 +819,7 @@ function combat__corpse_put(_def, _lv, _x, _y, _map, _time, _kind, _aid, _victim
     _C.c_kind[_i] = _kind; _C.c_aid[_i] = _aid; _C.c_victim[_i] = _victim; _C.c_face[_i] = _face;
     _C.c_layers[_i] = _layers; _C.c_tints[_i] = _tints; _C.c_look[_i] = undefined;
     _C.c_uid[_i] = _C.c_next_uid; _C.c_next_uid += 1;
+    corpse__fresh(_C, _i, _def, _kind);
     _C.c_ci[_i] = -1;
     _C.c_fr[_i] = 0;
     var _D = actor_def(_def);
@@ -870,6 +875,7 @@ function combat_corpse_find(_map, _fx, _fy, _range, _nx, _ny) {
 /// @function combat_corpse_add_at(def_id, level, x, y, map_id)
 /// @description A bare record (selftests, dev). @returns {Real} corpse id
 function combat_corpse_add_at(_def, _lv, _x, _y, _map) {
+    corpse__make_room(_map, _x, _y);
     var _uid = global.__combat.c_next_uid;
     combat__corpse_put(_def, _lv, _x, _y, _map, clock_total(), CombatCredit.NONE, -1, -1, undefined, undefined, 0);
     return _uid;
@@ -885,7 +891,8 @@ function combat_corpse_remove(_uid, _reason) {
     var _cap = _C.cfg.corpse_cap;
     var _k = (_i - _C.c_head + _cap) mod _cap;
     var _arr = [_C.c_def, _C.c_lv, _C.c_x, _C.c_y, _C.c_map, _C.c_time, _C.c_kind, _C.c_aid, _C.c_victim, _C.c_look,
-                _C.c_layers, _C.c_tints, _C.c_face, _C.c_ci, _C.c_di, _C.c_fr, _C.c_uid];
+                _C.c_layers, _C.c_tints, _C.c_face, _C.c_ci, _C.c_di, _C.c_fr, _C.c_uid,
+                _C.c_decay, _C.c_flags, _C.c_size, _C.c_rarity, _C.c_last, _C.c_tier, _C.c_fade];
     for (var _m = _k; _m < _C.c_n - 1; _m++) {
         var _to = (_C.c_head + _m) mod _cap, _from = (_C.c_head + _m + 1) mod _cap;
         for (var _f = 0; _f < array_length(_arr); _f++) { var _a = _arr[_f]; array_set(_a, _to, _a[_from]); }
@@ -926,15 +933,7 @@ function combat__save_module() {
         }
     }
     array_sort(_st, function(_p, _q) { return _p.aid - _q.aid; });
-    var _co = [];
-    var _cap = _C.cfg.corpse_cap;
-    for (var _c = 0; _c < _C.c_n; _c++) {
-        var _x = (_C.c_head + _c) mod _cap;
-        var _rec = { def: _C.c_def[_x], lv: _C.c_lv[_x], x: _C.c_x[_x], y: _C.c_y[_x], map: _C.c_map[_x], t: _C.c_time[_x],
-                     ck: combat_credit_name(_C.c_kind[_x]), ca: _C.c_aid[_x], face: _C.c_face[_x] };
-        if (is_array(_C.c_layers[_x])) _rec.look = { layers: _C.c_layers[_x], tints: _C.c_tints[_x] };
-        array_push(_co, _rec);
-    }
+    var _co = [];            // Step 24: corpses are saved by the `corpses` module
     return { format: 1, statuses: _st, corpses: _co };
 }
 

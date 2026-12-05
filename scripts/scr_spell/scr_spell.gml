@@ -187,6 +187,7 @@ function spell_resolve(_id, _level, _e5 = "", _e10 = "") {
     _R[$ "id"] = _id;
     if (_L >= 5) { var _a = spell__evo_find(_D, "5", _e5); if (_a != undefined) spell_apply_patch(_R, _a[$ "patch"]); }
     if (_L >= 10) { var _b = spell__evo_find(_D, "10", _e10); if (_b != undefined) spell_apply_patch(_R, _b[$ "patch"]); }
+    if (array_length(_R.effects) > 0 && _R.effects[0][$ "kind"] == "raise_dead") _R.time_s *= max(0.5, 1 - 0.03 * (_L - 1));     // shorter with level
     _R.damaging = spell__damaging(_R.effects);
     _G.res[$ _key] = _R;
     return _R;

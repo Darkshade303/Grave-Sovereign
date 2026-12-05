@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_necro_selftests",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_necro_selftests",
+  "parent":{
+    "name":"Magic",
+    "path":"folders/Scripts/Magic.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

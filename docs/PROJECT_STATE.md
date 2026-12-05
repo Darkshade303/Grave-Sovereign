@@ -1,7 +1,7 @@
 # PROJECT STATE — Grave Sovereign (project `GraveSovereign`, pack name "NM")
 > **Claude: keep this file under ~600 lines.** One line per fact; details go to `docs/systems/<system>.md`; update at the end of every step, part, fix and content pack; chat mode = output the complete file in one code block.
 
-Last updated: `2026-12-06` · after `Step 23 starter spells + VFX (done, playtested)` · written by `Claude Code`
+Last updated: `2026-12-06` · after `Step 24 corpses, souls, Raise Dead (done, playtested)` · written by `Claude Code`
 
 ## 1. Project meta
 | Item | Value |
@@ -45,6 +45,7 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `21 B spawn zones` | `Runs (239/239); playtest partly reported` | 2026-12-06 | `scr_spawn`, `scr_spawn_selftests` (AI), `scr_spawn_dev` (Debug); zones from world_meta, respawn, culling, `zone_kill`, purse, save module `spawn` (v1, order 139), `spawn_hints` / `drops.item`, balance `spawn.*`; elite XP x3; `stats_set_level_flat`, `ai_pack_join`; console `zones`, `zone fill/clear/respawn`, `loot`, `debug zones`; 4 selftests (expected 239 + 4 manual). `docs/systems/spawning.md` |
 | `22 spell-framework-and-hotbar` | `Runs (247/247); acceptance playtest pending` | 2026-12-06 | `scr_spell`, `scr_spell_cast`, `scr_spell_selftests` (Magic), `scr_spell_dev` (Debug); `spells.json` (4 dev spells), `spells` save module, hotbar + cast bar; 8 selftests (247 passed after one test fix); `check_all` ALL OK; `docs/systems/spells.md`, `docs/schemas/spells.md` |
 | `23 starter-spells-vfx-icons` | `Done (owner playtest 2026-12-06: all worked, no errors)` | 2026-12-06 | 9 spells, `scr_combat_vfx` (new), `vfx.json` spell rows, art sets `vfx_spells` / `spell_icons`, corpse find / remove, console `vfx`, 6 selftests (expected 253 + 4 manual); `check_all` ALL OK; VFX budget unmeasured; `docs/systems/vfx.md` |
+| `24 corpses-souls-raise-dead` | `Done (owner playtest 2026-12-06: everything works; selftest 258/258 on first run)` | 2026-12-06 | `scr_corpse`, `scr_legion`, `scr_necro_selftests` (Magic), `scr_necro_dev` (Debug); rng stream `raise`; save modules `corpses` / `souls` / `legion`; 5 selftests (expected 258 + 4 manual); `check_all --fast` OK; `docs/systems/corpses_souls.md` |
 
 ## 4. File inventory
 | Path | Purpose | Owner step |
@@ -126,6 +127,7 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `.gitignore`, `.gitattributes` | IDE-generated + `tools/out/`, `__pycache__/`, `*.pyc`, `.venv/` (datafiles NOT ignored) | 01 |
 | `scr_spell`, `scr_spell_cast`, `scr_spell_selftests` (Magic), `scr_spell_dev` (Debug); `datafiles/data/spells.json`; `docs/systems/spells.md`, `docs/schemas/spells.md` | spell framework | 22 |
 | `scr_combat_vfx` (script, folder Combat); `tools/art/sets/{vfx_spells,spell_icons}.py`, `tools/art/gen_{vfx_spells,spell_icons}.py`; `datafiles/art/{vfx_spells,spell_icons}_*`; `docs/systems/vfx.md` | VFX layer and starter spell art | 23 |
+| `scr_corpse`, `scr_legion`, `scr_necro_selftests` (Magic), `scr_necro_dev` (Debug); `docs/systems/corpses_souls.md` | corpses, souls, Raise Dead, follower | 24 |
 
 ## 5. Public API index
 **Bootstrap** → `docs/systems/bootstrap.md`

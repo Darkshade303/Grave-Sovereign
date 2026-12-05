@@ -421,6 +421,7 @@ function selftest_stats_preview_matches() {
 }
 
 function selftest_stats_respec() {
+    var _souls = soul_count();
     try {
         var _a = selftest__stats_actor();
         stats_raise_level(_a, 5);
@@ -430,8 +431,14 @@ function selftest_stats_respec() {
         assert_eq(stats_attr_points(_a), _ap, "points refunded");
         assert_eq(stats_invested(_a, 0), 0, "invested cleared");
         stats_raise_level(_a, 11);
-        assert_true(!stats_respec(_a), "refused above level 10 (TODO(step-35) souls)");
+        stats_commit(_a, [2, 0, 0, 0, 0, 0]);
+        soul_set(5);
+        assert_true(!stats_respec(_a), "2 points at level 11 cost 6 souls");
+        soul_set(6);
+        assert_true(stats_respec(_a), "paid respec");
+        assert_eq(soul_count(), 0, "souls spent");
     } finally {
+        global.__legion.souls = _souls;
         selftest__stats_cleanup();
     }
     return true;

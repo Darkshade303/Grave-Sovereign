@@ -204,6 +204,45 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "spells.pick_radius_px": ("number", 0, None),
     "spells.pool_casts": ("number", 0, None),
     "spells.pool_zones": ("number", 0, None),
+    "corpses.life_days.tiny": ("number", 0, None),
+    "corpses.life_days.small": ("number", 0, None),
+    "corpses.life_days.medium": ("number", 0, None),
+    "corpses.life_days.large": ("number", 0, None),
+    "corpses.life_days.huge": ("number", 0, None),
+    "corpses.fresh_below": ("number", 0, None),
+    "corpses.rotting_below": ("number", 0, None),
+    "corpses.fade_from": ("number", 0, None),
+    "corpses.per_chunk": ("number", 0, None),
+    "corpses.draw_max": ("number", 0, None),
+    "corpses.interact_px": ("number", 0, None),
+    "corpses.rate.summer": ("number", 0, None),
+    "corpses.rate.winter": ("number", 0, None),
+    "corpses.rate.rain": ("number", 0, None),
+    "corpses.rate.snow": ("number", 0, None),
+    "souls.cap": ("number", 0, None),
+    "souls.per_level": ("number", 0, None),
+    "souls.harvest_blocks_raise": ("bool", None, None),
+    "souls.rarity.normal": ("number", 0, None),
+    "souls.rarity.elite": ("number", 0, None),
+    "souls.rarity.champion": ("number", 0, None),
+    "souls.rarity.boss": ("number", 0, None),
+    "souls.stage.fresh": ("number", 0, None),
+    "souls.stage.rotting": ("number", 0, None),
+    "souls.stage.bones": ("number", 0, None),
+    "raise.fail_base": ("number", 0, None),
+    "raise.fail_per_level": ("number", 0, None),
+    "raise.fail_decay": ("number", 0, None),
+    "raise.level_pct": ("number", 0, None),
+    "raise.level_pct_per_spell_level": ("number", 0, None),
+    "raise.quality_floor": ("number", 0, None),
+    "raise.spawn_protect_s": ("number", 0, None),
+    "raise.souls_from_tier": ("number", 0, None),
+    "legion.tier_cost": ("array", None, None),
+    "legion.follow_min_px": ("number", 0, None),
+    "legion.follow_max_px": ("number", 0, None),
+    "legion.assist_px": ("number", 0, None),
+    "legion.teleport_px": ("number", 0, None),
+    "legion.stuck_s": ("number", 0, None),
     "spells.taint.raise_dead": ("number", 0, None),
     "spells.taint.soul_harvest": ("number", 0, None),
     "spells.taint.life_drain": ("number", 0, None),
@@ -1802,6 +1841,8 @@ def schema_creatures(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) 
         if ud is not None and (not str(ud).startswith("undead_") or str(ud)[7:] not in species
                                or f"creature/{ud}/rise_down" not in anims):
             rep2.error(rel2, rid, "raise.undead_def", f"'{ud}' is not an undead def")
+        if type_name(rb.get("soul_cost")) != "number" or rb["soul_cost"] < 0:
+            rep2.error(rel2, rid, "raise.soul_cost", ">= 0")
         if (rb.get("allowed") or rb.get("requires")) and ud is None:
             rep2.error(rel2, rid, "raise.undead_def", "raisable or gated species need an undead variant")
         mult = fams.get(row.get("family"))
@@ -1833,7 +1874,7 @@ def schema_spells(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> 
     schools = {s.get("id") for s in doc.get("schools", []) if isinstance(s, dict)}
     projs, statuses = _ids_of("projectiles.json"), _ids_of("statuses.json")
     kinds = {"damage", "heal", "status", "projectile", "area", "chain", "drain", "aura", "teleport", "summon", "raise",
-             "spikes", "cone", "corpse_blast", "placeholder"}
+             "spikes", "cone", "corpse_blast", "placeholder", "raise_dead", "harvest"}
     types = {"physical", "fire", "frost", "shock", "poison", "necrotic", "holy"}
     seen: set[str] = set()
     frames, vfx = _art_frame_keys(), _ids_of("vfx.json")

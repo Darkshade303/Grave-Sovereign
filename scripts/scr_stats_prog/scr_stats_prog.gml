@@ -451,8 +451,13 @@ function stats_respec(_a) {
     var _R = stats_record(_a);
     if (_R == undefined || _R.profile != StatsProfile.ATTRIBUTE) return false;
     var _G = global.__stats.G;
-    if (_R.level > _G.respec_free) return false;
     var _ids = stats_attr_ids();
+    if (_R.level > _G.respec_free) {
+        // Step 24: ceil(level / 5) Souls per refunded point (Step 26 reuses this price)
+        var _pts = 0;
+        for (var _j = 0; _j < STATS_ATTR_N; _j++) _pts += max(0, _R.inv[_j]);
+        if (!soul_spend(_pts * ceil(_R.level / _G.respec_div))) return false;
+    }
     for (var _i = 0; _i < STATS_ATTR_N; _i++) {
         if (_R.inv[_i] <= 0) continue;
         var _d = _R.inv[_i];

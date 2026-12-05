@@ -100,6 +100,7 @@ nav_init(data_bal("nav", {}));
 // After anim_init (rigs), asset_init (art groups), nav_init (nav_move), world_init (current map) and save_init (the
 // `actors` module, after `maps`). Defs: actor_defs.json + factions.json; budget: balance actors.* (docs/systems/actors.md).
 ai_register_brains();       // Step 21: the `monster` brain
+legion_register_brains();
 combat_register_brains();   // Step 19: dummy brains before the defs compile (combat_striker, combat_shooter)
 actor_init(data_bal("actors", {}));
 actor_dev_init();
@@ -140,8 +141,11 @@ hud_init();
 combat_ui_init();         // Step 19: HUD buff row = hero statuses, target frame = last-hit actor
 // Step 22: spells (after combat_init, hud_init, save_init; module `spellbook`). Data: spells.json, balance spells.*.
 spell_init(data_bal("spells", {}));
+corpse_init(data_bal("corpses", {}));     // Step 24
+legion_init();
 spell_ui_init();
 spell_dev_init();
+necro_dev_init();         // Step 24
 ui_menu_init();
 ui_demo_init();
 ui_character_init();     // Step 18: Character screen (C)
@@ -168,6 +172,7 @@ if (DEBUG) {
     selftest_register_spawn();   // Step 21 B
     selftest_register_combat();  // Step 19: formula, statuses, credit, shapes, projectiles, swings, save
     selftest_register_spell();   // Step 22
+    selftest_register_necro();   // Step 24
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

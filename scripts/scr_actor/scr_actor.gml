@@ -718,7 +718,7 @@ function actor_create(_def_id, _map_id, _px, _py, _opts = undefined) {
 /// Re-initialises every field and component of a pooled actor from a def.
 function actor__reinit(_a, _D, _aid, _map_id, _px, _py, _o) {
     var _A = global.__actor;
-    _a.aid = _aid; _a.kind = _D.kind; _a.def_id = _D.id; _a.def = _D; _a.map_id = _map_id;
+    _a.aid = _aid; _a.kind = _o[$ "kind"] ?? _D.kind; _a.def_id = _D.id; _a.def = _D; _a.map_id = _map_id;
     _a.pos_x = _px; _a.pos_y = _py; _a.vel_x = 0; _a.vel_y = 0; _a.kb_x = 0; _a.kb_y = 0; _a.sep_x = 0; _a.sep_y = 0;
     _a.facing = _o[$ "facing"] ?? ActorFacing.DOWN; _a.aim_angle = 270;
     _a.radius = _D.radius; _a.hit_radius = _D.hit_radius;

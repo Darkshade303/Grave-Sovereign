@@ -19,7 +19,7 @@ GOLDEN = 0x9E3779B9          # splitmix32 increment / hash salt mixer
 HASH_Y_ADD = 0x85EBCA6B      # added before mixing y in rng_hash
 FNV_OFFSET = 0x811C9DC5      # 2166136261
 FNV_PRIME = 0x01000193       # 16777619
-STREAM_NAMES = ("world", "loot", "combat", "ai", "sim", "quest", "cosmetic")
+STREAM_NAMES = ("world", "loot", "combat", "ai", "sim", "quest", "cosmetic", "raise")
 
 
 def mul32(a: int, b: int) -> int:
