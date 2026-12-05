@@ -127,3 +127,5 @@ route with nav_move). `world info` prints the focus / camera tile.
 - Sixth run: far route (200,950) → (400,1700) walked to "route done" (coarse 14.4 ms over slices, 582 nodes). Stress in
   dense forest: avg 0.954 ms, worst 1.631 ms, 81/200 still open after 2 min (unreachable goals cost up to 8,000 nodes
   each at ~27 nodes / frame). Smoothing lines of sight now start only with ≥ 0.15 ms left; `nav stress` waits 5 min.
+
+2026-12-05 (Step 20, owner decision): the `nav.budget_200` 2nd-worst-frame limit is 2.5 ms (was `nav.ms_cap` 1.5 ms); the runtime cap is unchanged and the average must still be <= 1.0 ms.

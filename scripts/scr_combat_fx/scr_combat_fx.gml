@@ -182,7 +182,11 @@ function combat__submit_fx() {
     var _cap = _C.cfg.corpse_cap;
     for (var _c = 0; _c < _C.c_n; _c++) {
         var _k = (_C.c_head + _c) mod _cap;
-        if (_C.c_look[_k] == undefined || _C.c_map[_k] != _cur) continue;
+        if (_C.c_map[_k] != _cur) continue;
+        if (_C.c_look[_k] == undefined) {                       // Step 20: sheet creatures with a corpse sprite
+            var _Dc = actor_def(_C.c_def[_k]);
+            if (_Dc == undefined || _Dc.corpse < 0) continue;
+        }
         var _cx = _C.c_x[_k], _cy = _C.c_y[_k];
         if (_cx < _vx || _cy < _vy || _cx > _vx + _vw || _cy > _vy + _vh) continue;
         if (_C.c_victim[_k] >= 0 && actor_get(_C.c_victim[_k]) != undefined) continue;   // still playing its death clip
@@ -198,6 +202,7 @@ function combat__draw_effect(_j) {
 
 function combat__draw_corpse(_k) {
     var _C = global.__combat;
+    if (_C.c_look[_k] == undefined) { asset_draw(_C.c_fr[_k], floor(_C.c_x[_k]), floor(_C.c_y[_k])); return; }
     anim_draw(_C.c_look[_k], _C.c_ci[_k], _C.c_di[_k], _C.c_fr[_k], floor(_C.c_x[_k]), floor(_C.c_y[_k]));
 }
 

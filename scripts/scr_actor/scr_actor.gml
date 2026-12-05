@@ -124,6 +124,8 @@ function actor_init(_cfg) {
     data_register_type("factions", "data/factions.json", actor__validate_faction);
     actor__factions_build();
     data_register_type("actor_defs", "data/actor_defs.json", actor__validate_def);
+    data_register_type("monsters", "data/monsters.json", actor__validate_creature);
+    data_register_type("animals", "data/animals.json", actor__validate_creature);
     actor__defs_build();
     actor__render_init(_A);
     actor__save_init();
@@ -241,6 +243,8 @@ function actor__defs_build() {
         array_push(_A.def_ids, _D.id);
         _A.max_radius = max(_A.max_radius, _D.radius);
     }
+    actor__creatures_build(_A, "monsters", "monster");        // Step 20: species + variants as actor defs
+    actor__creatures_build(_A, "animals", "animal");
     log_info("actor", "defs: " + string(array_length(_A.def_ids)) + " compiled, " + string(_A.def_errors) + " refused");
 }
 
@@ -292,6 +296,7 @@ function actor__def_compile(_row) {
         art_group: _row[$ "art_group"] ?? "core", group_core: false,
         layered: (_art.type == "layered"), rig: _art[$ "rig"] ?? "", layers: [], tints: {}, random_look: _art[$ "random_look"] ?? false,
         clip: array_create(ActorState.COUNT, -1), clip_name: array_create(ActorState.COUNT, ""),
+        corpse: -1, corpse_key: "", combat_row: _row[$ "combat"], creature: "", variant: "", damage: 0,   // Step 20
         dirs: array_create(4, 0), sheet: array_create(ActorState.COUNT * 4, -1), sheet_flip: array_create(ActorState.COUNT * 4, false)
     };
     _D.group_core = (_D.art_group == "core");
@@ -349,6 +354,84 @@ function actor__def_compile(_row) {
     if (_brain != "none" && !variable_struct_exists(global.__actor.brains, _brain))
         return _err(_id, "brain", "unknown brain '" + _brain + "'");
     return _D;
+}
+
+// =====================================================================================
+// Creatures (Step 20): monsters.json / animals.json rows -> actor defs <id>, elite_<id>, mutant_<id>, undead_<id>
+// (sheet art creature/<variant id>/<clip>_<dir>). docs/systems/monsters.md.
+// =====================================================================================
+
+function actor__validate_creature(_row, _errs) {
+    var _need = ["name_key", "text_key", "family", "faction", "art_group"];
+    for (var _i = 0; _i < array_length(_need); _i++) if (!is_string(_row[$ _need[_i]])) array_push(_errs, data_err(_need[_i], "missing string"));
+    var _l0 = _row[$ "level_min"], _l1 = _row[$ "level_max"];
+    if (!is_numeric(_l0) || !is_numeric(_l1) || _l0 < 1 || _l1 > 100 || _l0 > _l1) array_push(_errs, data_err("level_min", "1 <= level_min <= level_max <= 100"));
+    var _bs = _row[$ "base_stats"];
+    if (!is_struct(_bs) || !is_numeric(_bs[$ "hp"]) || !is_numeric(_bs[$ "damage"]) || !is_numeric(_bs[$ "mana"]) || !is_numeric(_bs[$ "move_speed"]))
+        array_push(_errs, data_err("base_stats", "object {hp, damage, mana, move_speed} required"));
+    if (!is_numeric(_row[$ "radius"]) || !is_numeric(_row[$ "hit_radius"])) array_push(_errs, data_err("radius", "radius and hit_radius required"));
+    if (!is_struct(_row[$ "raise"])) array_push(_errs, data_err("raise", "missing object"));
+    if (!is_struct(_row[$ "ai"])) array_push(_errs, data_err("ai", "missing object"));
+    return _errs;
+}
+
+/// @function actor_creature_stat(base, growth, level, level_min)
+/// @returns {Real} stat(L) = base x (1 + growth x (L - level_min))
+function actor_creature_stat(_base, _growth, _lv, _lv_min) {
+    return _base * (1 + _growth * max(0, _lv - _lv_min));
+}
+
+/// Variant ids a species row has art for ("" = the normal species).
+function actor__creature_variants(_id) {
+    var _out = [""];
+    var _try = ["elite_", "mutant_", "undead_"];
+    for (var _i = 0; _i < 3; _i++) if (asset_anim_exists("creature/" + _try[_i] + _id + "/idle_down")) array_push(_out, _try[_i]);
+    return _out;
+}
+
+/// The actor-def row of one species variant (elite: balance monsters.elite multipliers).
+function actor__creature_row(_row, _kind, _prefix, _elite) {
+    var _id = _prefix + _row.id;
+    var _base = "creature/" + _id + "/";
+    var _bs = _row.base_stats;
+    var _hp = _bs.hp * ((_prefix == "elite_") ? (_elite[$ "hp"] ?? 2) : 1);
+    var _tags = _row[$ "tags"] ?? [];
+    if (_prefix == "undead_") _tags = ["undead", "fearless"];
+    return {
+        id: _id, name_key: _row.name_key, kind: _kind, art: { type: "sheet" }, art_group: _row.art_group,
+        level: _row.level_min, base_stats: { hp: _hp, mana: _bs.mana, move_speed: _bs.move_speed },
+        faction: _row.faction, radius: _row.radius, hit_radius: _row.hit_radius, shadow: _row[$ "shadow"] ?? 0,
+        pushable: _row[$ "pushable"] ?? true,
+        anim_map: { idle: _base + "idle_{dir}", walk: _base + "move_{dir}", hurt: _base + "hurt_{dir}",
+                    death: _base + "death_{dir}", attack: _base + "attack_{dir}", cast: _base + "attack_{dir}" },
+        brain: "dummy_wander",                                  // TODO(step-21): row.ai
+        combat: { resists: _row[$ "resists"] ?? {}, immune: _row[$ "immune"] ?? [], tags: _tags,
+                  ichor: (_prefix == "undead_") ? "bone" : (_row[$ "ichor"] ?? "ichor") }
+    };
+}
+
+function actor__creatures_build(_A, _type, _kind) {
+    var _bal = data_load_json("data/balance.json");
+    var _elite = (is_struct(_bal) && is_struct(_bal[$ "monsters"])) ? (_bal.monsters[$ "elite"] ?? {}) : {};
+    var _ids = data_ids(_type);
+    for (var _i = 0; _i < array_length(_ids); _i++) {
+        var _row = data_row(_type, _ids[_i]);
+        var _vars = actor__creature_variants(_row.id);
+        for (var _v = 0; _v < array_length(_vars); _v++) {
+            var _r = actor__creature_row(_row, _kind, _vars[_v], _elite);
+            if (variable_struct_exists(_A.defs, _r.id)) { log_error("actor", "data/" + _type + ".json :: " + _row.id + " :: id :: '" + _r.id + "' already defined"); _A.def_errors += 1; continue; }
+            var _D = actor__def_compile(_r);
+            if (_D == undefined) { _A.def_errors += 1; continue; }
+            _D.creature = _row.id;
+            _D.variant = _vars[_v];
+            _D.damage = _row.base_stats.damage * ((_vars[_v] == "elite_") ? (_elite[$ "damage"] ?? 1.3) : 1);   // TODO(step-21): used by AI attacks
+            _D.corpse_key = "creature/" + _r.id + "/corpse_fresh";
+            _D.corpse = asset_frame(_D.corpse_key);
+            _A.defs[$ _D.id] = _D;
+            array_push(_A.def_ids, _D.id);
+            _A.max_radius = max(_A.max_radius, _D.radius);
+        }
+    }
 }
 
 /// @function actor_def(id)
@@ -663,7 +746,7 @@ function actor__reinit(_a, _D, _aid, _map_id, _px, _py, _o) {
 /// Builds the look (layered) or sheet player for a (re)initialised actor.
 function actor__anim_reinit(_a, _D, _look) {
     if (_a.anim == undefined) {
-        _a.anim = { layered: false, look: undefined, P: undefined, S: undefined, layers: [], tints: {}, cur: -1, cur_ix: -1, flip: false,
+        _a.anim = { layered: false, look: undefined, P: undefined, S: undefined, layers: [], tints: {}, cur: -1, cur_ix: -1, flip: false, ovr: false,
                     // draw cache (actor__draw_one): anim_draw_parts output + its key
                     dc: array_create(ANIM_PART_STRIDE * 8, 0), dc_n: 0, dc_gen: -1, dc_rev: -1, dc_ci: -1, dc_di: -1, dc_fr: -1 };
     }
@@ -672,6 +755,7 @@ function actor__anim_reinit(_a, _D, _look) {
     _N.layered = _D.layered;
     _N.cur = -1;
     _N.cur_ix = -1;
+    _N.ovr = false;
     _N.flip = false;
     if (_D.layered) {
         var _layers, _tints;

@@ -185,6 +185,46 @@
    "set": "hero_outfit_shackles"
   },
   {
+   "group": "monsters_start",
+   "manifest": "art/monsters_manifest.json",
+   "mib": 8.0,
+   "pages": [
+    "art/monsters_atlas_0.png"
+   ],
+   "preload": false,
+   "set": "monsters"
+  },
+  {
+   "group": "monsters_start",
+   "manifest": "art/monsters_elite_manifest.json",
+   "mib": 2.0,
+   "pages": [
+    "art/monsters_elite_atlas_0.png"
+   ],
+   "preload": false,
+   "set": "monsters_elite"
+  },
+  {
+   "group": "monsters_start",
+   "manifest": "art/monsters_mutant_manifest.json",
+   "mib": 2.0,
+   "pages": [
+    "art/monsters_mutant_atlas_0.png"
+   ],
+   "preload": false,
+   "set": "monsters_mutant"
+  },
+  {
+   "group": "monsters_start",
+   "manifest": "art/monsters_undead_manifest.json",
+   "mib": 4.0,
+   "pages": [
+    "art/monsters_undead_atlas_0.png"
+   ],
+   "preload": false,
+   "set": "monsters_undead"
+  },
+  {
    "group": "nature",
    "manifest": "art/nature_autumn_manifest.json",
    "mib": 0.5,

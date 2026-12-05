@@ -12,7 +12,7 @@ function actor_dev_init() {
     con_register("spawn", "spawn <def> [n]: n actors on free tiles around the hero / camera", actor_dev__cmd_spawn,
         [{ name: "def", type: "string" }, { name: "n", type: "int", optional: true, def: 1 }]);
     con_register("actors", "actor counts by kind, tier and map; pool; defs", actor_dev__cmd_actors);
-    con_register("kill", "kill <id|all|kind> (player, npc, monster, animal, minion)", actor_dev__cmd_kill,
+    con_register("kill", "kill <id|all|kind>; all spares the hero (player, npc, monster, animal)", actor_dev__cmd_kill,
         [{ name: "what", type: "string" }]);
     con_register("inspect", "inspect [id]: an actor's fields (default: nearest the mouse)", actor_dev__cmd_inspect,
         [{ name: "id", type: "int", optional: true, def: -1 }]);
@@ -20,6 +20,9 @@ function actor_dev_init() {
         [{ name: "on", type: "bool", optional: true }]);
     con_register("actor prof", "actor prof on|off: per-phase actor timings on F3", actor_dev__cmd_prof,
         [{ name: "on", type: "bool", optional: true }]);
+    con_register("spawn all", "one of every creature def in a grid around the hero / camera (QA)", actor_dev__cmd_spawn_all);
+    con_register("creature clip", "creature clip <clip|off>: play a clip on every creature (howl, graze, rise ...)", actor_dev__cmd_clip,
+        [{ name: "clip", type: "string" }]);
     dev_overlay_add_section("actors", actor_dev__overlay_lines);
     evt_on("actor_died", ADEV_OWNER, actor_dev__on_died);           // acceptance 3: actor_died shows in the log
 }
@@ -98,6 +101,45 @@ function actor_dev__cmd_spawn(_a) {
     actor_dev__spawn(_a.def, _a.n, true);
 }
 
+function actor_dev__cmd_spawn_all(_a) {
+    var _id = actor_current_map_id();
+    var _M = global.__actor.cur_M;
+    if (_id == "" || _M == undefined) { con_error("spawn all: no active map"); return; }
+    var _c = [0, 0];
+    actor_dev__centre(_c);
+    var _ids = actor_def_ids();
+    var _list = [];
+    for (var _i = 0; _i < array_length(_ids); _i++) if (actor_def(_ids[_i]).creature != "") array_push(_list, _ids[_i]);
+    var _n = array_length(_list), _cols = 10, _made = 0;
+    for (var _k = 0; _k < _n; _k++) {
+        var _px = _c[0] + ((_k mod _cols) - (_cols - 1) * 0.5) * 44;
+        var _py = _c[1] + ((_k div _cols) - (ceil(_n / _cols) - 1) * 0.5) * 40;
+        if (actor_create(_list[_k], _id, _px, _py) != undefined) _made += 1;
+    }
+    con_ok("spawned " + string(_made) + " of " + string(_n) + " creature defs");
+}
+
+function actor_dev__cmd_clip(_a) {
+    var _off = (_a.clip == "off");
+    var _l = actor_list_map(actor_current_map_id());
+    var _n = 0;
+    for (var _i = 0; _i < array_length(_l); _i++) {
+        var _act = _l[_i];
+        if (_act.def.creature == "" || !_act.alive) continue;
+        var _N = _act.anim;
+        if (_off) { _N.ovr = false; _N.cur_ix = -1; _n += 1; continue; }
+        var _dir = actor_facing_name((_act.facing == ActorFacing.LEFT) ? ActorFacing.RIGHT : _act.facing);
+        var _key = "creature/" + _act.def.id + "/" + _a.clip + "_" + _dir;
+        if (!asset_anim_exists(_key)) continue;
+        _N.ovr = true;
+        _N.flip = (_act.facing == ActorFacing.LEFT);
+        _N.S.play(asset_anim(_key), false, true);          // looped for viewing
+        _n += 1;
+    }
+    if (_n == 0) con_error("creature clip: no creature on this map has the clip '" + _a.clip + "'");
+    else con_ok((_off ? "normal animation on " : "playing '" + _a.clip + "' on ") + string(_n) + " creatures");
+}
+
 function actor_dev__cmd_actors(_a) {
     var _A = global.__actor;
     var _s = "actors " + string(actor_count()) + " | by kind:";
@@ -121,14 +163,21 @@ function actor_dev__cmd_actors(_a) {
         + " ms, query avg " + string_format(_A.query_us_avg, 1, 1) + " us");
 }
 
+/// Console kill: creatures also leave their corpse record (Step 20), like a combat death.
+function actor_dev__kill(_a) {
+    actor_kill(_a);
+    if (_a.def.corpse >= 0 && _a.cb != undefined) combat__corpse_add(_a, stats_level(_a));
+}
+
 function actor_dev__cmd_kill(_a) {
     var _w = string_lower(_a.what);
     var _A = global.__actor;
     if (_w == "all") {
         var _n = 0;
         for (var _k = 0; _k < ActorKind.COUNT; _k++) {
+            if (_k == ActorKind.PLAYER) continue;     // the hero only dies through `kill player` or its id
             var _l = _A.kinds[_k];
-            for (var _i = array_length(_l) - 1; _i >= 0; _i--) if (_l[_i].alive && !_l[_i].pending) { actor_kill(_l[_i]); _n += 1; }
+            for (var _i = array_length(_l) - 1; _i >= 0; _i--) if (_l[_i].alive && !_l[_i].pending) { actor_dev__kill(_l[_i]); _n += 1; }
         }
         con_ok("killed " + string(_n) + " actors");
         return;
@@ -137,7 +186,7 @@ function actor_dev__cmd_kill(_a) {
     if (_kind >= 0) {
         var _l2 = _A.kinds[_kind];
         var _m = 0;
-        for (var _j = array_length(_l2) - 1; _j >= 0; _j--) if (_l2[_j].alive && !_l2[_j].pending) { actor_kill(_l2[_j]); _m += 1; }
+        for (var _j = array_length(_l2) - 1; _j >= 0; _j--) if (_l2[_j].alive && !_l2[_j].pending) { actor_dev__kill(_l2[_j]); _m += 1; }
         con_ok("killed " + string(_m) + " " + _w);
         return;
     }
@@ -145,7 +194,7 @@ function actor_dev__cmd_kill(_a) {
     if (string_digits(_w) == "" || string_digits(_w) != _w) { con_error("kill: expected an id, all or a kind (player, npc, monster, animal, minion)"); return; }
     var _act = actor_get(_id);
     if (_act == undefined) { con_error("kill: no live actor " + _w); return; }
-    actor_kill(_act);
+    actor_dev__kill(_act);
     con_ok("killed " + _w + " (" + _act.def_id + ")");
 }
 

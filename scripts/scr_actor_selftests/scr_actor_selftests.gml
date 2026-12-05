@@ -13,6 +13,8 @@ function selftest_register_actor() {
     selftest_register("actor.facing_hysteresis", selftest_actor_facing);
     selftest_register("actor.anim_fallback", selftest_actor_anim_fallback);
     selftest_register("actor.relations", selftest_actor_relations);
+    selftest_register("actor.creature_art", selftest_actor_creature_art);
+    selftest_register("actor.creature_raise", selftest_actor_creature_raise);
 }
 
 /// Test actor on the private map, forced into the hash (Near) so queries see it.
@@ -399,6 +401,48 @@ function selftest_actor_relations() {
         assert_eq(_n, 1, "relation filter finds the hostile commoner");
     } finally {
         selftest__actor_cleanup();
+    }
+    return true;
+}
+
+/// Step 20: every species row compiled, every variant def resolves its clips (all directions), corpse + 3 stages.
+function selftest_actor_creature_art() {
+    var _types = ["monsters", "animals"];
+    var _dirs = ["down", "up", "right"];
+    var _stages = ["fresh", "rotting", "bones"];
+    for (var _t = 0; _t < 2; _t++) {
+        var _ids = data_ids(_types[_t]);
+        assert_true(array_length(_ids) > 0, _types[_t] + " loaded");
+        for (var _i = 0; _i < array_length(_ids); _i++) {
+            var _row = data_row(_types[_t], _ids[_i]);
+            var _vars = actor__creature_variants(_row.id);
+            for (var _v = 0; _v < array_length(_vars); _v++) {
+                var _id = _vars[_v] + _row.id;
+                assert_true(actor_def(_id) != undefined, "def " + _id);
+                var _clips = _row.art.clips;
+                for (var _c = 0; _c < array_length(_clips); _c++)
+                    for (var _d = 0; _d < 3; _d++)
+                        assert_true(asset_anim_exists("creature/" + _id + "/" + _clips[_c] + "_" + _dirs[_d]), _id + " " + _clips[_c] + " " + _dirs[_d]);
+                for (var _s = 0; _s < 3; _s++) assert_true(asset_frame_exists("creature/" + _id + "/corpse_" + _stages[_s]), _id + " corpse " + _stages[_s]);
+            }
+        }
+    }
+    return true;
+}
+
+/// Step 20: raise blocks are consistent and every raisable species has an undead def with a rise clip.
+function selftest_actor_creature_raise() {
+    var _types = ["monsters", "animals"];
+    for (var _t = 0; _t < 2; _t++) {
+        var _ids = data_ids(_types[_t]);
+        for (var _i = 0; _i < array_length(_ids); _i++) {
+            var _row = data_row(_types[_t], _ids[_i]);
+            var _r = _row[$ "raise"];
+            assert_true(_r.tier >= 1 && _r.tier <= 10, _row.id + " tier");
+            if (!_r.allowed) continue;
+            assert_true(is_string(_r.undead_def) && actor_def(_r.undead_def) != undefined, _row.id + " undead_def");
+            assert_true(asset_anim_exists("creature/" + _r.undead_def + "/rise_down"), _row.id + " rise clip");
+        }
     }
     return true;
 }

@@ -48,6 +48,8 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
     ("art-font", lambda: _art_tool("gen_font.py") + ["--check"], False, lambda: bool(_art_tool("gen_font.py"))),
     # Step 19: combat effects + status icons: committed manifest matches its checks
     ("art-combat", lambda: _art_tool("gen_combat.py") + ["--check"], False, lambda: bool(_art_tool("gen_combat.py"))),
+    # Step 20: creature art: committed manifests / atlases (clips, corpses, orphans, jitter)
+    ("art-monsters", lambda: _art_tool("gen_monsters.py") + ["--check"], False, lambda: bool(_art_tool("gen_monsters.py"))),
     # Step 10: committed world outputs (header, hashes, meta schema, test file) — no regeneration
     ("world", lambda: [str(TOOLS / "worldgen" / "validate.py"), "--fast"], False,
      lambda: (TOOLS / "worldgen" / "validate.py").exists()),

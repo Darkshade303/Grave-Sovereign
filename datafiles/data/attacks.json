@@ -38,6 +38,12 @@
    "knockback": 0, "poise_damage": 0, "hitstop": "none", "crit": false, "friendly_fire": "all",
    "vfx": "", "impact_vfx": "", "shake": 0, "status_on_hit": [],
    "note": "console `dmg`: base = the typed amount, type from the command; hero as the attacker"
-  }
+  },
+  {"id": "bite", "type": "physical", "base": 5, "mult": 1.0, "scale": "none", "shape": {"kind": "arc", "range": 18, "angle": 90}, "window_s": 0.15, "cooldown_s": 1.5, "max_targets": 1, "knockback": 4, "poise_damage": 8, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": []},
+  {"id": "claw", "type": "physical", "base": 6, "mult": 1.0, "scale": "none", "shape": {"kind": "arc", "range": 22, "angle": 120}, "window_s": 0.15, "cooldown_s": 1.5, "max_targets": 1, "knockback": 5, "poise_damage": 8, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": []},
+  {"id": "slam", "type": "physical", "base": 5, "mult": 1.0, "scale": "none", "shape": {"kind": "circle", "radius": 14, "offset": 6}, "window_s": 0.15, "cooldown_s": 1.5, "max_targets": 1, "knockback": 6, "poise_damage": 10, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": []},
+  {"id": "peck", "type": "physical", "base": 4, "mult": 1.0, "scale": "none", "shape": {"kind": "arc", "range": 14, "angle": 60}, "window_s": 0.15, "cooldown_s": 1.5, "max_targets": 1, "knockback": 2, "poise_damage": 4, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": []},
+  {"id": "gore", "type": "physical", "base": 9, "mult": 1.0, "scale": "none", "shape": {"kind": "rect", "range": 24, "width": 14}, "window_s": 0.15, "cooldown_s": 3.0, "max_targets": 1, "knockback": 14, "poise_damage": 18, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": []},
+  {"id": "web_spit", "type": "poison", "base": 5, "mult": 1.0, "scale": "none", "shape": {"kind": "projectile"}, "window_s": 0.15, "cooldown_s": 3.0, "max_targets": 1, "knockback": 2, "poise_damage": 4, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": [], "projectile": "bolt"}
  ]
 }

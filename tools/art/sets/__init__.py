@@ -11,4 +11,5 @@ REGISTRY = [
     "ui",
     "font",
     "combat",
+    "creatures",
 ]

@@ -258,8 +258,10 @@ function selftest_nav_budget() {
             + " ms, 2nd worst " + string_format(_worst2 / 1000, 1, 3) + " ms");
         assert_true(_avg <= 1.0, "average frame " + string_format(_avg, 1, 3) + " ms ≤ 1.0");
         // Step 18 fix: one isolated spike in ~4,500 frames (garbage collector / OS, seen once at 3.2 ms with avg 0.95) is
-        // tolerated; a second frame over the cap fails.
-        assert_true(_worst2 <= _C.ms_cap * 1000, "2nd worst frame " + string_format(_worst2 / 1000, 1, 3) + " ms ≤ " + string(_C.ms_cap));
+        // tolerated; a second frame over the limit fails. The test limit is 2.5 ms (owner decision, Step 20: 1.745 ms seen
+        // on the owner's PC); the runtime cap nav.ms_cap (1.5 ms) is unchanged.
+        var _limit_ms = 2.5;
+        assert_true(_worst2 <= _limit_ms * 1000, "2nd worst frame " + string_format(_worst2 / 1000, 1, 3) + " ms ≤ " + string(_limit_ms));
     } finally {
         for (var _k = 0; _k < 200; _k++) nav_release(_hs[_k]);
         map_destroy(_M);

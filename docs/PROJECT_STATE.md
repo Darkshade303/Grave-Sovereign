@@ -1,7 +1,7 @@
 # PROJECT STATE — Grave Sovereign (project `GraveSovereign`, pack name "NM")
 > **Claude: keep this file under ~600 lines.** One line per fact; details go to `docs/systems/<system>.md`; update at the end of every step, part, fix and content pack; chat mode = output the complete file in one code block.
 
-Last updated: `2026-12-05` · after `Step 19 done (combat core; selftest 229/229, owner playtest OK; KI-021 closed)` · written by `Claude Code`
+Last updated: `2026-12-05` · after `Step 20 part A (creature art, monsters/animals data; check_all OK; owner playtest + selftest OK)` · written by `Claude Code`
 
 ## 1. Project meta
 | Item | Value |
@@ -433,7 +433,7 @@ Created in the IDE by the user: the blank project (Blank Game, GML Code) and its
 | `TODO(step-52)` / `TODO(step-30)` | faction standings / reputation (matrix + per-actor override only); `inventory` component is undefined | `scr_actor::actor_faction_relation`, `Actor.inventory` | 15 |
 | — | update loops walk the whole current-map list (Active pass + Near cursor + Far cursor); fine for hundreds, Step 45 needs tier lists for thousands | `scr_actor_update::actor_update` | 15 |
 | — | swap-remove changes list order on destroy, so two actors with the same floor(feet y) may swap draw order once at that moment | `scr_actor::actor__swap_remove` | 15 |
-| — | only the humanoid rig exists; creature rigs (16–96 px frames) use the same renderer but have no defs yet | `tools/art/rig/defs/` | 14 (→ Step 20) |
+| — | only the humanoid rig exists; creature rigs done in Step 20 part A (`docs/systems/monsters.md`); humanoid-layer monsters: part B | `tools/art/rig/defs/` | 14 (→ Step 20) |
 | — | `anim_draw` cost and rig compile time not measured in game (budget in rig.md is an estimate) | `scr_anim_rig::anim_draw` | 14 |
 | — | grimoire hidden in `interact` / `pickup`; corpse reads as a lump at 1×; cast staff covers the face (down); interact hand barely visible; feet outline cut at the frame's bottom row | `tools/art/rig/defs/*.json` | 14 |
 | `TODO(step-59)` | danger layer: `danger_weight` is accepted and part of the cache identity, but every tile has danger 0 (edge cost × (1 + w × danger) not applied) | `scr_nav_search::nav__astar_expand` | 13 |
@@ -655,3 +655,5 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 
 ## 17. Next step
 Step 19 done 2026-12-05 (selftest 229/229, owner playtest: all acceptance checks OK; KI-021 closed). Still open: KI-014 (Step 13 re-run), KI-012 (Step 11 checklist), KI-005 (Step 04 checklist). Next: **Step 20: Monster art batch 1 (levels 1–10) and wildlife** in a new session.
+
+Step 20 part A done 2026-12-05 (offline checks OK; owner playtest 2026-12-05 OK; `kill all` spares the hero; corpse art redone; nav.budget_200 limit 2.5 ms; selftest and corpses confirmed by owner): 18 species + elite/mutant/undead + corpses (`docs/systems/monsters.md`), `spawn all`, `creature clip`. Debt: creature attacks/damage/ai not used (Step 21); corpse decay stages drawn only from Step 24; bestiary viewer and humanoid monsters = Part B. Next: **Step 20 part B** in a new session.

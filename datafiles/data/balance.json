@@ -118,6 +118,13 @@
     "stuck_fails": 3,
     "stale_s": 30
   },
+  "monsters": {
+    "budget": { "hp_base": 24, "hp_exp": 0.95, "damage_base": 5, "damage_exp": 0.7, "warn_pct": 0.35 },
+    "family": { "slime": { "hp": 1.0, "damage": 0.8 }, "vermin": { "hp": 0.7, "damage": 0.8 }, "bird": { "hp": 0.6, "damage": 0.7 },
+                "beast": { "hp": 1.2, "damage": 1.1 }, "game": { "hp": 0.6, "damage": 0 }, "livestock": { "hp": 1.8, "damage": 0 },
+                "critter": { "hp": 0.18, "damage": 0 }, "fowl": { "hp": 0.4, "damage": 0 } },
+    "elite": { "hp": 2.0, "damage": 1.3, "xp": 3.0 }
+  },
   "actors": {
     "budget_ms": 2.0,
     "hash_cell": 64,

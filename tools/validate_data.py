@@ -366,7 +366,7 @@ def _balance_combat(rel: str, doc: dict, rep: Report) -> None:
 
 
 # Step 18: subtrees with data-defined keys (one entry per stat / attribute), validated by _balance_stats.
-BALANCE_DYNAMIC = ("stats.defs.", "stats.per_point.", "combat.colours.")
+BALANCE_DYNAMIC = ("stats.defs.", "stats.per_point.", "combat.colours.", "monsters.")
 COMBAT_TYPES = ("physical", "fire", "frost", "shock", "poison", "necrotic", "holy")
 STATS_ATTRS = ("might", "vigor", "agility", "intellect", "willpower", "command")
 STATS_GROUPS = ("resources", "offence", "defence", "magic", "legion")
@@ -1644,6 +1644,81 @@ def schema_attacks(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) ->
     ids[rel] = check_rows(rel, doc, rep, ATTACK_FIELDS, row_check)
 
 
+CREATURE_FIELDS: dict[str, FieldRule] = {
+    k: (t, True) for k, t in (
+        ("id", "id"), ("name_key", "string"), ("text_key", "string"), ("family", "string"), ("tags", "array"),
+        ("level_min", "number"), ("level_max", "number"), ("size", "string"), ("faction", "string"), ("biomes", "array"),
+        ("art_group", "string"), ("art", "object"), ("base_stats", "object"), ("growth", "object"), ("radius", "number"),
+        ("hit_radius", "number"), ("shadow", "number"), ("resists", "object"), ("immune", "array"), ("attacks", "array"),
+        ("drops", "object"), ("ichor", "string"), ("ai", "object"), ("raise", "object"))}
+
+
+def schema_creatures(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """Step 20: monsters.json / animals.json (docs/schemas/monsters.md, animals.md)."""
+    _, anims, groups = _art_index()
+    text, frames = _text_keys(), _art_frame_keys()
+    attacks, factions = _ids_of("attacks.json"), _ids_of("factions.json")
+    species = _ids_of("monsters.json") | _ids_of("animals.json")
+    bal = json.loads((DATA / "balance.json").read_text(encoding="utf-8-sig")).get("monsters", {})
+    bud, fams = bal.get("budget", {}), bal.get("family", {})
+    bp = ROOT / "design" / "world_blueprint.json"
+    biomes = {r.get("id") for r in json.loads(bp.read_text(encoding="utf-8-sig")).get("regions", [])}
+
+    def row_check(rel2: str, rid: str, row: dict, rep2: Report) -> None:
+        for f in ("name_key", "text_key"):
+            if row.get(f) not in text:
+                rep2.error(rel2, rid, f, f"'{row.get(f)}' is not a key in data/text/en.json")
+        l0, l1 = row.get("level_min", 0), row.get("level_max", 0)
+        if not 1 <= l0 <= l1 <= 100:
+            rep2.error(rel2, rid, "level_min", "need 1 <= level_min <= level_max <= 100")
+        if row.get("faction") not in factions:
+            rep2.error(rel2, rid, "faction", f"'{row.get('faction')}' is not a faction")
+        for b in row.get("biomes", []):
+            if b not in biomes:
+                rep2.error(rel2, rid, "biomes", f"'{b}' is not a region of design/world_blueprint.json")
+        if row.get("art_group") not in groups:
+            rep2.error(rel2, rid, "art_group", f"'{row.get('art_group')}' is not an art group")
+        for a in row.get("attacks", []):
+            if a not in attacks:
+                rep2.error(rel2, rid, "attacks", f"'{a}' is not an id in data/attacks.json")
+        art = row.get("art", {})
+        key = art.get("key")
+        variants = [v for v in ("", "elite_", "mutant_", "undead_") if f"creature/{v}{key}/idle_down" in anims]
+        if "" not in variants:
+            rep2.error(rel2, rid, "art.key", f"no animations creature/{key}/... in any art manifest")
+        for v in variants:
+            for clip in art.get("clips", []):
+                for d in art.get("directions", []):
+                    if f"creature/{v}{key}/{clip}_{d}" not in anims:
+                        rep2.error(rel2, rid, "art.clips", f"def '{v}{rid}': missing clip '{clip}' direction '{d}'")
+            for stage in ("fresh", "rotting", "bones"):
+                if f"creature/{v}{key}/corpse_{stage}" not in frames:
+                    rep2.error(rel2, rid, "art", f"def '{v}{rid}': missing corpse_{stage}")
+        for clip in ("idle", "move", "attack", "hurt", "death"):
+            if clip not in art.get("clips", []):
+                rep2.error(rel2, rid, "art.clips", f"required clip '{clip}' not listed")
+        rb = row.get("raise", {})
+        if not 1 <= rb.get("tier", 0) <= 10:
+            rep2.error(rel2, rid, "raise.tier", "1..10")
+        ud = rb.get("undead_def")
+        if ud is not None and (not str(ud).startswith("undead_") or str(ud)[7:] not in species
+                               or f"creature/{ud}/rise_down" not in anims):
+            rep2.error(rel2, rid, "raise.undead_def", f"'{ud}' is not an undead def")
+        if (rb.get("allowed") or rb.get("requires")) and ud is None:
+            rep2.error(rel2, rid, "raise.undead_def", "raisable or gated species need an undead variant")
+        mult = fams.get(row.get("family"))
+        if mult is None:
+            rep2.error(rel2, rid, "family", f"'{row.get('family')}' has no balance monsters.family entry")
+            return
+        for stat in ("hp", "damage"):
+            want = bud.get(f"{stat}_base", 1) * l0 ** bud.get(f"{stat}_exp", 1) * mult.get(stat, 0)
+            have = row.get("base_stats", {}).get(stat, 0)
+            if want > 0 and abs(have - want) / want > bud.get("warn_pct", 0.35):
+                rep2.warn(rel2, rid, f"base_stats.{stat}", f"{have} is more than {bud.get('warn_pct', 0.35):.0%} from the budget {want:.1f}")
+
+    ids[rel] = check_rows(rel, doc, rep, CREATURE_FIELDS, row_check)
+
+
 def _art_frame_keys() -> set[str]:
     out: set[str] = set()
     for m in sorted((ROOT / "datafiles" / "art").glob("*_manifest.json")):
@@ -1670,6 +1745,7 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "attributes": schema_attributes,
     "titles": schema_titles,
     "attacks": schema_attacks,
+    "creatures": schema_creatures,
     "statuses": schema_statuses,
     "projectiles": schema_projectiles,
     "vfx": schema_vfx,
@@ -1703,6 +1779,8 @@ def schema_for(rel: str) -> str | None:
         return "actor_defs"
     if p.name == "factions.json":
         return "factions"
+    if p.name in ("monsters.json", "animals.json"):
+        return "creatures"
     if p.name == "ui_theme.json":
         return "ui_theme"
     if p.name == "attributes.json":

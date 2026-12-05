@@ -360,6 +360,7 @@ function actor__anim_update(_a, _steps) {
         _P.dir = _D.dirs[_a.facing];
         anim_player_advance(_P, _steps * _a.anim_rate);
     } else {
+        if (_N.ovr && _a.state != ActorState.DEAD) { _N.S.advance(_steps); return; }     // Step 20: `creature clip`
         var _ix = _a.state * 4 + _a.facing;
         var _h = _D.sheet[_ix];
         if (_h < 0) { _ix = ActorState.IDLE * 4 + _a.facing; _h = _D.sheet[_ix]; }

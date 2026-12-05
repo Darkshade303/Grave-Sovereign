@@ -87,6 +87,7 @@ function combat_init(_cfg) {
     _C.col_heal = asset_tint_colour(data_get(_cols, "heal", "#55ee77"));
     _C.col_immune = asset_tint_colour(data_get(_cols, "immune", "#9a9a9a"));
     combat__corpse_alloc(_C);
+    _C.corpse_groups = {};
     data_register_type("attacks", "data/attacks.json", combat__validate_attack);
     data_register_type("statuses", "data/statuses.json", combat__validate_status);
     data_register_type("projectiles", "data/projectiles.json", combat__validate_projectile);
@@ -277,8 +278,7 @@ function combat__build() {
     _C.max_hit_r = 8;
     for (var _d = 0; _d < array_length(_dids); _d++) {
         var _D = actor_def(_dids[_d]);
-        var _row = data_row("actor_defs", _D.id);
-        var _cb = (is_struct(_row) && is_struct(_row[$ "combat"])) ? _row.combat : {};
+        var _cb = is_struct(_D.combat_row) ? _D.combat_row : {};          // Step 20: also creature defs
         var _I = { armor: _cb[$ "armor"] ?? 0, resist: array_create(COMBAT_TYPES, 0), immune: array_create(COMBAT_TYPES, false),
                    tags: _cb[$ "tags"] ?? [], poise: _cb[$ "poise"] ?? ((_D.kind == ActorKind.PLAYER) ? _C.cfg.poise_hero : _C.cfg.poise_def),
                    super_armor: _cb[$ "super_armor"] ?? false, training: _cb[$ "training"] ?? false,
@@ -809,7 +809,13 @@ function combat__corpse_put(_def, _lv, _x, _y, _map, _time, _kind, _aid, _victim
     _C.c_kind[_i] = _kind; _C.c_aid[_i] = _aid; _C.c_victim[_i] = _victim; _C.c_face[_i] = _face;
     _C.c_layers[_i] = _layers; _C.c_tints[_i] = _tints; _C.c_look[_i] = undefined;
     _C.c_ci[_i] = -1;
+    _C.c_fr[_i] = 0;
     var _D = actor_def(_def);
+    if (_D != undefined && !_D.layered && _D.corpse >= 0) {                            // Step 20: creature corpse sprite
+        _C.c_fr[_i] = _D.corpse;
+        // one reference per art group for the session, so corpses (also loaded ones) never lose their pages
+        if (!variable_struct_exists(_C.corpse_groups, _D.art_group)) _C.corpse_groups[$ _D.art_group] = asset_group_request(_D.art_group);
+    }
     if (_D != undefined && _D.layered && is_array(_layers) && _D.clip[ActorState.DEAD] >= 0) {
         _C.c_look[_i] = anim_look_create(_D.rig, _layers, is_struct(_tints) ? _tints : {});
         _C.c_ci[_i] = _D.clip[ActorState.DEAD];
