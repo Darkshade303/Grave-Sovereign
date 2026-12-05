@@ -94,5 +94,22 @@
     "stuck_window_s": 1.0,
     "stuck_fails": 3,
     "stale_s": 30
+  },
+  "actors": {
+    "budget_ms": 2.0,
+    "hash_cell": 64,
+    "tier_active_px": 400,
+    "tier_near_px": 1280,
+    "tier_hysteresis": 0.1,
+    "near_hz": 10,
+    "starve_frames": 30,
+    "check_every": 8,
+    "push_speed": 30,
+    "knockback_decay": 12,
+    "view_margin": 32,
+    "facing_bias": 1.25,
+    "spawn_nudge_tiles": 4,
+    "death_timeout_s": 5,
+    "shadow_alpha": 0.3
   }
 }

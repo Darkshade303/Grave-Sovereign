@@ -104,6 +104,12 @@ switch (state) {
 // camera. Only where the world is live (WORLD_DEMO now; PLAYING from Step 16).
 if (state == GameState.WORLD_DEMO || state == GameState.PLAYING) world_update();
 
+// Step 15: actors (tiers, budget-sliced ticks, movement, animation, deferred destroys; profiled as "actors"), after
+// the world moved the focus / map and before the camera. Drawn while paused, ticked only where a map scene runs.
+var _act_tick = (state == GameState.WORLD_DEMO || state == GameState.MAP_DEMO || state == GameState.PLAYING);
+actor_update(_act_tick, _act_tick || state == GameState.PAUSED);
+actor_dev_update();
+
 // Step 12: weather (state, ramps, particles, lightning, season art) then lighting (ambient, indoor fade, budget).
 // Visuals are live only where a map scene is shown; the clock and the weather functions run everywhere.
 dev_prof_begin("weather");

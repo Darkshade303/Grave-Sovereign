@@ -61,6 +61,8 @@ function asset_shutdown() {
 function asset__state_create(_loader) {
     return {
         loader: _loader,
+        gen: get_timer(),               // Step 15 (asset_draw_gen): bumped on page load / free and handle rebinds; starts at
+                                        // the clock so a new state (selftests swap states) never repeats an old value
         fake_index: undefined, fake_docs: undefined,
         use_jobs: false, job_id: -1,
         max_resident_bytes: 256 * 1048576, load_ms: 4, unload_after_min: 10,
@@ -540,6 +542,7 @@ function asset__log_missing(_S, _h) {
 
 /// Re-points every handle after a reload or variant change; clears the logged flags (reload only).
 function asset__rebind_handles(_S, _clear_logged) {
+    _S.gen += 1;
     for (var _h = 0; _h < _S.h_count; _h++) {
         _S.h_rec[_h] = asset__resolve(_S, _S.h_key[_h], _S.h_var[_h]);
         if (_clear_logged) _S.h_logged[_h] = false;
@@ -690,6 +693,15 @@ function asset_draw(_h, _x, _y, _flip = false, _col = c_white, _alpha = 1, _scal
         draw_sprite_part_ext(_S.p_sprite[_p], 0, _S.r_x[_r], _S.r_y[_r], _S.r_w[_r], _S.r_h[_r],
             _xx - _S.r_oxr[_r] * _scale, _yy, _scale, _scale, _col, _alpha);
     }
+}
+
+/// @function asset_draw_gen()
+/// @description Step 15: changes whenever a page sprite is loaded or freed or handles are re-pointed (variant change,
+///              `reload art`). Renderers that cache asset_frame_part results compare it each frame and rebuild when
+///              it moved; while it is unchanged the cached sprites and rects stay valid.
+/// @returns {Real}
+function asset_draw_gen() {
+    return global.__asset.gen;
 }
 
 /// @function asset_frame_part(h, out)

@@ -24,6 +24,7 @@
 #macro ANIM_Z_BEHIND     1
 #macro ANIM_Z_FRONT      2
 #macro ANIM_MAX_LOOK     64       // layers per look (sort key packing)
+#macro ANIM_PART_STRIDE  9        // Step 15: slots per layer in anim_draw_parts output
 
 /// @function anim_init()
 /// @description Boot (after asset_init): loads every rig file of art/index.json `rigs`. Rigs hold asset frame
@@ -377,7 +378,7 @@ function anim_layer_supports(_rig_id, _lid, _ci) {
 function anim_look_create(_rig_id, _layer_ids, _tints) {
     var _n = min(ANIM_MAX_LOOK, is_array(_layer_ids) ? array_length(_layer_ids) : 0);
     var _L = { rig_id: _rig_id, ids: array_create(_n, ""), on: array_create(_n, true), tints: {}, R: undefined,
-               li: [], col: [], list: [], hidden: [], buf: [], warned: [] };
+               li: [], col: [], list: [], hidden: [], buf: [], warned: [], rev: 0 };      // rev: Step 15 (anim_draw_parts caches)
     for (var _i = 0; _i < _n; _i++) _L.ids[_i] = _layer_ids[_i];
     if (is_struct(_tints)) {
         var _k = variable_struct_get_names(_tints);
@@ -417,6 +418,7 @@ function anim_look_has_layer(_L, _lid) {
 ///              for a slot.
 function anim_look_set_tint(_L, _slot, _col) {
     _L.tints[$ _slot] = _col;
+    _L.rev += 1;
     var _R = _L.R;
     if (_R == undefined) return;
     for (var _e = 0; _e < array_length(_L.ids); _e++) {
@@ -428,6 +430,7 @@ function anim_look_set_tint(_L, _slot, _col) {
 /// Builds the per-direction sorted entry lists, per-clip hidden slots, colours and the scratch buffer.
 function anim__look_compile(_L, _R) {
     _L.R = _R;
+    _L.rev += 1;
     var _n = array_length(_L.ids);
     _L.li = array_create(_n, -1);
     _L.col = array_create(_n, c_white);
@@ -580,6 +583,39 @@ function anim_draw(_L, _ci, _di, _f, _x, _y, _alpha = 1, _scale = 1) {
         }
         asset_draw(_h, _x, _y, false, _L.col[_e], _alpha, _scale);
     }
+}
+
+/// @function anim_draw_parts(look, clip, dir, frame, out)
+/// @description Step 15: the draw calls anim_draw would make for one frame, resolved into `out` (ANIM_PART_STRIDE
+///              slots per layer: page sprite, rect x, y, w, h, dx, dy (offsets from the feet), xscale (-1 =
+///              mirrored), colour), so a renderer can cache them and replay them with draw_sprite_part_ext(spr, 0,
+///              rx, ry, w, h, x + dx, y + dy, xscale, 1, col, 1) until the frame, the look (`look.rev`) or
+///              asset_draw_gen() changes. Identical pixels to anim_draw at alpha 1, scale 1. out grows if too small.
+///              No allocation once out is big enough.
+/// @returns {Real} Layer count, or -1 when a frame is missing or pending (use anim_draw for that frame)
+function anim_draw_parts(_L, _ci, _di, _f, _out) {
+    static _tmp = array_create(8, 0);
+    var _R = anim__look_rig(_L);
+    if (_R == undefined || _ci < 0 || _ci >= _R.nclips || _di < 0 || _di >= _R.ndirs) return 0;
+    var _fr = clamp(floor(_f), 0, _R.c_frames[_ci] - 1);
+    var _k = anim__order(_L, _R, _ci, _di, _fr);
+    if (array_length(_out) < _k * ANIM_PART_STRIDE) array_resize(_out, _k * ANIM_PART_STRIDE);
+    for (var _i = 0; _i < _k; _i++) {
+        var _e = _L.buf[_i];
+        if (asset_frame_part(_R.h[_L.li[_e]][_ci][_di][_fr], _tmp) != 0) return -1;
+        var _o = _i * ANIM_PART_STRIDE;
+        _out[@ _o] = _tmp[0];
+        _out[@ _o + 1] = _tmp[1];
+        _out[@ _o + 2] = _tmp[2];
+        _out[@ _o + 3] = _tmp[3];
+        _out[@ _o + 4] = _tmp[4];
+        // asset_draw: mirrored records draw at x + oxr with xscale -1 (frame_part gives ox = w - oxr), else x - ox
+        _out[@ _o + 5] = _tmp[7] ? (_tmp[3] - _tmp[5]) : -_tmp[5];
+        _out[@ _o + 6] = -_tmp[6];
+        _out[@ _o + 7] = _tmp[7] ? -1 : 1;
+        _out[@ _o + 8] = _L.col[_e];
+    }
+    return _k;
 }
 
 /// @function anim_anchor_x(look, clip, dir, frame, name)

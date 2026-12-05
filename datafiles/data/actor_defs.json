@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "notes": "Actor definitions (Step 15). Schema: docs/schemas/actor_defs.md. art.type layered = Step 14 rig layers + tints; sheet = anim_map values are animation keys ({dir} = down/up/right, left mirrors right).",
+ "rows": [
+  {
+   "id": "hero", "name_key": "actor.hero", "kind": "player",
+   "art": {"type": "layered", "rig": "humanoid",
+           "layers": ["body", "body_smallclothes", "outfit_robe", "outfit_robe_trim", "hair_shoulder", "main_hand_bone_staff", "off_hand_grimoire"],
+           "tints": {"skin": "#f7dcc0", "hair": "#b0abb5", "dye_a": "#807a89", "dye_b": "#9f6fcc"}},
+   "art_group": "hero", "level": 1,
+   "base_stats": {"hp": 100, "mana": 50, "stamina": 100, "move_speed": 80},
+   "faction": "player", "radius": 5, "hit_radius": 7, "shadow": 12, "pushable": false,
+   "anim_map": {"idle": "idle", "walk": "walk", "hurt": "hurt", "cast": "cast", "death": "death"},
+   "brain": "none"
+  },
+  {
+   "id": "dummy_humanoid", "name_key": "actor.dummy_humanoid", "kind": "npc",
+   "art": {"type": "layered", "rig": "humanoid",
+           "layers": ["body", "body_smallclothes", "outfit_robe", "outfit_robe_trim", "hair_cropped"],
+           "random_look": true},
+   "art_group": "hero", "level": 1,
+   "base_stats": {"hp": 30, "mana": 0, "move_speed": 32},
+   "faction": "commoners", "radius": 5, "hit_radius": 7, "shadow": 12, "pushable": true,
+   "anim_map": {"idle": "idle", "walk": "walk", "hurt": "hurt", "death": "death"},
+   "brain": "dummy_wander"
+  },
+  {
+   "id": "dummy_static", "name_key": "actor.dummy_static", "kind": "monster",
+   "art": {"type": "sheet"},
+   "art_group": "test", "level": 1,
+   "base_stats": {"hp": 20, "mana": 0, "move_speed": 0},
+   "faction": "monsters", "radius": 6, "hit_radius": 8, "shadow": 10, "pushable": false,
+   "anim_map": {"idle": "fx/test_orb/bounce"},
+   "brain": "none"
+  }
+ ]
+}

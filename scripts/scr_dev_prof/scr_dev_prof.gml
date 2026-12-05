@@ -499,7 +499,8 @@ function dev__overlay_build(_D) {
         + " KB, surf " + string(_m.surfaces div 1024) + " KB, spr " + string(_m.sprites div 1024) + " KB) | gc objects "
         + (_m.gc_objects >= 0 ? string(_m.gc_objects) : "n/a"));
     array_push(_C, c_white);
-    array_push(_L, "tiers A/N/F 0/0/0");                    // TODO(step-45): Active / Near / Far entity counts
+    var _tc = actor_tier_counts();                          // Step 15 temporary distance rule (Step 45: the Sim manager)
+    array_push(_L, "tiers A/N/F " + string(_tc[0]) + "/" + string(_tc[1]) + "/" + string(_tc[2]));
     array_push(_C, c_ltgray);
     array_push(_L, "log warn " + string(log_count(LogLevel.WARN)) + ", error " + string(log_count(LogLevel.ERROR))
         + " | asserts " + string(assert_failure_count()));

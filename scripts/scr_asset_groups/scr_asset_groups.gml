@@ -30,6 +30,7 @@ function asset__page_load(_S, _p) {
     }
     _S.p_sprite[_p] = _spr;
     _S.p_loaded[_p] = true;
+    _S.gen += 1;
     if (!_S.loader.fake) {
         var _w = sprite_get_width(_spr);
         var _h = sprite_get_height(_spr);
@@ -43,7 +44,7 @@ function asset__page_load(_S, _p) {
 
 /// Frees one page (if loaded); clears the failed flag so a later load retries.
 function asset__page_free(_S, _p) {
-    if (_S.p_loaded[_p]) _S.loader.free(_S.p_sprite[_p], _S.p_bytes[_p]);
+    if (_S.p_loaded[_p]) { _S.loader.free(_S.p_sprite[_p], _S.p_bytes[_p]); _S.gen += 1; }
     _S.p_sprite[_p] = -1;
     _S.p_loaded[_p] = false;
     _S.p_failed[_p] = false;

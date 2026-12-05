@@ -5,6 +5,8 @@ if (!is_duplicate) {
     if (state == GameState.ART_TEST) dev_arttest_stop();
     if (state == GameState.MAP_DEMO) dev_mapdemo_stop();
     if (state == GameState.ANIM_TEST) dev_animtest_stop();
+    actor_dev_shutdown();   // Step 15: churn / inspect highlight pass
+    actor_shutdown();       // Step 15: every actor, registries (ds_maps), shadow sprite (before nav / world / map / anim / asset)
     nav_shutdown();         // Step 13: contexts, clearance, fields, cache, graph, overlay (before world / map)
     time_dev_shutdown();    // Step 12: dev listeners + warp readout
     light_shutdown();       // Step 12: light surface, mask sprites, sort list

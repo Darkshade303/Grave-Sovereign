@@ -70,5 +70,10 @@
       "mire": "Mire",
       "frost": "Frost"
     }
+  },
+  "actor": {
+    "hero": "Necromancer",
+    "dummy_humanoid": "Wandering dummy",
+    "dummy_static": "Training orb"
   }
 }

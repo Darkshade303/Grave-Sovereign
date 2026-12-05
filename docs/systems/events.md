@@ -59,6 +59,8 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `weather_changed` | `scr_weather` (12), when the displayed state of the current region changes (block change, region change, dev force) | `region` (climate id), `state`, `prev` (names; reused payload) | audio (Step 35), HUD (Step 17), NPC shelter (Step 46) |
 | `weather_lightning` | `scr_weather` (12), each lightning flash during a storm | `region`, `x`, `y` (world px inside the view) | fire spread (Step 54), NPC fear (Step 46), audio |
 | `nav_stuck` | `scr_nav_move` (13), `nav_stuck_update` after `nav.stuck_fails` windows of `nav.stuck_window_s` with < `nav.stuck_progress_tiles` progress (`evt_scratch`) | `owner` (string given to `nav_stuck_create`), `tile_x`, `tile_y`, `map_id` | actor AI: give up / pick another goal (Step 15/21), debug |
+| `actor_spawned` | `scr_actor` (15), `actor_create` (`evt_scratch`) | `aid`, `kind` (name), `def_id`, `map_id` | spawners / sim registries (Steps 21, 45), quests (Step 39) |
+| `actor_died` | `scr_actor` (15), `actor_kill` (`evt_scratch`) | `aid`, `kind`, `def_id`, `map_id`, `pos_x`, `pos_y` | loot (32), corpses (25), XP (18), quests, chronicle; dev log line (`scr_actor_dev`) |
 
 ## Animation events (not bus events)
 Rig clip events go to the **player's** `on_event(name, frame, ev)` callback (`scr_anim_rig`, Step 14), not to the bus: they are per character and very frequent. The owner (actor, Step 15) re-emits on the bus what other systems need.

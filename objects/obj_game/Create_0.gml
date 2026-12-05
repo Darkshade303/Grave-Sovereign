@@ -95,6 +95,12 @@ time_dev_init();
 // After world_init (maps, portals, the chunk graph in world_meta), map_init (cost bytes, versions) and bld_init (doors
 // feed the obstacle overlay). Commands: path, nav * (scr_nav_dev). Budget: balance nav.* (≤ 1 ms avg, 1.5 ms cap).
 nav_init(data_bal("nav", {}));
+
+// ---------- Actors (Step 15) ----------
+// After anim_init (rigs), asset_init (art groups), nav_init (nav_move), world_init (current map) and save_init (the
+// `actors` module, after `maps`). Defs: actor_defs.json + factions.json; budget: balance actors.* (docs/systems/actors.md).
+actor_init(data_bal("actors", {}));
+actor_dev_init();
 dev_overlay_init();
 selftest_init();
 if (DEBUG) {
@@ -109,6 +115,7 @@ if (DEBUG) {
     selftest_register_time();    // Step 12
     selftest_register_nav();     // Step 13
     selftest_register_anim();    // Step 14
+    selftest_register_actor();   // Step 15
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

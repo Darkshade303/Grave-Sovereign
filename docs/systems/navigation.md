@@ -72,7 +72,9 @@ Prefix `nav_`. Nothing is saved (all state is rebuilt from the map).
 - Routes: `nav_route_start(sx, sy, goal_map, gx, gy, [opts])`, `nav_route_update(rh, px, py)` (every frame),
   `nav_route_leg(rh)` (request handle of the current leg), `nav_route_status|state_name|info|waypoint|hop_portal`,
   `nav_route_cancel|release|release_owner`, `nav_route_count|stats`, `nav_graph_ready`, `nav_graph_comp_at(x, y)`.
-- Movement: `nav_move(map, px, py, mx, my, r)` → shared result {x, y, hit_x, hit_y, pushed, moved},
+- Movement: `nav_move(map, px, py, mx, my, r)` → shared result {x, y, hit_x, hit_y, pushed, moved}
+  (Step 15 fast path: when no blocked tile lies under the box swept by the circle, inside one resident chunk and the map,
+  the move is applied directly without the push-out check and sweeps; conservative, same result),
   `nav_circle_free`, `nav_stuck_create(owner)`, `nav_stuck_reset`, `nav_stuck_update(S, px, py, following)` → 0/1/2.
 - Map additions: `map_chunk_buffer(M, cx, cy)`, `map_version_total(M)` (scr_map), `map_defs_min_cost()` (scr_map_defs);
   world: `world_maps_portals_of(id)` (scr_world_maps).

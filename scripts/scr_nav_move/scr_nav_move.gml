@@ -32,6 +32,29 @@ function nav_move(_M, _px, _py, _mx, _my, _r) {
     if (_M == undefined) { _res.x = _px; _res.y = _py; return _res; }
     _r = clamp(_r, NAV_R_MIN, NAV_R_MAX);
     var _x0 = _px, _y0 = _py;
+    // Step 15 fast path (crowds of walkers): when no blocked tile lies under the box swept by the circle (start and
+    // end inside one resident chunk and the map), the move is unobstructed - same result as the sweeps without
+    // their calls. Conservative: the box includes corners the circle never touches; any doubt -> the full path.
+    var _ftx0 = floor((min(_px, _px + _mx) - _r) / TILE), _ftx1 = floor((max(_px, _px + _mx) + _r - NAV_EPS) / TILE);
+    var _fty0 = floor((min(_py, _py + _my) - _r) / TILE), _fty1 = floor((max(_py, _py + _my) + _r - NAV_EPS) / TILE);
+    if (_ftx0 >= 0 && _fty0 >= 0 && _ftx1 < _M.w && _fty1 < _M.h && (_ftx0 >> 5) == (_ftx1 >> 5) && (_fty0 >> 5) == (_fty1 >> 5)) {
+        var _fb = map_chunk_buffer(_M, _ftx0 >> 5, _fty0 >> 5);
+        if (_fb != -1) {
+            var _free = true;
+            for (var _fty = _fty0; _fty <= _fty1 && _free; _fty++) {
+                var _row = MAP_OFF_COST + ((_fty & 31) << 5);
+                for (var _ftx = _ftx0; _ftx <= _ftx1; _ftx++) {
+                    if (buffer_peek(_fb, _row + (_ftx & 31), buffer_u8) >= MAP_COST_BLOCKED) { _free = false; break; }
+                }
+            }
+            if (_free) {
+                _res.x = _px + _mx;
+                _res.y = _py + _my;
+                _res.moved = sqrt(_mx * _mx + _my * _my);
+                return _res;
+            }
+        }
+    }
     if (nav__circle_hits(_M, _px, _py, _r)) {
         nav__push_out(_M, _px, _py, _r, _res);
         _px = _res.x; _py = _res.y;

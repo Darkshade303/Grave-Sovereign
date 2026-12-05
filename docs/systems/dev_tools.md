@@ -62,6 +62,12 @@ Step: **`dev_frame_begin()`** → `sched` → `input` → **`con_update()` → `
 | `counters` | — | alive / peak / created per resource kind + memory estimate |
 | `rtest` | `[on:bool]` | enter/leave the Step 03 render test scene (`GameState.RENDER_TEST` ↔ `MENU`) |
 | `pause` | `[on:bool]` | PLAYING ↔ PAUSED (Step 06; Esc does the same in PLAYING) |
+| `spawn` | `<def> [n:int=1]` | Step 15 (`scr_actor_dev`): n actors on free spots around the hero / camera centre (`sim` stream) |
+| `actors` | — | Step 15: counts by kind / tier / map, pool, defs, update / draw / query cost |
+| `kill` | `<id\|all\|kind>` | Step 15: kill one actor, every actor, or every actor of a kind (death clip, `actor_died` logged) |
+| `inspect` | `[id:int]` | Step 15: every field of an actor (default nearest to the mouse), circle highlight 5 s |
+| `actor churn` | `[on:bool]` | Step 15 soak test: kill + respawn one `dummy_humanoid` per second |
+| `actor prof` | `[on:bool]` | Step 15: F3 line `actors prof` with ms/frame per phase (think + state, separation, collision move, anim, layer draw) and part-cache rebuilds per frame |
 
 Save commands (`save`, `load`, `saves`, `continue`, `newgame`, fault tools): `docs/systems/save.md`.
 

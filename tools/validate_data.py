@@ -140,6 +140,21 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "weather.lightning_alpha": ("number", 0, 1),
     "weather.lightning_fade_s": ("number", 0.01, 5),
     "weather.default_region": ("string", None, None),
+    "actors.budget_ms": ("number", 0.1, 16),
+    "actors.hash_cell": ("number", 16, 512),
+    "actors.tier_active_px": ("number", 64, 4096),
+    "actors.tier_near_px": ("number", 64, 16384),
+    "actors.tier_hysteresis": ("number", 0, 0.5),
+    "actors.near_hz": ("number", 1, 60),
+    "actors.starve_frames": ("number", 2, 600),
+    "actors.check_every": ("number", 1, 256),
+    "actors.push_speed": ("number", 0, 400),
+    "actors.knockback_decay": ("number", 0, 100),
+    "actors.view_margin": ("number", 0, 256),
+    "actors.facing_bias": ("number", 1, 4),
+    "actors.spawn_nudge_tiles": ("number", 0, 16),
+    "actors.death_timeout_s": ("number", 0.1, 60),
+    "actors.shadow_alpha": ("number", 0, 1),
 }
 
 SEASONS = ["spring", "summer", "autumn", "winter"]
@@ -888,6 +903,136 @@ def schema_appearance(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]])
     ids["data/appearance.json"] = set().union(*found.values()) if found else set()
 
 
+# ------------------------------------------------------------------------------------------- actor_defs / factions (Step 15)
+
+ACTOR_KINDS = ("player", "npc", "monster", "animal", "minion")
+ACTOR_STATES = ("idle", "walk", "hurt", "cast", "death")
+ACTOR_BRAINS = ("none", "dummy_wander")          # brains registered in GML (actor_brain_register)
+ACTOR_FIELDS: dict[str, FieldRule] = {
+    "id": ("id", True), "name_key": ("string", True), "kind": ("string", True), "art": ("object", True),
+    "art_group": ("string", False), "level": ("number", False), "base_stats": ("object", True), "faction": ("string", True),
+    "radius": ("number", True), "hit_radius": ("number", True), "shadow": ("number", False), "pushable": ("bool", False),
+    "anim_map": ("object", True), "brain": ("string", True), "transient": ("bool", False), "note": ("string", False),
+}
+FACTION_FIELDS: dict[str, FieldRule] = {"id": ("id", True), "relations": ("object", True), "note": ("string", False)}
+
+
+def _art_index() -> tuple[dict, set[str], set[str]]:
+    """(rigs by id {layers, clips}, animation keys, art group names) from the generated art (datafiles/art)."""
+    art = ROOT / "datafiles" / "art"
+    rigs: dict[str, dict] = {}
+    anims: set[str] = set()
+    groups: set[str] = {"core"}
+    try:
+        idx = json.loads((art / "index.json").read_text(encoding="utf-8-sig"))
+    except (OSError, json.JSONDecodeError):
+        return rigs, anims, groups
+    for rel in idx.get("rigs", []):
+        try:
+            r = json.loads((ROOT / "datafiles" / rel).read_text(encoding="utf-8-sig"))
+            rigs[r.get("rig", "")] = {"layers": set(r.get("layers", {})), "clips": set(r.get("clips", {}))}
+        except (OSError, json.JSONDecodeError):
+            pass
+    for st in idx.get("sets", []):
+        if isinstance(st, dict) and isinstance(st.get("group"), str):
+            groups.add(st["group"])
+    for m in sorted(art.glob("*_manifest.json")):
+        try:
+            for a in json.loads(m.read_text(encoding="utf-8-sig")).get("animations", []):
+                if isinstance(a, dict) and isinstance(a.get("key"), str):
+                    anims.add(a["key"])
+        except (OSError, json.JSONDecodeError):
+            pass
+    return rigs, anims, groups
+
+
+def schema_actor_defs(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """Actor definitions: kind, art (rig layers / clips or sheet animation keys), art group, stats, radii, brain."""
+    rigs, anims, groups = _art_index()
+    text = _text_keys()
+
+    def row_check(rel2: str, rid: str, row: dict, rep2: Report) -> None:
+        if row.get("kind") not in ACTOR_KINDS:
+            rep2.error(rel2, rid, "kind", f"must be one of {', '.join(ACTOR_KINDS)}")
+        nk = row.get("name_key")
+        if isinstance(nk, str) and text and nk not in text:
+            rep2.error(rel2, rid, "name_key", f"'{nk}' is not a key in data/text/en.json")
+        art = row.get("art") if isinstance(row.get("art"), dict) else {}
+        typ = art.get("type")
+        am = row.get("anim_map") if isinstance(row.get("anim_map"), dict) else {}
+        for k in am:
+            if k not in ACTOR_STATES:
+                rep2.error(rel2, rid, f"anim_map.{k}", f"unknown state (states: {', '.join(ACTOR_STATES)})")
+        if not isinstance(am.get("idle"), str):
+            rep2.error(rel2, rid, "anim_map.idle", "idle is required (fallback of every state)")
+        if typ == "layered":
+            rig = rigs.get(art.get("rig"))
+            if rig is None:
+                rep2.error(rel2, rid, "art.rig", f"rig '{art.get('rig')}' not listed in art/index.json rigs")
+            layers = art.get("layers")
+            if not isinstance(layers, list) or not layers:
+                rep2.error(rel2, rid, "art.layers", "non-empty list of rig layer ids required")
+            elif rig is not None:
+                for ly in layers:
+                    if ly not in rig["layers"]:
+                        rep2.error(rel2, rid, "art.layers", f"layer '{ly}' not in rig '{art.get('rig')}'")
+            if rig is not None:
+                for k, clip in am.items():
+                    if isinstance(clip, str) and clip not in rig["clips"]:
+                        lvl = rep2.error if k == "idle" else rep2.warn
+                        lvl(rel2, rid, f"anim_map.{k}", f"clip '{clip}' not in rig '{art.get('rig')}' (falls back to idle)")
+            for slot, hx in (art.get("tints") or {}).items():
+                if not (isinstance(hx, str) and re.match(r"^#[0-9a-fA-F]{6}$", hx)):
+                    rep2.error(rel2, rid, f"art.tints.{slot}", "must be #rrggbb")
+        elif typ == "sheet":
+            for k, key in am.items():
+                if isinstance(key, str):
+                    keys = [key.replace("{dir}", d) for d in ("down", "up", "right")] if "{dir}" in key else [key]
+                    for kk in keys:
+                        if anims and kk not in anims:
+                            rep2.error(rel2, rid, f"anim_map.{k}", f"animation '{kk}' not in any art manifest")
+        else:
+            rep2.error(rel2, rid, "art.type", "must be layered or sheet")
+        grp = row.get("art_group", "core")
+        if grp not in groups:
+            rep2.error(rel2, rid, "art_group", f"'{grp}' is not an art group (art/index.json) or 'core'")
+        lv = row.get("level", 1)
+        if type_name(lv) != "number" or not 1 <= lv <= 100:
+            rep2.error(rel2, rid, "level", "must be 1..100")
+        bs = row.get("base_stats") if isinstance(row.get("base_stats"), dict) else {}
+        for fld, lo, hi in (("hp", 1, 1e9), ("mana", 0, 1e9), ("move_speed", 0, 400)):
+            v = bs.get(fld)
+            if type_name(v) != "number" or not lo <= v <= hi:
+                rep2.error(rel2, rid, f"base_stats.{fld}", f"number {lo}..{hi:g} required")
+        r = row.get("radius")
+        if type_name(r) == "number" and not 4 <= r <= 24:
+            rep2.error(rel2, rid, "radius", "must be 4..24 px (nav_move body)")
+        hr = row.get("hit_radius")
+        if type_name(hr) == "number" and not 0 < hr <= 96:
+            rep2.error(rel2, rid, "hit_radius", "must be 1..96 px")
+        sh = row.get("shadow", 0)
+        if type_name(sh) != "number" or not 0 <= sh <= 96:
+            rep2.error(rel2, rid, "shadow", "must be 0..96 px")
+        if row.get("brain") not in ACTOR_BRAINS:
+            rep2.error(rel2, rid, "brain", f"must be one of {', '.join(ACTOR_BRAINS)}")
+    ids[rel] = check_rows(rel, doc, rep, ACTOR_FIELDS, row_check)
+
+
+def schema_factions(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """Faction relation matrix: values hostile|neutral|friendly; every target must be a faction id."""
+    rows = doc.get("rows", []) if isinstance(doc, dict) else []
+    all_ids = {r.get("id") for r in rows if isinstance(r, dict)}
+
+    def row_check(rel2: str, rid: str, row: dict, rep2: Report) -> None:
+        rel_map = row.get("relations") if isinstance(row.get("relations"), dict) else {}
+        for k, v in rel_map.items():
+            if k not in all_ids:
+                rep2.error(rel2, rid, f"relations.{k}", "unknown faction")
+            if v not in ("hostile", "neutral", "friendly"):
+                rep2.error(rel2, rid, f"relations.{k}", "must be hostile|neutral|friendly")
+    ids[rel] = check_rows(rel, doc, rep, FACTION_FIELDS, row_check)
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "balance": schema_balance,
     "input": schema_input,
@@ -897,12 +1042,16 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "climate": schema_climate,
     "lighting": schema_lighting,
     "appearance": schema_appearance,
+    "actor_defs": schema_actor_defs,
+    "factions": schema_factions,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
 # array of strings) must be an id of `target` (rows) or a key of it (text). Later steps add entries, e.g.
 #   ("data/items.json", "name", "data/text/en.json"), ("data/monsters.json", "loot", "data/loot.json").
-CROSS_REFS: list[tuple[str, str, str]] = []
+CROSS_REFS: list[tuple[str, str, str]] = [
+    ("data/actor_defs.json", "faction", "data/factions.json"),
+]
 
 
 def schema_for(rel: str) -> str | None:
@@ -921,6 +1070,10 @@ def schema_for(rel: str) -> str | None:
         return "lighting"
     if p.name == "appearance.json":
         return "appearance"
+    if p.name == "actor_defs.json":
+        return "actor_defs"
+    if p.name == "factions.json":
+        return "factions"
     if p.parent.name == "text" or re.match(r"^[a-z]{2}(_[a-z]{2})?\.json$", p.name):
         return "text"
     return None

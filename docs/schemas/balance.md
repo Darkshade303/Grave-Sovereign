@@ -107,3 +107,17 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `nav.leg_tiles` | number | 64 | 16–160 | `nav_init` | route leg length (tiles) |
 | `nav.stuck_progress_tiles` / `nav.stuck_window_s` / `nav.stuck_fails` | number | 0.5 / 1.0 / 3 | 0.05–8 / 0.1–10 / 1–20 | `nav_init` | stuck detection: progress per window; windows before `nav_stuck` |
 | `nav.stale_s` | number | 30 | 1–3600 | `nav_init` | finished requests never released are released after this (WARN) |
+| `actors.budget_ms` | number | 2.0 | 0.1–16 | `actor_init` | actor update slice per frame (Active never skipped; Near resumes from a cursor) |
+| `actors.hash_cell` | number | 64 | 16–512 | `actor_init` | spatial hash cell px |
+| `actors.tier_active_px` / `actors.tier_near_px` | number | 400 / 1280 | 64–4096 / 64–16384 | `actor_init` | temporary tier radii (design §16; Step 45 owns them as `sim.*`) |
+| `actors.tier_hysteresis` | number | 0.1 | 0–0.5 | `actor_init` | leaving a tier needs radius × (1 + h) |
+| `actors.near_hz` | number | 10 | 1–60 | `actor_init` | Near tick rate (phased by id) |
+| `actors.starve_frames` | number | 30 | 2–600 | `actor_init` | a Near actor later than this counts as starved (F3) |
+| `actors.check_every` | number | 8 | 1–256 | `actor_init` | budget clock check interval (actors) |
+| `actors.push_speed` | number | 30 | 0–400 | `actor_init` | soft separation push px/s |
+| `actors.knockback_decay` | number | 12 | 0–100 | `actor_init` | knockback impulse decay per second |
+| `actors.view_margin` | number | 32 | 0–256 | `actor_init` | draw culling margin around the view px |
+| `actors.facing_bias` | number | 1.25 | 1–4 | `actor_init` | the other axis must win by this factor to change facing |
+| `actors.spawn_nudge_tiles` | number | 4 | 0–16 | `actor_init` | spawn inside a solid: search radius in tiles, else refused |
+| `actors.death_timeout_s` | number | 5 | 0.1–60 | `actor_init` | destroy a dead actor even if its death clip never ends |
+| `actors.shadow_alpha` | number | 0.3 | 0–1 | `actor_init` | blob shadow alpha |
