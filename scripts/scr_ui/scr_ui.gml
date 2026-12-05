@@ -6,7 +6,7 @@
 // docs/systems/ui.md (lifecycle, focus model, drag-and-drop contract, failure modes).
 
 #macro UI_OWNER          "ui"
-#macro UI_GUI_ORDER      500        // screens (HUD later sits below at 450, Step 17 part B)
+#macro UI_GUI_ORDER      500        // screens (the HUD sits below at HUD_GUI_ORDER 450, Step 17 part B)
 #macro UI_TOP_ORDER      800        // tooltip, toasts, drag ghost (above PC_GUI_ORDER 700, below the F3 overlay 900)
 #macro UI_CURSOR_ORDER   1100       // custom cursor, above the console (1000)
 #macro UI_THEME_FILE     "data/ui_theme.json"
@@ -18,8 +18,7 @@ enum UiNavMode { POINTER, NAV }
 
 /// @function ui_init()
 /// @description Theme, kit, text engine, render passes, overlay section. Needs font_init, asset_init, input_init,
-///              render_init and evt_init first. The GUI scale option comes from ui_theme.json `gui_scale` (0 = Auto)
-///              until Part B's settings.json owns it.
+///              render_init and evt_init first. The GUI scale option is owned by settings.json (scr_ui_settings).
 function ui_init() {
     ui_text_init();
     global.__ui = {
@@ -33,7 +32,7 @@ function ui_init() {
                 target: undefined, target_ok: false, x: 0, y: 0 },
         text_active: undefined, text_old: "",
         tooltip: { w: undefined, t: 0, run: undefined, shown: false },
-        toasts: [], cursor_os: -2, cursor_kind: "arrow",
+        toasts: [], toast_bottom: 8, cursor_os: -2, cursor_kind: "arrow",
         widgets_alive: 0, widgets_made: 0, draws: 0, draws_last: 0, update_us: 0, draw_us: 0
     };
     ui_theme_load();
@@ -47,8 +46,7 @@ function ui_init() {
         if (_set == UI_KIT_SET || _set == FONT_MANIFEST_SET) ui_on_art_reloaded();
     });
     dev_overlay_add_section("ui", ui__overlay_lines);
-    var _gs = data_get(global.__ui.theme.raw, "gui_scale", 0);
-    if (_gs >= 1) render_set_gui_scale_override(_gs);
+    // Part B: the GUI scale option lives in settings.json (ui_settings_init applies it), no longer in ui_theme.json
 }
 
 /// @function ui_shutdown()
@@ -1088,6 +1086,12 @@ function ui_toast(_text, _token = "text", _life = -1) {
     array_push(_U.toasts, { run: ui_text_build(_text, _sz, 220), t: 0, life: (_life > 0) ? _life : ui_style_get("toast", "life_s", 3), col: ui_theme_colour(_token) });
 }
 
+/// @function ui_toast_set_bottom(px)
+/// @description Part B: distance of the lowest toast from the GUI bottom (the HUD lifts toasts above the hotbar).
+function ui_toast_set_bottom(_px) {
+    global.__ui.toast_bottom = max(0, _px);
+}
+
 function ui__toasts_update() {
     var _U = global.__ui;
     var _q = _U.toasts;
@@ -1150,7 +1154,7 @@ function ui_draw_top() {
     var _gw = render_gui_w(), _gh = render_gui_h();
     // toasts: bottom right, newest at the bottom
     var _q = _U.toasts;
-    var _y = _gh - 8;
+    var _y = _gh - _U.toast_bottom;
     var _fade = ui_style_get("toast", "fade_s", 0.25);
     for (var _i = array_length(_q) - 1; _i >= 0; _i--) {
         var _t = _q[_i];

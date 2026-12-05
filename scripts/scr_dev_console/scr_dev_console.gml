@@ -879,7 +879,7 @@ function con_draw() {
 // Font, history and alias files (DEBUG)
 // =====================================================================================
 
-/// Temporary monospace font: Consolas, then Courier New, else the built-in font. TODO(step-17): UI font kit.
+/// Temporary monospace font: Consolas, then Courier New, else the built-in font. TODO(step-79): UI font kit (the Step 17 bitmap font has no monospace size).
 function con__load_font() {
     var _C = global.__con;
     var _tries = ["consola.ttf", "cour.ttf", "Consolas", "Courier New"];   // file names first: a family name prints a FreeType line

@@ -114,6 +114,11 @@ actor_player_dev_init();
 // scale events) and con_init (uidemo, uiscale, fonttest, toast). Theme: data/ui_theme.json (docs/systems/ui.md).
 font_init();
 ui_init();
+// Step 17 part B: settings.json (window scale / fullscreen / GUI scale; applied now, the window size on LOADING
+// frame 2), HUD (passes, region / save listeners), menus (state hooks below, save / load flow listeners).
+ui_settings_init();
+hud_init();
+ui_menu_init();
 ui_demo_init();
 dev_overlay_init();
 selftest_init();
@@ -132,6 +137,7 @@ if (DEBUG) {
     selftest_register_actor();   // Step 15
     selftest_register_player();  // Step 16
     selftest_register_ui();      // Step 17
+    selftest_register_hud();     // Step 17 part B: HUD, settings, menus, character creation
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();
@@ -144,6 +150,7 @@ state_prev   = GameState.BOOT;
 state_frames = 0;                 // Steps spent in the current state
 state_next   = GameState.BOOT;    // Step 11: the state being entered, readable by exit hooks (WORLD_DEMO -> LOADING keeps the world)
 loading_frames = 30;              // placeholder LOADING duration (~0.5 s); real loading arrives in later steps
+boot_decided = false;             // Step 17 part B: the boot LOADING chose menu / dev skip once
 
 /// Hook run when a state is entered.
 state_enter = function(_s) {
@@ -159,6 +166,7 @@ state_enter = function(_s) {
     if (_s == GameState.ANIM_TEST) dev_animtest_start();
     if (_s == GameState.UI_DEMO) ui_demo_start();     // Step 17
     if (_s == GameState.PLAYING && world_loaded()) world_resume();
+    ui_menu_state_enter(_s);     // Step 17 part B: MENU -> main menu, PAUSED -> pause menu
 };
 
 /// Hook run when a state is left.
@@ -170,6 +178,7 @@ state_exit = function(_s) {
     if (_s == GameState.WORLD_DEMO) world_dev_stop(state_next);
     if (_s == GameState.ANIM_TEST) dev_animtest_stop();
     if (_s == GameState.UI_DEMO) ui_demo_stop();      // Step 17
+    ui_menu_state_exit(_s);      // Step 17 part B: pops the main / pause menu and everything above it (queued)
 };
 
 /// Change state: exit hook, swap, reset the frame counter, enter hook.
@@ -223,7 +232,7 @@ splash_build = function() {
 /// Draws the splash (GUI pass). Registered once; a method of this instance, not a per-frame closure.
 splash_draw = function() {
     if (state == GameState.RENDER_TEST || state == GameState.ART_TEST || state == GameState.MAP_DEMO || state == GameState.WORLD_DEMO || state == GameState.ANIM_TEST || state == GameState.UI_DEMO) return;
-    if (state == GameState.PLAYING || state == GameState.PAUSED) return;     // Step 16: the game screen
+    if (state == GameState.PLAYING || state == GameState.PAUSED || state == GameState.MENU) return;     // Step 16 / 17: game screen, menu
     if (state == GameState.LOADING && world_job_active()) return;     // Step 11: the world load readout owns the screen
     var _font   = draw_get_font();
     var _col    = draw_get_colour();

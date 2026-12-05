@@ -1026,6 +1026,25 @@ function save_slot_info(_slot) {
     return { slot: _slot, ok: false, header: undefined, reason: "empty", file: "" };
 }
 
+/// @function save_slot_check(slot)
+/// @description Step 17 part B (slot screens, Continue): full validity check of a slot like a load would do it
+///              (.sav, else .tmp, else .bak; checksums verified, nothing decompressed into the game, nothing changed).
+///              code: "ok" | "empty" | "corrupt" | "newer". header: the valid file's header, else the readable header
+///              of the damaged file if any (display only), else undefined.
+/// @returns {Struct} {slot, code, ok, header, reason, which}
+function save_slot_check(_slot) {
+    var _sl = save_slot_normalize(_slot);
+    if (_sl == "") return { slot: string(_slot), code: "empty", ok: false, header: undefined, reason: "bad slot", which: "" };
+    var _pk = save__pick(save_slot_base(_sl), global.__save.reg, false);
+    var _h = undefined;
+    if (_pk.res != undefined && is_struct(_pk.res[$ "header"])) _h = _pk.res.header;
+    if (_h == undefined && _pk.code != "empty") {
+        var _info = save_slot_info(_sl);
+        if (_info.ok) _h = _info.header;
+    }
+    return { slot: _sl, code: _pk.code, ok: _pk.ok, header: _h, reason: _pk.reason, which: _pk.which };
+}
+
 /// @function save_request(slot, [reason])
 /// @description Queues a save; it runs at the end of this Step (after the event flush), never mid-update.
 /// @returns {Bool} True if queued
@@ -1056,6 +1075,13 @@ function save_load_request(_slot) {
     _S.load_req = _sl;
     _S.pending = true;
     return true;
+}
+
+/// @function save_load_pending()
+/// @description Step 17 part B: true while a load is queued (it runs at the end of this Step in save_process).
+/// @returns {Bool}
+function save_load_pending() {
+    return global.__save.load_req != undefined;
 }
 
 /// @function save_autosave_request(reason)
@@ -1131,6 +1157,7 @@ function save__header_build(_slot) {
         timestamp_iso: save__iso(_dt),
         playtime_s: floor(_sess.playtime_s),
         level: save__provide("level", 1),
+        hero_name: save__provide("hero_name", ""),       // Step 17 part B (slot lists); "" = unknown / old save
         location: save__provide("location", "test"),
         difficulty: _sess.difficulty,
         mode: _sess.mode,

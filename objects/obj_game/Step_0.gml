@@ -43,7 +43,9 @@ dev_prof_begin("state");
 
 // Step 06: quicksave / quickload (system actions F5 / F9; queued, executed at the end of this Step).
 // TODO(step-82): disabled in Ironman.
-if (!ui_text_input_active()) {     // Step 17: F5 / F9 never fire while a text field is being edited
+// Step 17 part B: not in MENU / LOADING either (the menu's Continue / Load boot the world first; F9 there would load
+// a save without a world).
+if (!ui_text_input_active() && state != GameState.MENU && state != GameState.LOADING) {     // Step 17: never while typing
     if (input_pressed("quicksave")) save_quicksave();
     if (input_pressed("quickload")) save_quickload();
 }
@@ -55,13 +57,24 @@ switch (state) {
         break;
 
     case GameState.LOADING:
-        // first LOADING only (Step 11: teleport warm-ups and save loads pass through LOADING too)
-        if (state_frames == 2 && state_prev == GameState.BOOT) render_window_set_multiple(render_window_best_multiple());
+        // first LOADING only (Step 11: teleport warm-ups and save loads pass through LOADING too). Step 17 part B: the
+        // window multiple comes from settings.json (0 = best fit); fullscreen was applied by ui_settings_init.
+        if (state_frames == 2 && state_prev == GameState.BOOT && !window_get_fullscreen()) render_window_set_multiple(ui_settings_window_multiple());
         if (world_job_active()) {
             // Step 11: world load / teleport warm-up, time-sliced (12 ms per LOADING frame), then its result state.
-            if (world_job_step(12)) state_change(world_job_result_state());
+            // Step 17 part B: a load chosen in the menu waits for the world, then is queued (the save system leaves
+            // LOADING itself).
+            if (world_job_step(12)) { var _rs = world_job_result_state(); if (!ui_menu_world_job_done(_rs)) state_change(_rs); }
+        } else if (ui_menu_loading_check()) {
+            // Step 17 part B: a menu load is queued / just failed (back to MENU)
+        } else if (boot_decided) {
+            // LOADING entered by a load / new game that needs no world job: nothing to wait for
+            if (state_frames >= 2) state_change(save_game_active() ? GameState.PLAYING : GameState.MENU);
         } else if (state_frames >= loading_frames) {
-            if (DEV_SKIP_MENU) {
+            boot_decided = true;
+            // Step 17 part B: DEV_SKIP_MENU (scr_config) or Shift held at boot, DEBUG builds only (one inverts the other)
+            var _skip = DEBUG && (DEV_SKIP_MENU != keyboard_check(vk_shift));
+            if (_skip) {
                 // Step 06: reproducible dev sessions: the DEBUG boot starts a game from rng.master_seed (autoexec may
                 // already have started or loaded one).
                 if (!save_game_active()) save_new_game(data_bal("rng.master_seed", 12345), "normal", "normal", "dev boot: rng.master_seed");
@@ -70,7 +83,7 @@ switch (state) {
                 if (!world_loaded() && world_error() == "") world_job_boot(GameState.PLAYING, GameState.MAP_DEMO);
                 else state_change(world_loaded() ? GameState.PLAYING : GameState.MAP_DEMO);
             } else {
-                state_change(GameState.MENU);   // TODO(step-17): the menu's New game / Continue start world_job_boot
+                state_change(GameState.MENU);   // Step 17 part B: New Game / Continue / Load start world_job_boot
             }
         }
         break;
@@ -101,7 +114,7 @@ switch (state) {
         break;
 
     case GameState.PLAYING:
-        if (input_pressed("pause")) { state_change(GameState.PAUSED); break; }   // TODO(step-17): pause menu
+        if (input_pressed("pause")) { state_change(GameState.PAUSED); break; }   // Step 17 part B: pushes the pause menu
         // Step 16: hero (spawn, world follow, input -> controller -> velocity / facing / roll, interaction), F1 help
         dev_prof_begin("player");
         actor_player_update();
@@ -110,14 +123,19 @@ switch (state) {
         break;
 
     case GameState.PAUSED:
+        // Step 17 part B: the pause menu owns Esc / B (ui_back = Resume); `pause` still resumes when no screen takes
+        // the input (console `pause`, a screen closed by script).
         if (input_pressed("pause")) state_change(GameState.PLAYING);
         actor_player_ui_update(state);            // Step 16: F1 help works while paused; actors / clock / world stop
         break;
 
     case GameState.MENU:
-        // Nothing yet; Step 17 builds the menu (new game / continue / load).
+        // Step 17 part B: the main menu screen (scr_ui_menus) drives New Game / Continue / Load / Settings / Quit.
         break;
 }
+
+// Step 17 part B: screens pushed / popped by the state hooks above are applied now (not one frame late).
+ui_flush();
 
 // Step 11: world runtime (fade, portals, streaming, tracking) after the state logic moved the focus, before the
 // camera. Only where the world is live (WORLD_DEMO now; PLAYING from Step 16).
@@ -142,6 +160,11 @@ dev_prof_end("weather");
 
 // Step 06: playtime + autosave timer (PLAYING and the DEBUG test scenes only).
 save_update(state);
+
+// Step 17 part B: HUD values, timers and change-driven text (≤ 0.8 ms with the draw; profiled as "hud").
+dev_prof_begin("hud");
+hud_update(state);
+dev_prof_end("hud");
 
 dev_prof_end("state");
 

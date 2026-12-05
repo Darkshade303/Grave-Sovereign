@@ -85,6 +85,7 @@ function UiWidget(_kind) constructor {
     on_drop = undefined;        // (w, payload, source) -> bool (true = the drop happened)
     on_drag_end = undefined;    // (w, dropped)
     filter = undefined;         // (w, str) -> str  (INPUT)
+    on_nav = undefined;         // (w, dir) -> bool: Step 17 part B, direction inside a widget (cyclers); true = handled
     global.__ui.widgets_alive += 1;
     global.__ui.widgets_made += 1;
 }
@@ -661,7 +662,7 @@ function ui_widget_activate(_w) {
 }
 
 /// @function ui_widget_nav(widget, dir)
-/// @description Direction inside a widget: lists move their row, tabs switch.
+/// @description Direction inside a widget: lists move their row, tabs switch, other kinds ask on_nav(w, dir).
 /// @returns {Bool} False at the edge (the focus leaves the widget)
 function ui_widget_nav(_w, _dir) {
     switch (_w.kind) {
@@ -682,6 +683,7 @@ function ui_widget_nav(_w, _dir) {
             ui_tabs_select(_w, _ts);
             return true;
     }
+    if (is_callable(_w.on_nav)) return _w.on_nav(_w, _dir);      // part B: value cyclers (settings, character creation)
     return false;
 }
 

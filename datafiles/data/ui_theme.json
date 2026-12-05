@@ -1,7 +1,6 @@
 {
   "schema": "ui_theme",
   "version": 1,
-  "gui_scale": 0,
   "colours": {
     "text": "#e6dfcb",
     "muted": "#8c826b",
@@ -36,5 +35,15 @@
     "menu": { "nine": "panel_glass", "font": "body" }
   },
   "anim": { "open_s": 0.15, "slide_px": 8, "bar_rate": 4 },
-  "drag": { "threshold_px": 4 }
+  "drag": { "threshold_px": 4 },
+  "hud": {
+    "margin": 8,
+    "bar_w": 120,
+    "minimap": 80,
+    "minions_max": 12,
+    "banner": { "fade_in_s": 0.4, "hold_s": 2.5, "fade_out_s": 0.6 },
+    "feed": { "max": 5, "life_s": 4, "fade_s": 0.4, "max_w": 180 },
+    "target": { "fade_after_s": 4, "fade_s": 0.5 },
+    "save_indicator": { "min_s": 1.0, "done_s": 1.5 }
+  }
 }

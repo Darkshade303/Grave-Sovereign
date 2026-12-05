@@ -121,7 +121,7 @@ switch at 1028 east / 1019 west, no flicker). Manual-only, run once after the DE
 `world.deltas_reload` (edit, unload, reload, edit back).
 
 ## Known limits
-- The world loads only in the DEBUG boot (`DEV_SKIP_MENU`); the menu (Step 17) must call `world_job_boot`.
+- The world loads in LOADING through `world_job_boot`: from the DEBUG menu skip (`DEV_SKIP_MENU` / Shift at boot) or from the Step 17 part B menu (New Game, Continue, Load).
 - Region scan inflates all 4096 chunks once at boot (the bulk of the load time); a precomputed region grid in
   `world_meta` would remove it if the 2 s budget is missed.
 - Generated structures cannot be removed (`bld_remove` refuses); ruin / burn works.

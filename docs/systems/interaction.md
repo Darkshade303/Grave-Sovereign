@@ -58,6 +58,6 @@ Not saved: interactables are re-registered by their owners (doors lazily, conten
 persist belongs to the owning system's save module.
 
 ## Limits / TODO
-- TODO(step-17): prompt, messages and progress ring move to `hud_` with proper fonts.
+- Since Step 17 part B the HUD pass draws the prompt, messages and hold bar (`actor_interact_draw_gui`; no own pass). TODO(step-79): UI-kit fonts and frames.
 - TODO(step-32): locked doors open with keys; chests become real.
 - Only the hero interacts; NPC use of doors goes through `bld_door_action` directly (Step 21+).

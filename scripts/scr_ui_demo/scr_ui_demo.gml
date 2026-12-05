@@ -15,6 +15,11 @@ function ui_demo_init() {
     con_register("fonttest", "font specimen screen (every glyph of the three sizes)", ui_demo__cmd_fonttest);
     con_register("toast", "toast <text>: shows a toast message", ui_demo__cmd_toast,
         [{ name: "text", type: "string", rest: true }]);
+    // Step 17 part B: HUD dev commands
+    con_register("target", "HUD target frame: target <actor_id|off> (until Step 19 targeting)", ui_demo__cmd_target,
+        [{ name: "who", type: "string" }]);
+    con_register("hudtest", "HUD with animated fake values for every element: hudtest [on|off]", ui_demo__cmd_hudtest,
+        [{ name: "mode", type: "string", optional: true, def: "" }]);
 }
 
 function ui_demo__cmd(_a) {
@@ -33,8 +38,28 @@ function ui_demo__cmd(_a) {
 
 function ui_demo__cmd_scale(_a) {
     var _n = clamp(_a.n, 0, 4);
-    render_set_gui_scale_override(_n);
-    con_ok("GUI scale " + ((_n == 0) ? "auto" : string(_n)) + " (applies next frame)");
+    var _ok = ui_settings_set("gui_scale", _n);       // Step 17 part B: saved in settings.json like the Settings menu
+    con_ok("GUI scale " + ((_n == 0) ? "auto" : string(_n)) + " (applies next frame)" + (_ok ? "" : "; settings.json NOT saved"));
+}
+
+function ui_demo__cmd_target(_a) {
+    var _w = string_lower(_a.who);
+    if (_w == "off" || _w == "-1") { hud_target_set(-1); con_ok("target frame off"); return; }
+    var _d = string_digits(_w);
+    if (_d == "" || _d != _w) { con_error("target: an actor id (see `actors` / `inspect`) or off"); return; }
+    var _aid = real(_d);
+    var _act = actor_get(_aid);
+    if (_act == undefined) { con_error("target: no actor " + _d); return; }
+    hud_target_set(_aid);
+    con_ok("target frame: actor " + _d + " (" + _act.def_id + "); fades " + string(global.__hud.cfg.t_after) + " s after the last `target`");
+}
+
+function ui_demo__cmd_hudtest(_a) {
+    var _m = string_lower(_a.mode);
+    var _on = (_m == "") ? !global.__hud.test : (_m == "on");
+    if (_m != "" && _m != "on" && _m != "off") { con_error("hudtest [on|off]"); return; }
+    hud_test(_on);
+    con_ok("hudtest " + (_on ? "on (animated fake values; in PLAYING / PAUSED)" : "off"));
 }
 
 function ui_demo__cmd_fonttest(_a) {

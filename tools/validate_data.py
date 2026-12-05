@@ -1077,13 +1077,14 @@ def schema_ui_theme(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -
     if not isinstance(doc, dict):
         rep.error(rel, "-", "-", "root must be an object")
         return
-    known = {"schema", "version", "gui_scale", "colours", "spacing", "fonts", "styles", "anim", "drag"}
+    known = {"schema", "version", "colours", "spacing", "fonts", "styles", "anim", "drag", "hud"}
     for k in doc:
         if k not in known:
             rep.warn(rel, "-", k, "unknown field (typo?)")
     if doc.get("schema") != "ui_theme":
         rep.error(rel, "-", "schema", 'must be "ui_theme"')
-    _num(rel, doc, "gui_scale", 0, 8, rep)
+    if "gui_scale" in doc:
+        rep.error(rel, "-", "gui_scale", "moved to settings.json in Step 17 part B (docs/schemas/settings.md)")
     cols = doc.get("colours")
     if not isinstance(cols, dict):
         rep.error(rel, "-", "colours", "must be an object {token: \"#rrggbb\"}")
@@ -1138,6 +1139,22 @@ def schema_ui_theme(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -
         rep.error(rel, "-", "drag", "must be an object {threshold_px}")
     else:
         _num(rel, drag, "threshold_px", 1, 32, rep)
+    hud = doc.get("hud")
+    if not isinstance(hud, dict):
+        rep.error(rel, "-", "hud", "must be an object (Step 17 part B HUD tunables)")
+    else:
+        for k, lo, hi in (("margin", 0, 64), ("bar_w", 40, 400), ("minimap", 32, 256), ("minions_max", 0, 12)):
+            _num(rel, hud, k, lo, hi, rep)
+        for blk, keys in (("banner", (("fade_in_s", 0, 5), ("hold_s", 0, 30), ("fade_out_s", 0, 5))),
+                          ("feed", (("max", 1, 10), ("life_s", 0.5, 60), ("fade_s", 0, 5), ("max_w", 60, 480))),
+                          ("target", (("fade_after_s", 0.5, 60), ("fade_s", 0, 5))),
+                          ("save_indicator", (("min_s", 0, 10), ("done_s", 0, 10)))):
+            b = hud.get(blk)
+            if not isinstance(b, dict):
+                rep.error(rel, "-", f"hud.{blk}", "must be an object")
+                continue
+            for k, lo, hi in keys:
+                _num(rel, b, k, lo, hi, rep)
 
 
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {

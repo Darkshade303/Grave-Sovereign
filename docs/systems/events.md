@@ -32,10 +32,10 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `asset_reloaded` | `scr_asset_groups` (05), once per set after `reload art` | `set`, `ms` (whole reload), `frames`, `missing` (pages that failed to load) | renderers that cache baked art (Step 08 chunks) |
 | `asset_group_loaded` | `scr_asset_groups` (05) | `group`, `ms` (request → ready) | actor spawner (Step 21), debug |
 | `asset_group_unloaded` | `scr_asset_groups` (05) | `group` | debug, caches of that group's art |
-| `save_started` | `scr_save` (06), end of Step, before encoding | `slot` ("1"/"2"/"3"/"auto") | saving indicator (Step 17) |
-| `save_finished` | `scr_save` (06) | `slot`, `ok` (bool), `ms` | saving indicator, autosave UI (Step 17) |
-| `save_failed` | `scr_save` (06), refused or failed write | `slot`, `reason` | UI message (Step 17) |
-| `load_finished` | `scr_save` (06), after every load_fn + fix-up | `slot` | systems that rebuild caches after a load |
+| `save_started` | `scr_save` (06), end of Step, before encoding | `slot` ("1"/"2"/"3"/"auto") | HUD saving indicator (`scr_hud`, Step 17 B: "Saving…" for at least `hud.save_indicator.min_s`) |
+| `save_finished` | `scr_save` (06) | `slot`, `ok` (bool), `ms` | HUD saving indicator ("Saved" / "Save failed"), open save-slot list refresh (`scr_ui_menus`) (Step 17 B) |
+| `save_failed` | `scr_save` (06), refused or failed write | `slot`, `reason` | HUD saving indicator "Save failed" (also for refusals; Step 17 B) |
+| `load_finished` | `scr_save` (06), after every load_fn + fix-up | `slot` | systems that rebuild caches after a load; `scr_ui_menus` clears its pending menu load (Step 17 B) |
 | `save_new_game_started` | `scr_save` (06), after rng_seed_all + module defaults | `world_seed`, `difficulty`, `mode` | systems that generate per-game content |
 | `asset_variant_changed` | `scr_asset` (08, emitted by `asset_set_variant` when the variant changed; `evt_scratch` payload) | `group` ("season"), `variant` | tile-def registry → chunk re-bakes (Step 08), lighting/weather visuals (Step 12) |
 | `map_tiles_changed` | `scr_map` (08), **posted** once per frame with edits of the active map (`map_update`, reused payload) | `map` (name), `cx0`, `cy0`, `cx1`, `cy1` (chunk bounding box of the frame's edits), `count` (edits) | nav path caches (Step 13; or poll `map_chunk_version`), minimap (Step 36), fire spread (Step 54) |
@@ -46,7 +46,7 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `chunk_loaded` | `scr_world_stream` (11), once per frame after the frame's loads (also warm-up, map switch) | `cx`, `cy`, `map_id` | nav caches (Step 13), spawners / Near tier (Step 21/45), minimap (Step 36) |
 | `chunk_unloaded` | `scr_world_stream` (11), same timing, before the frame's loads | `cx`, `cy`, `map_id` | same (drop per-chunk caches) |
 | `chunk_discovered` | `scr_world_stream` (11), first time a chunk is within `world.discover_radius` of the focus | `cx`, `cy`, `map_id` | minimap / world map fog (Step 36), chronicle |
-| `region_changed` | `scr_world_stream` (11), 4 Hz tracker, after hysteresis | `kind` ("region"), `id` ("" outside regions), `name_key`, `level_min`, `level_max`, `first_visit` | HUD region banner (Step 17), music (Step 35), autosave (Step 16) |
+| `region_changed` | `scr_world_stream` (11), 4 Hz tracker, after hysteresis | `kind` ("region"), `id` ("" outside regions), `name_key`, `level_min`, `level_max`, `first_visit` | HUD region banner (`scr_hud`, Step 17 B; `kind` "region" with a non-empty `name_key` only), music (Step 35), autosave (Step 16) |
 | `zone_changed` | `scr_world_stream` (11), 4 Hz tracker | `kind` ("settlement" \| "spawn" \| "resource" \| "none"), `id` ("" for none), `name_key`, `level_min`, `level_max`, `first_visit` (false for none) | HUD (Step 17), town entry autosave (Step 16), spawners (Step 21) |
 | `map_leaving` | `scr_world_maps` (11), `map_enter` start (fade out begins) | `from`, `to`, `entrance` | systems that must stop or save per-map state (actors Step 15+, audio) |
 | `map_entered` | `scr_world_maps` (11), end of the fade in | `map_id`, `from`, `entrance`, `indoor` (bool), `kind` | weather / light / music (Step 12/35), HUD (Step 17) |

@@ -5,15 +5,15 @@
 // (no closures stored per object). Selection refreshes at ~20 Hz from candidates near the hero (range, front cone,
 // tile line of sight, score = priority x 16 - distance, ties -> lowest id, the current target is kept unless beaten
 // by >= 15 %). Instant verbs fire on press, hold verbs fill a bar; release / leaving / dodging / damage cancels.
-// Completion calls the handler and emits `interact_done`. Prompt on the GUI near the target (temporary font,
-// TODO(step-17): moves into hud_). Doors of Step 09 structures are registered by the adapter at the end.
+// Completion calls the handler and emits `interact_done`. Prompt on the GUI near the target, drawn by the HUD pass
+// since Step 17 part B (temporary font, TODO(step-79): UI-kit styling). Doors of Step 09 structures are registered by the adapter at the end.
 // Docs: docs/systems/interaction.md.
 
 #macro IA_OWNER        "interact"
 #macro IA_KEY_OFF      32768
 #macro IA_MAX_VERBS    3              // verbs listed in the prompt (more are allowed, cycled, not listed)
 #macro IA_CAND_CAP     64
-#macro IA_GUI_ORDER    650
+#macro IA_GUI_ORDER    650            // unused since Step 17 part B (the HUD draws the prompt); kept for reference
 
 enum InteractKind { DOOR, CHEST, NPC, NODE, SHRINE, SIGN, CORPSE, GENERIC, COUNT }
 
@@ -61,7 +61,7 @@ function actor_interact_init(_cfg) {
     dev_count_create(DevRes.DS);
     actor_interact_handler_register("door", actor_interact__door_do, actor_interact__door_query);
     actor_interact_handler_register("sign", actor_interact__sign_do);
-    render_register(RenderPass.GUI, IA_OWNER, actor_interact__draw_gui, IA_GUI_ORDER);
+    // Step 17 part B: no own GUI pass any more; the HUD (scr_hud) calls actor_interact_draw_gui in its pass.
     log_info("interact", "init: range " + string(global.__interact.cfg.range_px) + " px, refresh every "
         + string(global.__interact.cfg.period) + " frames, cone " + string(global.__interact.cfg.cone) + " deg");
 }
@@ -476,7 +476,7 @@ function actor_interact__fire(_I, _V, _a) {
 
 /// @function actor_interact_message(text, wx, wy)
 /// @description Shows a short message above a world point (sign text, results) for balance interact.message_s.
-///              TODO(step-17): HUD toast styling.
+///              TODO(step-79): UI-kit styling (drawn through the HUD since Step 17 part B).
 function actor_interact_message(_text, _wx, _wy) {
     var _G = global.__interact;
     _G.msg = _text;
@@ -556,10 +556,14 @@ function actor_interact__prompt_update(_I) {
 }
 
 // =====================================================================================
-// Drawing (GUI): prompt near the target, hold bar, message
+// Drawing (GUI): prompt near the target, hold bar, message. Called by the HUD (Step 17 part B) so the prompt
+// follows HUD visibility; TODO(step-79): restyle with the UI kit (nine-slice, theme font).
 // =====================================================================================
 
-function actor_interact__draw_gui() {
+/// @function actor_interact_draw_gui()
+/// @description Draws the interaction prompt, hold bar and message (PLAYING only). Called from the HUD pass.
+function actor_interact_draw_gui() {
+    if (!variable_global_exists("__interact")) return;
     var _G = global.__interact;
     if (_G == undefined || !instance_exists(obj_game) || obj_game.state != GameState.PLAYING) return;
     var _I = (_G.sel >= 0) ? ds_map_find_value(_G.by_id, _G.sel) : undefined;

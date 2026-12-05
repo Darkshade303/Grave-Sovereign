@@ -38,7 +38,7 @@ The chosen tile and the rule used are logged (`player` category). Created with `
 
 ## Dodge roll
 - Buffered 150 ms (`input.json`). Starts when not rolling, cooldown ≤ 0 and stamina ≥ 20; below cost the press is consumed and
-  "Not enough stamina" shows (TODO(step-17) HUD feedback).
+  "Not enough stamina" goes to the HUD feed and the stamina bar flashes (Step 17 part B; sound TODO(step-78)).
 - Direction = movement, else facing. Distance 48 px with ease-out over the `dodge_roll` clip length (0.33 s, read from the rig;
   fallback 0.33). The roll's velocity per frame = eased distance delta / DT; the frame after the roll returns to walk speed (`post_roll`).
 - I-frames from 0.05 to 0.25 s of the roll via `actor_set_invuln(a, s)`; `actor_is_invuln(a)` is the public query (Step 19).
@@ -56,7 +56,7 @@ Rig animation event `footstep` → `actor_pc__on_frame_event` → bus event `foo
 Only the hero emits for now.
 
 ## Pause and help
-`pause` (Esc / Start) toggles PLAYING ↔ PAUSED with an overlay (temporary font; TODO(step-17) pause menu). `help` (F1)
+`pause` (Esc / Start) toggles PLAYING ↔ PAUSED and opens the pause menu (Step 17 part B; Esc / B in the menu resumes). `help` (F1)
 toggles the controls overlay: bindings from `input_action_label(id, dev)` for the active device, refreshed on
 `input_device_changed`. Both respect input contexts (console open → no gameplay input).
 

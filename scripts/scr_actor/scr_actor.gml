@@ -491,6 +491,9 @@ function actor_set_stamina(_a, _v) { global.__actor.hook_stat_set(_a, "stamina",
 /// @function actor_get_hp_max(actor)
 /// @returns {Real}
 function actor_get_hp_max(_a) { return global.__actor.hook_stat_get(_a, "hp_max"); }
+/// @function actor_get_mana_max(actor)
+/// @returns {Real} Mana cap through the stats hook (Step 17 part B HUD; the def's base_stats until Step 18)
+function actor_get_mana_max(_a) { return global.__actor.hook_stat_get(_a, "mana_max"); }
 /// @function actor_get_stamina_max(actor)
 /// @returns {Real} Stamina cap through the stats hook (Step 16; the def's base_stats until Step 18)
 function actor_get_stamina_max(_a) { return global.__actor.hook_stat_get(_a, "stamina_max"); }

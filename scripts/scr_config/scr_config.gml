@@ -22,7 +22,8 @@
 // ---------- Build ----------
 #macro DEBUG        ((GM_build_type == "run") || debug_mode)   // true when run from the IDE, false in an exported exe
 #macro GAME_TITLE   "Grave Sovereign"                          // player-facing title (project asset: GraveSovereign)
-#macro DEV_SKIP_MENU DEBUG      // Step 06: DEBUG boot skips the menu: new game from balance rng.master_seed, then the test scene
+#macro DEV_SKIP_MENU false      // Step 06 / 17: true = DEBUG boot skips the menu (new game from balance rng.master_seed). Holding Shift
+                                // at boot inverts it (DEBUG builds only): obj_game LOADING uses DEBUG && (DEV_SKIP_MENU != Shift)
 
 /// Top-level game states. Later steps only APPEND values (e.g. ART_TEST in Step 05).
 enum GameState {

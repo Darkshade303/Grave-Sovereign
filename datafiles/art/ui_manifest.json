@@ -75,8 +75,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 224,
-   "y": 70
+   "x": 68,
+   "y": 83
   },
   {
    "flip": false,
@@ -86,8 +86,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 226,
-   "y": 70
+   "x": 70,
+   "y": 83
   },
   {
    "flip": false,
@@ -97,8 +97,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 228,
-   "y": 70
+   "x": 72,
+   "y": 83
   },
   {
    "flip": false,
@@ -108,8 +108,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 230,
-   "y": 70
+   "x": 74,
+   "y": 83
   },
   {
    "flip": false,
@@ -119,8 +119,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 232,
-   "y": 70
+   "x": 76,
+   "y": 83
   },
   {
    "flip": false,
@@ -130,8 +130,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 234,
-   "y": 70
+   "x": 78,
+   "y": 83
   },
   {
    "flip": false,
@@ -141,8 +141,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 236,
-   "y": 70
+   "x": 80,
+   "y": 83
   },
   {
    "flip": false,
@@ -152,8 +152,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 238,
-   "y": 70
+   "x": 82,
+   "y": 83
   },
   {
    "flip": false,
@@ -163,7 +163,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 10,
+   "x": 102,
    "y": 83
   },
   {
@@ -174,7 +174,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 12,
+   "x": 104,
    "y": 83
   },
   {
@@ -185,7 +185,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 14,
+   "x": 106,
    "y": 83
   },
   {
@@ -196,7 +196,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 16,
+   "x": 108,
    "y": 83
   },
   {
@@ -207,7 +207,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 18,
+   "x": 110,
    "y": 83
   },
   {
@@ -218,7 +218,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 20,
+   "x": 112,
    "y": 83
   },
   {
@@ -229,7 +229,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 22,
+   "x": 114,
    "y": 83
   },
   {
@@ -240,7 +240,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 24,
+   "x": 116,
    "y": 83
   },
   {
@@ -251,8 +251,8 @@
    "oy": 0,
    "page": 0,
    "w": 12,
-   "x": 211,
-   "y": 70
+   "x": 55,
+   "y": 83
   },
   {
    "flip": false,
@@ -262,8 +262,8 @@
    "oy": 0,
    "page": 0,
    "w": 8,
-   "x": 240,
-   "y": 70
+   "x": 84,
+   "y": 83
   },
   {
    "flip": false,
@@ -339,8 +339,8 @@
    "oy": 5,
    "page": 0,
    "w": 11,
-   "x": 191,
-   "y": 70
+   "x": 35,
+   "y": 83
   },
   {
    "flip": false,
@@ -361,8 +361,8 @@
    "oy": 5,
    "page": 0,
    "w": 7,
-   "x": 203,
-   "y": 70
+   "x": 47,
+   "y": 83
   },
   {
    "flip": false,
@@ -372,7 +372,7 @@
    "oy": 0,
    "page": 0,
    "w": 8,
-   "x": 1,
+   "x": 93,
    "y": 83
   },
   {
@@ -653,7 +653,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/input/focused",
+   "key": "ui/icon/weather_ash",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -664,13 +664,90 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/input/normal",
+   "key": "ui/icon/weather_clear",
    "ox": 0,
    "oy": 0,
    "page": 0,
    "w": 12,
    "x": 157,
    "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_cloudy",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 170,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_fog",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 183,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_rain",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 196,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_snow",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 209,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_storm",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 222,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/input/focused",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 235,
+   "y": 70
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/input/normal",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 1,
+   "y": 83
   },
   {
    "flip": false,
@@ -713,8 +790,8 @@
    "oy": 0,
    "page": 0,
    "w": 6,
-   "x": 170,
-   "y": 70
+   "x": 14,
+   "y": 83
   },
   {
    "flip": false,
@@ -724,8 +801,8 @@
    "oy": 0,
    "page": 0,
    "w": 6,
-   "x": 177,
-   "y": 70
+   "x": 21,
+   "y": 83
   },
   {
    "flip": false,
@@ -735,8 +812,8 @@
    "oy": 0,
    "page": 0,
    "w": 6,
-   "x": 184,
-   "y": 70
+   "x": 28,
+   "y": 83
   },
   {
    "flip": false,
@@ -920,7 +997,14 @@
    "soul": "ui/icon/soul",
    "stamina": "ui/icon/stamina",
    "star": "ui/icon/star",
-   "sword": "ui/icon/sword"
+   "sword": "ui/icon/sword",
+   "weather_ash": "ui/icon/weather_ash",
+   "weather_clear": "ui/icon/weather_clear",
+   "weather_cloudy": "ui/icon/weather_cloudy",
+   "weather_fog": "ui/icon/weather_fog",
+   "weather_rain": "ui/icon/weather_rain",
+   "weather_snow": "ui/icon/weather_snow",
+   "weather_storm": "ui/icon/weather_storm"
   },
   "nine": {
    "bar_frame": {

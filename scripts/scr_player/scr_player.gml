@@ -34,20 +34,36 @@ function actor_player_init(_cfg, _cam) {
         hp_last: -1, unstick_count: 0, jumps: 0,
         // footsteps (payload reused: footstep cannot nest)
         foot_p: { actor_id: 0, surface: "", pos_x: 0, pos_y: 0 }, foot_surface: "-", foot_count: 0, foot_log: false,
-        // feedback (TODO(step-17): HUD toast)
-        msg: "", msg_t: 0,
+        // character (Step 17 part B): name saved by the `player` module; pending look / name from character creation
+        name: "", pending_look: undefined, pending_name: "",
         // overlays (strings built on change, never in Draw)
-        help_on: false, help_lines: [], pause_lines: ["", ""], gui_dev: -1,
+        help_on: false, help_lines: [], gui_dev: -1,
         // dev: speedtest (synthetic straight walk)
         st_frames: 0, st_x0: 0, st_y0: 0, st_total: 0
     };
     cam_set_follow_k(1 / max(0.01, data_get(_k, "player_follow_s", 0.12)));
     save_register("player", 1, actor_pc__save_module, actor_pc__load_module, actor_pc__migrate_module, 140, ["actors"]);
     save_register_fixup("player", actor_pc__fixup_module);
+    save_header_provider("hero_name", function() { return global.__pc.name; });   // Step 17 part B: slot lists
     render_register(RenderPass.GUI, PC_OWNER, actor_pc__draw_gui, PC_GUI_ORDER);
     evt_on("input_device_changed", PC_OWNER, actor_pc__on_device_changed);
     log_info("player", "init: walk " + string(_cfgs.walk_speed) + " px/s, dodge " + string(_cfgs.dodge_px) + " px / "
         + string(_cfgs.dodge_cost) + " stamina, camera follow " + string(data_get(_k, "player_follow_s", 0.12)) + " s");
+}
+
+/// @function actor_player_set_pending(name, look)
+/// @description Step 17 part B (character creation): name and look {layers, tints (colours)} for the hero of the
+///              NEXT new game. Call before save_new_game (the `player` reset takes the name, the spawn takes the look).
+function actor_player_set_pending(_name, _look) {
+    var _P = global.__pc;
+    _P.pending_name = is_string(_name) ? _name : "";
+    _P.pending_look = is_struct(_look) ? _look : undefined;
+}
+
+/// @function actor_player_name()
+/// @returns {String} The hero's name ("" for saves made before Step 17 part B)
+function actor_player_name() {
+    return global.__pc.name;
 }
 
 /// @function actor_player_shutdown()
@@ -293,7 +309,6 @@ function actor_player_update() {
     }
     actor_pc__follow_world(_a);
     var _C = _P.C;
-    if (_P.msg_t > 0) _P.msg_t -= 1;
     if (!_a.alive) {
         actor_pc_reset(_C);
         _a.vel_x = 0;
@@ -325,8 +340,9 @@ function actor_player_update() {
     actor_set_stamina(_a, _C.stam);
     if (_C.consume_dodge) input_consume("dodge");
     if (_C.refused) {
-        _P.msg = T("player.no_stamina");          // TODO(step-17): HUD feedback (flash the stamina bar, sound)
-        _P.msg_t = 60;
+        // Step 17 part B: HUD feedback (stamina bar flashes, feed line); TODO(step-78): sound
+        hud_flash_bar("stamina");
+        hud_feed(T("player.no_stamina"), "warn");
     }
     _a.vel_x = _C.vx;
     _a.vel_y = _C.vy;
@@ -459,8 +475,11 @@ function actor_pc__spawn_hero() {
         log_once("player.nospot", LogLevel.ERROR, "player", "no free tile for the hero near the focus or Mournvale");
         return undefined;
     }
-    var _a = actor_create("hero", _cur, _px, _py, { no_nudge: true, facing: ActorFacing.DOWN });
+    var _opts = { no_nudge: true, facing: ActorFacing.DOWN };
+    if (is_struct(_P.pending_look)) _opts.look = _P.pending_look;      // Step 17 part B: character creation
+    var _a = actor_create("hero", _cur, _px, _py, _opts);
     if (_a == undefined) return undefined;
+    _P.pending_look = undefined;
     actor_pc__adopt(_a);
     world_set_focus(_px, _py, "down");
     _P.last_fx = world_focus_x();
@@ -529,11 +548,12 @@ function actor_pc__on_frame_event(_a, _name, _frame) {
 }
 
 // =====================================================================================
-// Save module `player` (v1, order 140, after actors): the hero's actor id. Stamina is not saved (Step 18).
+// Save module `player` (v1, order 140, after actors): the hero's actor id + name (Step 17 part B, optional field).
+// Stamina is not saved (Step 18).
 // =====================================================================================
 
 function actor_pc__save_module() {
-    return { format: 1, aid: global.__pc.aid };
+    return { format: 1, aid: global.__pc.aid, name: global.__pc.name };      // name: Step 17 part B (absent = "")
 }
 
 function actor_pc__load_module(_d, _bufs) {
@@ -541,7 +561,12 @@ function actor_pc__load_module(_d, _bufs) {
     _P.aid = -1;                                   // new game (undefined): the hero spawns at the start when PLAYING runs
     _P.last_fx = -1;
     _P.last_fy = -1;
+    // name: a new game takes the name chosen in character creation (pending), a load takes the saved one
+    _P.name = (_d == undefined) ? _P.pending_name : "";
+    _P.pending_name = "";
+    if (_d != undefined) _P.pending_look = undefined;
     if (_d != undefined && is_struct(_d) && is_numeric(_d[$ "aid"])) _P.aid = _d.aid;
+    if (_d != undefined && is_struct(_d) && is_string(_d[$ "name"])) _P.name = _d.name;
     actor_interact_clear("load");
 }
 
@@ -565,7 +590,8 @@ function actor_pc__fixup_module() {
 }
 
 // =====================================================================================
-// Pause + controls help overlays (GUI, temporary font; TODO(step-17): pause menu, HUD styling)
+// Controls help overlay (F1; GUI, temporary font, TODO(step-79): restyle with the UI kit). The PAUSED veil moved to the
+// Step 17 pause menu, the stamina message to the HUD.
 // =====================================================================================
 
 /// @function actor_player_ui_update(state)
@@ -577,25 +603,16 @@ function actor_player_ui_update(_state) {
         _P.help_on = !_P.help_on;
         if (_P.help_on) actor_pc__build_help();
     }
-    if (_state == GameState.PAUSED && _P.pause_lines[0] == "") actor_pc__build_pause();
 }
 
 function actor_pc__on_device_changed(_p) {
     var _P = global.__pc;
-    _P.pause_lines[0] = "";                        // rebuilt on next use
     if (_P.help_on) actor_pc__build_help();
     actor_interact_labels_dirty();
 }
 
 function actor_pc__dev_name() {
     return (input_device_active() == InputDevice.PAD) ? "pad" : "kbm";
-}
-
-function actor_pc__build_pause() {
-    var _P = global.__pc;
-    var _dev = actor_pc__dev_name();
-    _P.pause_lines[0] = T("player.paused");
-    _P.pause_lines[1] = T("player.paused_hint", [input_action_label("pause", _dev), input_action_label("help", "kbm")]);
 }
 
 /// Controls help: every action with its keyboard / mouse and gamepad binding, from input.json (+ overrides).
@@ -616,35 +633,16 @@ function actor_pc__build_help() {
     _P.help_lines = _L;
 }
 
-/// GUI pass: PAUSED veil + text, controls help panel, stamina-refused message. Reads prebuilt strings only.
+/// GUI pass: the controls help panel. Reads prebuilt strings only.
 function actor_pc__draw_gui() {
     var _P = global.__pc;
     if (_P == undefined || !instance_exists(obj_game)) return;
     var _st = obj_game.state;
-    var _paused = (_st == GameState.PAUSED);
-    var _show_help = _P.help_on && (_st == GameState.PLAYING || _paused);
-    var _show_msg = _P.msg_t > 0 && _st == GameState.PLAYING;
-    if (!_paused && !_show_help && !_show_msg) return;
+    var _show_help = _P.help_on && (_st == GameState.PLAYING || _st == GameState.PAUSED);
+    if (!_show_help) return;
     var _font = draw_get_font(), _col = draw_get_colour(), _al = draw_get_alpha(), _ha = draw_get_halign(), _va = draw_get_valign();
     draw_set_font(-1);
     var _gw = render_gui_w(), _gh = render_gui_h();
-    if (_paused) {
-        render_rect(0, 0, _gw, _gh, c_black, 0.45);
-        draw_set_halign(fa_center);
-        draw_set_valign(fa_middle);
-        draw_set_alpha(1);
-        draw_set_colour(c_white);
-        draw_text_transformed(_gw / 2, _gh / 2 - 20, _P.pause_lines[0], 2, 2, 0);
-        draw_set_colour(c_ltgray);
-        draw_text(_gw / 2, _gh / 2 + 16, _P.pause_lines[1]);
-    }
-    if (_show_msg) {
-        draw_set_halign(fa_center);
-        draw_set_valign(fa_bottom);
-        draw_set_alpha(min(1, _P.msg_t / 20));
-        draw_set_colour(c_orange);
-        draw_text(_gw / 2, _gh - 60, _P.msg);
-    }
     if (_show_help) {
         var _n = array_length(_P.help_lines);
         var _lh = 14;

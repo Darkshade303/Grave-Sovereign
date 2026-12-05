@@ -63,7 +63,7 @@ Byte layout and header fields: `docs/schemas/save_file.md`.
 
 ## Session, new game, flow
 - `save_new_game`: seed = typed (1..2³¹−1) or `world_seed_new()` (date + `current_time` + `get_timer()` + call counter through `rng_hash`; no `random`). Session reset, pass-through cleared, **`rng_seed_all(seed)`**, every module `load_fn(undefined)` in order, then event `save_new_game_started`. Modules never draw their own entropy.
-- DEBUG boot (`DEV_SKIP_MENU`): end of LOADING starts a game from `balance rng.master_seed` (unless autoexec already started/loaded one), then the test scene. `newgame` without a seed is random.
+- DEBUG boot with the menu skipped (`DEV_SKIP_MENU`, false since Step 17 part B; hold Shift at boot to invert it): end of LOADING starts a game from `balance rng.master_seed` (unless autoexec already started/loaded one), then the test scene. `newgame` without a seed is random.
 - Saving allowed in PLAYING and PAUSED (and the DEBUG test scenes, which stand in for gameplay until Step 16) with an active game. Playtime and the autosave timer count only in PLAYING (+ test scenes), never in PAUSED/MENU/LOADING.
 - Load returns to PLAYING (or to the test scene it was started from).
 - Autosave: every `save.autosave_interval_s` (300) of counted time, plus `save_autosave_request(reason)` from shrines `TODO(step-29)`, town entry `TODO(step-11)`, rest `TODO(step-71)`. Never during combat (`save_in_combat()`; provider `TODO(step-19)`, dev `save combat on`): deferred until it clears. Ironman/Hardcore rules `TODO(step-82)`.
