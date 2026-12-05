@@ -299,6 +299,7 @@ function actor__def_compile(_row) {
         clip: array_create(ActorState.COUNT, -1), clip_name: array_create(ActorState.COUNT, ""),
         corpse: -1, corpse_key: "", combat_row: _row[$ "combat"], creature: "", variant: "", damage: 0,   // Step 20
         ai_row: _row[$ "ai"], attacks: _row[$ "attacks"] ?? [],             // Step 21
+        growth_hp: 0, growth_dmg: 0, xp_mult: 1,                           // Step 21 B (creatures)
         dirs: array_create(4, 0), sheet: array_create(ActorState.COUNT * 4, -1), sheet_flip: array_create(ActorState.COUNT * 4, false)
     };
     _D.group_core = (_D.art_group == "core");
@@ -427,6 +428,10 @@ function actor__creatures_build(_A, _type, _kind) {
             _D.creature = _row.id;
             _D.variant = _vars[_v];
             _D.damage = _row.base_stats.damage * ((_vars[_v] == "elite_") ? (_elite[$ "damage"] ?? 1.3) : 1);   // Step 21: monster attack base
+            var _gr = _row[$ "growth"] ?? {};
+            _D.growth_hp = _gr[$ "hp"] ?? 0;
+            _D.growth_dmg = _gr[$ "damage"] ?? 0;
+            _D.xp_mult = (_vars[_v] == "elite_") ? (_elite[$ "xp"] ?? 3) : 1;
             _D.corpse_key = "creature/" + _r.id + "/corpse_fresh";
             _D.corpse = asset_frame(_D.corpse_key);
             _A.defs[$ _D.id] = _D;

@@ -441,7 +441,7 @@ function actor_pc__unstick(_a) {
     _P.unstick_count += 1;
 }
 
-/// Creates the hero at the world focus (new game: the world_meta start), else the first free tile near Mournvale.
+/// Creates the hero at the world focus (new game: Mournvale), else the first free tile near Mournvale.
 /// Waits while the focus chunk is not resident. Logs which spot was used.
 function actor_pc__spawn_hero() {
     var _P = global.__pc;
@@ -459,9 +459,9 @@ function actor_pc__spawn_hero() {
     var _r = _D.radius;
     var _how = "";
     var _px = _fx, _py = _fy;
-    var _st = data_get(world_meta(), "start", undefined);
+    var _st = world_settlement("mournvale");
     var _at_start = (_cur == WMAPS_OVERWORLD) && is_struct(_st) && floor(_fx / TILE) == data_get(_st, "x", -1) && floor(_fy / TILE) == data_get(_st, "y", -1);
-    var _label = _at_start ? "world_meta start POI" : ("the current focus on " + _cur);
+    var _label = _at_start ? "Mournvale (new game start)" : ("the current focus on " + _cur);
     if (nav_circle_free(_M, _px, _py, _r)) _how = _label;
     else {
         var _sp = actor__nudge(_M, _px, _py, _r, 4);

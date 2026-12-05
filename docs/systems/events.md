@@ -74,6 +74,7 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `status_ended` | `scr_combat_status` (19), expiry / removal / emptied shield (not on death) | `actor_id`, `status`, `reason` (expired \| removed \| absorbed) | HUD, AI (21) |
 | `noise_made` | `scr_combat` (19), hits 160 px, impacts 120 px, deaths 240 px (reused payload) | `pos_x`, `pos_y`, `radius`, `source_id` | AI hearing (21, `ai__on_noise`) |
 | `monster_aggro` | `scr_ai` (21), `ai_engage` (reused payload) | `actor_id`, `target_id` | music / quests (later) |
+| `zone_kill` | `scr_spawn` (21), `spawn__on_killed` (reused payload) | `zone_id`, `def_id` | ecology (59), quests |
 | `monster_flee` | `scr_ai` (21), `ai__flee` (reused payload) | `actor_id` | chronicle (later) |
 
 ## Animation events (not bus events)

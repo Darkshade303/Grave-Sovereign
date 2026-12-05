@@ -164,6 +164,14 @@ function ai_pack_create(_list) {
     return _P;
 }
 
+/// @function ai_pack_join(pack, actor)
+function ai_pack_join(_P, _a) {
+    var _m = ai_component(_a);
+    if (_m == undefined) return;
+    if (array_get_index(_P.members, _a.aid) < 0) array_push(_P.members, _a.aid);
+    _m.pack = _P;
+}
+
 /// One hop: members within this monster's alert radius chase (clear ray) or investigate.
 function ai__pack_alert(_a, _m, _radius) {
     var _P = _m.pack;

@@ -188,6 +188,7 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `combat.aim_assist.strength/cone_deg/bias_deg/reach_mult` | number | 1.0 / 20 / 15 / 1.5 | — | gamepad aim assist |
 | `combat.hero.weapon_base/per_level` | number | 8 / 0.1 | — | hero swing base by level (until gear, Step 33) |
 | `combat.hero.combo` | [attack id] | hero_staff_1..3 | ids in attacks.json | the `primary` chain |
+| `spawn.*` | numbers | see balance.json | >= 0 | Step 21 B: capacity cap, activation, attempt timing, distances, cull / materialise, respawn, elite, packs, loot |
 | `ai.*` | numbers | see balance.json | >= 0 | Step 21 monster AI: think rate, senses, LOS cap, leash, return, pathing, packs, morale / flee, ranged, charge, howl |
 | `combat.hero.buffer_s/chain_reset_s/move_mult` | number | 0.2 / 0.5 / 0.35 | — | input buffer, chain reset, move speed while attacking |
 The crit multiplier is the `crit_mult` stat (`stats.defs.crit_mult.base` 1.5).

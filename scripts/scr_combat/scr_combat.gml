@@ -724,7 +724,7 @@ function combat__award_xp(_t, _B, _lv) {
     var _rc = combat_xp_recipient(_B.last_kind, _B.last_aid, _B.last_owner, _hero.aid);
     if (_rc[0] < 0 || _rc[1] <= 0) return;
     if (actor_relation(_hero, _t) != ActorRel.HOSTILE) return;
-    var _xp = max(1, floor(stats_kill_xp(_lv, stats_level(_hero)) * _rc[1] + 0.5));
+    var _xp = max(1, floor(stats_kill_xp(_lv, stats_level(_hero), (_t.def != undefined) ? _t.def.xp_mult : 1) * _rc[1] + 0.5));
     stats_add_xp(_hero, _xp, "kill:" + _t.def_id);
     global.__combat.xp_awarded += _xp;
 }

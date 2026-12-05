@@ -390,9 +390,10 @@ function world_maps__switch(_id, _entrance) {
     log_info("world", "map switch " + _from + " -> " + _W.cur + " in " + string_format(_W.last_switch_ms, 1, 1) + " ms");
 }
 
-/// Overworld start position (world_meta start, tile centre).
+/// Overworld start position: the Mournvale village centre (Greymoor, levels 1-10; owner decision, Step 21), else the
+/// world_meta start. Tile centre; the hero spawn nudges off anything solid.
 function world_maps__start_pos() {
-    var _s = data_get(world_meta(), "start", { x: 1024, y: 1024 });
+    var _s = world_settlement("mournvale") ?? data_get(world_meta(), "start", { x: 1024, y: 1024 });
     return { x: world_tile_center_px(_s.x), y: world_tile_center_px(_s.y), facing: "down" };
 }
 

@@ -14,6 +14,7 @@
 #macro HUD_BUFF_MAX     8
 #macro HUD_STATUS_MAX   4
 #macro HUD_FEED_CAP     8
+#macro HUD_FEED_BIG_W   960         // from this GUI width the feed uses the TITLE font (owner: feed too small)
 
 /// @function hud_init()
 /// @description Boot, after ui_init (theme, kit, text). Passes, listeners, overlay section, caches.
@@ -186,7 +187,7 @@ function hud_layout(_gw, _gh, _L, _c = undefined) {
     hud__rect(_L.target, floor((_gw - _tw) / 2), _m, _tw, 30);
     var _bw = min(260, _gw - 2 * (_L.vitals[0] + _L.vitals[2] + 24));
     hud__rect(_L.banner, floor((_gw - _bw) / 2), _L.target[1] + _L.target[3] + 6, _bw, 30);
-    var _fh = _c.f_max * 13;
+    var _fh = _c.f_max * ((_gw >= HUD_FEED_BIG_W) ? 20 : 13);
     hud__rect(_L.feed, _m, _L.hotbar[1] + _s - _fh, min(_c.f_w, _L.hotbar[0] - _m - 8), _fh);
     hud__rect(_L.save, _gw - _m - 72, _gh - _m - 14, 72, 14);
 }
@@ -211,7 +212,7 @@ function hud_feed_push(_F, _text, _tok, _max, _build = true) {
         if (_F.base[_i] == _text) {
             _F.count[_i] += 1;
             _F.t[_i] = 0;
-            if (_build) _F.run[_i] = ui_text_build(T("ui.hud.feed_count", [_text, _F.count[_i]]), FontSize.SMALL, 0);
+            if (_build) _F.run[_i] = ui_text_build(T("ui.hud.feed_count", [_text, _F.count[_i]]), hud__feed_font(), 0);
             return _i;
         }
     }
@@ -222,9 +223,13 @@ function hud_feed_push(_F, _text, _tok, _max, _build = true) {
     _F.count[_k] = 1;
     _F.t[_k] = 0;
     _F.col[_k] = _tok;
-    _F.run[_k] = _build ? ui_text_build(_text, FontSize.SMALL, 0) : undefined;
+    _F.run[_k] = _build ? ui_text_build(_text, hud__feed_font(), 0) : undefined;
     _F.n += 1;
     return _k;
+}
+
+function hud__feed_font() {
+    return (render_gui_w() >= HUD_FEED_BIG_W) ? FontSize.TITLE : FontSize.BODY;
 }
 
 function hud__feed_remove(_F, _i) {
@@ -605,10 +610,11 @@ function hud_draw() {
     // --- feed (bottom-left, newest at the bottom)
     var _F = _H.F, _fd = _L.feed;
     var _fy = _fd[1] + _fd[3];
+    var _lh = (_fd[3] >= _H.cfg.f_max * 20) ? 20 : 13;
     for (var _f = _F.n - 1; _f >= 0; _f--) {
         var _r = _F.run[_f];
         if (_r == undefined) continue;
-        _fy -= 13;
+        _fy -= _lh;
         if (_fy < _fd[1]) break;
         var _age = _F.t[_f];
         var _fa = clamp(min(_age / _H.cfg.f_fade, (_H.cfg.f_life - _age) / _H.cfg.f_fade), 0, 1);

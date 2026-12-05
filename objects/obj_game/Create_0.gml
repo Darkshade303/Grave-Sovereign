@@ -118,6 +118,8 @@ combat_init(data_bal("combat", {}));
 combat_dev_init();
 ai_init(data_bal("ai", {}));   // Step 21: after combat_init (listens to noise_made / actor_killed)
 ai_dev_init();
+spawn_init(data_bal("spawn", {}));   // Step 21 B: zones, culling, purse, save module `spawn`
+spawn_dev_init();
 
 // ---------- Player controller + interaction (Step 16) ----------
 // After actor_init (the `hero` def, the stats hook), save_init (module `player`, after `actors`), bld_init (doors) and
@@ -159,6 +161,7 @@ if (DEBUG) {
     selftest_register_hud();     // Step 17 part B: HUD, settings, menus, character creation
     selftest_register_stats();   // Step 18: stats, progression, Character screen
     selftest_register_ai();      // Step 21
+    selftest_register_spawn();   // Step 21 B
     selftest_register_combat();  // Step 19: formula, statuses, credit, shapes, projectiles, swings, save
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();

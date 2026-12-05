@@ -46,10 +46,11 @@ function ai_dev__cmd_debug(_a) {
     con_ok("debug ai " + (_G.debug ? "on" : "off"));
 }
 
-function ai_dev__overlay_lines() {
+function ai_dev__overlay_lines(_L, _Cc) {
     var _G = global.__ai;
-    return ["ai " + (_G.on ? "on" : "off") + "  " + string_format(_G.us_last / 1000, 1, 3) + " ms  rays " + string(_G.rays_last)
-        + "/" + string(_G.cfg.los_cap) + "  path requests " + string(_G.paths)];
+    array_push(_L, "ai " + (_G.on ? "on" : "off") + "  " + string_format(_G.us_last / 1000, 1, 3) + " ms  rays " + string(_G.rays_last)
+        + "/" + string(_G.cfg.los_cap) + "  path requests " + string(_G.paths));
+    array_push(_Cc, (_G.us_last > 1500) ? c_yellow : c_white);
 }
 
 function ai_dev__draw() {

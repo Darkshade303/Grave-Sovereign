@@ -246,6 +246,7 @@
     "kill_xp_kinds": ["monster", "animal"]
   },
   "ai": {"think_frames": 6, "cone_half_deg": 70, "near_aware_px": 24, "los_per_frame": 100, "leash_px": 224, "leash_max_px": 288, "return_ignore_s": 3, "home_regen_s": 5, "home_px": 12, "investigate_look_s": 2, "lost_sight_s": 5, "repath_s": 0.5, "repath_move_px": 48, "alert_hop_s": 0.5, "howl_radius_px": 320, "howl_s": 0.8, "morale_ally_death": 0.15, "morale_penalty": 0.25, "morale_flee": 0.25, "morale_radius_px": 160, "outnumber_radius_px": 128, "flee_min_s": 3, "flee_max_s": 6, "no_initiate_level_gap": 8, "ranged_px": 128, "ranged_min_px": 56, "charge_min_px": 64, "charge_pause_s": 0.4, "charge_speed_mult": 3, "charge_damage_mult": 1.5, "charge_cooldown_s": 6},
+  "spawn": {"cap_max": 24, "activate_px": 2000, "interval_s": 0.25, "tries": 8, "retry_s": 1, "min_player_px": 300, "cam_margin_px": 64, "cull_px": 1600, "materialise_px": 1400, "materialise_per_frame": 4, "respawn_s": 120, "respawn_jitter": 0.25, "respawn_gap_s": 5, "elite_chance": 0.05, "art_wait_s": 3, "pack_min": 2, "pack_max": 3, "gold_per_level": 0.1},
   "combat": {
     "variance": 0.1,
     "mitigation_k": 100,

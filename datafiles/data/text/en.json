@@ -1,5 +1,19 @@
 {
   "schema": 1,
+  "item": {
+    "slime_goo": "Slime Goo",
+    "rat_tail": "Rat Tail",
+    "bat_wing": "Bat Wing",
+    "crow_feather": "Crow Feather",
+    "wolf_pelt": "Wolf Pelt",
+    "boar_tusk": "Boar Tusk",
+    "spider_silk": "Spider Silk",
+    "old_bone": "Old Bone",
+    "rotten_flesh": "Rotten Flesh",
+    "goblin_trinket": "Goblin Trinket",
+    "bandit_badge": "Bandit Badge",
+    "grave_dust": "Grave Dust"
+  },
   "debug": {
     "boot": {
       "title": "Grave Sovereign",
@@ -350,6 +364,7 @@
       "band": "Level {0}–{1}",
       "band_one": "Level {0}",
       "date": "{0}, day {1}",
+      "loot_gold": "+{0} crowns",
       "feed_count": "{0} ×{1}",
       "xp": "+{0} XP",
       "test_target": "Training dummy",

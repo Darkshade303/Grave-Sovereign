@@ -488,6 +488,15 @@ function stats_get(_a, _id) {
 /// @returns {Real} Effective attribute (invested + modifiers)
 function stats_attr_value(_a, _i) { return stats_val(_a, _i); }
 
+/// @function stats_set_level_flat(actor, level)
+/// @description Step 21: level of a spawned flat-profile creature (no grants, no events).
+function stats_set_level_flat(_a, _lv) {
+    var _R = stats_record(_a);
+    if (_R == undefined || _R.profile != StatsProfile.FLAT) return;
+    _R.level = clamp(floor(_lv), 1, 100);
+    _R.dirty = true;
+}
+
 /// @function stats_record(actor)
 /// @returns {Struct|Undefined} The record (read only outside scr_stats*)
 function stats_record(_a) {

@@ -128,7 +128,7 @@ function ai__reset(_a, _m) {
     _m.special = ""; _m.phase = 0; _m.dx = 0; _m.dy = 0; _m.hit_done = false;
     for (var _i = 0; _i < AI_ATK_CAP; _i++) _m.cd[_i] = 0;
     nav_stuck_reset(_m.stuck, _a.pos_x, _a.pos_y);
-    _a.cb.base_ovr = (_D.damage > 0) ? _D.damage : -1;
+    _a.cb.base_ovr = (_D.damage > 0) ? actor_creature_stat(_D.damage, _D.growth_dmg, stats_level(_a), _D.level) : -1;
 }
 
 // =====================================================================================
