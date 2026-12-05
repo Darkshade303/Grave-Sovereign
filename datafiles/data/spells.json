@@ -1,270 +1,80 @@
 {
  "schema": 1,
- "notes": "Spells (Step 22). Schema: docs/schemas/spells.md. cost on a channel is charged per second.",
+ "notes": "Spells (Steps 22-23). Schema: docs/schemas/spells.md. cost on a channel is charged per second. Taint per cast: balance spells.taint.",
  "schools": [
   {
    "id": "reanimation",
-   "name_key": "school.reanimation"
+   "name_key": "school.reanimation",
+   "tint": "#dcb744"
   },
   {
    "id": "death_magic",
-   "name_key": "school.death_magic"
+   "name_key": "school.death_magic",
+   "tint": "#37a457"
   },
   {
    "id": "blood_life",
-   "name_key": "school.blood_life"
+   "name_key": "school.blood_life",
+   "tint": "#c65a43"
   },
   {
    "id": "curses_hexes",
-   "name_key": "school.curses_hexes"
+   "name_key": "school.curses_hexes",
+   "tint": "#9f6fcc"
   },
   {
    "id": "spirit_shadow",
-   "name_key": "school.spirit_shadow"
+   "name_key": "school.spirit_shadow",
+   "tint": "#8bbcd6"
   },
   {
    "id": "survival_craft",
-   "name_key": "school.survival_craft"
+   "name_key": "school.survival_craft",
+   "tint": "#93683d"
   },
   {
    "id": "dominion",
-   "name_key": "school.dominion"
+   "name_key": "school.dominion",
+   "tint": "#b0abb5"
   }
  ],
  "defaults": {
-  "known": [],
-  "hotbar": [
-   "",
-   "",
-   "",
-   "",
-   "",
-   "",
-   "",
-   ""
+  "known": [
+   "bone_shard",
+   "life_drain",
+   "curse_of_weakness",
+   "bone_spike",
+   "corpse_explosion",
+   "grave_chill",
+   "spectral_ward",
+   "soul_harvest",
+   "raise_dead"
   ],
-  "debug_known": [
-   "test_bolt",
-   "test_beam",
-   "test_nova",
-   "test_blink"
-  ]
+  "hotbar": [
+   "bone_shard",
+   "life_drain",
+   "curse_of_weakness",
+   "bone_spike",
+   "corpse_explosion",
+   "grave_chill",
+   "spectral_ward",
+   "raise_dead"
+  ],
+  "debug_known": []
  },
  "rows": [
-  {
-   "id": "test_bolt",
-   "school": "death_magic",
-   "tier": 1,
-   "tags": [
-    "dev"
-   ],
-   "status": "live",
-   "requires_system": "",
-   "cost": {
-    "mana": 8
-   },
-   "cooldown_s": 1.5,
-   "cast": {
-    "mode": "instant",
-    "time_s": 0,
-    "tick_s": 0,
-    "max_s": 0,
-    "move_mult": 0.6,
-    "interruptible": true,
-    "gcd": true
-   },
-   "target": "direction",
-   "range_px": 160,
-   "shape": {},
-   "effects": [
-    {
-     "kind": "projectile",
-     "projectile": "bolt",
-     "effects": [
-      {
-       "kind": "damage",
-       "type": "necrotic",
-       "base": 12
-      }
-     ]
-    }
-   ],
-   "taint": 0,
-   "name_key": "spell.test_bolt.name",
-   "desc_key": "spell.test_bolt.desc",
-   "icon": "icon/spell/test_bolt",
-   "vfx": {},
-   "level_curve": true,
-   "evolutions": {
-    "5": [
-     {
-      "id": "heavy",
-      "name_key": "spell.test_bolt.evo_heavy",
-      "desc_key": "spell.test_bolt.evo_heavy",
-      "icon": "icon/spell/test_bolt",
-      "patch": {
-       "mult": {
-        "power": 1.25,
-        "cost": 1.2
-       }
-      }
-     },
-     {
-      "id": "swift",
-      "name_key": "spell.test_bolt.evo_swift",
-      "desc_key": "spell.test_bolt.evo_swift",
-      "icon": "icon/spell/test_bolt",
-      "patch": {
-       "mult": {
-        "cooldown": 0.75
-       }
-      }
-     }
-    ]
-   },
-   "passives": [],
-   "unlock": {}
-  },
-  {
-   "id": "test_beam",
-   "school": "blood_life",
-   "tier": 1,
-   "tags": [
-    "dev",
-    "drain"
-   ],
-   "status": "live",
-   "requires_system": "",
-   "cost": {
-    "mana": 8
-   },
-   "cooldown_s": 2.0,
-   "cast": {
-    "mode": "channel",
-    "time_s": 0,
-    "tick_s": 0.5,
-    "max_s": 5,
-    "move_mult": 0.4,
-    "interruptible": true,
-    "gcd": true
-   },
-   "target": "actor",
-   "range_px": 112,
-   "shape": {},
-   "effects": [
-    {
-     "kind": "drain",
-     "type": "necrotic",
-     "base": 5,
-     "share": 0.5
-    }
-   ],
-   "taint": 0,
-   "name_key": "spell.test_beam.name",
-   "desc_key": "spell.test_beam.desc",
-   "icon": "icon/spell/test_beam",
-   "vfx": {},
-   "level_curve": true,
-   "evolutions": {},
-   "passives": [],
-   "unlock": {}
-  },
-  {
-   "id": "test_nova",
-   "school": "death_magic",
-   "tier": 1,
-   "tags": [
-    "dev"
-   ],
-   "status": "live",
-   "requires_system": "",
-   "cost": {
-    "mana": 18
-   },
-   "cooldown_s": 4.0,
-   "cast": {
-    "mode": "cast",
-    "time_s": 1.5,
-    "tick_s": 0,
-    "max_s": 0,
-    "move_mult": 0.6,
-    "interruptible": true,
-    "gcd": true
-   },
-   "target": "self",
-   "range_px": 0,
-   "shape": {
-    "radius": 56
-   },
-   "effects": [
-    {
-     "kind": "area",
-     "at": "self",
-     "radius": 56,
-     "effects": [
-      {
-       "kind": "damage",
-       "type": "necrotic",
-       "base": 16
-      },
-      {
-       "kind": "status",
-       "status": "slow",
-       "duration": 3
-      }
-     ]
-    }
-   ],
-   "taint": 0,
-   "name_key": "spell.test_nova.name",
-   "desc_key": "spell.test_nova.desc",
-   "icon": "icon/spell/test_nova",
-   "vfx": {},
-   "level_curve": true,
-   "evolutions": {},
-   "passives": [],
-   "unlock": {}
-  },
-  {
-   "id": "test_blink",
-   "school": "spirit_shadow",
-   "tier": 1,
-   "tags": [
-    "dev",
-    "utility"
-   ],
-   "status": "live",
-   "requires_system": "",
-   "cost": {
-    "mana": 10
-   },
-   "cooldown_s": 3.0,
-   "cast": {
-    "mode": "instant",
-    "time_s": 0,
-    "tick_s": 0,
-    "max_s": 0,
-    "move_mult": 0.6,
-    "interruptible": true,
-    "gcd": false
-   },
-   "target": "point",
-   "range_px": 96,
-   "shape": {},
-   "effects": [
-    {
-     "kind": "teleport"
-    }
-   ],
-   "taint": 0,
-   "name_key": "spell.test_blink.name",
-   "desc_key": "spell.test_blink.desc",
-   "icon": "icon/spell/test_blink",
-   "vfx": {},
-   "level_curve": true,
-   "evolutions": {},
-   "passives": [],
-   "unlock": {}
-  }
+  {"id": "bone_shard", "school": "death_magic", "tier": 1, "tags": ["necromancy"], "status": "live", "requires_system": "", "cost": {"mana": 6}, "cooldown_s": 0.5, "cast": {"mode": "instant", "time_s": 0, "tick_s": 0, "max_s": 0, "move_mult": 0.6, "interruptible": true, "gcd": true}, "target": "direction", "range_px": 220, "shape": {}, "effects": [{"kind": "projectile", "projectile": "bone_shard", "effects": [{"kind": "damage", "type": "physical", "base": 14}]}], "taint": 0, "name_key": "spell.bone_shard.name", "desc_key": "spell.bone_shard.desc", "icon": "icons/spell/bone_shard", "vfx": {"cast": "cast_circle", "impact": "bone_shard_impact"}, "level_curve": true, "evolutions": {}, "passives": [], "unlock": {}},
+  {"id": "life_drain", "school": "blood_life", "tier": 1, "tags": ["drain"], "status": "live", "requires_system": "", "cost": {"mana": 8}, "cooldown_s": 6, "cast": {"mode": "channel", "time_s": 0, "tick_s": 0.25, "max_s": 4, "move_mult": 0.4, "interruptible": true, "gcd": true}, "target": "actor", "range_px": 120, "shape": {}, "effects": [{"kind": "drain", "type": "necrotic", "base": 5, "share": 0.5}], "taint": 0, "name_key": "spell.life_drain.name", "desc_key": "spell.life_drain.desc", "icon": "icons/spell/life_drain", "vfx": {"cast": "cast_circle", "travel": "drain_beam", "end": "drain_heal"}, "level_curve": true, "evolutions": {}, "passives": [], "unlock": {}},
+  {"id": "curse_of_weakness", "school": "curses_hexes", "tier": 1, "tags": ["curse"], "status": "live", "requires_system": "", "cost": {"mana": 10}, "cooldown_s": 8, "cast": {"mode": "cast", "time_s": 0.4, "tick_s": 0, "max_s": 0, "move_mult": 0.6, "interruptible": true, "gcd": true}, "target": "actor", "range_px": 200, "shape": {}, "effects": [{"kind": "status", "status": "weakness", "duration": 10}], "taint": 0, "name_key": "spell.curse_of_weakness.name", "desc_key": "spell.curse_of_weakness.desc", "icon": "icons/spell/curse_of_weakness", "vfx": {"cast": "cast_circle", "status": "curse_sigil"}, "level_curve": true, "evolutions": {}, "passives": [], "unlock": {}},
+  {"id": "bone_spike", "school": "death_magic", "tier": 1, "tags": ["necromancy"], "status": "live", "requires_system": "", "cost": {"mana": 12}, "cooldown_s": 3.5, "cast": {"mode": "cast", "time_s": 0.3, "tick_s": 0, "max_s": 0, "move_mult": 0.6, "interruptible": true, "gcd": true}, "target": "point", "range_px": 180, "shape": {}, "effects": [{"kind": "spikes", "length": 96, "width": 20, "count": 5, "interval_s": 0.06, "telegraph_s": 0.35, "effects": [{"kind": "damage", "type": "physical", "base": 22, "poise": 20}]}], "taint": 0, "name_key": "spell.bone_spike.name", "desc_key": "spell.bone_spike.desc", "icon": "icons/spell/bone_spike", "vfx": {"cast": "cast_circle", "travel": "spike_telegraph", "end": "spike_erupt"}, "level_curve": true, "evolutions": {}, "passives": [], "unlock": {}},
+  {"id": "corpse_explosion", "school": "death_magic", "tier": 1, "tags": ["necromancy"], "status": "live", "requires_system": "", "cost": {"mana": 20}, "cooldown_s": 5, "cast": {"mode": "cast", "time_s": 0.25, "tick_s": 0, "max_s": 0, "move_mult": 0.6, "interruptible": true, "gcd": true}, "target": "corpse", "range_px": 160, "shape": {"radius": 56}, "effects": [{"kind": "corpse_blast", "per_level": 3, "effects": [{"kind": "damage", "type": "necrotic", "base": 18}]}], "taint": 0, "name_key": "spell.corpse_explosion.name", "desc_key": "spell.corpse_explosion.desc", "icon": "icons/spell/corpse_explosion", "vfx": {"cast": "cast_circle", "end": "explosion"}, "level_curve": true, "evolutions": {}, "passives": [], "unlock": {}},
+  {"id": "grave_chill", "school": "death_magic", "tier": 1, "tags": ["necromancy"], "status": "live", "requires_system": "", "cost": {"mana": 14}, "cooldown_s": 7, "cast": {"mode": "cast", "time_s": 0.25, "tick_s": 0, "max_s": 0, "move_mult": 0.6, "interruptible": true, "gcd": true}, "target": "direction", "range_px": 110, "shape": {}, "effects": [{"kind": "cone", "angle": 70, "effects": [{"kind": "damage", "type": "frost", "base": 8}, {"kind": "status", "status": "slow", "duration": 3}]}], "taint": 0, "name_key": "spell.grave_chill.name", "desc_key": "spell.grave_chill.desc", "icon": "icons/spell/grave_chill", "vfx": {"cast": "cast_circle", "end": "chill_mist"}, "level_curve": true, "evolutions": {}, "passives": [], "unlock": {}},
+  {"id": "spectral_ward", "school": "spirit_shadow", "tier": 1, "tags": ["shield"], "status": "live", "requires_system": "", "cost": {"mana": 18}, "cooldown_s": 14, "cast": {"mode": "instant", "time_s": 0, "tick_s": 0, "max_s": 0, "move_mult": 0.6, "interruptible": true, "gcd": true}, "target": "self", "range_px": 0, "shape": {}, "effects": [{"kind": "status", "status": "shield", "duration": 8, "absorb": 40, "to": "self"}], "taint": 0, "name_key": "spell.spectral_ward.name", "desc_key": "spell.spectral_ward.desc", "icon": "icons/spell/spectral_ward", "vfx": {"cast": "cast_circle", "status": "ward_bubble"}, "level_curve": true, "evolutions": {}, "passives": [], "unlock": {}},
+  {"id": "soul_harvest", "school": "reanimation", "tier": 1, "tags": ["necromancy"], "status": "live", "requires_system": "", "cost": {}, "cooldown_s": 0, "cast": {"mode": "cast", "time_s": 1.5, "tick_s": 0, "max_s": 0, "move_mult": 0.6, "interruptible": true, "gcd": false}, "target": "corpse", "range_px": 100, "shape": {}, "effects": [{"kind": "placeholder"}], "taint": 0, "name_key": "spell.soul_harvest.name", "desc_key": "spell.soul_harvest.desc", "icon": "icons/spell/soul_harvest", "vfx": {"cast": "cast_circle", "end": "soul_wisp"}, "level_curve": true, "evolutions": {}, "passives": [], "unlock": {}},
+  {"id": "raise_dead", "school": "reanimation", "tier": 1, "tags": ["necromancy", "raise"], "status": "live", "requires_system": "", "cost": {}, "cooldown_s": 0, "cast": {"mode": "cast", "time_s": 2.0, "tick_s": 0, "max_s": 0, "move_mult": 0.6, "interruptible": true, "gcd": false}, "target": "corpse", "range_px": 100, "shape": {}, "effects": [{"kind": "placeholder"}], "taint": 0, "name_key": "spell.raise_dead.name", "desc_key": "spell.raise_dead.desc", "icon": "icons/spell/raise_dead", "vfx": {"cast": "cast_circle", "end": "soul_wisp"}, "level_curve": true, "evolutions": {}, "passives": [], "unlock": {}},
+  {"id": "test_bolt", "school": "death_magic", "tier": 1, "tags": ["dev"], "status": "live", "requires_system": "", "cost": {"mana": 8}, "cooldown_s": 1.5, "cast": {"mode": "instant", "time_s": 0, "tick_s": 0, "max_s": 0, "move_mult": 0.6, "interruptible": true, "gcd": true}, "target": "direction", "range_px": 160, "shape": {}, "effects": [{"kind": "projectile", "projectile": "bolt", "effects": [{"kind": "damage", "type": "necrotic", "base": 12}]}], "taint": 0, "name_key": "spell.test_bolt.name", "desc_key": "spell.test_bolt.desc", "icon": "icons/spell/dev", "vfx": {}, "level_curve": true, "evolutions": {"5": [{"id": "heavy", "name_key": "spell.test_bolt.evo_heavy", "desc_key": "spell.test_bolt.evo_heavy", "icon": "icons/spell/dev", "patch": {"mult": {"power": 1.25, "cost": 1.2}}}, {"id": "swift", "name_key": "spell.test_bolt.evo_swift", "desc_key": "spell.test_bolt.evo_swift", "icon": "icons/spell/dev", "patch": {"mult": {"cooldown": 0.75}}}]}, "passives": [], "unlock": {}},
+  {"id": "test_beam", "school": "blood_life", "tier": 1, "tags": ["dev", "drain"], "status": "live", "requires_system": "", "cost": {"mana": 8}, "cooldown_s": 2.0, "cast": {"mode": "channel", "time_s": 0, "tick_s": 0.5, "max_s": 5, "move_mult": 0.4, "interruptible": true, "gcd": true}, "target": "actor", "range_px": 112, "shape": {}, "effects": [{"kind": "drain", "type": "necrotic", "base": 5, "share": 0.5}], "taint": 0, "name_key": "spell.test_beam.name", "desc_key": "spell.test_beam.desc", "icon": "icons/spell/dev", "vfx": {}, "level_curve": true, "evolutions": {}, "passives": [], "unlock": {}},
+  {"id": "test_nova", "school": "death_magic", "tier": 1, "tags": ["dev"], "status": "live", "requires_system": "", "cost": {"mana": 18}, "cooldown_s": 4.0, "cast": {"mode": "cast", "time_s": 1.5, "tick_s": 0, "max_s": 0, "move_mult": 0.6, "interruptible": true, "gcd": true}, "target": "self", "range_px": 0, "shape": {"radius": 56}, "effects": [{"kind": "area", "at": "self", "radius": 56, "effects": [{"kind": "damage", "type": "necrotic", "base": 16}, {"kind": "status", "status": "slow", "duration": 3}]}], "taint": 0, "name_key": "spell.test_nova.name", "desc_key": "spell.test_nova.desc", "icon": "icons/spell/dev", "vfx": {}, "level_curve": true, "evolutions": {}, "passives": [], "unlock": {}},
+  {"id": "test_blink", "school": "spirit_shadow", "tier": 1, "tags": ["dev", "utility"], "status": "live", "requires_system": "", "cost": {"mana": 10}, "cooldown_s": 3.0, "cast": {"mode": "instant", "time_s": 0, "tick_s": 0, "max_s": 0, "move_mult": 0.6, "interruptible": true, "gcd": false}, "target": "point", "range_px": 96, "shape": {}, "effects": [{"kind": "teleport"}], "taint": 0, "name_key": "spell.test_blink.name", "desc_key": "spell.test_blink.desc", "icon": "icons/spell/dev", "vfx": {}, "level_curve": true, "evolutions": {}, "passives": [], "unlock": {}}
  ]
 }

@@ -500,6 +500,8 @@ function combat_projectiles_update(_map_id, _M) {
         _C.p_age[_i] += DT;
         if (_C.p_age[_i] >= _C.p_life[_i] || _C.p_map[_i] != _map_id || _M == undefined) { combat__proj_free(_i); continue; }
         _C.p_P[_i].advance(1);
+        if (_P.trail != undefined && floor(_C.p_age[_i] / 0.04) != floor((_C.p_age[_i] - DT) / 0.04) && _C.p_map[_i] == actor_current_map_id())
+            combat_vfx_spawn(_P.trail, _C.p_x[_i], _C.p_y[_i], 0);
         var _S = _C.p_snap[_i];
         var _x = _C.p_x[_i], _y = _C.p_y[_i];
         if (_P.homing > 0) combat__proj_home(_i, _P, _S, _x, _y);
@@ -573,7 +575,8 @@ function combat__submit_projectiles() {
 
 function combat__draw_projectile(_i) {
     var _C = global.__combat;
-    _C.p_P[_i].draw(floor(_C.p_x[_i]), floor(_C.p_y[_i]), _C.p_vx[_i] < 0);
+    if (_C.p_def[_i].rotate) asset_draw_ext(_C.p_P[_i].frame(), floor(_C.p_x[_i]), floor(_C.p_y[_i]), point_direction(0, 0, _C.p_vx[_i], _C.p_vy[_i]), 1, 1, c_white, 1);
+    else _C.p_P[_i].draw(floor(_C.p_x[_i]), floor(_C.p_y[_i]), _C.p_vx[_i] < 0);
 }
 
 // =====================================================================================

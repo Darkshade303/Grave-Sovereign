@@ -21,6 +21,9 @@ function spell_dev_init() {
     con_register("evolve", "evolve <id> <5|10> <evo|none>: choose an evolution", spell_dev__cmd_evolve,
         [_id, { name: "milestone", type: "int" }, { name: "evo", type: "string" }]);
     con_register("mana", "mana <n>: set the hero's mana", spell_dev__cmd_mana, [{ name: "n", type: "float" }]);
+    con_register("vfx", "vfx <id>: spawn an effect at the cursor", spell_dev__cmd_vfx, [_id]);
+    con_register("vfx list", "vfx list: every effect id", spell_dev__cmd_vfx_list);
+    con_register("vfx stress", "vfx stress <n>: n particles + sprites around the hero", spell_dev__cmd_vfx_stress, [{ name: "n", type: "int" }]);
     con_register("cd reset", "cd reset: clear spell cooldowns and the GCD", spell_dev__cmd_cd);
 }
 
@@ -75,6 +78,50 @@ function spell_dev__cmd_info(_a) {
     con_print(_a.id + " level " + string(_R.level) + " (tier " + string(_R.def.tier) + ", " + _R.def.school + ", " + _R.mode + ", " + _R.target + ")");
     con_print("power x" + string_format(_R.pw, 1, 2) + ", mana " + string_format(_R.cost.mana, 1, 2) + ", cooldown " + string_format(_R.cooldown, 1, 2)
         + " s, range " + string_format(_R.range, 1, 1) + " px, duration x" + string_format(_R.duration, 1, 2));
+    var _h = actor_player_hero();
+    var _mult = (_h == undefined) ? 1 : actor_get_stat(_h, "spell_dmg_mult");
+    spell_dev__print_effects(_R, _R.effects, _mult);
+    var _taint = data_bal("spells.taint." + _a.id, 0);
+    if (_taint > 0) con_print("taint " + string(_taint) + " per cast (counted from Step 29)");
+}
+
+/// Damage as it leaves the hero (before the target's armor / resist; the hit rolls +-10 %, crits on top).
+function spell_dev__print_effects(_R, _list, _mult) {
+    for (var _i = 0; _i < array_length(_list); _i++) {
+        var _e = _list[_i];
+        var _k = _e[$ "kind"] ?? "";
+        if (_k == "damage" || _k == "drain") {
+            var _d = (_e[$ "base"] ?? 0) * _R.pw * _mult;
+            con_print("  " + _k + " " + string_format(_d, 1, 1) + " " + (_e[$ "type"] ?? "necrotic") + " (" + string_format(_d * 0.9, 1, 1) + " - " + string_format(_d * 1.1, 1, 1) + ")");
+        }
+        if (_k == "status") con_print("  status " + _e.status + " " + string_format((_e[$ "duration"] ?? 0) * _R.duration, 1, 1) + " s"
+            + (((_e[$ "absorb"] ?? 0) > 0) ? ", absorbs " + string_format(_e.absorb * _R.pw, 1, 1) : ""));
+        if (_k == "corpse_blast") con_print("  +" + string_format((_e[$ "per_level"] ?? 0) * _R.pw * _mult, 1, 1) + " per corpse level, radius " + string(_R.radius));
+        if (_k == "spikes") con_print("  line " + string_format((_e[$ "length"] ?? 96) * spell_vfx_scale(_R), 1, 1) + " px");
+        if (is_array(_e[$ "effects"])) spell_dev__print_effects(_R, _e.effects, _mult);
+    }
+}
+
+function spell_dev__cmd_vfx(_a) {
+    var _V = combat_vfx_row(_a.id);
+    if (_V == undefined) { con_error("unknown vfx '" + _a.id + "' (vfx list)"); return; }
+    if (_V.status != "" || _V.kind == "beam") { con_warn("'" + _a.id + "' is bound to a status / channel: cast the spell"); return; }
+    combat_vfx_spawn(_V, render_mouse_world_x(), render_mouse_world_y(), 0, 1, -1, _V.loop ? 2 : -1);
+    con_ok("spawned " + _a.id);
+}
+
+function spell_dev__cmd_vfx_list(_a) {
+    var _ids = data_ids("vfx");
+    var _s = "";
+    for (var _i = 0; _i < array_length(_ids); _i++) _s += _ids[_i] + " ";
+    con_print(_s);
+}
+
+function spell_dev__cmd_vfx_stress(_a) {
+    var _h = actor_player_hero();
+    if (_h == undefined) { con_error("no hero"); return; }
+    combat_vfx_stress(clamp(_a.n, 0, 100000), _h.pos_x, _h.pos_y);
+    con_ok("particles " + string(combat_vfx_particle_count()) + ", sprites " + string(combat_fx_count()));
 }
 
 function spell_dev__cmd_xp(_a) {

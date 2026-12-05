@@ -1,7 +1,7 @@
 # Schema: spells.json (Step 22)
 
 Top level: `schema`, `notes`, `schools[] {id, name_key}`, `defaults {known[], hotbar[8], debug_known[]}`, `rows[]`.
-Debug builds also learn `debug_known` and put them on the hotbar from slot 1.
+`debug_known` is no longer read (Step 23); use `learn test_bolt` for dev spells. Schools carry a `tint`.
 
 | Field | Meaning |
 |---|---|
@@ -20,5 +20,7 @@ Debug builds also learn `debug_known` and put them on the hotbar from slot 1.
 
 Effects: `damage {type, base}` · `heal {base, to}` · `status {status, duration, stacks, chance, to}` ·
 `projectile {projectile, effects}` · `area {radius, at self|point, effects}` · `chain {jumps, jump_px, effects}` ·
-`drain {type, base, share}` · `aura {radius, duration, tick_s, at, effects}` · `teleport` · `summon` / `raise` (refused
+`drain {type, base, share}` · `aura {radius, duration, tick_s, at, effects}` · `teleport` · `spikes {length, width, count, interval_s, telegraph_s, effects}` · `cone {angle, effects}` ·
+`corpse_blast {per_level, effects}` · `placeholder` · damage may carry `poise` · status may carry `absorb` ·
+`summon` / `raise` (refused
 until Steps 25 / 24). Damage and heal = `base x level power x spell_dmg_mult`.

@@ -42,7 +42,7 @@ function combat_init(_cfg) {
             sr_cap: data_get(_c, "status_resist_cap", 0.8), dr_window: data_get(_c, "stun_dr_window_s", 8),
             dr_factor: data_get(_c, "stun_dr_factor", 0.5), corpse_cap: max(1, data_get(_c, "corpse_cap", 200)),
             restore_s: data_get(_c, "training_restore_s", 5), proj_cap: max(1, data_get(_c, "projectiles_cap", 256)),
-            fx_cap: max(1, data_get(_c, "effects_cap", 128)), budget_ms: data_get(_c, "budget_ms", 1.0),
+            fx_cap: max(1, data_get(_c, "effects_cap", 256)), part_cap: max(1, data_get(_c, "particles_cap", 1500)), budget_ms: data_get(_c, "budget_ms", 1.0),
             shape_s: data_get(_c, "debug_shape_s", 0.5),
             hs_normal: data_get(_hs, "normal", 3), hs_heavy: data_get(_hs, "heavy", 5), hs_slam: data_get(_hs, "slam", 6),
             poise_hero: data_get(_po, "hero", 30), poise_def: data_get(_po, "default", 20), stagger_s: data_get(_po, "stagger_s", 0.4),
@@ -62,7 +62,7 @@ function combat_init(_cfg) {
         type_ix: {}, type_col: array_create(COMBAT_TYPES, c_white), col_heal: c_lime, col_immune: c_gray,
         resist_ix: array_create(COMBAT_TYPES, -1), ix_armor: -1, ix_crit: -1, ix_crit_mult: -1, ix_phys: -1, ix_spell: -1,
         ix_sr: -1, ix_kbr: -1, ix_atk_speed: -1, stats_gen: -1,
-        attacks: {}, statuses: {}, st_ids: [], st_list: [], projs: {}, vfx: {}, cdefs: {}, max_hit_r: 8,
+        attacks: {}, statuses: {}, st_ids: [], st_list: [], projs: {}, vfx: {}, vfx_status: {}, cdefs: {}, max_hit_r: 8,
         god: false, debug: false, dps_on: false, hero_dead: false,
         // reused scratch (no allocation per hit)
         S: combat__snap_new(), S_dot: combat__snap_new(), R: { amount: 0, hp: 0, absorbed: 0, crit: false, immune: false, ignored: false, killed: false, raw: 0, mit: 1 },
@@ -184,7 +184,7 @@ function combat__validate_vfx(_row, _errs) {
 /// Compiles every loaded row (cross-checks status / projectile / vfx ids) and the `combat` block of actor defs.
 function combat__build() {
     var _C = global.__combat;
-    _C.attacks = {}; _C.statuses = {}; _C.st_ids = []; _C.st_list = []; _C.projs = {}; _C.vfx = {}; _C.cdefs = {};
+    _C.attacks = {}; _C.statuses = {}; _C.st_ids = []; _C.st_list = []; _C.projs = {}; _C.vfx = {}; _C.vfx_status = {}; _C.cdefs = {};
     // vfx first (attacks / projectiles name them)
     var _ids = data_ids("vfx");
     for (var _i = 0; _i < array_length(_ids); _i++) {
@@ -194,13 +194,16 @@ function combat__build() {
         for (var _f = 0; _f < 4; _f++) _V.anim[_f] = asset_anim(_V.dirs ? string_replace_all(_r.anim, "{dir}", actor_facing_name(_f)) : _r.anim);
         var _fps = _r[$ "fps"];
         if (is_numeric(_fps) && _fps > 0 && asset_anim_fps(_V.anim[0]) > 0) _V.fps_rate = _fps / asset_anim_fps(_V.anim[0]);
+        combat__vfx_compile(_V, _r);
         _C.vfx[$ _V.id] = _V;
+        if (_V.status != "") _C.vfx_status[$ _V.status] = _V;
     }
     _ids = data_ids("projectiles");
     for (var _j = 0; _j < array_length(_ids); _j++) {
         var _p = data_row("projectiles", _ids[_j]);
         _C.projs[$ _p.id] = { id: _p.id, speed: _p.speed, radius: _p.radius, life: _p.lifetime, pierce: max(0, _p[$ "pierce"] ?? 0),
-                              homing: max(0, _p[$ "homing"] ?? 0), anim: asset_anim(_p.sprite), impact: combat__vfx_ref(_p[$ "impact_vfx"] ?? "", "projectiles", _p.id) };
+                              homing: max(0, _p[$ "homing"] ?? 0), anim: asset_anim(_p.sprite), impact: combat__vfx_ref(_p[$ "impact_vfx"] ?? "", "projectiles", _p.id),
+                              trail: combat__vfx_ref(_p[$ "trail"] ?? "", "projectiles", _p.id), rotate: _p[$ "rotate"] ?? false };
     }
     // statuses (ids sorted: stable indices for saves / tests)
     _ids = data_ids("statuses");
@@ -788,6 +791,7 @@ function combat__corpse_alloc(_C) {
     _C.c_victim = array_create(_n, -1); _C.c_look = array_create(_n, undefined); _C.c_layers = array_create(_n, undefined);
     _C.c_tints = array_create(_n, undefined); _C.c_face = array_create(_n, 0);
     _C.c_ci = array_create(_n, -1); _C.c_di = array_create(_n, 0); _C.c_fr = array_create(_n, 0);
+    _C.c_uid = array_create(_n, -1); _C.c_next_uid = 1; _C.rem_p = { reason: "" }; _C.rem_p[$ "id"] = -1;
     _C.c_n = 0; _C.c_head = 0;
 }
 
@@ -810,6 +814,7 @@ function combat__corpse_put(_def, _lv, _x, _y, _map, _time, _kind, _aid, _victim
     _C.c_def[_i] = _def; _C.c_lv[_i] = _lv; _C.c_x[_i] = _x; _C.c_y[_i] = _y; _C.c_map[_i] = _map; _C.c_time[_i] = _time;
     _C.c_kind[_i] = _kind; _C.c_aid[_i] = _aid; _C.c_victim[_i] = _victim; _C.c_face[_i] = _face;
     _C.c_layers[_i] = _layers; _C.c_tints[_i] = _tints; _C.c_look[_i] = undefined;
+    _C.c_uid[_i] = _C.c_next_uid; _C.c_next_uid += 1;
     _C.c_ci[_i] = -1;
     _C.c_fr[_i] = 0;
     var _D = actor_def(_def);
@@ -824,6 +829,73 @@ function combat__corpse_put(_def, _lv, _x, _y, _map, _time, _kind, _aid, _victim
         _C.c_di[_i] = _D.dirs[clamp(_face, 0, 3)];
         _C.c_fr[_i] = max(0, anim_clip_frames(_D.rig, _C.c_ci[_i]) - 1);
     }
+}
+
+/// @function combat_corpse_index(uid)
+/// @returns {Real} Ring slot of a corpse record, -1 if gone. TODO(step-24): the corpse system replaces the ring.
+function combat_corpse_index(_uid) {
+    var _C = global.__combat;
+    for (var _k = 0; _k < _C.c_n; _k++) {
+        var _i = (_C.c_head + _k) mod _C.cfg.corpse_cap;
+        if (_C.c_uid[_i] == _uid) return _i;
+    }
+    return -1;
+}
+
+/// @function combat_corpse_pos_x(uid)
+/// @returns {Real}
+function combat_corpse_pos_x(_uid) { var _i = combat_corpse_index(_uid); return (_i < 0) ? 0 : global.__combat.c_x[_i]; }
+/// @function combat_corpse_pos_y(uid)
+/// @returns {Real}
+function combat_corpse_pos_y(_uid) { var _i = combat_corpse_index(_uid); return (_i < 0) ? 0 : global.__combat.c_y[_i]; }
+/// @function combat_corpse_level(uid)
+/// @returns {Real}
+function combat_corpse_level(_uid) { var _i = combat_corpse_index(_uid); return (_i < 0) ? 1 : global.__combat.c_lv[_i]; }
+
+/// @function combat_corpse_find(map_id, from_x, from_y, range, near_x, near_y)
+/// @description The corpse within `range` of (from) that is nearest to (near), e.g. the cursor.
+/// @returns {Real} corpse id or -1
+function combat_corpse_find(_map, _fx, _fy, _range, _nx, _ny) {
+    var _C = global.__combat;
+    var _best = -1, _bd = infinity;
+    for (var _k = 0; _k < _C.c_n; _k++) {
+        var _i = (_C.c_head + _k) mod _C.cfg.corpse_cap;
+        if (_C.c_map[_i] != _map || point_distance(_fx, _fy, _C.c_x[_i], _C.c_y[_i]) > _range) continue;
+        var _d = point_distance(_nx, _ny, _C.c_x[_i], _C.c_y[_i]);
+        if (_d < _bd) { _bd = _d; _best = _C.c_uid[_i]; }
+    }
+    return _best;
+}
+
+/// @function combat_corpse_add_at(def_id, level, x, y, map_id)
+/// @description A bare record (selftests, dev). @returns {Real} corpse id
+function combat_corpse_add_at(_def, _lv, _x, _y, _map) {
+    var _uid = global.__combat.c_next_uid;
+    combat__corpse_put(_def, _lv, _x, _y, _map, clock_total(), CombatCredit.NONE, -1, -1, undefined, undefined, 0);
+    return _uid;
+}
+
+/// @function combat_corpse_remove(uid, reason)
+/// @description Removes one record (order kept) and emits `corpse_removed` {id, reason}.
+/// @returns {Bool}
+function combat_corpse_remove(_uid, _reason) {
+    var _C = global.__combat;
+    var _i = combat_corpse_index(_uid);
+    if (_i < 0) return false;
+    var _cap = _C.cfg.corpse_cap;
+    var _k = (_i - _C.c_head + _cap) mod _cap;
+    var _arr = [_C.c_def, _C.c_lv, _C.c_x, _C.c_y, _C.c_map, _C.c_time, _C.c_kind, _C.c_aid, _C.c_victim, _C.c_look,
+                _C.c_layers, _C.c_tints, _C.c_face, _C.c_ci, _C.c_di, _C.c_fr, _C.c_uid];
+    for (var _m = _k; _m < _C.c_n - 1; _m++) {
+        var _to = (_C.c_head + _m) mod _cap, _from = (_C.c_head + _m + 1) mod _cap;
+        for (var _f = 0; _f < array_length(_arr); _f++) { var _a = _arr[_f]; array_set(_a, _to, _a[_from]); }
+    }
+    _C.c_n -= 1;
+    var _p = _C.rem_p;
+    _p[$ "id"] = _uid;
+    _p.reason = _reason;
+    evt_emit("corpse_removed", _p);
+    return true;
 }
 
 /// @function combat_corpse_count()

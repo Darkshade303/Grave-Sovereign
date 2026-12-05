@@ -31,6 +31,7 @@ function combat_fx_init(_C) {
     render_register(RenderPass.WORLD_UI, COMBAT_OWNER, combat__draw_debug, 30);
     render_register(RenderPass.GUI, COMBAT_OWNER, combat__draw_gui, COMBAT_NUM_ORDER);
     dev_overlay_add_section("combat", combat__overlay_lines);
+    combat_vfx_init(_C);
 }
 
 /// @function combat_fx_shutdown()
@@ -43,8 +44,8 @@ function combat_fx_shutdown() {
 function combat_fx_clear() {
     var _C = global.__combat;
     for (var _i = 0; _i < _C.cfg.num_cap; _i++) _C.n_live[_i] = false;
-    for (var _j = 0; _j < _C.cfg.fx_cap; _j++) _C.e_live[_j] = false;
-    _C.n_count = 0; _C.e_n = 0;
+    for (var _j = 0; _j < _C.cfg.fx_cap; _j++) { _C.e_live[_j] = false; _C.e_V[_j] = undefined; }
+    _C.n_count = 0; _C.e_n = 0; _C.q_n = 0;
 }
 
 // =====================================================================================
@@ -62,15 +63,7 @@ function combat_update(_tick) {
     var _t0 = get_timer();
     var _cur = actor_current_map_id();
     combat_projectiles_update(_cur, (_cur != "" && world_maps_active()) ? world_maps_map() : undefined);
-    // effects
-    if (_C.e_n > 0) {
-        for (var _j = 0; _j < _C.cfg.fx_cap; _j++) {
-            if (!_C.e_live[_j]) continue;
-            var _P = _C.e_P[_j];
-            _P.advance(_P.rate);
-            if (_P.finished) { _C.e_live[_j] = false; _C.e_n -= 1; }
-        }
-    }
+    combat_vfx_update();            // effects + particles (scr_combat_vfx)
     // numbers
     if (_C.n_count > 0) {
         var _life = _C.cfg.num_life;
@@ -140,19 +133,7 @@ function combat_fx_number_count() { return global.__combat.n_count; }
 function combat_fx_spawn(_V, _x, _y, _ang, _map = "") {
     if (_V == undefined) return;
     if (_map != "" && _map != actor_current_map_id()) return;
-    var _C = global.__combat;
-    var _j = _C.e_next;
-    _C.e_next = (_j + 1) mod _C.cfg.fx_cap;
-    if (!_C.e_live[_j]) _C.e_n += 1;
-    _C.e_live[_j] = true;
-    _C.e_x[_j] = _x + _V.ox;
-    _C.e_y[_j] = _y;
-    _C.e_map[_j] = actor_current_map_id();
-    _C.e_col[_j] = _V.col;
-    var _P = _C.e_P[_j];
-    _P.play(_V.anim[_V.dirs ? combat_face_of(_ang) : 0], true, true);
-    _P.rate = _V.fps_rate;
-    _C.e_oy[_j] = _V.oy;                   // vertical draw offset above the feet point
+    combat_vfx_spawn(_V, _x, _y, _ang);
 }
 
 /// @function combat_fx_spawn_named(id, x, y, angle, [map_id])
@@ -173,7 +154,7 @@ function combat__submit_fx() {
     var _vx = cam_view_x() - 32, _vy = cam_view_y() - 32, _vw = VIEW_W + 64, _vh = VIEW_H + 64;
     if (_C.e_n > 0) {
         for (var _j = 0; _j < _C.cfg.fx_cap; _j++) {
-            if (!_C.e_live[_j] || _C.e_map[_j] != _cur) continue;
+            if (!_C.e_live[_j] || _C.e_map[_j] != _cur || _C.e_V[_j].lyr != VfxLayer.ACTORS) continue;
             var _x = _C.e_x[_j], _y = _C.e_y[_j];
             if (_x < _vx || _y < _vy || _x > _vx + _vw || _y > _vy + _vh) continue;
             rq_submit(_q, _y + 2, 0, _C.e_drawer, _j);
@@ -195,9 +176,7 @@ function combat__submit_fx() {
 }
 
 function combat__draw_effect(_j) {
-    var _C = global.__combat;
-    var _P = _C.e_P[_j];
-    _P.draw(floor(_C.e_x[_j]), floor(_C.e_y[_j] + _C.e_oy[_j]), false, _C.e_col[_j], 1, 1);
+    combat__vfx_draw_one(_j);
 }
 
 function combat__draw_corpse(_k) {
@@ -339,7 +318,8 @@ function combat__overlay_lines(_L, _Cc) {
     var _C = global.__combat;
     var _ms = dev_prof_avg_ms("combat");
     array_push(_L, "combat: " + string_format(_ms, 1, 3) + " ms (max " + string_format(_C.upd_max / 1000, 1, 3) + ") | proj " + string(_C.p_live_n) + "/"
-        + string(_C.cfg.proj_cap) + " free " + string(_C.p_free_n) + " | fx " + string(_C.e_n) + " | numbers " + string(_C.n_count)
+        + string(_C.cfg.proj_cap) + " free " + string(_C.p_free_n) + " | fx " + string(_C.e_n) + "/" + string(_C.cfg.fx_cap) + " parts " + string(_C.q_n) + "/" + string(_C.cfg.part_cap)
+        + " drops " + string(_C.e_drops) + "+" + string(_C.q_drops) + " | numbers " + string(_C.n_count)
         + " | corpses " + string(_C.c_n) + " | hits " + string(_C.hits) + " dots " + string(_C.dots) + " kills " + string(_C.kills)
         + (_C.god ? " | GOD" : ""));
     array_push(_Cc, (_ms > _C.cfg.budget_ms) ? c_yellow : c_white);

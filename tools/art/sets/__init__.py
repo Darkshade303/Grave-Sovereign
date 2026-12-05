@@ -12,4 +12,6 @@ REGISTRY = [
     "font",
     "combat",
     "creatures",
+    "vfx_spells",
+    "spell_icons",
 ]

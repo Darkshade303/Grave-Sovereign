@@ -5,6 +5,10 @@
   {
    "id": "bolt", "speed": 170, "radius": 3, "lifetime": 1.2, "pierce": 0, "homing": 0,
    "sprite": "fx/combat_bolt/fly", "impact_vfx": "impact_spark", "trail": ""
+  },
+  {
+   "id": "bone_shard", "speed": 260, "radius": 4, "lifetime": 1.2, "pierce": 0, "homing": 0,
+   "sprite": "vfx/bone_shard/fly", "impact_vfx": "bone_shard_impact", "trail": "bone_shard_trail", "rotate": true
   }
  ]
 }

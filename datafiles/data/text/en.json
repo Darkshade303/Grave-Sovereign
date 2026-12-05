@@ -541,6 +541,42 @@
     "curse": "Curse"
   },
   "spell": {
+    "bone_shard": {
+      "name": "Bone Shard",
+      "desc": "Hurl a sliver of bone."
+    },
+    "life_drain": {
+      "name": "Life Drain",
+      "desc": "Channel: drain a foe and heal yourself."
+    },
+    "curse_of_weakness": {
+      "name": "Curse of Weakness",
+      "desc": "The cursed deal less damage."
+    },
+    "bone_spike": {
+      "name": "Bone Spike",
+      "desc": "A line of spikes erupts from the ground."
+    },
+    "corpse_explosion": {
+      "name": "Corpse Explosion",
+      "desc": "Burst a corpse to hurt nearby foes."
+    },
+    "grave_chill": {
+      "name": "Grave Chill",
+      "desc": "A cone of frost that slows."
+    },
+    "spectral_ward": {
+      "name": "Spectral Ward",
+      "desc": "A ghostly shield that absorbs damage."
+    },
+    "soul_harvest": {
+      "name": "Soul Harvest",
+      "desc": "Not yet available."
+    },
+    "raise_dead": {
+      "name": "Raise Dead",
+      "desc": "Not yet available."
+    },
     "test_bolt": {
       "name": "Test Bolt",
       "desc": "A dev projectile.",
@@ -560,6 +596,7 @@
       "desc": "A dev teleport."
     },
     "msg": {
+      "placeholder": "Placeholder (Step 24)",
       "unknown": "Unknown spell",
       "planned": "Not yet available",
       "tier": "Your level is too low for that spell",
@@ -575,7 +612,7 @@
       "range": "Out of range",
       "los": "No line of sight",
       "not_implemented": "That magic is not understood yet",
-      "corpse": "No corpse there",
+      "corpse": "No corpse in range",
       "blocked": "Something is in the way",
       "dead": "You are dead",
       "interrupted": "Interrupted",

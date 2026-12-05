@@ -204,6 +204,15 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "spells.pick_radius_px": ("number", 0, None),
     "spells.pool_casts": ("number", 0, None),
     "spells.pool_zones": ("number", 0, None),
+    "spells.taint.raise_dead": ("number", 0, None),
+    "spells.taint.soul_harvest": ("number", 0, None),
+    "spells.taint.life_drain": ("number", 0, None),
+    "spells.taint.corpse_explosion": ("number", 0, None),
+    "spells.taint.curse_of_weakness": ("number", 0, None),
+    "spells.taint.bone_spike": ("number", 0, None),
+    "spells.taint.grave_chill": ("number", 0, None),
+    "spells.taint.bone_shard": ("number", 0, None),
+    "spells.taint.spectral_ward": ("number", 0, None),
     "stats.attr_cap": ("number", 1, 1000),
     "stats.start_points": ("number", 0, 1000),
     "stats.max_mods": ("number", 8, 64),
@@ -292,6 +301,7 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "combat.contributors": ("number", 1, 4),
     "combat.projectiles_cap": ("number", 1, 4096),
     "combat.effects_cap": ("number", 1, 4096),
+    "combat.particles_cap": ("number", 1, 20000),
     "combat.budget_ms": ("number", 0.01, None),
     "combat.debug_shape_s": ("number", 0, 10),
     "combat.hitstop.normal": ("number", 0, 30),
@@ -1571,11 +1581,14 @@ STATUS_FIELDS: dict[str, FieldRule] = {
 PROJECTILE_FIELDS: dict[str, FieldRule] = {
     "id": ("id", True), "speed": ("number", True), "radius": ("number", True), "lifetime": ("number", True),
     "pierce": ("number", False), "homing": ("number", False), "sprite": ("string", True), "impact_vfx": ("string", False),
-    "trail": ("string", False), "note": ("string", False),
+    "trail": ("string", False), "rotate": ("bool", False), "note": ("string", False),
 }
 VFX_FIELDS: dict[str, FieldRule] = {
     "id": ("id", True), "anim": ("string", True), "fps": ("number", False), "tint": ("string", False), "scale": ("number", False),
     "offset_x": ("number", False), "offset_y": ("number", False), "ahead": ("number", False), "note": ("string", False),
+    "kind": ("string", False), "frames": ("number", False), "loop": ("bool", False), "blend": ("string", False), "layer": ("string", False),
+    "anchor": ("string", False), "rotate_with_dir": ("bool", False), "scale_with": ("string", False), "priority": ("bool", False),
+    "status": ("string", False), "end_vfx": ("string", False), "particles": ("object", False), "shake": ("object", False),
 }
 
 
@@ -1592,6 +1605,14 @@ def _ids_of(name: str) -> set[str]:
         return set()
 
 
+def _art_anim_length(key: str) -> int:
+    for m in sorted((ROOT / "datafiles" / "art").glob("*_manifest.json")):
+        for a in json.loads(m.read_text(encoding="utf-8-sig")).get("animations", []):
+            if a.get("key") == key:
+                return len(a.get("frames", []))
+    return 0
+
+
 def schema_vfx(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
     _, anims, _ = _art_index()
 
@@ -1601,6 +1622,16 @@ def schema_vfx(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> Non
         t = row.get("tint", "#ffffff")
         if not (isinstance(t, str) and re.match(r"^#[0-9a-fA-F]{6}$", t)):
             rep2.error(rel2, rid, "tint", "#rrggbb")
+        if row.get("kind", "sprite") not in ("sprite", "beam", "trail", "particles", "decal"):
+            rep2.error(rel2, rid, "kind", "sprite | beam | trail | particles | decal")
+        if row.get("layer", "actors") not in ("below", "actors", "above"):
+            rep2.error(rel2, rid, "layer", "below | actors | above")
+        if row.get("blend", "normal") not in ("normal", "add"):
+            rep2.error(rel2, rid, "blend", "normal | add")
+        if "frames" in row and _art_anim_length(str(row.get("anim", ""))) != row["frames"]:
+            rep2.error(rel2, rid, "frames", f"the animation has {_art_anim_length(str(row.get('anim', '')))} frames")
+        if row.get("end_vfx", "") and row["end_vfx"] not in {r.get("id") for r in doc.get("rows", [])}:
+            rep2.error(rel2, rid, "end_vfx", "not a vfx id")
     ids[rel] = check_rows(rel, doc, rep, VFX_FIELDS, row_check)
 
 
@@ -1801,9 +1832,11 @@ def schema_spells(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> 
     """Step 22: schools, defaults and spell rows (docs/schemas/spells.md)."""
     schools = {s.get("id") for s in doc.get("schools", []) if isinstance(s, dict)}
     projs, statuses = _ids_of("projectiles.json"), _ids_of("statuses.json")
-    kinds = {"damage", "heal", "status", "projectile", "area", "chain", "drain", "aura", "teleport", "summon", "raise"}
+    kinds = {"damage", "heal", "status", "projectile", "area", "chain", "drain", "aura", "teleport", "summon", "raise",
+             "spikes", "cone", "corpse_blast", "placeholder"}
     types = {"physical", "fire", "frost", "shock", "poison", "necrotic", "holy"}
     seen: set[str] = set()
+    frames, vfx = _art_frame_keys(), _ids_of("vfx.json")
 
     def effects(rid: str, lst: Any, where: str) -> None:
         if not isinstance(lst, list):
@@ -1820,7 +1853,7 @@ def schema_spells(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> 
                 rep.error(rel, rid, where, f"'{e.get('status')}' is not a status id")
             if k == "projectile" and e.get("projectile") not in projs:
                 rep.error(rel, rid, where, f"'{e.get('projectile')}' is not a projectile id")
-            if k in ("projectile", "area", "chain", "aura"):
+            if k in ("projectile", "area", "chain", "aura", "spikes", "cone", "corpse_blast"):
                 effects(rid, e.get("effects"), where)
 
     for row in doc.get("rows", []):
@@ -1843,6 +1876,13 @@ def schema_spells(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> 
         if not isinstance(cost, dict) or any(k not in ("mana", "stamina", "hp", "souls") or type_name(v) != "number" or v < 0 for k, v in cost.items()):
             rep.error(rel, rid, "cost", "{mana, stamina, hp, souls} numbers >= 0")
         effects(rid, row.get("effects"), "effects")
+        if row.get("icon") not in frames:
+            rep.error(rel, rid, "icon", f"'{row.get('icon')}' is not a frame in any art manifest")
+        for key, ref in (row.get("vfx") or {}).items():
+            if key not in ("cast", "travel", "impact", "status", "end"):
+                rep.error(rel, rid, f"vfx.{key}", "cast | travel | impact | status | end")
+            if ref not in vfx:
+                rep.error(rel, rid, f"vfx.{key}", f"'{ref}' is not a vfx id (data/vfx.json)")
         for ms, lst in (row.get("evolutions") or {}).items():
             if ms not in ("5", "10"):
                 rep.error(rel, rid, "evolutions", "keys are 5 and 10")

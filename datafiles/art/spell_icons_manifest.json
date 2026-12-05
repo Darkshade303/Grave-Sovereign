@@ -1,0 +1,132 @@
+{
+ "animations": [],
+ "frames": [
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icons/spell/bone_shard",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icons/spell/bone_spike",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 26,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icons/spell/corpse_explosion",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 51,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icons/spell/curse_of_weakness",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 76,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icons/spell/dev",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 101,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icons/spell/grave_chill",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 1,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icons/spell/life_drain",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 26,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icons/spell/raise_dead",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 51,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icons/spell/soul_harvest",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 76,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "icons/spell/spectral_ward",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 101,
+   "y": 26
+  }
+ ],
+ "group": "spell_icons",
+ "pages": [
+  {
+   "file": "art/spell_icons_atlas_0.png",
+   "h": 64,
+   "w": 128
+  }
+ ],
+ "preload": true,
+ "schema": "art_manifest",
+ "seed": 1009,
+ "set": "spell_icons",
+ "set_version": 1,
+ "tiles": {},
+ "tint_slots": [],
+ "variant_groups": {},
+ "version": 1
+}

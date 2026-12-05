@@ -659,6 +659,23 @@ function asset_variants(_group) {
 // Draw helpers, frame size, anchors, tint
 // =====================================================================================
 
+/// @function asset_draw_ext(h, x, y, angle, xscale, yscale, colour, alpha)
+/// @description Step 23: a frame rotated / stretched around its origin (spell effects, beams). No allocation.
+function asset_draw_ext(_h, _x, _y, _ang, _xs, _ys, _col, _alpha) {
+    var _S = global.__asset;
+    var _r = (_h >= 0 && _h < _S.h_count) ? _S.h_rec[_h] : -1;
+    if (_r < 0 || !_S.p_loaded[_S.r_page[_r]]) {
+        asset_draw(_h, _x, _y, false, _col, _alpha, 1);          // missing / pending: the usual handling
+        return;
+    }
+    var _p = _S.r_page[_r];
+    _S.g_last[_S.p_group[_p]] = _S.now_min;
+    var _ox = _S.r_oxr[_r] * _xs, _oy = _S.r_oy[_r] * _ys;
+    var _c = dcos(_ang), _s = dsin(_ang);
+    draw_sprite_general(_S.p_sprite[_p], 0, _S.r_x[_r], _S.r_y[_r], _S.r_w[_r], _S.r_h[_r],
+        _x - _ox * _c - _oy * _s, _y + _ox * _s - _oy * _c, _xs, _ys, _ang, _col, _col, _col, _col, _alpha);
+}
+
 /// @function asset_draw(h, x, y, [flip], [colour], [alpha], [scale])
 /// @description Draws a frame with its origin at (x, y) (rounded to whole pixels). flip = mirror around the
 ///              origin (left = mirrored right). colour multiplies the pixels (tint: white = full colour).

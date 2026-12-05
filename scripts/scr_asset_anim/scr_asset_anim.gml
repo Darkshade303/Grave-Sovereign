@@ -82,6 +82,13 @@ function asset_anim_length(_a) {
     return (_a >= 0 && _a < _S.a_count) ? array_length(_S.a_frames[_a]) : 0;
 }
 
+/// @function asset_anim_frame_at(a, seconds)
+/// @returns {Real} Frame handle of a looping animation at a time (-1 if invalid). Step 23 (beams).
+function asset_anim_frame_at(_a, _secs) {
+    var _n = asset_anim_length(_a);
+    return (_n <= 0) ? -1 : global.__asset.a_frames[_a][floor(max(0, _secs) * asset_anim_fps(_a)) mod _n];
+}
+
 /// @function asset_anim_fps(a)
 /// @returns {Real} Frames per second of an animation handle (0 if invalid)
 function asset_anim_fps(_a) {

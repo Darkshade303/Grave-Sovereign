@@ -13,7 +13,8 @@ function spell_cast_init() {
     for (var _i = 0; _i < _G.cfg.pool; _i++) _G.pool[_i] = spell__cast_new();
     _G.zones = array_create(_G.cfg.zones, undefined);
     for (var _z = 0; _z < _G.cfg.zones; _z++) {
-        var _zone = { on: false, cast: undefined, gen: 0, x: 0, y: 0, follow: true, radius: 0, t: 0, acc: 0, tick: 0.5, effects: undefined };
+        var _zone = { on: false, cast: undefined, gen: 0, x: 0, y: 0, follow: true, radius: 0, t: 0, acc: 0, tick: 0.5, effects: undefined,
+                      spikes: false, ang: 0, len: 0, width: 0, count: 0, step: 0, next: 0, delay: 0, hit: array_create(32, -1), hn: 0 };
         _G.zones[_z] = _zone;
     }
     _G.active = 0; _G.peak = 0; _G.refused_pool = 0;
@@ -28,12 +29,14 @@ function spell_cast_init() {
     _G.handlers = {
         damage: spell__fx_damage, heal: spell__fx_heal, status: spell__fx_status, projectile: spell__fx_projectile,
         area: spell__fx_area, chain: spell__fx_chain, drain: spell__fx_drain, aura: spell__fx_aura,
-        teleport: spell__fx_teleport, summon: spell__fx_stub, raise: spell__fx_stub     // TODO(step-25) summon, TODO(step-24) raise
+        teleport: spell__fx_teleport, summon: spell__fx_stub, raise: spell__fx_stub,    // TODO(step-25) summon, TODO(step-24) raise
+        spikes: spell__fx_spikes, cone: spell__fx_cone, corpse_blast: spell__fx_corpse_blast, placeholder: spell__fx_stub
     };
     evt_on("actor_damaged", SPELL_OWNER, spell__on_damaged);
     evt_on("actor_died", SPELL_OWNER, spell__on_died);
     evt_on("map_leaving", SPELL_OWNER, spell__on_map_leaving);
     render_register(RenderPass.WORLD_UI, SPELL_OWNER, spell__draw_world, 20);
+    render_register(RenderPass.ABOVE, SPELL_OWNER, spell__draw_beams, 40);
     dev_overlay_add_section("spells", spell__overlay_lines);
 }
 
@@ -46,7 +49,7 @@ function spell__cast_new() {
     return {
         phase: SpellPhase.FREE, gen: 0, aid: -1, R: undefined, S: combat__snap_new(), dmg_mult: 1, cd_mult: 1, book: false,
         x: 0, y: 0, angle: 0, tid: -1, t: 0, acc: 0, ticks: 0, pending: 0, paid_mana: 0, map: "",
-        hit: array_create(SPELL_HIT_MAX, -1), hits: 0, kill: false, tlv: 0
+        hit: array_create(SPELL_HIT_MAX, -1), hits: 0, kill: false, tlv: 0, base_add: 0
     };
 }
 
@@ -163,7 +166,7 @@ function spell_can_cast(_a, _id, _aim, _level = 0) {
     if (actor_get_stamina(_a) < _R.cost.stamina * _scale - 0.001) return "stamina";
     if (_R.cost.hp > 0 && actor_get_hp(_a) <= 1) return "hp";
     if (_R.cost.souls > spell_souls(_a)) return "souls";
-    if (_R.target == "corpse") return "corpse";                     // TODO(step-24)
+    if (_R.target == "corpse" && spell__corpse_of(_a, _R, _aim) < 0) return "corpse";
     if (_R.target == "actor") {
         var _t = actor_get(_aim.aid);
         if (_t == undefined || !_t.alive) return "target";
@@ -171,6 +174,34 @@ function spell_can_cast(_a, _id, _aim, _level = 0) {
         if (!spell__los(_a, _t.pos_x, _t.pos_y)) return "los";
     }
     return "";
+}
+
+/// The corpse a cast would use: the aimed one while it exists and is in range, else the in-range one nearest the aim.
+function spell__corpse_of(_a, _R, _aim) {
+    if (combat_corpse_index(_aim.aid) >= 0
+        && point_distance(_a.pos_x, _a.pos_y, combat_corpse_pos_x(_aim.aid), combat_corpse_pos_y(_aim.aid)) <= _R.range) return _aim.aid;
+    return combat_corpse_find(_a.map_id, _a.pos_x, _a.pos_y, _R.range, _aim.x, _aim.y);
+}
+
+/// @function spell_is_placeholder(resolved)
+/// @returns {Bool} Soul Harvest / Raise Dead until Step 24: no cost, cooldown or XP.
+function spell_is_placeholder(_R) {
+    return array_length(_R.effects) > 0 && _R.effects[0][$ "kind"] == "placeholder";
+}
+
+/// The compiled vfx row a spell names under `key` (cast, travel, impact, status, end), or undefined.
+function spell__vfx(_R, _key) {
+    var _id = _R.vfx[$ _key];
+    return (_id == undefined) ? undefined : combat_vfx_row(_id);
+}
+
+/// @function spell_vfx_scale(resolved)
+/// @description Visible level scaling: actual area or range / level-1 value, clamped to 1..2.
+/// @returns {Real}
+function spell_vfx_scale(_R) {
+    var _r0 = _R.def.shape[$ "radius"] ?? 0;
+    if (_r0 > 0) return clamp(_R.radius / _r0, 1, 2);
+    return (_R.def.range > 0) ? clamp(_R.range / _R.def.range, 1, 2) : 1;
 }
 
 /// @function spell_souls(caster)
@@ -219,7 +250,14 @@ function spell_cast(_a, _id, _aim, _level = 0) {
     _c.t = 0; _c.acc = 0; _c.ticks = 0; _c.pending = 0; _c.hits = 0; _c.kill = false; _c.tlv = 0; _c.paid_mana = 0;
     _a.facing = combat_face_of(_aim.angle);
     if (_book && _R.gcd) _G.book.gcd = _G.cfg.gcd;
+    if (_R.target == "corpse") _c.tid = spell__corpse_of(_a, _R, _aim);
+    _c.base_add = 0;
     if (_R.mode != "channel") _c.paid_mana = spell__pay(_a, _R, 1);
+    var _circle = spell__vfx(_R, "cast");
+    if (_circle != undefined) {
+        var _life = (_R.mode == "channel") ? _R.max_s * _R.duration : max(0.35, _R.time_s);
+        combat_vfx_tag(combat_vfx_spawn(_circle, 0, 0, 0, 1, _a.aid, _life, _R.def.school_col), _a.aid);
+    }
     _c.phase = (_R.mode == "channel") ? SpellPhase.CHANNEL : ((_R.time_s > 0) ? SpellPhase.CASTING : SpellPhase.RESOLVING);
     actor_set_state(_a, ActorState.CAST);
     spell_emit("spell_cast_started", _id, _R.level, _a.aid);
@@ -250,8 +288,26 @@ function spell__resolve_cast(_c, _a) {
         spell__free(_c);
         return;
     }
+    if (_R.target == "corpse" && combat_corpse_index(_c.tid) < 0) {
+        // the corpse vanished mid-cast: fizzle at no cost
+        if (_c.paid_mana > 0) actor_set_mana(_a, min(actor_get_mana_max(_a), actor_get_mana(_a) + _c.paid_mana));
+        combat_vfx_stop_tag(_c.aid);
+        spell_emit("spell_cast_interrupted", _id, _R.level, _c.aid, "corpse");
+        spell__free(_c);
+        return;
+    }
+    if (spell_is_placeholder(_R)) {
+        // TODO(step-24): souls and raising. Wisps and a toast; no cost, cooldown or XP.
+        var _wisp = spell__vfx(_R, "end");
+        var _cx = combat_corpse_pos_x(_c.tid), _cy = combat_corpse_pos_y(_c.tid);
+        for (var _w = -1; _w <= 1; _w++) combat_vfx_spawn(_wisp, _cx + _w * 9, _cy - abs(_w) * 3, 0, 1, -1, 1.2);
+        if (_c.book && global.__spell.book_aid < 0) ui_toast(T("spell.msg.placeholder"), "info");
+        spell__free(_c);
+        return;
+    }
     if (_R.target == "self") _t = _a;
     var _x = _c.x, _y = _c.y;
+    if (_R.target == "corpse") { _x = combat_corpse_pos_x(_c.tid); _y = combat_corpse_pos_y(_c.tid); }
     if (_t != undefined) { _x = _t.pos_x; _y = _t.pos_y; }
     spell__start_cooldown(_c, 0);
     var _gen = _c.gen;
@@ -290,6 +346,7 @@ function spell_interrupt(_aid, _kind) {
     var _a = actor_get(_aid);
     var _R = _c.R;
     var _id = _R[$ "id"];
+    combat_vfx_stop_tag(_aid);
     if (_a != undefined && _a.state == ActorState.CAST) actor_set_state(_a, ActorState.IDLE);
     if (_kind == "end" && _c.phase == SpellPhase.CHANNEL) {
         spell__start_cooldown(_c, 0);
@@ -299,7 +356,7 @@ function spell_interrupt(_aid, _kind) {
         return true;
     }
     if (_kind == "forced") {
-        spell__start_cooldown(_c, _G.cfg.int_cd_cap);
+        if (!spell_is_placeholder(_R)) spell__start_cooldown(_c, _G.cfg.int_cd_cap);
         if (_c.book) _G.hero.flash = 0.4;
     } else if (_a != undefined && _c.paid_mana > 0) {
         actor_set_mana(_a, min(actor_get_mana_max(_a), actor_get_mana(_a) + _c.paid_mana * _G.cfg.refund));
@@ -435,7 +492,9 @@ function spell__hit(_c, _e, _t) {
     var _S = _c.S;
     _S.src = _c.R[$ "id"];
     _S.type = max(0, combat_type_index(_e[$ "type"] ?? "necrotic"));
-    _S.base = (_e[$ "base"] ?? 0) * _c.R.pw;
+    _S.base = ((_e[$ "base"] ?? 0) + _c.base_add) * _c.R.pw;
+    _S.poise = _e[$ "poise"] ?? global.__spell.A.poise;
+    _S.impact = spell__vfx(_c.R, "impact");
     _S.scale = _c.dmg_mult;
     var _a = actor_get(_c.aid);
     if (_a != undefined) { _S.ox = _a.pos_x; _S.oy = _a.pos_y; _S.ang = point_direction(_a.pos_x, _a.pos_y, _t.pos_x, _t.pos_y); }
@@ -454,7 +513,10 @@ function spell__fx_damage(_c, _e, _a, _t, _x, _y) {
 /// Heals a share of the hp actually removed (no overkill).
 function spell__fx_drain(_c, _e, _a, _t, _x, _y) {
     var _hp = spell__hit(_c, _e, _t);
-    if (_hp > 0 && _a != undefined) combat_heal(_a, _hp * (_e[$ "share"] ?? 0.5));
+    if (_hp > 0 && _a != undefined) {
+        combat_heal(_a, _hp * (_e[$ "share"] ?? 0.5));
+        if (_a.map_id == actor_current_map_id()) combat_vfx_spawn(spell__vfx(_c.R, "end"), 0, 0, 0, 1, _a.aid);   // heal pulse
+    }
 }
 
 function spell__fx_heal(_c, _e, _a, _t, _x, _y) {
@@ -470,7 +532,13 @@ function spell__fx_status(_c, _e, _a, _t, _x, _y) {
     if (rng_real01(global.rng.combat) >= (_e[$ "chance"] ?? 1)) return;
     var _secs = _e[$ "duration"] ?? -1;
     if (_secs > 0) _secs *= _c.R.duration;
-    if (combat_status_apply(_to, _e.status, _secs, _e[$ "stacks"] ?? 1, _c.aid, _c.S.kind, _c.S.owner)) spell__mark(_c, _to);
+    if (combat_status_apply(_to, _e.status, _secs, _e[$ "stacks"] ?? 1, _c.aid, _c.S.kind, _c.S.owner)) {
+        // a spell shield sets its own pool (refreshed, never stacked)
+        var _ab = _e[$ "absorb"] ?? 0;
+        var _i = combat_status_find(_to, _e.status);
+        if (_ab > 0 && _i >= 0) _to.cb.pool[_i] = _ab * _c.R.pw;
+        spell__mark(_c, _to);
+    }
 }
 
 function spell__fx_projectile(_c, _e, _a, _t, _x, _y) {
@@ -511,7 +579,7 @@ function spell__fx_area(_c, _e, _a, _t, _x, _y) {
     var _cx = _x, _cy = _y;
     if ((_e[$ "at"] ?? "point") == "self" && _a != undefined) { _cx = _a.pos_x; _cy = _a.pos_y; }
     var _G = global.__spell;
-    _G.flash_x = _cx; _G.flash_y = _cy; _G.flash_r = _r; _G.flash_t = 0.3;
+    if (array_length(variable_struct_get_names(_c.R.vfx)) == 0) { _G.flash_x = _cx; _G.flash_y = _cy; _G.flash_r = _r; _G.flash_t = 0.3; }
     spell__burst(_c, _e.effects, _a, _cx, _cy, _r);
 }
 
@@ -544,7 +612,7 @@ function spell__fx_aura(_c, _e, _a, _t, _x, _y) {
     for (var _i = 0; _i < _G.cfg.zones; _i++) {
         var _z = _G.zones[_i];
         if (_z.on) continue;
-        _z.on = true; _z.cast = _c; _z.gen = _c.gen;
+        _z.on = true; _z.cast = _c; _z.gen = _c.gen; _z.spikes = false;
         _z.follow = (_e[$ "at"] ?? "self") == "self";
         _z.x = _x; _z.y = _y;
         _z.radius = _e[$ "radius"] ?? 48;
@@ -565,6 +633,7 @@ function spell__zones_tick(_dt) {
         var _c = _z.cast;
         if (_c.gen != _z.gen) { _z.on = false; continue; }
         var _a = actor_get(_c.aid);
+        if (_z.spikes) { spell__spikes_tick(_z, _c, _a, _dt); continue; }
         if (_z.follow && _a != undefined) { _z.x = _a.pos_x; _z.y = _a.pos_y; }
         _z.t -= _dt;
         _z.acc += _dt;
@@ -575,6 +644,108 @@ function spell__zones_tick(_dt) {
             spell__try_finish(_c);
         }
     }
+}
+
+/// A line of ground spikes centred on the aimed point, pointing away from the caster: telegraphs first, then one
+/// spike every interval; each enemy is hit once.
+function spell__fx_spikes(_c, _e, _a, _t, _x, _y) {
+    var _G = global.__spell;
+    if (_a == undefined) return;
+    for (var _i = 0; _i < _G.cfg.zones; _i++) {
+        var _z = _G.zones[_i];
+        if (_z.on) continue;
+        _z.on = true; _z.cast = _c; _z.gen = _c.gen; _z.spikes = true; _z.follow = false;
+        _z.ang = (point_distance(_a.pos_x, _a.pos_y, _x, _y) > 1) ? point_direction(_a.pos_x, _a.pos_y, _x, _y) : _c.angle;
+        _z.len = (_e[$ "length"] ?? 96) * spell_vfx_scale(_c.R);
+        _z.width = _e[$ "width"] ?? 20;
+        _z.count = max(1, _e[$ "count"] ?? 5);
+        _z.step = _e[$ "interval_s"] ?? 0.06;
+        _z.delay = _e[$ "telegraph_s"] ?? 0.35;
+        _z.x = _x - lengthdir_x(_z.len * 0.5, _z.ang);
+        _z.y = _y - lengthdir_y(_z.len * 0.5, _z.ang);
+        _z.t = 0; _z.next = 0; _z.hn = 0; _z.radius = 0;
+        _z.effects = _e.effects;
+        _c.pending += 1;
+        if (_c.map == actor_current_map_id()) {
+            var _tel = spell__vfx(_c.R, "travel");
+            var _seg = _z.len / _z.count;
+            for (var _k = 0; _k < _z.count; _k++) {
+                var _d = (_k + 0.5) * _seg;
+                combat_vfx_spawn(_tel, _z.x + lengthdir_x(_d, _z.ang), _z.y + lengthdir_y(_d, _z.ang), 0, 1, -1, _z.delay + _k * _z.step);
+            }
+        }
+        return;
+    }
+}
+
+function spell__spikes_tick(_z, _c, _a, _dt) {
+    var _G = global.__spell;
+    _z.t += _dt;
+    var _seg = _z.len / _z.count;
+    while (_z.next < _z.count && _z.t >= _z.delay + _z.next * _z.step - 0.0001) {
+        var _d = _z.next * _seg;
+        var _sx = _z.x + lengthdir_x(_d, _z.ang), _sy = _z.y + lengthdir_y(_d, _z.ang);
+        var _mx = _z.x + lengthdir_x(_d + _seg * 0.5, _z.ang), _my = _z.y + lengthdir_y(_d + _seg * 0.5, _z.ang);
+        if (_c.map == actor_current_map_id()) combat_vfx_spawn(spell__vfx(_c.R, "end"), _mx, _my, 0, spell_vfx_scale(_c.R));
+        var _n = actor_query_radius(_c.map, _mx, _my, _seg + _z.width + global.__combat.max_hit_r, _G.q, ACTOR_KIND_ALL, _c.aid, true);
+        var _list = array_create(_n, undefined);
+        array_copy(_list, 0, _G.q, 0, _n);
+        for (var _i = 0; _i < _n; _i++) {
+            var _o = _list[_i];
+            if (!spell__hostile(_c.S.fac, _o) || !combat_shape_test(CombatShape.RECT, _sx, _sy, _z.ang, _seg, _z.width, _o.pos_x, _o.pos_y, _o.hit_radius)) continue;
+            var _seen = false;
+            for (var _h = 0; _h < _z.hn; _h++) if (_z.hit[_h] == _o.aid) { _seen = true; break; }
+            if (_seen || _z.hn >= array_length(_z.hit)) continue;
+            _z.hit[_z.hn] = _o.aid;
+            _z.hn += 1;
+            spell__run(_c, _z.effects, _a, _o, _o.pos_x, _o.pos_y);
+        }
+        _z.next += 1;
+    }
+    if (_z.next >= _z.count && _c.gen == _z.gen) {
+        _z.on = false;
+        _c.pending -= 1;
+        spell__try_finish(_c);
+    }
+}
+
+/// A cone from the caster toward the aim: range px long, `angle` degrees wide, never through walls.
+function spell__fx_cone(_c, _e, _a, _t, _x, _y) {
+    var _G = global.__spell;
+    if (_a == undefined) return;
+    var _range = _c.R.range, _arc = _e[$ "angle"] ?? 70, _ang = _c.angle;
+    if (_c.map == actor_current_map_id()) {
+        var _mist = spell__vfx(_c.R, "end");
+        var _s = spell_vfx_scale(_c.R);
+        for (var _k = 0; _k < 6; _k++) {
+            var _d = _range * ((_k == 0) ? 0.25 : ((_k < 3) ? 0.5 : 0.8));
+            var _o = (_k == 0) ? 0 : ((_k < 3) ? (_k * 2 - 3) * _arc * 0.22 : (_k - 4) * _arc * 0.32);
+            combat_vfx_spawn(_mist, _a.pos_x + lengthdir_x(_d, _ang + _o), _a.pos_y - 4 + lengthdir_y(_d, _ang + _o), 0, _s);
+        }
+    }
+    var _n = actor_query_radius(_c.map, _a.pos_x, _a.pos_y, _range + global.__combat.max_hit_r, _G.q, ACTOR_KIND_ALL, _c.aid, true);
+    var _list = array_create(_n, undefined);
+    array_copy(_list, 0, _G.q, 0, _n);
+    for (var _i = 0; _i < _n; _i++) {
+        var _v = _list[_i];
+        if (!spell__hostile(_c.S.fac, _v) || !combat_shape_test(CombatShape.ARC, _a.pos_x, _a.pos_y, _ang, _range, _arc, _v.pos_x, _v.pos_y, _v.hit_radius)) continue;
+        if (!spell__los(_a, _v.pos_x, _v.pos_y)) continue;
+        spell__run(_c, _e.effects, _a, _v, _v.pos_x, _v.pos_y);
+    }
+}
+
+/// Consumes the aimed corpse and bursts around it; damage base grows by per_level x the corpse's level.
+function spell__fx_corpse_blast(_c, _e, _a, _t, _x, _y) {
+    var _lv = combat_corpse_level(_c.tid);
+    if (!combat_corpse_remove(_c.tid, "consumed")) return;
+    if (_c.map == actor_current_map_id()) {
+        var _s = spell_vfx_scale(_c.R);
+        combat_vfx_spawn(spell__vfx(_c.R, "end"), _x, _y - 4, 0, _s);
+        combat_vfx_spawn(combat_vfx_row("shrapnel"), _x, _y - 4, 0, _s);
+    }
+    _c.base_add = (_e[$ "per_level"] ?? 0) * _lv;
+    spell__burst(_c, _e.effects, _a, _x, _y, _c.R.radius);
+    _c.base_add = 0;
 }
 
 /// Moves toward the aim point, stopping before the first blocked spot.
@@ -627,6 +798,7 @@ function spell_hero_aim(_a, _Ctl, _id) {
         _m.y = _a.pos_y + lengthdir_y(_range, _m.angle);
     }
     _m.aid = -1;
+    if (_R != undefined && _R.target == "corpse") _m.aid = combat_corpse_find(_a.map_id, _a.pos_x, _a.pos_y, _range, _m.x, _m.y);
     if (_R != undefined && _R.target == "actor") {
         var _px = _mouse ? render_mouse_world_x() : _m.x, _py = _mouse ? render_mouse_world_y() : _m.y;
         _m.aid = spell_pick_target(_a, _px, _py, _m.angle, _range);
@@ -660,7 +832,7 @@ function spell_hero_input(_a, _Ctl) {
         var _cur = spell_current(_a.aid);
         if (_cur != undefined && _cur.phase == SpellPhase.CHANNEL && _cur.R[$ "id"] == _id) { spell_interrupt(_a.aid, "end"); continue; }
         var _D = spell_def(_id);
-        if (_D != undefined && (_D.target == "direction" || _D.target == "point" || _D.target == "area")) _H.aiming = _i;
+        if (_D != undefined && (_D.target == "direction" || _D.target == "point" || _D.target == "area" || _D.target == "corpse")) _H.aiming = _i;
         else spell__hero_try(_a, _Ctl, _id);
     }
     if (_H.aiming >= 0 && !input_held(global.__spell_actions[_H.aiming])) {
@@ -686,26 +858,64 @@ function spell_prov_cast(_V) {
         : 1 - clamp(_c.t / max(0.01, _c.R.max_s * _c.R.duration), 0, 1);
 }
 
-/// WORLD_UI pass: placeholder circles / lines until Step 23.
+/// ABOVE pass: channel beams from the caster's cast origin to the target's centre.
+function spell__draw_beams() {
+    var _G = global.__spell;
+    if (_G == undefined || _G.active <= 0) return;
+    for (var _i = 0; _i < _G.cfg.pool; _i++) {
+        var _c = _G.pool[_i];
+        if (_c.phase != SpellPhase.CHANNEL || _c.map != actor_current_map_id()) continue;
+        var _V = spell__vfx(_c.R, "travel");
+        var _a = actor_get(_c.aid), _t = actor_get(_c.tid);
+        if (_V == undefined || _V.kind != "beam" || _a == undefined || _t == undefined) continue;
+        var _x0 = _a.pos_x, _y0 = _a.pos_y - 10, _x1 = _t.pos_x, _y1 = _t.pos_y - 6;
+        var _len = point_distance(_x0, _y0, _x1, _y1), _ang = point_direction(_x0, _y0, _x1, _y1);
+        var _fr = asset_anim_frame_at(_V.anim[0], _c.t);
+        if (_V.add) gpu_set_blendmode(bm_add);
+        for (var _d = 0; _d < _len; _d += 16) {
+            // tiles are drawn from their centre; the last one is squashed to end on the target
+            var _w = min(16, _len - _d);
+            asset_draw_ext(_fr, _x0 + lengthdir_x(_d + _w * 0.5, _ang), _y0 + lengthdir_y(_d + _w * 0.5, _ang), _ang, _w / 16, 1, c_white, 1);
+        }
+        var _cap = combat_vfx_row("drain_cap");
+        if (_cap != undefined) {
+            var _cf = asset_anim_frame_at(_cap.anim[0], _c.t);
+            asset_draw_ext(_cf, _x0, _y0, 0, 1, 1, c_white, 1);
+            asset_draw_ext(_cf, _x1, _y1, 0, 1, 1, c_white, 1);
+        }
+        if (_V.add) gpu_set_blendmode(bm_normal);
+    }
+}
+
+/// WORLD_UI pass: the ground reticle of point (Bone Spike line) and corpse spells (blast circle) while the key is
+/// held (green = castable, red = not), plus the circle of dev area spells without effects art.
 function spell__draw_world() {
     var _G = global.__spell;
     if (_G == undefined) return;
     var _col = draw_get_colour(), _al = draw_get_alpha();
-    draw_set_colour(c_fuchsia);
     draw_set_alpha(0.7);
-    if (_G.flash_t > 0) draw_circle(_G.flash_x, _G.flash_y, _G.flash_r, true);
-    for (var _z = 0; _z < _G.cfg.zones; _z++) if (_G.zones[_z].on) draw_circle(_G.zones[_z].x, _G.zones[_z].y, _G.zones[_z].radius, true);
-    if (_G.active > 0) {
-        for (var _i = 0; _i < _G.cfg.pool; _i++) {
-            var _c = _G.pool[_i];
-            if (_c.phase != SpellPhase.CHANNEL && _c.phase != SpellPhase.CASTING) continue;
-            var _a = actor_get(_c.aid);
-            if (_a == undefined || _a.map_id != actor_current_map_id()) continue;
-            if (_c.phase == SpellPhase.CASTING) draw_circle(_a.pos_x, _a.pos_y, 6 + 6 * _c.t, true);
-            else {
-                var _t = actor_get(_c.tid);
-                if (_t != undefined) draw_line_width(_a.pos_x, _a.pos_y - 8, _t.pos_x, _t.pos_y - 8, 2);
-            }
+    if (_G.flash_t > 0) { draw_set_colour(c_fuchsia); draw_circle(_G.flash_x, _G.flash_y, _G.flash_r, true); }
+    var _a = actor_player_hero();
+    if (_G.hero.aiming >= 0 && _a != undefined) {
+        var _id = _G.book.bar[_G.hero.aiming];
+        var _R = (_id == "") ? undefined : spell_book_resolve(_id);
+        if (_R != undefined && (_R.target == "point" || _R.target == "corpse")) {
+            var _m = spell_hero_aim(_a, actor_player_control(), _id);
+            draw_set_colour((spell_can_cast(_a, _id, _m) == "") ? c_lime : c_red);
+            var _x = _m.x, _y = _m.y;
+            if (_R.target == "corpse") {
+                if (_m.aid >= 0) { _x = combat_corpse_pos_x(_m.aid); _y = combat_corpse_pos_y(_m.aid); }
+                draw_circle(_x, _y, max(8, _R.radius), true);
+            } else if (array_length(_R.effects) > 0 && _R.effects[0][$ "kind"] == "spikes") {
+                var _len = (_R.effects[0][$ "length"] ?? 96) * spell_vfx_scale(_R), _hw = (_R.effects[0][$ "width"] ?? 20) * 0.5;
+                var _ang = point_direction(_a.pos_x, _a.pos_y, _x, _y);
+                var _ux = lengthdir_x(_len * 0.5, _ang), _uy = lengthdir_y(_len * 0.5, _ang);
+                var _px = lengthdir_x(_hw, _ang + 90), _py = lengthdir_y(_hw, _ang + 90);
+                draw_line(_x - _ux + _px, _y - _uy + _py, _x + _ux + _px, _y + _uy + _py);
+                draw_line(_x - _ux - _px, _y - _uy - _py, _x + _ux - _px, _y + _uy - _py);
+                draw_line(_x - _ux + _px, _y - _uy + _py, _x - _ux - _px, _y - _uy - _py);
+                draw_line(_x + _ux + _px, _y + _uy + _py, _x + _ux - _px, _y + _uy - _py);
+            } else draw_circle(_x, _y, 6, true);
         }
     }
     draw_set_colour(_col);

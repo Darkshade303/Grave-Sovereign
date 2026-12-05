@@ -11,6 +11,12 @@ function selftest_register_spell() {
     selftest_register("spell.patch", selftest_spell_patch);
     selftest_register("spell.snapshot", selftest_spell_snapshot);
     selftest_register("spell.save_roundtrip", selftest_spell_save);
+    selftest_register("spell.vfx_data", selftest_spell_vfx_data);
+    selftest_register("spell.vfx_caps", selftest_spell_vfx_caps);
+    selftest_register("spell.starter_damage", selftest_spell_damage);
+    selftest_register("spell.starter_hit_sets", selftest_spell_hitsets);
+    selftest_register("spell.starter_corpse", selftest_spell_corpse);
+    selftest_register("spell.starter_ward_curse", selftest_spell_ward);
 }
 
 /// Private book, a caster with mana that owns it, a target 40 px to the right.
@@ -195,6 +201,153 @@ function selftest_spell_save() {
         assert_eq(spell_hotbar_get(6), "test_bolt", "hotbar");
         assert_near(spell_cooldown_left("test_nova"), 3, 0.000001, "cooldown kept");
         assert_true(spell_knows("test_nova"), "known");
+    } finally { selftest__sp_end(_st); }
+    return true;
+}
+
+// ----------------------------------------------------------------------------- Step 23
+
+/// Fresh cast on a rested caster with no crits.
+function selftest__sp_cast(_st, _id, _aim) {
+    var _c = _st.caster;
+    spell_cooldown_reset();
+    actor_set_state(_c, ActorState.IDLE);
+    actor_set_mana(_c, 100);
+    stats_mod_add(_c, "crit_chance", "override", 0, "selftest", 0);
+    return spell_cast(_c, _id, _aim);
+}
+
+function selftest__sp_lost(_a) { return actor_get_hp_max(_a) - actor_get_hp(_a); }
+
+function selftest_spell_vfx_data() {
+    var _ids = spell_ids();
+    for (var _i = 0; _i < array_length(_ids); _i++) {
+        var _D = spell_def(_ids[_i]);
+        assert_true(asset_frame_exists(_D.icon_key), _ids[_i] + " icon");
+        var _k = variable_struct_get_names(_D.vfx);
+        for (var _j = 0; _j < array_length(_k); _j++) assert_true(combat_vfx_row(_D.vfx[$ _k[_j]]) != undefined, _ids[_i] + " vfx." + _k[_j]);
+    }
+    var _v = data_ids("vfx");
+    for (var _n = 0; _n < array_length(_v); _n++) {
+        var _r = data_row("vfx", _v[_n]);
+        if (_r[$ "frames"] != undefined) assert_eq(asset_anim_length(combat_vfx_row(_v[_n]).anim[0]), _r.frames, _v[_n] + " frames");
+    }
+    return true;
+}
+
+function selftest_spell_vfx_caps() {
+    var _C = global.__combat;
+    combat_fx_clear();
+    var _rs = rng_state_get(global.rng.cosmetic), _sh = _C.cfg.shake_scale;
+    _C.cfg.shake_scale = 0;
+    try {
+        var _tel = combat_vfx_spawn(combat_vfx_row("spike_telegraph"), 0, 0, 0, 1, -1, 5);
+        combat_vfx_stress(_C.cfg.part_cap + 500, 0, 0);
+        for (var _i = 0; _i < _C.cfg.fx_cap * 2; _i++) combat_vfx_spawn(combat_vfx_row("bone_shard_impact"), 0, 0, 0);
+        assert_eq(combat_vfx_particle_count(), _C.cfg.part_cap, "particle cap");
+        assert_eq(combat_fx_count(), _C.cfg.fx_cap, "sprite cap");
+        assert_true(_C.e_live[_tel] && _C.e_V[_tel] == combat_vfx_row("spike_telegraph"), "telegraph never recycled");
+    } finally {
+        combat_fx_clear();
+        rng_state_set(global.rng.cosmetic, _rs);
+        _C.cfg.shake_scale = _sh;
+    }
+    return true;
+}
+
+function selftest_spell_damage() {
+    var _st = selftest__sp_begin();
+    try {
+        var _c = _st.caster, _t = _st.target;
+        var _m = actor_get_stat(_c, "spell_dmg_mult");
+        // drain: damage per tick and 50 % back
+        stats_damage(_c, 500);
+        var _hp0 = actor_get_hp(_c);
+        assert_eq(selftest__sp_cast(_st, "life_drain", _st.aim), "", "drain casts");
+        selftest__sp_run(0.26);
+        var _lost = selftest__sp_lost(_t);
+        assert_true(_lost > 0 && _lost <= ceil(5 * _m * 1.1) + 1, "drain tick " + string(_lost));
+        assert_near(actor_get_hp(_c) - _hp0, _lost * 0.5, 1, "heals half");
+        spell_interrupt(_c.aid, "end");
+        // placeholders spend nothing
+        var _uid = combat_corpse_add_at("training_dummy", 1, 130, 100, ACTOR_SELFTEST_MAP);
+        assert_eq(selftest__sp_cast(_st, "raise_dead", { x: 130, y: 100, angle: 0, aid: _uid }), "", "raise casts");
+        selftest__sp_run(2.1);
+        assert_near(actor_get_mana(_c), 100, 0.001, "no mana");
+        assert_near(spell_cooldown_left("raise_dead"), 0, 0.000001, "no cooldown");
+        assert_near(spell_xp("raise_dead"), 0, 0.000001, "no xp");
+        assert_true(combat_corpse_index(_uid) >= 0, "corpse stays");
+        combat_corpse_remove(_uid, "selftest");
+    } finally { selftest__sp_end(_st); }
+    return true;
+}
+
+function selftest_spell_hitsets() {
+    var _st = selftest__sp_begin();
+    try {
+        var _c = _st.caster, _front = _st.target;                 // caster (100,100), front target (140,100)
+        var _behind = selftest__cb_actor("training_dummy", 60, 100);
+        var _side = selftest__cb_actor("training_dummy", 100, 170);
+        var _m = actor_get_stat(_c, "spell_dmg_mult");
+        assert_eq(selftest__sp_cast(_st, "grave_chill", { x: 200, y: 100, angle: 0, aid: -1 }), "", "chill");
+        selftest__sp_run(0.3);
+        assert_true(selftest__sp_lost(_front) > 0, "cone hits ahead");
+        assert_eq(selftest__sp_lost(_behind), 0, "not behind");
+        assert_eq(selftest__sp_lost(_side), 0, "not beside");
+        assert_near(combat_status_remaining(_front, "slow"), 3, 0.5, "slow 3 s");
+        stats_heal_full(_front);
+        assert_eq(selftest__sp_cast(_st, "bone_spike", { x: 150, y: 100, angle: 0, aid: -1 }), "", "spike");
+        selftest__sp_run(0.5);
+        assert_eq(selftest__sp_lost(_front), 0, "telegraph first");
+        selftest__sp_run(0.8);
+        var _d = selftest__sp_lost(_front);
+        assert_true(_d >= floor(22 * _m * 0.9 * 0.5) && _d <= ceil(22 * _m * 1.1), "spiked once " + string(_d));
+        assert_eq(selftest__sp_lost(_side), 0, "outside the line");
+        assert_eq(selftest__sp_lost(_c), 0, "never the caster");
+    } finally { selftest__sp_end(_st); }
+    return true;
+}
+
+function selftest_spell_corpse() {
+    var _st = selftest__sp_begin();
+    try {
+        var _c = _st.caster, _near = _st.target;
+        var _far = selftest__cb_actor("training_dummy", 260, 100);
+        var _aim = { x: 150, y: 100, angle: 0, aid: -1 };
+        assert_eq(selftest__sp_cast(_st, "corpse_explosion", _aim), "corpse", "no corpse");
+        assert_near(actor_get_mana(_c), 100, 0.001, "nothing spent");
+        // vanishes mid-cast: refunded
+        var _uid = combat_corpse_add_at("training_dummy", 4, 150, 100, ACTOR_SELFTEST_MAP);
+        assert_eq(selftest__sp_cast(_st, "corpse_explosion", _aim), "", "casts");
+        combat_corpse_remove(_uid, "selftest");
+        selftest__sp_run(0.3);
+        assert_near(actor_get_mana(_c), 100, 0.001, "fizzle refunds");
+        _uid = combat_corpse_add_at("training_dummy", 4, 150, 100, ACTOR_SELFTEST_MAP);
+        assert_eq(selftest__sp_cast(_st, "corpse_explosion", _aim), "", "casts again");
+        selftest__sp_run(0.3);
+        assert_true(combat_corpse_index(_uid) < 0, "consumed");
+        assert_true(selftest__sp_lost(_near) > 0, "neighbour hurt");
+        assert_eq(selftest__sp_lost(_far), 0, "outside the radius");
+        assert_eq(selftest__sp_lost(_c), 0, "caster safe");
+    } finally { selftest__sp_end(_st); }
+    return true;
+}
+
+function selftest_spell_ward() {
+    var _st = selftest__sp_begin();
+    try {
+        var _c = _st.caster;
+        assert_eq(selftest__sp_cast(_st, "spectral_ward", _st.aim), "", "ward");
+        var _i = combat_status_find(_c, "shield");
+        assert_true(_i >= 0, "shield");
+        assert_near(_c.cb.pool[_i], 40, 0.001, "absorbs 40");
+        _c.cb.pool[_i] = 5;
+        assert_eq(selftest__sp_cast(_st, "spectral_ward", _st.aim), "", "recast");
+        assert_eq(combat_status_stacks(_c, "shield"), 1, "never stacks");
+        assert_near(_c.cb.pool[combat_status_find(_c, "shield")], 40, 0.001, "refreshed");
+        assert_eq(selftest__sp_cast(_st, "curse_of_weakness", _st.aim), "", "curse");
+        selftest__sp_run(0.45);
+        assert_near(combat_status_remaining(_st.target, "weakness"), 10, 0.2, "weakness 10 s");
     } finally { selftest__sp_end(_st); }
     return true;
 }

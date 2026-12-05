@@ -275,6 +275,16 @@
    "set": "props_outdoor"
   },
   {
+   "group": "spell_icons",
+   "manifest": "art/spell_icons_manifest.json",
+   "mib": 0.0312,
+   "pages": [
+    "art/spell_icons_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "spell_icons"
+  },
+  {
    "group": "structures_bandit",
    "manifest": "art/structures_bandit_manifest.json",
    "mib": 0.5,
@@ -403,6 +413,16 @@
    ],
    "preload": true,
    "set": "ui"
+  },
+  {
+   "group": "vfx_spells",
+   "manifest": "art/vfx_spells_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/vfx_spells_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "vfx_spells"
   }
  ],
  "version": 1

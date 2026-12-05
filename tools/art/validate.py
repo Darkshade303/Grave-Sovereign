@@ -39,6 +39,8 @@ CATEGORY_RULES: dict[str, tuple] = {
     "icon": ("exact", 24, 24),
     "status": ("exact", 12, 12),
     "fx": ("range", 4, 128),
+    "vfx": ("range", 4, 128),          # Step 23 spell effects: vfx/<spell>/<anim>
+    "icons": ("exact", 24, 24),        # Step 23 spell icons: icons/spell/<id>
     "nature": ("range", 8, 128),
     "prop": ("range", 8, 128),         # Step 07 nature props: prop/<id>/base|above|depleted|burnt
     "structure": ("range", 16, 256),

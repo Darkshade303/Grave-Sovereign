@@ -53,14 +53,6 @@ function spell__build() {
     var _df = data_get(_doc, "defaults", {});
     _G.default_known = data_get(_df, "known", []);
     _G.default_bar = data_get(_df, "hotbar", []);
-    if (DEBUG) {
-        var _dk = data_get(_df, "debug_known", []);
-        var _k = [];
-        array_copy(_k, 0, _G.default_known, 0, array_length(_G.default_known));
-        for (var _i = 0; _i < array_length(_dk); _i++) array_push(_k, _dk[_i]);
-        _G.default_known = _k;
-        _G.default_bar = _dk;
-    }
     var _rows = data_get(_doc, "rows", []);
     for (var _r = 0; _r < array_length(_rows); _r++) {
         var _row = _rows[_r];
@@ -71,12 +63,14 @@ function spell__build() {
             planned: data_get(_row, "status", "live") != "live", cost: data_get(_row, "cost", {}), cooldown: data_get(_row, "cooldown_s", 1),
             cast: data_get(_row, "cast", {}), target: data_get(_row, "target", "self"), range: data_get(_row, "range_px", 0),
             shape: data_get(_row, "shape", {}), effects: data_get(_row, "effects", []), vfx: data_get(_row, "vfx", {}),
-            name_key: data_get(_row, "name_key", "spell." + _id + ".name"), icon_key: data_get(_row, "icon", "icon/spell/" + _id),
+            school_col: c_white, name_key: data_get(_row, "name_key", "spell." + _id + ".name"), icon_key: data_get(_row, "icon", "icon/spell/" + _id),
             evolutions: data_get(_row, "evolutions", {}), levels: data_get(_row, "levels", []), ix: -1, icon: -1
         };
         _D[$ "id"] = _id;
         if (data_get(_row, "level_curve", false) != false || array_length(_D.levels) < _G.cfg.cap) _D.levels = spell_level_curve(_G.cfg.cap);
         else for (var _l = 0; _l < array_length(_D.levels); _l++) _D.levels[_l][$ "pw"] = _D.levels[_l][$ "power"] ?? 1;
+        for (var _sc = 0; _sc < array_length(_G.schools); _sc++)
+            if (_G.schools[_sc][$ "id"] == _D.school) _D.school_col = asset_tint_colour(_G.schools[_sc][$ "tint"] ?? "#ffffff");
         _D.icon = asset_frame(_D.icon_key);          // missing art: magenta placeholder, one log line
         _G.defs[$ _id] = _D;
         array_push(_G.ids, _id);
@@ -157,7 +151,7 @@ function spell__damaging(_effects) {
     for (var _i = 0; _i < array_length(_effects); _i++) {
         var _e = _effects[_i];
         var _k = _e[$ "kind"] ?? "";
-        if (_k == "damage" || _k == "drain") return true;
+        if (_k == "damage" || _k == "drain" || _k == "corpse_blast") return true;
         var _sub = _e[$ "effects"];
         if (is_array(_sub) && spell__damaging(_sub)) return true;
     }
@@ -207,7 +201,7 @@ function spell__book_new() {
 }
 
 /// @function spell_book_reset()
-/// @description New game: defaults (debug builds also know the dev spells on slots 1-4).
+/// @description New game: defaults. TODO(step-26): the skill tree shrinks the known set.
 function spell_book_reset() {
     var _G = global.__spell;
     var _B = spell__book_new();
@@ -416,7 +410,7 @@ function spell__save() {
         if (spell_cooldown_left(_id) > 0) _cd[$ _id] = { left: _B.cd[$ _id], total: _B.cd_max[$ _id] };
     }
     for (var _s = 0; _s < SPELL_SLOTS; _s++) array_push(_bar, _B.bar[_s]);
-    return { format: 1, known: _known, spells: _sp, hotbar: _bar, cd: _cd };
+    return { format: 2, known: _known, spells: _sp, hotbar: _bar, cd: _cd };
 }
 
 /// Absent module (old save) and new game: d undefined -> defaults. Casts in flight are dropped.
@@ -425,7 +419,8 @@ function spell__load(_d, _bufs) {
     spell_book_reset();
     if (!is_struct(_d)) return;
     var _B = global.__spell.book;
-    _B.known = {};
+    var _old = (_d[$ "format"] ?? 1) < 2;         // Step 22 saves: keep levels, take the new known set and hotbar
+    if (!_old) _B.known = {};
     var _known = _d[$ "known"] ?? [];
     for (var _i = 0; _i < array_length(_known); _i++) _B.known[$ _known[_i]] = true;
     var _sp = _d[$ "spells"] ?? {};
@@ -436,7 +431,7 @@ function spell__load(_d, _bufs) {
         _B.lv[$ _k] = _r.lv; _B.xp[$ _k] = _r.xp; _B.e5[$ _k] = _r.e5; _B.e10[$ _k] = _r.e10;
     }
     var _bar = _d[$ "hotbar"] ?? [];
-    for (var _s = 0; _s < SPELL_SLOTS; _s++) _B.bar[_s] = (_s < array_length(_bar)) ? _bar[_s] : "";
+    if (!_old) for (var _s = 0; _s < SPELL_SLOTS; _s++) _B.bar[_s] = (_s < array_length(_bar)) ? _bar[_s] : "";
     var _cd = _d[$ "cd"] ?? {};
     var _cn = variable_struct_get_names(_cd);
     for (var _c = 0; _c < array_length(_cn); _c++) {

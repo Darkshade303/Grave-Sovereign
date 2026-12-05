@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "notes": "Sprite effects (Step 19 hit-effect spawner; Step 23 extends this file for spells). Schema: docs/schemas/vfx.md. anim = animation key; {dir} -> down/up/right/left of the attack direction.",
+ "notes": "Effects: Step 19 hit effects + Step 23 spell effects. Schema: docs/schemas/vfx.md. {dir} -> down/up/right/left of the attack direction.",
  "rows": [
   {"id": "slash_s", "anim": "fx/combat_slash_s/{dir}", "fps": 16, "tint": "#ffffff", "scale": 1, "offset_x": 0, "offset_y": -6, "ahead": 0},
   {"id": "slash_m", "anim": "fx/combat_slash_m/{dir}", "fps": 16, "tint": "#ffffff", "scale": 1, "offset_x": 0, "offset_y": -6, "ahead": 0},
@@ -9,6 +9,21 @@
   {"id": "puff_ooze", "anim": "fx/combat_puff_ooze/play", "fps": 14, "tint": "#ffffff", "scale": 1, "offset_x": 0, "offset_y": -8},
   {"id": "puff_bone", "anim": "fx/combat_puff_bone/play", "fps": 14, "tint": "#ffffff", "scale": 1, "offset_x": 0, "offset_y": -8},
   {"id": "puff_ichor", "anim": "fx/combat_puff_ichor/play", "fps": 14, "tint": "#ffffff", "scale": 1, "offset_x": 0, "offset_y": -8},
-  {"id": "death_puff", "anim": "fx/combat_death_puff/play", "fps": 12, "tint": "#ffffff", "scale": 1, "offset_x": 0, "offset_y": -6}
+  {"id": "death_puff", "anim": "fx/combat_death_puff/play", "fps": 12, "tint": "#ffffff", "scale": 1, "offset_x": 0, "offset_y": -6},
+  {"id": "cast_circle", "anim": "vfx/cast_circle/spin", "kind": "decal", "frames": 6, "loop": true, "layer": "below", "anchor": "ground", "scale_with": "none"},
+  {"id": "bone_shard_trail", "anim": "vfx/bone_shard/trail", "kind": "trail", "frames": 6, "layer": "above"},
+  {"id": "bone_shard_impact", "anim": "vfx/bone_shard/impact", "frames": 5, "layer": "above", "blend": "add", "anchor": "centre", "offset_y": -6, "particles": {"burst": 8, "life": 0.35, "speed": 60, "spread": 2, "size": 1, "gravity": 80, "ramp": ["#e6dfcb", "#9aee89", "#37a457"]}},
+  {"id": "drain_beam", "anim": "vfx/life_drain/beam", "kind": "beam", "frames": 4, "loop": true, "layer": "above", "anchor": "cast_origin"},
+  {"id": "drain_cap", "anim": "vfx/life_drain/cap", "frames": 4, "loop": true, "layer": "above"},
+  {"id": "drain_heal", "anim": "vfx/life_drain/heal", "frames": 4, "layer": "above", "anchor": "centre", "offset_y": -18, "particles": {"burst": 4, "life": 0.4, "speed": 14, "spread": 6, "size": 1, "gravity": -30, "ramp": ["#9aee89", "#37a457"]}},
+  {"id": "curse_sigil", "anim": "vfx/curse/sigil", "frames": 4, "loop": true, "layer": "above", "offset_y": -30, "status": "weakness", "priority": true},
+  {"id": "spike_telegraph", "anim": "vfx/bone_spike/telegraph", "kind": "decal", "frames": 2, "loop": true, "layer": "below", "priority": true},
+  {"id": "spike_erupt", "anim": "vfx/bone_spike/erupt", "frames": 6, "layer": "actors", "scale_with": "range", "particles": {"burst": 6, "life": 0.35, "speed": 35, "spread": 5, "size": 1, "gravity": 140, "ramp": ["#93683d", "#6b4a2d"]}},
+  {"id": "explosion", "anim": "vfx/corpse_explosion/blast", "frames": 8, "layer": "above", "blend": "add", "scale_with": "area", "shake": {"amp": 2, "ms": 120}, "particles": {"burst": 40, "life": 0.55, "speed": 90, "spread": 10, "size": 2, "gravity": 60, "ramp": ["#9aee89", "#37a457", "#643897", "#38205e"]}},
+  {"id": "shrapnel", "anim": "vfx/corpse_explosion/shrapnel", "kind": "particles", "frames": 4, "particles": {"burst": 20, "life": 0.6, "speed": 110, "spread": 6, "size": 2, "gravity": 220, "ramp": ["#e6dfcb", "#bab095", "#8c826b"]}},
+  {"id": "chill_mist", "anim": "vfx/grave_chill/mist", "frames": 6, "layer": "above", "scale_with": "range", "particles": {"burst": 4, "life": 0.6, "speed": 18, "spread": 12, "size": 1, "gravity": -6, "ramp": ["#f3f8fb", "#c9e0ec", "#8bbcd6"]}},
+  {"id": "ward_bubble", "anim": "vfx/spectral_ward/bubble", "frames": 4, "loop": true, "layer": "above", "offset_y": -12, "status": "shield", "priority": true, "end_vfx": "ward_break"},
+  {"id": "ward_break", "anim": "vfx/spectral_ward/break", "frames": 5, "layer": "above", "blend": "add", "offset_y": -12, "particles": {"burst": 12, "life": 0.45, "speed": 55, "spread": 14, "size": 1, "gravity": 90, "ramp": ["#f3f8fb", "#8bbcd6", "#345f86"]}},
+  {"id": "soul_wisp", "anim": "vfx/soul/wisp", "frames": 4, "loop": true, "layer": "above", "offset_y": -8, "particles": {"burst": 5, "life": 0.9, "speed": 10, "spread": 8, "size": 1, "gravity": -25, "ramp": ["#c9e0ec", "#8bbcd6", "#345f86"]}}
  ]
 }

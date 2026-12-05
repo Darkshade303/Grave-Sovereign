@@ -44,7 +44,17 @@ Absent or new game = defaults. Casts in flight are not saved.
 ## Selftests
 `spell.level_tables`, `xp_scenarios`, `pacing`, `enforcement`, `interrupts`, `patch`, `snapshot`, `save_roundtrip`.
 
+## Step 23: starter spells
+Nine tier-1 spells in `spells.json`; all known, hotbar = table order without Soul Harvest. New handlers (nothing in
+Step 22 covered them): `spikes`, `cone`, `corpse_blast`, `placeholder`. Corpse targets use the combat corpse ring
+(`combat_corpse_find/index/remove`, event `corpse_removed {id, reason}`). Choices where the step was silent: Corpse
+Explosion has a 0.25 s cast; the placeholders are 1.5 / 2.0 s casts, not ticking channels; the spike line is centred
+on the aimed point, pointing away from the caster. Saves of format 1 keep spell levels but take the new defaults.
+Selftests added: `spell.vfx_data`, `vfx_caps`, `starter_damage`, `starter_hit_sets`, `starter_corpse`,
+`starter_ward_curse`. Visuals: `docs/systems/vfx.md`.
+
 ## Debt
-TODO(step-23) real spells, icons, VFX; TODO(step-24) souls, raise, corpse targets; TODO(step-25) summon;
+TODO(step-26) tree gating of the known set; TODO(step-24) souls, raise, real corpse system; TODO(step-25) summon;
 TODO(step-31) item hotbar slots; TODO(step-47) monster / NPC casting (they can cast but have no cooldowns);
 channel XP is lost if the caster dies mid-channel; `balance.json` spells.* is read at boot only.
+Owner wish (2026-12-06): Raise Dead is one of the first spells to unlock; at Steps 26 / 28 keep it a root node buyable with the first skill point.

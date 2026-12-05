@@ -1,0 +1,1087 @@
+{
+ "animations": [
+  {
+   "events": [],
+   "fps": 16,
+   "frames": [
+    "vfx/bone_shard/fly_0",
+    "vfx/bone_shard/fly_1",
+    "vfx/bone_shard/fly_2",
+    "vfx/bone_shard/fly_3"
+   ],
+   "hit_frames": [],
+   "key": "vfx/bone_shard/fly",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 20,
+   "frames": [
+    "vfx/bone_shard/impact_0",
+    "vfx/bone_shard/impact_1",
+    "vfx/bone_shard/impact_2",
+    "vfx/bone_shard/impact_3",
+    "vfx/bone_shard/impact_4"
+   ],
+   "hit_frames": [],
+   "key": "vfx/bone_shard/impact",
+   "loop": false
+  },
+  {
+   "events": [],
+   "fps": 24,
+   "frames": [
+    "vfx/bone_shard/trail_0",
+    "vfx/bone_shard/trail_1",
+    "vfx/bone_shard/trail_2",
+    "vfx/bone_shard/trail_3",
+    "vfx/bone_shard/trail_4",
+    "vfx/bone_shard/trail_5"
+   ],
+   "hit_frames": [],
+   "key": "vfx/bone_shard/trail",
+   "loop": false
+  },
+  {
+   "events": [],
+   "fps": 16,
+   "frames": [
+    "vfx/bone_spike/erupt_0",
+    "vfx/bone_spike/erupt_1",
+    "vfx/bone_spike/erupt_2",
+    "vfx/bone_spike/erupt_3",
+    "vfx/bone_spike/erupt_4",
+    "vfx/bone_spike/erupt_5"
+   ],
+   "hit_frames": [],
+   "key": "vfx/bone_spike/erupt",
+   "loop": false
+  },
+  {
+   "events": [],
+   "fps": 8,
+   "frames": [
+    "vfx/bone_spike/telegraph_0",
+    "vfx/bone_spike/telegraph_1"
+   ],
+   "hit_frames": [],
+   "key": "vfx/bone_spike/telegraph",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 10,
+   "frames": [
+    "vfx/cast_circle/spin_0",
+    "vfx/cast_circle/spin_1",
+    "vfx/cast_circle/spin_2",
+    "vfx/cast_circle/spin_3",
+    "vfx/cast_circle/spin_4",
+    "vfx/cast_circle/spin_5"
+   ],
+   "hit_frames": [],
+   "key": "vfx/cast_circle/spin",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 18,
+   "frames": [
+    "vfx/corpse_explosion/blast_0",
+    "vfx/corpse_explosion/blast_1",
+    "vfx/corpse_explosion/blast_2",
+    "vfx/corpse_explosion/blast_3",
+    "vfx/corpse_explosion/blast_4",
+    "vfx/corpse_explosion/blast_5",
+    "vfx/corpse_explosion/blast_6",
+    "vfx/corpse_explosion/blast_7"
+   ],
+   "hit_frames": [],
+   "key": "vfx/corpse_explosion/blast",
+   "loop": false
+  },
+  {
+   "events": [],
+   "fps": 14,
+   "frames": [
+    "vfx/corpse_explosion/shrapnel_0",
+    "vfx/corpse_explosion/shrapnel_1",
+    "vfx/corpse_explosion/shrapnel_2",
+    "vfx/corpse_explosion/shrapnel_3"
+   ],
+   "hit_frames": [],
+   "key": "vfx/corpse_explosion/shrapnel",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 6,
+   "frames": [
+    "vfx/curse/sigil_0",
+    "vfx/curse/sigil_1",
+    "vfx/curse/sigil_2",
+    "vfx/curse/sigil_3"
+   ],
+   "hit_frames": [],
+   "key": "vfx/curse/sigil",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 12,
+   "frames": [
+    "vfx/grave_chill/mist_0",
+    "vfx/grave_chill/mist_1",
+    "vfx/grave_chill/mist_2",
+    "vfx/grave_chill/mist_3",
+    "vfx/grave_chill/mist_4",
+    "vfx/grave_chill/mist_5"
+   ],
+   "hit_frames": [],
+   "key": "vfx/grave_chill/mist",
+   "loop": false
+  },
+  {
+   "events": [],
+   "fps": 12,
+   "frames": [
+    "vfx/life_drain/beam_0",
+    "vfx/life_drain/beam_1",
+    "vfx/life_drain/beam_2",
+    "vfx/life_drain/beam_3"
+   ],
+   "hit_frames": [],
+   "key": "vfx/life_drain/beam",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 12,
+   "frames": [
+    "vfx/life_drain/cap_0",
+    "vfx/life_drain/cap_1",
+    "vfx/life_drain/cap_2",
+    "vfx/life_drain/cap_3"
+   ],
+   "hit_frames": [],
+   "key": "vfx/life_drain/cap",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 12,
+   "frames": [
+    "vfx/life_drain/heal_0",
+    "vfx/life_drain/heal_1",
+    "vfx/life_drain/heal_2",
+    "vfx/life_drain/heal_3"
+   ],
+   "hit_frames": [],
+   "key": "vfx/life_drain/heal",
+   "loop": false
+  },
+  {
+   "events": [],
+   "fps": 8,
+   "frames": [
+    "vfx/soul/wisp_0",
+    "vfx/soul/wisp_1",
+    "vfx/soul/wisp_2",
+    "vfx/soul/wisp_3"
+   ],
+   "hit_frames": [],
+   "key": "vfx/soul/wisp",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 16,
+   "frames": [
+    "vfx/spectral_ward/break_0",
+    "vfx/spectral_ward/break_1",
+    "vfx/spectral_ward/break_2",
+    "vfx/spectral_ward/break_3",
+    "vfx/spectral_ward/break_4"
+   ],
+   "hit_frames": [],
+   "key": "vfx/spectral_ward/break",
+   "loop": false
+  },
+  {
+   "events": [],
+   "fps": 8,
+   "frames": [
+    "vfx/spectral_ward/bubble_0",
+    "vfx/spectral_ward/bubble_1",
+    "vfx/spectral_ward/bubble_2",
+    "vfx/spectral_ward/bubble_3"
+   ],
+   "hit_frames": [],
+   "key": "vfx/spectral_ward/bubble",
+   "loop": true
+  }
+ ],
+ "frames": [
+  {
+   "flip": false,
+   "h": 8,
+   "key": "vfx/bone_shard/fly_0",
+   "ox": 8,
+   "oy": 4,
+   "page": 0,
+   "w": 16,
+   "x": 27,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "vfx/bone_shard/fly_1",
+   "ox": 8,
+   "oy": 4,
+   "page": 0,
+   "w": 16,
+   "x": 44,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "vfx/bone_shard/fly_2",
+   "ox": 8,
+   "oy": 4,
+   "page": 0,
+   "w": 16,
+   "x": 61,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "vfx/bone_shard/fly_3",
+   "ox": 8,
+   "oy": 4,
+   "page": 0,
+   "w": 16,
+   "x": 78,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "vfx/bone_shard/impact_0",
+   "ox": 12,
+   "oy": 12,
+   "page": 0,
+   "w": 24,
+   "x": 52,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "vfx/bone_shard/impact_1",
+   "ox": 12,
+   "oy": 12,
+   "page": 0,
+   "w": 24,
+   "x": 77,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "vfx/bone_shard/impact_2",
+   "ox": 12,
+   "oy": 12,
+   "page": 0,
+   "w": 24,
+   "x": 102,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "vfx/bone_shard/impact_3",
+   "ox": 12,
+   "oy": 12,
+   "page": 0,
+   "w": 24,
+   "x": 127,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "vfx/bone_shard/impact_4",
+   "ox": 12,
+   "oy": 12,
+   "page": 0,
+   "w": 24,
+   "x": 152,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "vfx/bone_shard/trail_0",
+   "ox": 4,
+   "oy": 4,
+   "page": 0,
+   "w": 8,
+   "x": 95,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "vfx/bone_shard/trail_1",
+   "ox": 4,
+   "oy": 4,
+   "page": 0,
+   "w": 8,
+   "x": 104,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "vfx/bone_shard/trail_2",
+   "ox": 4,
+   "oy": 4,
+   "page": 0,
+   "w": 8,
+   "x": 113,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "vfx/bone_shard/trail_3",
+   "ox": 4,
+   "oy": 4,
+   "page": 0,
+   "w": 8,
+   "x": 122,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "vfx/bone_shard/trail_4",
+   "ox": 4,
+   "oy": 4,
+   "page": 0,
+   "w": 8,
+   "x": 131,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "vfx/bone_shard/trail_5",
+   "ox": 4,
+   "oy": 4,
+   "page": 0,
+   "w": 8,
+   "x": 140,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "vfx/bone_spike/erupt_0",
+   "ox": 8,
+   "oy": 29,
+   "page": 0,
+   "w": 16,
+   "x": 445,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "vfx/bone_spike/erupt_1",
+   "ox": 8,
+   "oy": 29,
+   "page": 0,
+   "w": 16,
+   "x": 462,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "vfx/bone_spike/erupt_2",
+   "ox": 8,
+   "oy": 29,
+   "page": 0,
+   "w": 16,
+   "x": 479,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "vfx/bone_spike/erupt_3",
+   "ox": 8,
+   "oy": 29,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "vfx/bone_spike/erupt_4",
+   "ox": 8,
+   "oy": 29,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "vfx/bone_spike/erupt_5",
+   "ox": 8,
+   "oy": 29,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "vfx/bone_spike/telegraph_0",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 277,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "vfx/bone_spike/telegraph_1",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 294,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "vfx/cast_circle/spin_0",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "tint": "school",
+   "w": 48,
+   "x": 66,
+   "y": 66
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "vfx/cast_circle/spin_1",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "tint": "school",
+   "w": 48,
+   "x": 115,
+   "y": 66
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "vfx/cast_circle/spin_2",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "tint": "school",
+   "w": 48,
+   "x": 164,
+   "y": 66
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "vfx/cast_circle/spin_3",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "tint": "school",
+   "w": 48,
+   "x": 213,
+   "y": 66
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "vfx/cast_circle/spin_4",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "tint": "school",
+   "w": 48,
+   "x": 262,
+   "y": 66
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "vfx/cast_circle/spin_5",
+   "ox": 24,
+   "oy": 24,
+   "page": 0,
+   "tint": "school",
+   "w": 48,
+   "x": 311,
+   "y": 66
+  },
+  {
+   "flip": false,
+   "h": 64,
+   "key": "vfx/corpse_explosion/blast_0",
+   "ox": 32,
+   "oy": 32,
+   "page": 0,
+   "w": 64,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 64,
+   "key": "vfx/corpse_explosion/blast_1",
+   "ox": 32,
+   "oy": 32,
+   "page": 0,
+   "w": 64,
+   "x": 66,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 64,
+   "key": "vfx/corpse_explosion/blast_2",
+   "ox": 32,
+   "oy": 32,
+   "page": 0,
+   "w": 64,
+   "x": 131,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 64,
+   "key": "vfx/corpse_explosion/blast_3",
+   "ox": 32,
+   "oy": 32,
+   "page": 0,
+   "w": 64,
+   "x": 196,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 64,
+   "key": "vfx/corpse_explosion/blast_4",
+   "ox": 32,
+   "oy": 32,
+   "page": 0,
+   "w": 64,
+   "x": 261,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 64,
+   "key": "vfx/corpse_explosion/blast_5",
+   "ox": 32,
+   "oy": 32,
+   "page": 0,
+   "w": 64,
+   "x": 326,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 64,
+   "key": "vfx/corpse_explosion/blast_6",
+   "ox": 32,
+   "oy": 32,
+   "page": 0,
+   "w": 64,
+   "x": 391,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 64,
+   "key": "vfx/corpse_explosion/blast_7",
+   "ox": 32,
+   "oy": 32,
+   "page": 0,
+   "w": 64,
+   "x": 1,
+   "y": 66
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "vfx/corpse_explosion/shrapnel_0",
+   "ox": 4,
+   "oy": 4,
+   "page": 0,
+   "w": 8,
+   "x": 149,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "vfx/corpse_explosion/shrapnel_1",
+   "ox": 4,
+   "oy": 4,
+   "page": 0,
+   "w": 8,
+   "x": 158,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "vfx/corpse_explosion/shrapnel_2",
+   "ox": 4,
+   "oy": 4,
+   "page": 0,
+   "w": 8,
+   "x": 167,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "vfx/corpse_explosion/shrapnel_3",
+   "ox": 4,
+   "oy": 4,
+   "page": 0,
+   "w": 8,
+   "x": 176,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "vfx/curse/sigil_0",
+   "ox": 12,
+   "oy": 12,
+   "page": 0,
+   "w": 24,
+   "x": 177,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "vfx/curse/sigil_1",
+   "ox": 12,
+   "oy": 12,
+   "page": 0,
+   "w": 24,
+   "x": 202,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "vfx/curse/sigil_2",
+   "ox": 12,
+   "oy": 12,
+   "page": 0,
+   "w": 24,
+   "x": 227,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "vfx/curse/sigil_3",
+   "ox": 12,
+   "oy": 12,
+   "page": 0,
+   "w": 24,
+   "x": 252,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "vfx/grave_chill/mist_0",
+   "ox": 16,
+   "oy": 16,
+   "page": 0,
+   "w": 32,
+   "x": 247,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "vfx/grave_chill/mist_1",
+   "ox": 16,
+   "oy": 16,
+   "page": 0,
+   "w": 32,
+   "x": 280,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "vfx/grave_chill/mist_2",
+   "ox": 16,
+   "oy": 16,
+   "page": 0,
+   "w": 32,
+   "x": 313,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "vfx/grave_chill/mist_3",
+   "ox": 16,
+   "oy": 16,
+   "page": 0,
+   "w": 32,
+   "x": 346,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "vfx/grave_chill/mist_4",
+   "ox": 16,
+   "oy": 16,
+   "page": 0,
+   "w": 32,
+   "x": 379,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "vfx/grave_chill/mist_5",
+   "ox": 16,
+   "oy": 16,
+   "page": 0,
+   "w": 32,
+   "x": 412,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "vfx/life_drain/beam_0",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 311,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "vfx/life_drain/beam_1",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 328,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "vfx/life_drain/beam_2",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 345,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "vfx/life_drain/beam_3",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 362,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "vfx/life_drain/cap_0",
+   "ox": 6,
+   "oy": 6,
+   "page": 0,
+   "w": 12,
+   "x": 379,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "vfx/life_drain/cap_1",
+   "ox": 6,
+   "oy": 6,
+   "page": 0,
+   "w": 12,
+   "x": 392,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "vfx/life_drain/cap_2",
+   "ox": 6,
+   "oy": 6,
+   "page": 0,
+   "w": 12,
+   "x": 405,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "vfx/life_drain/cap_3",
+   "ox": 6,
+   "oy": 6,
+   "page": 0,
+   "w": 12,
+   "x": 418,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "vfx/life_drain/heal_0",
+   "ox": 6,
+   "oy": 6,
+   "page": 0,
+   "w": 12,
+   "x": 431,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "vfx/life_drain/heal_1",
+   "ox": 6,
+   "oy": 6,
+   "page": 0,
+   "w": 12,
+   "x": 444,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "vfx/life_drain/heal_2",
+   "ox": 6,
+   "oy": 6,
+   "page": 0,
+   "w": 12,
+   "x": 457,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "vfx/life_drain/heal_3",
+   "ox": 6,
+   "oy": 6,
+   "page": 0,
+   "w": 12,
+   "x": 470,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "vfx/soul/wisp_0",
+   "ox": 6,
+   "oy": 6,
+   "page": 0,
+   "w": 12,
+   "x": 483,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "vfx/soul/wisp_1",
+   "ox": 6,
+   "oy": 6,
+   "page": 0,
+   "w": 12,
+   "x": 496,
+   "y": 172
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "vfx/soul/wisp_2",
+   "ox": 6,
+   "oy": 6,
+   "page": 0,
+   "w": 12,
+   "x": 1,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "vfx/soul/wisp_3",
+   "ox": 6,
+   "oy": 6,
+   "page": 0,
+   "w": 12,
+   "x": 14,
+   "y": 205
+  },
+  {
+   "flip": false,
+   "h": 40,
+   "key": "vfx/spectral_ward/break_0",
+   "ox": 20,
+   "oy": 20,
+   "page": 0,
+   "w": 40,
+   "x": 360,
+   "y": 66
+  },
+  {
+   "flip": false,
+   "h": 40,
+   "key": "vfx/spectral_ward/break_1",
+   "ox": 20,
+   "oy": 20,
+   "page": 0,
+   "w": 40,
+   "x": 401,
+   "y": 66
+  },
+  {
+   "flip": false,
+   "h": 40,
+   "key": "vfx/spectral_ward/break_2",
+   "ox": 20,
+   "oy": 20,
+   "page": 0,
+   "w": 40,
+   "x": 442,
+   "y": 66
+  },
+  {
+   "flip": false,
+   "h": 40,
+   "key": "vfx/spectral_ward/break_3",
+   "ox": 20,
+   "oy": 20,
+   "page": 0,
+   "w": 40,
+   "x": 1,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 40,
+   "key": "vfx/spectral_ward/break_4",
+   "ox": 20,
+   "oy": 20,
+   "page": 0,
+   "w": 40,
+   "x": 42,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 40,
+   "key": "vfx/spectral_ward/bubble_0",
+   "ox": 20,
+   "oy": 20,
+   "page": 0,
+   "w": 40,
+   "x": 83,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 40,
+   "key": "vfx/spectral_ward/bubble_1",
+   "ox": 20,
+   "oy": 20,
+   "page": 0,
+   "w": 40,
+   "x": 124,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 40,
+   "key": "vfx/spectral_ward/bubble_2",
+   "ox": 20,
+   "oy": 20,
+   "page": 0,
+   "w": 40,
+   "x": 165,
+   "y": 131
+  },
+  {
+   "flip": false,
+   "h": 40,
+   "key": "vfx/spectral_ward/bubble_3",
+   "ox": 20,
+   "oy": 20,
+   "page": 0,
+   "w": 40,
+   "x": 206,
+   "y": 131
+  }
+ ],
+ "group": "vfx_spells",
+ "pages": [
+  {
+   "file": "art/vfx_spells_atlas_0.png",
+   "h": 256,
+   "w": 512
+  }
+ ],
+ "preload": true,
+ "schema": "art_manifest",
+ "seed": 1009,
+ "set": "vfx_spells",
+ "set_version": 1,
+ "tiles": {},
+ "tint_slots": [
+  "school"
+ ],
+ "variant_groups": {},
+ "version": 1
+}
