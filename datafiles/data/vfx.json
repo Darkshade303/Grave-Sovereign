@@ -1,0 +1,14 @@
+{
+ "schema": 1,
+ "notes": "Sprite effects (Step 19 hit-effect spawner; Step 23 extends this file for spells). Schema: docs/schemas/vfx.md. anim = animation key; {dir} -> down/up/right/left of the attack direction.",
+ "rows": [
+  {"id": "slash_s", "anim": "fx/combat_slash_s/{dir}", "fps": 16, "tint": "#ffffff", "scale": 1, "offset_x": 0, "offset_y": -6, "ahead": 0},
+  {"id": "slash_m", "anim": "fx/combat_slash_m/{dir}", "fps": 16, "tint": "#ffffff", "scale": 1, "offset_x": 0, "offset_y": -6, "ahead": 0},
+  {"id": "slash_l", "anim": "fx/combat_slash_l/{dir}", "fps": 14, "tint": "#ffffff", "scale": 1, "offset_x": 0, "offset_y": -6, "ahead": 0},
+  {"id": "impact_spark", "anim": "fx/combat_spark/play", "fps": 20, "tint": "#ffffff", "scale": 1, "offset_x": 0, "offset_y": -8},
+  {"id": "puff_ooze", "anim": "fx/combat_puff_ooze/play", "fps": 14, "tint": "#ffffff", "scale": 1, "offset_x": 0, "offset_y": -8},
+  {"id": "puff_bone", "anim": "fx/combat_puff_bone/play", "fps": 14, "tint": "#ffffff", "scale": 1, "offset_x": 0, "offset_y": -8},
+  {"id": "puff_ichor", "anim": "fx/combat_puff_ichor/play", "fps": 14, "tint": "#ffffff", "scale": 1, "offset_x": 0, "offset_y": -8},
+  {"id": "death_puff", "anim": "fx/combat_death_puff/play", "fps": 12, "tint": "#ffffff", "scale": 1, "offset_x": 0, "offset_y": -6}
+ ]
+}

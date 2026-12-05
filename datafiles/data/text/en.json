@@ -76,7 +76,11 @@
     "dummy_humanoid": "Wandering dummy",
     "dummy_static": "Training orb",
     "dummy_monster_1": "Grave rat (test, Lv 1)",
-    "dummy_monster_5": "Ghoul (test, Lv 5)"
+    "dummy_monster_5": "Ghoul (test, Lv 5)",
+    "training_dummy": "Training dummy",
+    "dummy_armored": "Armored dummy",
+    "dummy_striker": "Striker dummy",
+    "dummy_shooter": "Shooter dummy"
   },
   "interact": {
     "verb": {
@@ -432,5 +436,34 @@
       "fed_by": "{0}:",
       "milestone": "Every {0} points: a milestone bonus"
     }
+  },
+  "combat": {
+    "immune": "Immune",
+    "you_died": "You died",
+    "you_died_hint": "Console: revive",
+    "dps_title": "DPS meter",
+    "dps_line": "5 s: {0}/s   total {1}   max hit {2}   crit {3}%",
+    "type": {
+      "physical": "Physical",
+      "fire": "Fire",
+      "frost": "Frost",
+      "shock": "Shock",
+      "poison": "Poison",
+      "necrotic": "Necrotic",
+      "holy": "Holy"
+    }
+  },
+  "status": {
+    "bleed": "Bleed",
+    "burn": "Burn",
+    "poison": "Poison",
+    "regen": "Regeneration",
+    "slow": "Slow",
+    "stun": "Stun",
+    "fear": "Fear",
+    "weakness": "Weakness",
+    "vulnerability": "Vulnerability",
+    "shield": "Shield",
+    "curse": "Curse"
   }
 }

@@ -79,3 +79,10 @@ Per actor (v2, Step 18; v1 also had `hp`, `mana` → migrated to the `stats` mod
 - `face_ctl` (bool): an external controller owns `facing` (the hero); `actor__face` from velocity is skipped.
 - `actor_get_stamina_max(a)`, `actor_get_move_mult(a)` (stats hook key `move_mult` = the move_speed stat, Step 18; 0 allowed, default 1).
 - The hero: `docs/systems/player.md`; interactables: `docs/systems/interaction.md`.
+
+## Step 19 additions (combat)
+- `ActorState.ATTACK` (appended before COUNT; driven by combat like DODGE; a saved ATTACK restores as IDLE). The dead hero (kind PLAYER) is never destroyed by the state machine: it stays on its last death frame (`revive`, Step 29).
+- Fields: `hitstop` (frames; `tick_detailed` returns early while > 0), `clip_ovr` (rig clip forced by combat swings, −1 = state clip), `anim_rate` (animation speed multiplier = attack speed), `cb` (combat component, kept across pooling).
+- `actor_set_combat_hook(init, tick)`: init after every (re)initialisation, tick in `tick_detailed` after the stats tick, before the brain. `ACTOR_F_FEARED` (4). Combat owns the ROOTED / STUNNED / FEARED bits (rewritten every combat tick).
+- Brains may be registered before `actor_init` (`actor__brains()` shared table): `combat_register_brains()` runs first in obj_game Create so the dummy defs compile.
+- Damage only through `combat_deal` (docs/systems/combat.md).

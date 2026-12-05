@@ -99,6 +99,7 @@ nav_init(data_bal("nav", {}));
 // ---------- Actors (Step 15) ----------
 // After anim_init (rigs), asset_init (art groups), nav_init (nav_move), world_init (current map) and save_init (the
 // `actors` module, after `maps`). Defs: actor_defs.json + factions.json; budget: balance actors.* (docs/systems/actors.md).
+combat_register_brains();   // Step 19: dummy brains before the defs compile (combat_striker, combat_shooter)
 actor_init(data_bal("actors", {}));
 actor_dev_init();
 
@@ -107,6 +108,12 @@ actor_dev_init();
 // `actors`). Data: balance stats.* / progression.*, attributes.json, titles.json (docs/systems/stats.md).
 stats_init();
 stats_dev_init();
+
+// ---------- Combat core (Step 19) ----------
+// After actor_init (defs, combat hook), stats_init (damage through stats_damage, kill XP) and save_init (module `combat`,
+// after `stats`). Data: attacks / statuses / projectiles / vfx .json, balance combat.* (docs/systems/combat.md).
+combat_init(data_bal("combat", {}));
+combat_dev_init();
 
 // ---------- Player controller + interaction (Step 16) ----------
 // After actor_init (the `hero` def, the stats hook), save_init (module `player`, after `actors`), bld_init (doors) and
@@ -124,6 +131,7 @@ ui_init();
 // frame 2), HUD (passes, region / save listeners), menus (state hooks below, save / load flow listeners).
 ui_settings_init();
 hud_init();
+combat_ui_init();         // Step 19: HUD buff row = hero statuses, target frame = last-hit actor
 ui_menu_init();
 ui_demo_init();
 ui_character_init();     // Step 18: Character screen (C)
@@ -146,6 +154,7 @@ if (DEBUG) {
     selftest_register_ui();      // Step 17
     selftest_register_hud();     // Step 17 part B: HUD, settings, menus, character creation
     selftest_register_stats();   // Step 18: stats, progression, Character screen
+    selftest_register_combat();  // Step 19: formula, statuses, credit, shapes, projectiles, swings, save
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

@@ -14,6 +14,7 @@ if (!is_duplicate) {
     actor_player_dev_shutdown();   // Step 16: test objects (restores the test wall), debug pass
     actor_player_shutdown();       // Step 16: GUI pass, device listener
     actor_interact_shutdown();     // Step 16: interactable registry + cell ds_maps
+    combat_shutdown();      // Step 19: combat hook, passes, listeners (before stats / actors)
     stats_shutdown();       // Step 18: listeners, stats hook back to the default (before actor_shutdown)
     actor_dev_shutdown();   // Step 15: churn / inspect highlight pass
     actor_shutdown();       // Step 15: every actor, registries (ds_maps), shadow sprite (before nav / world / map / anim / asset)

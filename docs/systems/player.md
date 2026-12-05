@@ -74,3 +74,6 @@ state, facing, aim + source; stamina, invuln, roll time, selection + score, cand
 
 ## Tuning (balance `player.*`, `camera.player_follow_s|lookahead_px|lookahead_mouse_px`)
 See `docs/schemas/balance.md` § Step 16 keys.
+
+## Step 19 additions (combat)
+`actor_player_update` calls `combat_hero_pre(hero, input)` before `actor_pc_step` (buffers `primary` 0.2 s, refuses a roll during a windup, returns ×0.35 while attacking) and `combat_hero_post(hero, control)` after the roll handling (a roll cancels the swing's recovery, chain reset 0.5 s, next combo swing toward the aim, gamepad aim assist, facing locked to the swing). `actor_pc__on_frame_event` forwards the rig `hit` event to `combat_swing_event`. Damage to the hero: 0.35 s i-frames after a hit (`combat.hero_iframes_s`); death freezes the hero on its last frame (console `revive`). Docs: docs/systems/combat.md §6.

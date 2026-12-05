@@ -162,5 +162,31 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `progression.tenth_every` / `tenth_attr_points` / `tenth_skill_points` | number | 10 / 3 / 1 | — | `stats__level_up` | extra grants (+ title) every 10th level |
 | `progression.spell_tier_every` / `spell_tier_max` | number | 10 / 10 | — | `stats_spell_tier_cap` | min(max, 1 + floor(level / every)) |
 | `progression.respec_free_until` / `respec_souls_div` | number | 10 / 5 | — | `stats_respec` | free respec up to this level; later cost level × invested / div souls (Step 35) |
-| `progression.kill_xp_kinds` | [kind] | ["monster", "animal"] | actor kinds | `stats__on_actor_died` | kinds that give kill XP (temporary wiring) |
+| `progression.kill_xp_kinds` | [kind] | ["monster", "animal"] | actor kinds | `stats_kill_xp_kind` (combat kill XP, Step 19) | kinds that give kill XP |
 
+## `combat.*` (Step 19, read by `combat_init`; docs/systems/combat.md)
+| Key | Type | Default | Range | Meaning |
+|---|---|---|---|---|
+| `combat.variance` | number | 0.1 | 0–0.5 | damage variance ±, uniform from the `combat` stream |
+| `combat.mitigation_k` / `combat.mitigation_min_x` | number | 100 / −50 | ≥ 1 / −99–0 | mitigation k / (k + x), x clamped ≥ min (−50 = at most ×2) |
+| `combat.hero_iframes_s` | number | 0.35 | 0–5 | hero immunity after a hit that removed hp |
+| `combat.status_resist_cap` | number | 0.8 | 0–1 | cap of status_resist in the status chance |
+| `combat.stun_dr_window_s` / `combat.stun_dr_factor` | number | 8 / 0.5 | — | stun diminishing: repeats within the window × factor each |
+| `combat.corpse_cap` | number | 200 | 1–10000 | temporary corpse registry (FIFO) |
+| `combat.training_restore_s` | number | 5 | 0–600 | training dummy heals to full after this long without damage |
+| `combat.contributors` | number | 4 | 1–4 | documented cap of kill contributors (fixed 4 in code) |
+| `combat.projectiles_cap` / `combat.effects_cap` | number | 256 / 128 | 1–4096 | pool sizes |
+| `combat.budget_ms` | number | 1.0 | > 0 | F3 turns the `combat:` line yellow above it |
+| `combat.debug_shape_s` | number | 0.5 | 0–10 | `debug combat` shape lifetime |
+| `combat.hitstop.normal/heavy/slam` | number | 3 / 5 / 6 | 0–30 frames | hit-stop by attack class (crit ≥ heavy) |
+| `combat.poise.hero/default/stagger_s/regen/regen_delay_s/windup_mult` | number | 30 / 20 / 0.4 / 10 / 2 / 2 | — | poise per actor (def `combat.poise` overrides), stagger, regen, windup protection |
+| `combat.xp_share.player/minion` | number | 1.0 / 0.5 | 0–10 | kill XP shares |
+| `combat.numbers.cap/rise_px/life_s/fade_s/merge_s` | number | 64 / 24 / 0.7 / 0.25 / 1.0 | — | damage numbers |
+| `combat.colours.<type\|heal\|immune>` | "#rrggbb" | see file | — | number colours |
+| `combat.shake.scale/max` | number | 1.0 / 0.6 | — | shake multiplier (Step 79 toggle) / cap |
+| `combat.noise.hit/impact/death` | number | 160 / 120 / 240 | px | `noise_made` radii |
+| `combat.aim_assist.strength/cone_deg/bias_deg/reach_mult` | number | 1.0 / 20 / 15 / 1.5 | — | gamepad aim assist |
+| `combat.hero.weapon_base/per_level` | number | 8 / 0.1 | — | hero swing base by level (until gear, Step 33) |
+| `combat.hero.combo` | [attack id] | hero_staff_1..3 | ids in attacks.json | the `primary` chain |
+| `combat.hero.buffer_s/chain_reset_s/move_mult` | number | 0.2 / 0.5 / 0.35 | — | input buffer, chain reset, move speed while attacking |
+The crit multiplier is the `crit_mult` stat (`stats.defs.crit_mult.base` 1.5).

@@ -54,6 +54,58 @@
    "faction": "monsters", "radius": 5, "hit_radius": 7, "shadow": 12, "pushable": true,
    "anim_map": {"idle": "idle", "walk": "walk", "hurt": "hurt", "death": "death"},
    "brain": "dummy_wander", "note": "Step 18 test target (XP): level 5"
+  },
+  {
+   "id": "training_dummy", "name_key": "actor.training_dummy", "kind": "monster",
+   "art": {"type": "layered", "rig": "humanoid",
+           "layers": ["body", "body_smallclothes", "outfit_robe"],
+           "tints": {"skin": "#c8a76a", "hair": "#6b5a3a", "dye_a": "#8a6f45", "dye_b": "#a88a55"}},
+   "art_group": "hero", "level": 1,
+   "base_stats": {"hp": 1000, "mana": 0, "move_speed": 0},
+   "faction": "monsters", "radius": 6, "hit_radius": 8, "shadow": 12, "pushable": false,
+   "anim_map": {"idle": "idle", "hurt": "hurt", "death": "death"},
+   "brain": "none",
+   "combat": {"training": true, "poise": 40, "ichor": "bone"},
+   "note": "Step 19: restores after combat.training_restore_s idle, never dies"
+  },
+  {
+   "id": "dummy_armored", "name_key": "actor.dummy_armored", "kind": "monster",
+   "art": {"type": "layered", "rig": "humanoid",
+           "layers": ["body", "body_smallclothes", "outfit_robe", "outfit_robe_trim"],
+           "tints": {"skin": "#9aa0a8", "hair": "#3a3a40", "dye_a": "#5a6068", "dye_b": "#8a9098"}},
+   "art_group": "hero", "level": 1,
+   "base_stats": {"hp": 200, "mana": 0, "move_speed": 0},
+   "faction": "monsters", "radius": 6, "hit_radius": 8, "shadow": 12, "pushable": false,
+   "anim_map": {"idle": "idle", "hurt": "hurt", "death": "death"},
+   "brain": "none",
+   "combat": {"armor": 100, "poise": 30, "ichor": "ichor"},
+   "note": "Step 19: mortal, armor 100 (damage x0.5)"
+  },
+  {
+   "id": "dummy_striker", "name_key": "actor.dummy_striker", "kind": "monster",
+   "art": {"type": "layered", "rig": "humanoid",
+           "layers": ["body", "body_smallclothes", "outfit_robe", "outfit_robe_trim", "hair_cropped"],
+           "tints": {"skin": "#a0b088", "hair": "#2a2a2a", "dye_a": "#7a2a2a", "dye_b": "#b04040"}},
+   "art_group": "hero", "level": 1,
+   "base_stats": {"hp": 150, "mana": 0, "move_speed": 0},
+   "faction": "monsters", "radius": 6, "hit_radius": 8, "shadow": 12, "pushable": false,
+   "anim_map": {"idle": "idle", "hurt": "hurt", "death": "death"},
+   "brain": "combat_striker",
+   "combat": {"attack": "dummy_strike", "poise": 30, "ichor": "ooze", "aggro_px": 40},
+   "note": "Step 19 Part B: 0.5 s telegraph, 10 damage, 2 s cooldown"
+  },
+  {
+   "id": "dummy_shooter", "name_key": "actor.dummy_shooter", "kind": "monster",
+   "art": {"type": "layered", "rig": "humanoid",
+           "layers": ["body", "body_smallclothes", "outfit_robe", "outfit_robe_trim", "hair_cropped"],
+           "tints": {"skin": "#88a0b0", "hair": "#202830", "dye_a": "#2a3a6a", "dye_b": "#4060a0"}},
+   "art_group": "hero", "level": 1,
+   "base_stats": {"hp": 120, "mana": 0, "move_speed": 0},
+   "faction": "monsters", "radius": 6, "hit_radius": 8, "shadow": 12, "pushable": false,
+   "anim_map": {"idle": "idle", "hurt": "hurt", "death": "death", "cast": "cast"},
+   "brain": "combat_shooter",
+   "combat": {"attack": "test_bolt", "poise": 30, "ichor": "ichor", "aggro_px": 176},
+   "note": "Step 19 Part B: a test bolt at the hero every 2 s"
   }
  ]
 }

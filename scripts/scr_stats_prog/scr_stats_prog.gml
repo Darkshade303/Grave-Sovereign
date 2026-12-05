@@ -68,7 +68,8 @@ function stats__prog_init() {
     save_register("stats", 1, stats__save_module, stats__load_module, stats__migrate_module, 135, ["actors"]);
     save_register_fixup("stats", stats__fixup_module);
     save_header_provider("level", stats__header_level);
-    evt_on("actor_died", STATS_OWNER, stats__on_actor_died);
+    // Step 19: kill XP is awarded by combat to the killer / legion owner (scr_combat::combat__award_xp); the Step 18
+    // temporary actor_died listener was removed.
 }
 
 // =====================================================================================
@@ -142,6 +143,13 @@ function stats_kill_xp(_m, _p, _rarity = 1) {
 // =====================================================================================
 // Reads
 // =====================================================================================
+
+/// @function stats_kill_xp_kind(kind)
+/// @description Step 19: true if killing an actor of this ActorKind gives kill XP (balance progression.kill_xp_kinds).
+/// @returns {Bool}
+function stats_kill_xp_kind(_k) {
+    return (_k >= 0) && ((global.__stats.G.kill_kinds & (1 << _k)) != 0);
+}
 
 /// @function stats_level(actor)
 /// @returns {Real} Level (1 for an actor without a record)
@@ -471,25 +479,6 @@ function stats_reset_progress(_a) {
     stats_mod_remove_prefix(_a, "dev:");
     stats__sync_auto(_a, _R, false);
     stats_heal_full(_a);
-}
-
-// =====================================================================================
-// Temporary kill XP (TODO(step-19): combat awards XP to the killer / legion owner; this listener goes)
-// =====================================================================================
-
-function stats__on_actor_died(_p) {
-    if (_p.map_id == ACTOR_SELFTEST_MAP) return;
-    var _G = global.__stats.G;
-    var _kind = actor_kind_from_name(_p.kind);
-    if (_kind < 0 || (_G.kill_kinds & (1 << _kind)) == 0) return;
-    var _hero = actor_player();
-    if (_hero == undefined || !_hero.alive) return;
-    var _dead = actor_get(_p.aid);
-    if (_dead != undefined && actor_relation(_hero, _dead) != ActorRel.HOSTILE) return;
-    var _ml = 1;
-    if (_dead != undefined) _ml = stats_level(_dead);
-    else { var _D = actor_def(_p.def_id); if (_D != undefined) _ml = _D.level; }
-    stats_add_xp(_hero, stats_kill_xp(_ml, stats_level(_hero)), "kill:" + _p.def_id);
 }
 
 // =====================================================================================

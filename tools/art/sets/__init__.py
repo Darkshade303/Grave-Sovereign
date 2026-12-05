@@ -10,4 +10,5 @@ REGISTRY = [
     "hero",
     "ui",
     "font",
+    "combat",
 ]

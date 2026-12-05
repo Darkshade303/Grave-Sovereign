@@ -338,7 +338,8 @@ function actor_player_update() {
     _C.stam = actor_get_stamina(_a);
     _C.stam_max = actor_get_stamina_max(_a);
     _C.stam_regen = actor_get_stat(_a, "stamina_regen");     // Step 18: Agility perks / modifiers
-    actor_pc_step(_C, _I, _a.pos_x, _a.pos_y, actor_get_move_mult(_a));
+    var _cm = combat_hero_pre(_a, _I);                       // Step 19: primary buffer, x0.35 while attacking, no roll in windup
+    actor_pc_step(_C, _I, _a.pos_x, _a.pos_y, actor_get_move_mult(_a) * _cm);
     actor_set_stamina(_a, _C.stam);
     if (_C.consume_dodge) input_consume("dodge");
     if (_C.refused) {
@@ -356,6 +357,7 @@ function actor_player_update() {
     }
     if (_C.iframe_began) actor_set_invuln(_a, _C.cfg.if_end - _C.cfg.if_start - 0.0001);
     if (_C.dodge_ended && _a.state == ActorState.DODGE) actor_set_state(_a, ActorState.IDLE);
+    combat_hero_post(_a, _C);                                 // Step 19: combo swings (a roll cancels the recovery)
     // damage cancels a hold (Step 19 deals damage; any hp drop counts)
     var _hp = actor_get_hp(_a);
     if (_P.hp_last >= 0 && _hp < _P.hp_last) actor_interact_cancel("damage");
@@ -524,6 +526,7 @@ function actor_pc__adopt(_a) {
 /// The hero's on_frame_event: `footstep` -> terrain under the `feet` anchor -> `footstep` {actor_id, surface, pos_x,
 /// pos_y} (reused payload).
 function actor_pc__on_frame_event(_a, _name, _frame) {
+    if (_name == "hit") { combat_swing_event(_a); return; }   // Step 19: the staff is fully extended
     if (_name != "footstep") return;
     var _P = global.__pc;
     var _M = world_maps_map();

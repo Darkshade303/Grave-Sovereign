@@ -1,0 +1,43 @@
+{
+ "schema": 1,
+ "notes": "Attack definitions (Step 19). Schema: docs/schemas/attacks.md. One row per attack; damage = base x mult x scale stat (attacker snapshot) through the combat pipeline (docs/systems/combat.md).",
+ "rows": [
+  {
+   "id": "hero_staff_1", "type": "physical", "base": 8, "base_from": "hero_weapon", "mult": 1.0, "scale": "physical",
+   "shape": {"kind": "arc", "range": 28, "angle": 90}, "clip": "attack_melee", "max_targets": 3,
+   "knockback": 4, "poise_damage": 8, "hitstop": "normal", "crit": true, "friendly_fire": "hostile",
+   "vfx": "slash_s", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": []
+  },
+  {
+   "id": "hero_staff_2", "type": "physical", "base": 8, "base_from": "hero_weapon", "mult": 1.0, "scale": "physical",
+   "shape": {"kind": "arc", "range": 28, "angle": 120}, "clip": "attack_melee_2", "max_targets": 3,
+   "knockback": 4, "poise_damage": 8, "hitstop": "normal", "crit": true, "friendly_fire": "hostile",
+   "vfx": "slash_m", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": []
+  },
+  {
+   "id": "hero_staff_3", "type": "physical", "base": 8, "base_from": "hero_weapon", "mult": 1.5, "scale": "physical",
+   "shape": {"kind": "arc", "range": 28, "angle": 100}, "clip": "attack_melee_3", "max_targets": 4,
+   "knockback": 12, "poise_damage": 20, "hitstop": "heavy", "crit": true, "friendly_fire": "hostile",
+   "vfx": "slash_l", "impact_vfx": "impact_spark", "shake": 0.25, "status_on_hit": []
+  },
+  {
+   "id": "dummy_strike", "type": "physical", "base": 10, "mult": 1.0, "scale": "none",
+   "shape": {"kind": "arc", "range": 26, "angle": 120}, "clip": "attack_melee", "telegraph_s": 0.5, "cooldown_s": 2.0,
+   "max_targets": 1, "knockback": 8, "poise_damage": 10, "hitstop": "normal", "crit": false, "friendly_fire": "hostile",
+   "vfx": "slash_m", "impact_vfx": "impact_spark", "shake": 0.2, "status_on_hit": []
+  },
+  {
+   "id": "test_bolt", "type": "physical", "base": 6, "mult": 1.0, "scale": "none",
+   "shape": {"kind": "projectile"}, "projectile": "bolt", "cooldown_s": 2.0, "max_targets": 1,
+   "knockback": 6, "poise_damage": 6, "hitstop": "normal", "crit": true, "friendly_fire": "hostile",
+   "vfx": "", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": []
+  },
+  {
+   "id": "dev_dmg", "type": "physical", "base": 10, "mult": 1.0, "scale": "none",
+   "shape": {"kind": "circle", "radius": 0}, "max_targets": 1,
+   "knockback": 0, "poise_damage": 0, "hitstop": "none", "crit": false, "friendly_fire": "all",
+   "vfx": "", "impact_vfx": "", "shake": 0, "status_on_hit": [],
+   "note": "console `dmg`: base = the typed amount, type from the command; hero as the attacker"
+  }
+ ]
+}

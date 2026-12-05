@@ -60,7 +60,7 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `weather_lightning` | `scr_weather` (12), each lightning flash during a storm | `region`, `x`, `y` (world px inside the view) | fire spread (Step 54), NPC fear (Step 46), audio |
 | `nav_stuck` | `scr_nav_move` (13), `nav_stuck_update` after `nav.stuck_fails` windows of `nav.stuck_window_s` with < `nav.stuck_progress_tiles` progress (`evt_scratch`) | `owner` (string given to `nav_stuck_create`), `tile_x`, `tile_y`, `map_id` | actor AI: give up / pick another goal (Step 15/21), debug |
 | `actor_spawned` | `scr_actor` (15), `actor_create` (`evt_scratch`) | `aid`, `kind` (name), `def_id`, `map_id` | spawners / sim registries (Steps 21, 45), quests (Step 39) |
-| `actor_died` | `scr_actor` (15), `actor_kill` (`evt_scratch`) | `aid`, `kind`, `def_id`, `map_id`, `pos_x`, `pos_y` | loot (32), corpses (25), XP (18: temporary hero kill XP, TODO(step-19)), quests, chronicle; dev log line (`scr_actor_dev`) |
+| `actor_died` | `scr_actor` (15), `actor_kill` (`evt_scratch`) | `aid`, `kind`, `def_id`, `map_id`, `pos_x`, `pos_y` | loot (32), corpses (25), quests, chronicle; dev log line (`scr_actor_dev`). Step 19: kill XP / credit use `actor_killed` instead |
 | `footstep` | `scr_player` (16), the hero's rig `footstep` animation event (reused payload) | `actor_id`, `surface` (terrain `t_foot`, else "default"), `pos_x`, `pos_y` (feet anchor) | footstep audio (78), noise / AI hearing (21); `footsteps on` logs it |
 | `interact_done` | `scr_interact` (16), a verb completed (reused payload) | `interactable_id`, `verb_id`, `actor_id` | quests (39), loot (32), chronicle |
 | `ui_feedback` | `scr_ui` (17), on focus move / accept / back / error (disabled widget, refused drop) | `kind` ("focus", "accept", "back", "error"); scratch payload, synchronous | UI sounds (Step 78) |
@@ -68,6 +68,11 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `level_up` | `scr_stats_prog` (18), each level gained (`evt_scratch`) | `actor_id`, `level`, `attr_points`, `skill_points`, `title_id` ("" none), `spell_tier` | HUD toast / ring (17), skill tree (24), chronicle, achievements (77) |
 | `attr_changed` | `scr_stats_prog` (18), commit / dev set / respec, per attribute (`evt_scratch`) | `actor_id`, `attr`, `value` (invested), `delta` | legion capacity (25), UI |
 | `attr_milestone` | `scr_stats_prog` (18), each milestone or perk newly reached (`evt_scratch`) | `actor_id`, `attr`, `k`, `perk_id` ("" none) | HUD message (17), achievements (77) |
+| `actor_damaged` | `scr_combat` (19), `combat_deal` after every applied hit / DoT tick (reused payload) | `target_id`, `attacker_id` (-1 environment), `owner_id`, `amount` (hp removed), `absorbed`, `type`, `crit`, `immune`, `killed`, `dot`, `source_id`, `pos_x`, `pos_y` | AI aggro (21), legion (25), quests, chronicle |
+| `actor_killed` | `scr_combat` (19), after actor_kill + corpse + loot hook + XP (reused payload; `credit` / `contributors` structs reused too) | `victim_id`, `def_id`, `level`, `pos_x`, `pos_y`, `map_id`, `credit` {kind, actor_id, owner_id, source_id}, `contributors` [4 × {actor_id, kind, owner_id, damage, share}], `contributor_n` | corpses (24), loot (32), quests (39), reputation / crime (52), chronicle; dev log line (`scr_combat_dev`) |
+| `status_applied` | `scr_combat_status` (19), `combat_status_apply` (reused payload) | `actor_id`, `status`, `stacks`, `duration` (remaining s), `source_id` | HUD, AI (21), audio (78) |
+| `status_ended` | `scr_combat_status` (19), expiry / removal / emptied shield (not on death) | `actor_id`, `status`, `reason` (expired \| removed \| absorbed) | HUD, AI (21) |
+| `noise_made` | `scr_combat` (19), hits 160 px, impacts 120 px, deaths 240 px (reused payload) | `pos_x`, `pos_y`, `radius`, `source_id` | AI hearing (21) |
 
 ## Animation events (not bus events)
 Rig clip events go to the **player's** `on_event(name, frame, ev)` callback (`scr_anim_rig`, Step 14), not to the bus: they are per character and very frequent. The owner (actor, Step 15) re-emits on the bus what other systems need.
@@ -75,6 +80,6 @@ Rig clip events go to the **player's** `on_event(name, frame, ev)` callback (`sc
 |---|---|---|---|
 | `footstep` | `walk` (f0 r, f3 l), `shackled_walk` (f0 r, f2 l) | `foot` ("l" \| "r") | footstep audio (Step 78), dust / noise (Step 21) |
 | `cast_release` | `cast` (f2) | — | spell spawn at anchor `cast_origin` (Step 22) |
-| `hit` | `attack_melee*` (f2), `gather_swing` (f2) | — (from `hit_frames`) | melee hit test (Step 19), gathering (Step 66) |
+| `hit` | `attack_melee*` (f2), `gather_swing` (f2) | — (from `hit_frames`) | melee hit test (Step 19: `combat_swing_event`, forwarded by the hero / `combat__on_frame_event`), gathering (Step 66) |
 
 Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev_bench_none`.

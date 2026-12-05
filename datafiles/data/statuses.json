@@ -1,0 +1,66 @@
+{
+ "schema": 1,
+ "notes": "Status effects (Step 19). Schema: docs/schemas/statuses.md. Stacking: refresh | extend | stack | independent. Stat modifiers go to the Step 18 stack with source status:<id>.",
+ "rows": [
+  {
+   "id": "bleed", "name_key": "status.bleed", "icon": "status/icon/bleed", "debuff": true,
+   "duration": 6, "max_stacks": 5, "stacking": "stack", "tick_s": 1,
+   "tick": {"kind": "damage", "type": "physical", "amount": 3, "per_stack": true},
+   "immunity_tags": ["undead"], "tint": "#c03030"
+  },
+  {
+   "id": "burn", "name_key": "status.burn", "icon": "status/icon/burn", "debuff": true,
+   "duration": 4, "max_stacks": 1, "stacking": "refresh", "tick_s": 1,
+   "tick": {"kind": "damage", "type": "fire", "amount": 4, "per_stack": false},
+   "tint": "#ff8030"
+  },
+  {
+   "id": "poison", "name_key": "status.poison", "icon": "status/icon/poison", "debuff": true,
+   "duration": 8, "max_stacks": 10, "stacking": "stack", "tick_s": 1,
+   "tick": {"kind": "damage", "type": "poison", "amount": 2, "per_stack": true},
+   "immunity_tags": ["undead"], "tint": "#60c040"
+  },
+  {
+   "id": "regen", "name_key": "status.regen", "icon": "status/icon/regen", "debuff": false,
+   "duration": 8, "max_stacks": 1, "stacking": "refresh", "tick_s": 1,
+   "tick": {"kind": "heal", "amount": 3, "per_stack": false},
+   "tint": "#50e070"
+  },
+  {
+   "id": "slow", "name_key": "status.slow", "icon": "status/icon/slow", "debuff": true,
+   "duration": 3, "max_stacks": 1, "stacking": "refresh",
+   "stat_mods": [{"stat": "move_speed", "op": "mul", "value": 0.7}],
+   "tint": "#6080ff"
+  },
+  {
+   "id": "stun", "name_key": "status.stun", "icon": "status/icon/stun", "debuff": true,
+   "duration": 1, "max_stacks": 1, "stacking": "refresh", "diminishing": true,
+   "control": ["stun"], "tint": "#ffe060"
+  },
+  {
+   "id": "fear", "name_key": "status.fear", "icon": "status/icon/fear", "debuff": true,
+   "duration": 3, "max_stacks": 1, "stacking": "refresh",
+   "control": ["fear"], "immunity_tags": ["fearless"], "tint": "#a060ff"
+  },
+  {
+   "id": "weakness", "name_key": "status.weakness", "icon": "status/icon/weakness", "debuff": true,
+   "duration": 8, "max_stacks": 1, "stacking": "refresh", "dmg_dealt": -0.25,
+   "tint": "#a0a0a0"
+  },
+  {
+   "id": "vulnerability", "name_key": "status.vulnerability", "icon": "status/icon/vulnerability", "debuff": true,
+   "duration": 6, "max_stacks": 1, "stacking": "refresh", "dmg_taken": 0.2,
+   "tint": "#ff6080"
+  },
+  {
+   "id": "shield", "name_key": "status.shield", "icon": "status/icon/shield", "debuff": false,
+   "duration": 10, "max_stacks": 1, "stacking": "refresh", "absorb": 50,
+   "tint": "#80c0ff"
+  },
+  {
+   "id": "curse", "name_key": "status.curse", "icon": "status/icon/curse", "debuff": true,
+   "duration": 5, "max_stacks": 10, "stacking": "stack", "decay_s": 5, "dmg_taken": 0.02,
+   "tint": "#8040a0"
+  }
+ ]
+}

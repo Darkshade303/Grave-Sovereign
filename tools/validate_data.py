@@ -212,6 +212,52 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "progression.respec_free_until": ("number", 0, 1000),
     "progression.respec_souls_div": ("number", 1, None),
     "progression.kill_xp_kinds": ("array", None, None),
+    # Step 19: combat core (docs/schemas/balance.md, docs/systems/combat.md)
+    "combat.variance": ("number", 0, 0.5),
+    "combat.mitigation_k": ("number", 1, None),
+    "combat.mitigation_min_x": ("number", -99, 0),
+    "combat.hero_iframes_s": ("number", 0, 5),
+    "combat.status_resist_cap": ("number", 0, 1),
+    "combat.stun_dr_window_s": ("number", 0, 60),
+    "combat.stun_dr_factor": ("number", 0, 1),
+    "combat.corpse_cap": ("number", 1, 10000),
+    "combat.training_restore_s": ("number", 0, 600),
+    "combat.contributors": ("number", 1, 4),
+    "combat.projectiles_cap": ("number", 1, 4096),
+    "combat.effects_cap": ("number", 1, 4096),
+    "combat.budget_ms": ("number", 0.01, None),
+    "combat.debug_shape_s": ("number", 0, 10),
+    "combat.hitstop.normal": ("number", 0, 30),
+    "combat.hitstop.heavy": ("number", 0, 30),
+    "combat.hitstop.slam": ("number", 0, 30),
+    "combat.poise.hero": ("number", 1, 10000),
+    "combat.poise.default": ("number", 1, 10000),
+    "combat.poise.stagger_s": ("number", 0, 10),
+    "combat.poise.regen": ("number", 0, 10000),
+    "combat.poise.regen_delay_s": ("number", 0, 60),
+    "combat.poise.windup_mult": ("number", 1, 10),
+    "combat.xp_share.player": ("number", 0, 10),
+    "combat.xp_share.minion": ("number", 0, 10),
+    "combat.numbers.cap": ("number", 1, 256),
+    "combat.numbers.rise_px": ("number", 0, 200),
+    "combat.numbers.life_s": ("number", 0.05, 10),
+    "combat.numbers.fade_s": ("number", 0, 10),
+    "combat.numbers.merge_s": ("number", 0, 10),
+    "combat.shake.scale": ("number", 0, 10),
+    "combat.shake.max": ("number", 0, 1),
+    "combat.noise.hit": ("number", 0, 10000),
+    "combat.noise.impact": ("number", 0, 10000),
+    "combat.noise.death": ("number", 0, 10000),
+    "combat.aim_assist.strength": ("number", 0, 1),
+    "combat.aim_assist.cone_deg": ("number", 0, 90),
+    "combat.aim_assist.bias_deg": ("number", 0, 90),
+    "combat.aim_assist.reach_mult": ("number", 0, 10),
+    "combat.hero.weapon_base": ("number", 0, None),
+    "combat.hero.per_level": ("number", 0, 10),
+    "combat.hero.combo": ("array", None, None),
+    "combat.hero.buffer_s": ("number", 0, 2),
+    "combat.hero.chain_reset_s": ("number", 0, 10),
+    "combat.hero.move_mult": ("number", 0, 1),
 }
 
 SEASONS = ["spring", "summer", "autumn", "winter"]
@@ -293,10 +339,35 @@ def schema_balance(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) ->
         rep.warn(rel, "-", path, "not in the validator's key table (add it to BALANCE_KEYS in tools/validate_data.py)")
     _balance_time_weather(rel, flat, rep)
     _balance_stats(rel, doc, rep)
+    _balance_combat(rel, doc, rep)
+
+
+def _balance_combat(rel: str, doc: dict, rep: Report) -> None:
+    """Step 19: number colours for every damage type + heal + immune; combo ids exist in attacks.json."""
+    cb = doc.get("combat") if isinstance(doc.get("combat"), dict) else {}
+    cols = cb.get("colours") if isinstance(cb.get("colours"), dict) else {}
+    for k in COMBAT_TYPES + ("heal", "immune"):
+        v = cols.get(k)
+        if not (isinstance(v, str) and re.match(r"^#[0-9a-fA-F]{6}$", v)):
+            rep.error(rel, "-", f"combat.colours.{k}", "#rrggbb required")
+    for k in cols:
+        if k not in COMBAT_TYPES + ("heal", "immune"):
+            rep.warn(rel, "-", f"combat.colours.{k}", "unknown colour key")
+    combo = (cb.get("hero") or {}).get("combo")
+    ap = DATA / "attacks.json"
+    if isinstance(combo, list) and ap.exists():
+        try:
+            ids = {r.get("id") for r in json.loads(ap.read_text(encoding="utf-8-sig")).get("rows", []) if isinstance(r, dict)}
+        except (OSError, ValueError):
+            ids = set()
+        for c in combo:
+            if c not in ids:
+                rep.error(rel, "-", "combat.hero.combo", f"'{c}' is not an attack id (data/attacks.json)")
 
 
 # Step 18: subtrees with data-defined keys (one entry per stat / attribute), validated by _balance_stats.
-BALANCE_DYNAMIC = ("stats.defs.", "stats.per_point.")
+BALANCE_DYNAMIC = ("stats.defs.", "stats.per_point.", "combat.colours.")
+COMBAT_TYPES = ("physical", "fire", "frost", "shock", "poison", "necrotic", "holy")
 STATS_ATTRS = ("might", "vigor", "agility", "intellect", "willpower", "command")
 STATS_GROUPS = ("resources", "offence", "defence", "magic", "legion")
 STATS_FMTS = ("int", "per_s", "mult_pct", "pct", "times", "dec1")
@@ -1047,14 +1118,17 @@ def schema_appearance(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]])
 # ------------------------------------------------------------------------------------------- actor_defs / factions (Step 15)
 
 ACTOR_KINDS = ("player", "npc", "monster", "animal", "minion")
-ACTOR_STATES = ("idle", "walk", "hurt", "cast", "death", "dodge")
-ACTOR_BRAINS = ("none", "dummy_wander")          # brains registered in GML (actor_brain_register)
+ACTOR_STATES = ("idle", "walk", "hurt", "cast", "death", "dodge", "attack")
+ACTOR_BRAINS = ("none", "dummy_wander", "combat_striker", "combat_shooter")   # brains registered in GML (actor_brain_register)
 ACTOR_FIELDS: dict[str, FieldRule] = {
     "id": ("id", True), "name_key": ("string", True), "kind": ("string", True), "art": ("object", True),
     "art_group": ("string", False), "level": ("number", False), "base_stats": ("object", True), "faction": ("string", True),
     "radius": ("number", True), "hit_radius": ("number", True), "shadow": ("number", False), "pushable": ("bool", False),
     "anim_map": ("object", True), "brain": ("string", True), "transient": ("bool", False), "note": ("string", False),
+    "combat": ("object", False),                  # Step 19 (docs/schemas/actor_defs.md)
 }
+COMBAT_DEF_FIELDS = {"armor": "number", "resists": "object", "immune": "array", "tags": "array", "poise": "number",
+                     "super_armor": "bool", "training": "bool", "ichor": "string", "attack": "string", "aggro_px": "number"}
 FACTION_FIELDS: dict[str, FieldRule] = {"id": ("id", True), "relations": ("object", True), "note": ("string", False)}
 
 
@@ -1156,6 +1230,21 @@ def schema_actor_defs(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]])
             rep2.error(rel2, rid, "shadow", "must be 0..96 px")
         if row.get("brain") not in ACTOR_BRAINS:
             rep2.error(rel2, rid, "brain", f"must be one of {', '.join(ACTOR_BRAINS)}")
+        cb = row.get("combat")
+        if isinstance(cb, dict):
+            for k, v in cb.items():
+                if k not in COMBAT_DEF_FIELDS:
+                    rep2.warn(rel2, rid, f"combat.{k}", "unknown field (typo?)")
+                elif type_name(v) != COMBAT_DEF_FIELDS[k]:
+                    rep2.error(rel2, rid, f"combat.{k}", f"expected {COMBAT_DEF_FIELDS[k]}, got {type_name(v)}")
+            for t in cb.get("immune", []) if isinstance(cb.get("immune"), list) else []:
+                if t not in COMBAT_TYPES:
+                    rep2.error(rel2, rid, "combat.immune", f"'{t}' is not a damage type")
+            for t in (cb.get("resists") or {}) if isinstance(cb.get("resists"), dict) else {}:
+                if t not in COMBAT_TYPES:
+                    rep2.error(rel2, rid, f"combat.resists.{t}", "not a damage type")
+            if "ichor" in cb and cb["ichor"] not in ("ooze", "bone", "ichor"):
+                rep2.error(rel2, rid, "combat.ichor", "ooze | bone | ichor")
     ids[rel] = check_rows(rel, doc, rep, ACTOR_FIELDS, row_check)
 
 
@@ -1394,6 +1483,178 @@ def schema_titles(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> 
     ids[rel] = check_rows(rel, doc, rep, TITLE_FIELDS, row_check)
 
 
+# ------------------------------------------------------------------------------------------- Step 19: combat data
+
+ATTACK_FIELDS: dict[str, FieldRule] = {
+    "id": ("id", True), "type": ("string", True), "base": ("number", True), "base_from": ("string", False),
+    "mult": ("number", False), "scale": ("string", False), "shape": ("object", True), "clip": ("string", False),
+    "window_s": ("number", False), "telegraph_s": ("number", False), "cooldown_s": ("number", False),
+    "max_targets": ("number", False), "knockback": ("number", False), "poise_damage": ("number", False),
+    "hitstop": ("string", False), "crit": ("bool", False), "friendly_fire": ("string", False), "vfx": ("string", False),
+    "impact_vfx": ("string", False), "shake": ("number", False), "status_on_hit": ("array", False),
+    "projectile": ("string", False), "note": ("string", False),
+}
+STATUS_FIELDS: dict[str, FieldRule] = {
+    "id": ("id", True), "name_key": ("string", True), "icon": ("string", True), "debuff": ("bool", False),
+    "duration": ("number", True), "max_stacks": ("number", False), "stacking": ("string", False), "tick_s": ("number", False),
+    "tick": ("object", False), "stat_mods": ("array", False), "control": ("array", False), "immunity_tags": ("array", False),
+    "tint": ("string", False), "diminishing": ("bool", False), "dmg_taken": ("number", False), "dmg_dealt": ("number", False),
+    "absorb": ("number", False), "decay_s": ("number", False), "note": ("string", False),
+}
+PROJECTILE_FIELDS: dict[str, FieldRule] = {
+    "id": ("id", True), "speed": ("number", True), "radius": ("number", True), "lifetime": ("number", True),
+    "pierce": ("number", False), "homing": ("number", False), "sprite": ("string", True), "impact_vfx": ("string", False),
+    "trail": ("string", False), "note": ("string", False),
+}
+VFX_FIELDS: dict[str, FieldRule] = {
+    "id": ("id", True), "anim": ("string", True), "fps": ("number", False), "tint": ("string", False), "scale": ("number", False),
+    "offset_x": ("number", False), "offset_y": ("number", False), "ahead": ("number", False), "note": ("string", False),
+}
+
+
+def _anim_keys_ok(key: str, anims: set[str]) -> list[str]:
+    keys = [key.replace("{dir}", d) for d in ("down", "up", "right", "left")] if "{dir}" in key else [key]
+    return [k for k in keys if anims and k not in anims]
+
+
+def _ids_of(name: str) -> set[str]:
+    p = DATA / name
+    try:
+        return {r.get("id") for r in json.loads(p.read_text(encoding="utf-8-sig")).get("rows", []) if isinstance(r, dict)}
+    except (OSError, ValueError):
+        return set()
+
+
+def schema_vfx(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    _, anims, _ = _art_index()
+
+    def row_check(rel2: str, rid: str, row: dict, rep2: Report) -> None:
+        for k in _anim_keys_ok(str(row.get("anim", "")), anims):
+            rep2.error(rel2, rid, "anim", f"animation '{k}' not in any art manifest")
+        t = row.get("tint", "#ffffff")
+        if not (isinstance(t, str) and re.match(r"^#[0-9a-fA-F]{6}$", t)):
+            rep2.error(rel2, rid, "tint", "#rrggbb")
+    ids[rel] = check_rows(rel, doc, rep, VFX_FIELDS, row_check)
+
+
+def schema_projectiles(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    _, anims, _ = _art_index()
+    vfx = _ids_of("vfx.json")
+
+    def row_check(rel2: str, rid: str, row: dict, rep2: Report) -> None:
+        for f, lo, hi in (("speed", 1, 2000), ("radius", 1, 32), ("lifetime", 0.05, 30)):
+            v = row.get(f)
+            if type_name(v) == "number" and not lo <= v <= hi:
+                rep2.error(rel2, rid, f, f"must be {lo}..{hi}")
+        for k in _anim_keys_ok(str(row.get("sprite", "")), anims):
+            rep2.error(rel2, rid, "sprite", f"animation '{k}' not in any art manifest")
+        iv = row.get("impact_vfx", "")
+        if iv and iv not in vfx:
+            rep2.error(rel2, rid, "impact_vfx", f"'{iv}' is not a vfx id (data/vfx.json)")
+    ids[rel] = check_rows(rel, doc, rep, PROJECTILE_FIELDS, row_check)
+
+
+def schema_statuses(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    text = _text_keys()
+    _, anims, _ = _art_index()
+    stats = _stat_ids()
+    frames = _art_frame_keys()
+
+    def row_check(rel2: str, rid: str, row: dict, rep2: Report) -> None:
+        nk = row.get("name_key")
+        if isinstance(nk, str) and text and nk not in text:
+            rep2.error(rel2, rid, "name_key", f"'{nk}' is not a key in data/text/en.json")
+        ic = row.get("icon")
+        if isinstance(ic, str) and frames and ic not in frames:
+            rep2.error(rel2, rid, "icon", f"frame '{ic}' not in any art manifest")
+        if row.get("stacking", "refresh") not in ("refresh", "extend", "stack", "independent"):
+            rep2.error(rel2, rid, "stacking", "refresh | extend | stack | independent")
+        if type_name(row.get("duration")) == "number" and row["duration"] <= 0:
+            rep2.error(rel2, rid, "duration", "must be > 0")
+        ms = row.get("max_stacks", 1)
+        if type_name(ms) != "number" or not 1 <= ms <= 99:
+            rep2.error(rel2, rid, "max_stacks", "1..99")
+        tk = row.get("tick")
+        if tk is not None:
+            if not isinstance(tk, dict) or tk.get("kind") not in ("damage", "heal"):
+                rep2.error(rel2, rid, "tick.kind", "damage | heal")
+            elif tk["kind"] == "damage" and tk.get("type") not in COMBAT_TYPES:
+                rep2.error(rel2, rid, "tick.type", f"one of {', '.join(COMBAT_TYPES)}")
+            if type_name(row.get("tick_s")) != "number" or row["tick_s"] <= 0:
+                rep2.error(rel2, rid, "tick_s", "a ticking status needs tick_s > 0")
+        for i, m in enumerate(row.get("stat_mods", []) or []):
+            if not isinstance(m, dict) or (stats and m.get("stat") not in stats):
+                rep2.error(rel2, rid, f"stat_mods[{i}].stat", "unknown stat (balance stats.defs / attributes)")
+            elif m.get("op", "add") not in ("add", "mul", "ovr"):
+                rep2.error(rel2, rid, f"stat_mods[{i}].op", "add | mul | ovr")
+        for c in row.get("control", []) or []:
+            if c not in ("root", "stun", "fear"):
+                rep2.error(rel2, rid, "control", f"'{c}': root | stun | fear")
+        t = row.get("tint", "#ffffff")
+        if not (isinstance(t, str) and re.match(r"^#[0-9a-fA-F]{6}$", t)):
+            rep2.error(rel2, rid, "tint", "#rrggbb")
+    ids[rel] = check_rows(rel, doc, rep, STATUS_FIELDS, row_check)
+
+
+def schema_attacks(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    rigs, _, _ = _art_index()
+    statuses, projs, vfx = _ids_of("statuses.json"), _ids_of("projectiles.json"), _ids_of("vfx.json")
+    clips = set()
+    for r in rigs.values():
+        clips |= set(r["clips"])
+
+    def row_check(rel2: str, rid: str, row: dict, rep2: Report) -> None:
+        if row.get("type") not in COMBAT_TYPES:
+            rep2.error(rel2, rid, "type", f"one of {', '.join(COMBAT_TYPES)}")
+        if type_name(row.get("base")) == "number" and row["base"] < 0:
+            rep2.error(rel2, rid, "base", "must be >= 0")
+        if row.get("scale", "none") not in ("physical", "spell", "none"):
+            rep2.error(rel2, rid, "scale", "physical | spell | none")
+        if row.get("base_from", "") not in ("", "hero_weapon"):
+            rep2.error(rel2, rid, "base_from", "'' | hero_weapon")
+        sh = row.get("shape") if isinstance(row.get("shape"), dict) else {}
+        k = sh.get("kind")
+        if k not in ("arc", "rect", "circle", "projectile"):
+            rep2.error(rel2, rid, "shape.kind", "arc | rect | circle | projectile")
+        if k == "arc" and not (type_name(sh.get("angle")) == "number" and 0 < sh["angle"] <= 360):
+            rep2.error(rel2, rid, "shape.angle", "arc angle 1..360 deg")
+        if k in ("arc", "rect") and not (type_name(sh.get("range")) == "number" and sh["range"] > 0):
+            rep2.error(rel2, rid, "shape.range", "> 0 px")
+        if k == "projectile" and row.get("projectile") not in projs:
+            rep2.error(rel2, rid, "projectile", f"'{row.get('projectile')}' is not a projectile id (data/projectiles.json)")
+        mt = row.get("max_targets", 1)
+        if type_name(mt) != "number" or not 1 <= mt <= 16:
+            rep2.error(rel2, rid, "max_targets", "1..16")
+        if row.get("hitstop", "normal") not in ("none", "normal", "heavy", "slam"):
+            rep2.error(rel2, rid, "hitstop", "none | normal | heavy | slam")
+        if row.get("friendly_fire", "hostile") not in ("hostile", "all"):
+            rep2.error(rel2, rid, "friendly_fire", "hostile | all")
+        cl = row.get("clip", "")
+        if cl and clips and cl not in clips:
+            rep2.error(rel2, rid, "clip", f"clip '{cl}' not in any rig")
+        for f in ("vfx", "impact_vfx"):
+            v = row.get(f, "")
+            if v and v not in vfx:
+                rep2.error(rel2, rid, f, f"'{v}' is not a vfx id (data/vfx.json)")
+        for i, e in enumerate(row.get("status_on_hit", []) or []):
+            if not isinstance(e, dict) or e.get("id") not in statuses:
+                rep2.error(rel2, rid, f"status_on_hit[{i}].id", "unknown status (data/statuses.json)")
+            elif type_name(e.get("chance", 1)) != "number" or not 0 <= e.get("chance", 1) <= 1:
+                rep2.error(rel2, rid, f"status_on_hit[{i}].chance", "0..1")
+    ids[rel] = check_rows(rel, doc, rep, ATTACK_FIELDS, row_check)
+
+
+def _art_frame_keys() -> set[str]:
+    out: set[str] = set()
+    for m in sorted((ROOT / "datafiles" / "art").glob("*_manifest.json")):
+        try:
+            for f in json.loads(m.read_text(encoding="utf-8-sig")).get("frames", []):
+                out.add(f.get("key"))
+        except (OSError, ValueError):
+            continue
+    return out
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "balance": schema_balance,
     "input": schema_input,
@@ -1408,6 +1669,10 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "ui_theme": schema_ui_theme,
     "attributes": schema_attributes,
     "titles": schema_titles,
+    "attacks": schema_attacks,
+    "statuses": schema_statuses,
+    "projectiles": schema_projectiles,
+    "vfx": schema_vfx,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
@@ -1444,6 +1709,8 @@ def schema_for(rel: str) -> str | None:
         return "attributes"
     if p.name == "titles.json":
         return "titles"
+    if p.name in ("attacks.json", "statuses.json", "projectiles.json", "vfx.json"):
+        return p.stem
     if p.parent.name == "text" or re.match(r"^[a-z]{2}(_[a-z]{2})?\.json$", p.name):
         return "text"
     return None

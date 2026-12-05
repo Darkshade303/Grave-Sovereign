@@ -31,11 +31,12 @@ One row per kind of actor (hero, NPC types, monsters, animals, minions). Adding 
 | `shadow` | number | no | blob shadow width px, 0 = none (0–96) |
 | `pushable` | bool | no | default true; soft separation pushes and is pushed only between pushable actors |
 | `anim_map` | {state: clip} | yes | states `idle` (required), `walk`, `hurt`, `cast`, `death`. Layered: rig clip names. Sheet: animation keys; `{dir}` → down/up/right, left mirrors right. Fallback `state → idle`; no `death` = destroyed at once on kill |
-| `brain` | string | yes | `none` or a registered brain (`dummy_wander`; real AI Step 21) |
+| `brain` | string | yes | `none` or a registered brain (`dummy_wander`; Step 19 `combat_striker`, `combat_shooter`; real AI Step 21) |
 | `transient` | bool | no | never saved (effects, temporary summons) |
+| `combat` | object | no | Step 19: `armor`, `resists` {type: n}, `immune` [types], `tags` [status immunity tags, e.g. undead, fearless], `poise` (default balance `combat.poise.default`, hero `.hero`), `super_armor`, `training` (never dies, restores), `ichor` (ooze \| bone \| ichor hit puff), `attack` (attacks.json id for dummy brains), `aggro_px` |
 | `note` | string | no | free text |
 
-Unknown fields: WARN (typo). Current rows: `hero` (player, layered, group `hero`), `dummy_humanoid` (npc, random look, wanders), `dummy_static` (monster, sheet `fx/test_orb/bounce`, group `test`, no death clip).
+Unknown fields: WARN (typo). Step 19 rows: `training_dummy`, `dummy_armored`, `dummy_striker`, `dummy_shooter`; anim_map state `attack` allowed (combat plays attack clips itself). Current rows: `hero` (player, layered, group `hero`), `dummy_humanoid` (npc, random look, wanders), `dummy_static` (monster, sheet `fx/test_orb/bounce`, group `test`, no death clip).
 
 ## Changelog
 | Version | Step | Change |

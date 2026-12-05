@@ -236,5 +236,32 @@
     "respec_free_until": 10,
     "respec_souls_div": 5,
     "kill_xp_kinds": ["monster", "animal"]
+  },
+  "combat": {
+    "variance": 0.1,
+    "mitigation_k": 100,
+    "mitigation_min_x": -50,
+    "hero_iframes_s": 0.35,
+    "status_resist_cap": 0.8,
+    "stun_dr_window_s": 8,
+    "stun_dr_factor": 0.5,
+    "corpse_cap": 200,
+    "training_restore_s": 5,
+    "contributors": 4,
+    "projectiles_cap": 256,
+    "effects_cap": 128,
+    "budget_ms": 1.0,
+    "debug_shape_s": 0.5,
+    "hitstop": { "normal": 3, "heavy": 5, "slam": 6 },
+    "poise": { "hero": 30, "default": 20, "stagger_s": 0.4, "regen": 10, "regen_delay_s": 2, "windup_mult": 2 },
+    "xp_share": { "player": 1.0, "minion": 0.5 },
+    "numbers": { "cap": 64, "rise_px": 24, "life_s": 0.7, "fade_s": 0.25, "merge_s": 1.0 },
+    "colours": { "physical": "#ffffff", "fire": "#ff9933", "frost": "#66e0ff", "shock": "#ffee55", "poison": "#66dd44",
+                 "necrotic": "#b066ff", "holy": "#ffd24a", "heal": "#55ee77", "immune": "#9a9a9a" },
+    "shake": { "scale": 1.0, "max": 0.6 },
+    "noise": { "hit": 160, "impact": 120, "death": 240 },
+    "aim_assist": { "strength": 1.0, "cone_deg": 20, "bias_deg": 15, "reach_mult": 1.5 },
+    "hero": { "weapon_base": 8, "per_level": 0.1, "combo": ["hero_staff_1", "hero_staff_2", "hero_staff_3"],
+              "buffer_s": 0.2, "chain_reset_s": 0.5, "move_mult": 0.35 }
   }
 }

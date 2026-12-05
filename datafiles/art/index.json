@@ -5,6 +5,16 @@
  "schema": "art_index",
  "sets": [
   {
+   "group": "combat",
+   "manifest": "art/combat_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/combat_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "combat"
+  },
+  {
    "group": "font",
    "manifest": "art/font_manifest.json",
    "mib": 0.25,

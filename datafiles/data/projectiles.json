@@ -1,0 +1,10 @@
+{
+ "schema": 1,
+ "notes": "Projectile definitions (Step 19). Schema: docs/schemas/projectiles.md. Pooled structs (balance combat.projectiles_cap); transient (never saved).",
+ "rows": [
+  {
+   "id": "bolt", "speed": 170, "radius": 3, "lifetime": 1.2, "pierce": 0, "homing": 0,
+   "sprite": "fx/combat_bolt/fly", "impact_vfx": "impact_spark", "trail": ""
+  }
+ ]
+}

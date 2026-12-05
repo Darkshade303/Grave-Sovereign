@@ -14,10 +14,11 @@
 #macro ACTOR_SELFTEST_MAP   "@selftest"
 #macro ACTOR_F_ROOTED       1           // Step 16: flags bits read by the player controller (Step 19/23 set them)
 #macro ACTOR_F_STUNNED      2
+#macro ACTOR_F_FEARED       4           // Step 19: fear status (blocks hero attacks; AI flees in Step 21)
 
 enum ActorKind { PLAYER, NPC, MONSTER, ANIMAL, MINION, COUNT }
 enum ActorTier { ACTIVE, NEAR, FAR }
-enum ActorState { IDLE, WALK, HURT, CAST, DEAD, DODGE, COUNT }   // DODGE: Step 16 (driven by the player controller)
+enum ActorState { IDLE, WALK, HURT, CAST, DEAD, DODGE, ATTACK, COUNT }   // DODGE: Step 16 (player controller); ATTACK: Step 19 (combat)
 enum ActorFacing { DOWN, UP, RIGHT, LEFT }
 enum ActorRel { HOSTILE, NEUTRAL, FRIENDLY }
 
@@ -36,15 +37,22 @@ function Actor() constructor {
     move_speed = 0; pushable = true; faction_override = ""; on_frame_event = undefined;
     invuln_t = 0;                          // Step 16: seconds of damage immunity left (actor_set_invuln; Step 19 respects it)
     face_ctl = false;                      // Step 16: true = a controller sets facing / aim_angle (movement does not)
+    hitstop = 0;                           // Step 19: frames frozen by hit-stop (the whole tick is skipped)
+    clip_ovr = -1;                         // Step 19: rig clip forced by combat (attack swings), -1 = state clip
+    anim_rate = 1;                         // Step 19: animation speed multiplier (attack speed)
+    cb = undefined;                        // Step 19: combat component (scr_combat: statuses, poise, credit), kept across pooling
     // components (created lazily from the def, kept across pooling)
     stats = undefined; ai = undefined; anim = undefined; faction = ""; inventory = undefined;   // inventory: TODO(step-30)
 
     /// Detailed update: think hook -> state machine -> movement -> animation. steps = Steps since the last tick (1 for
     /// Active actors, ~6 for Near actors at 10 Hz). Near actors skip soft separation (tile collision only).
     static tick_detailed = function(_steps) {
+        if (hitstop > 0) { hitstop = max(0, hitstop - _steps); return; }     // Step 19: hit-stop freezes the actor
         state_time += _steps * DT;
         if (invuln_t > 0) invuln_t = max(0, invuln_t - _steps * DT);
         if (stats != undefined && global.__actor.hook_stat_tick != undefined) global.__actor.hook_stat_tick(self, _steps);  // Step 18: expiry, regen
+        if (global.__actor.hook_combat_tick != undefined) global.__actor.hook_combat_tick(self, _steps);   // Step 19: statuses, poise
+        if (pending) return;
         if (global.__actor.prof) { actor__tick_prof(self, _steps); return; }       // `actor prof on`: timed copy
         if (alive && ai != undefined && ai.brain != undefined) ai.brain(self, _steps);  // think hook (inlined)
         actor__state_machine(self, _steps);
@@ -86,9 +94,10 @@ function actor_init(_cfg) {
         destroy_q: [],
         defs: {}, def_ids: [], def_errors: 0,
         fac_index: {}, fac_ids: [], fac_rel: [],
-        brains: {},
+        brains: actor__brains(),           // Step 19: brains may be registered before actor_init (combat_register_brains)
         hook_stat_get: actor__stat_get_default, hook_stat_set: actor__stat_set_default,
         hook_stat_init: undefined, hook_stat_tick: undefined,        // Step 18: stats record init / per-tick (scr_stats)
+        hook_combat_init: undefined, hook_combat_tick: undefined,    // Step 19: combat component init / per-tick (scr_combat)
         hook_relation: actor__relation_default,
         frame: 0, live: false, near_cursor: 0, far_cursor: 0,
         cur_map: "", cur_M: undefined, cur_R: undefined, cur_map_name: "", cur_demo_id: "", ref_x: 0, ref_y: 0,
@@ -156,7 +165,7 @@ function actor_kind_from_name(_n) {
 /// @function actor_state_name(state)
 /// @returns {String} anim_map key / save name of an ActorState
 function actor_state_name(_s) {
-    static _names = ["idle", "walk", "hurt", "cast", "death", "dodge"];
+    static _names = ["idle", "walk", "hurt", "cast", "death", "dodge", "attack"];
     return (_s >= 0 && _s < ActorState.COUNT) ? _names[_s] : "idle";
 }
 
@@ -479,6 +488,20 @@ function actor_set_stats_hook(_get, _set, _init = undefined, _tick = undefined) 
     _A.hook_stat_tick = _tick;
 }
 
+/// @function actor_set_combat_hook(init, tick)
+/// @description Step 19: init(actor, def) runs at the end of every (re)initialisation, tick(actor, steps) in the
+///              detailed tick after the stats tick and before the brain (scr_combat: statuses, poise, stagger).
+function actor_set_combat_hook(_init, _tick) {
+    global.__actor.hook_combat_init = _init;
+    global.__actor.hook_combat_tick = _tick;
+}
+
+/// The brain table (shared struct): created on first use so brains can be registered before actor_init.
+function actor__brains() {
+    if (!variable_global_exists("__actor_brains") || !is_struct(global.__actor_brains)) global.__actor_brains = {};
+    return global.__actor_brains;
+}
+
 /// @function actor_get_stat(actor, name)
 /// @description Step 18: any stat by id through the stats hook (e.g. "stamina_regen", "crit_chance"). Allocation-free
 ///              but a struct lookup: hot paths cache stats_index and call stats_val.
@@ -617,6 +640,7 @@ function actor__reinit(_a, _D, _aid, _map_id, _px, _py, _o) {
     _a.spawn_x = _px; _a.spawn_y = _py;
     _a.move_speed = _D.move_speed; _a.pushable = _D.pushable; _a.faction = _D.faction; _a.faction_override = "";
     _a.on_frame_event = undefined; _a.inventory = undefined; _a.invuln_t = 0; _a.face_ctl = false;
+    _a.hitstop = 0; _a.clip_ovr = -1; _a.anim_rate = 1;
     // stats: Step 18 record (scr_stats hook); the plain struct only when no stats system is installed
     if (_A.hook_stat_init != undefined) _A.hook_stat_init(_a, _D);
     else {
@@ -633,6 +657,7 @@ function actor__reinit(_a, _D, _aid, _map_id, _px, _py, _o) {
     }
     // animation
     actor__anim_reinit(_a, _D, _o[$ "look"]);
+    if (_A.hook_combat_init != undefined) _A.hook_combat_init(_a, _D);     // Step 19: combat component reset
 }
 
 /// Builds the look (layered) or sheet player for a (re)initialised actor.

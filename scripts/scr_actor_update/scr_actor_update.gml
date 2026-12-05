@@ -147,7 +147,7 @@ function actor_tier_counts() {
 /// @function actor_brain_register(name, fn)
 /// @description fn(actor, steps) sets the desired velocity (vel_x / vel_y) and may change state. Registered once.
 function actor_brain_register(_name, _fn) {
-    global.__actor.brains[$ _name] = _fn;
+    actor__brains()[$ _name] = _fn;       // Step 19: works before actor_init (the table is shared with global.__actor)
 }
 
 function actor__think(_a, _steps) {
@@ -208,8 +208,9 @@ function actor_set_state(_a, _s) {
 
 function actor__state_machine(_a, _steps) {
     var _s = _a.state;
-    if (_s == ActorState.DODGE) return;          // Step 16: the player controller starts and ends the roll
+    if (_s == ActorState.DODGE || _s == ActorState.ATTACK) return;   // Step 16 / 19: the controller / combat ends these
     if (_s == ActorState.DEAD) {
+        if (_a.kind == ActorKind.PLAYER) return;  // Step 19: the dead hero stays on its last frame (revive / Step 29)
         var _N = _a.anim;
         var _done = _N.layered ? _N.P.finished : _N.S.finished;
         if (_done || _a.state_time > global.__actor.cfg.death_timeout_s) actor_destroy(_a);
@@ -352,12 +353,12 @@ function actor__anim_update(_a, _steps) {
     var _N = _a.anim;
     var _D = _a.def;
     if (_N.layered) {
-        var _ci = _D.clip[_a.state];
+        var _ci = (_a.clip_ovr >= 0) ? _a.clip_ovr : _D.clip[_a.state];      // Step 19: combat swing clips
         if (_ci < 0) _ci = _D.clip[ActorState.IDLE];
         var _P = _N.P;
         if (_P.clip != _ci) anim_player_play(_P, _ci, true);
         _P.dir = _D.dirs[_a.facing];
-        anim_player_advance(_P, _steps);
+        anim_player_advance(_P, _steps * _a.anim_rate);
     } else {
         var _ix = _a.state * 4 + _a.facing;
         var _h = _D.sheet[_ix];
@@ -556,7 +557,7 @@ function actor__import(_recs) {
         if (_a == undefined) { _A.load_skipped += 1; continue; }
         if (is_numeric(_r[$ "flags"])) _a.flags = _r.flags;
         var _st = actor_state_from_name(string(_r[$ "state"] ?? "idle"));
-        if (_st != ActorState.DEAD && _st != ActorState.DODGE) _a.state = _st;      // a roll is not resumed (Step 16)
+        if (_st != ActorState.DEAD && _st != ActorState.DODGE && _st != ActorState.ATTACK) _a.state = _st;   // a roll / swing is not resumed
         actor_set_faction_override(_a, _r[$ "fo"] ?? "");
         _made += 1;
     }

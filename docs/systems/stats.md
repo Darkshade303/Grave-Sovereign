@@ -28,7 +28,7 @@ Respec (`stats_respec`): free up to level `respec_free_until` (10), refused abov
 - `xp_next(L) = round_half_up(60 × L^1.85)` → 60, 216, 458, 780, 1178, 1651, 2196, 2811, 3495, 4248 (L1–10); total to 100 = **10,401,421**. At the cap XP stays 0.
 - Kill XP: `round_half_up(xp_next(m) / K(m) × diff(m − p) × rarity)`, ≥ 1. K: 8 at ≤ 10, 25 at 30, 60 at 60, 120 at 90+, linear between. diff: d ≥ 0 → min(1.5, 1 + 0.1 d); −4..−1 → 1; d ≤ −5 → max(0.1, 1 − 0.15 (−d − 4)). Rarity 1 until Step 20.
 - Level-up: +5 attribute points, +1 skill point from level 2; every 10th level +3 / +1 more, a title (titles.json `source: level`) and the spell tier cap `min(10, 1 + floor(level / 10))`; full heal. Totals: L10 → 48 / 10, L100 → 525 / 109.
-- Temporary kill wiring (TODO(step-19)): `actor_died` of a monster / animal (balance `kill_xp_kinds`) hostile to the hero gives the hero `stats_kill_xp(dead level, hero level)`; the selftest map is ignored.
+- Kill XP (Step 19): combat awards it to the killer (`scr_combat::combat__award_xp`: hero kill 100 %, minion kill 50 % to its owner) for kinds where `stats_kill_xp_kind(kind)` (balance `kill_xp_kinds`) and hostile to the hero; the Step 18 `actor_died` listener was removed.
 - Tables: `python tools\xp_curve.py` → `tools/out/xp_curve.csv` + `.md`; `--check` (anchors, in `check_all` as `xp-curve`), `--fixture`.
 
 ## 6. Events (scratch payloads, synchronous)
@@ -60,4 +60,4 @@ Recompute on change only: ≤ 0.02 ms per actor (31 stats, ≤ 64 modifiers, no 
 `stats.curve`, `stats.kill_tables`, `stats.mod_stacking`, `stats.mod_cap`, `stats.expiry`, `stats.dirty_count`, `stats.milestones`, `stats.agility_cap`, `stats.level_grants`, `stats.xp_levelup`, `stats.attr_cap`, `stats.max_keeps_abs`, `stats.save_roundtrip`, `stats.migrate_v1` (fixture `data/selftest/actors_v1.json`), `stats.preview_matches`, `stats.respec`, `ui.character_flow`.
 
 ## 12. Debt
-TODO(step-19) kill XP to the killer (listener goes); TODO(step-20) monster rarity / flat growth; TODO(step-24) skill points spent by the tree; TODO(step-35) shrine respec cost; TODO(step-78) sounds. Perk flags have no readers yet.
+TODO(step-20) monster rarity / flat growth; TODO(step-24) skill points spent by the tree; TODO(step-35) shrine respec cost; TODO(step-78) sounds. Perk flags have no readers yet.
