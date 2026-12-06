@@ -460,6 +460,8 @@
       "corpse_decay_mult": "Corpse decay",
       "soul_yield_mult": "Soul yield",
       "raise_fail_reduction": "Raise failure reduction",
+      "taint_gain_mult": "Taint gain",
+      "taint_decay_mult": "Taint decay",
       "affinity_reanimation": "Reanimation affinity",
       "affinity_death_magic": "Death Magic affinity",
       "affinity_blood_life": "Blood Life affinity",

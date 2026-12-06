@@ -666,6 +666,8 @@ function world__save_blocker() {
     var _W = global.__world;
     if (_W.job.active) return "the world is loading";
     if (world_maps_busy()) return "a map transition is running";
+    if (actor_death_active()) return "the hero is dead (Step 29: no saving during the death sequence)";
+    if (world_shrine_busy()) return "the hero is resting";
     if (_W.loaded && instance_exists(obj_game) && obj_game.state == GameState.MAP_DEMO)
         return "the map demo's edits are not world deltas: save in WORLD_DEMO (world demo)";
     return "";

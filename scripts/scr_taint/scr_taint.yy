@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_taint",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_taint",
+  "parent":{
+    "name":"Actors",
+    "path":"folders/Scripts/Actors.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

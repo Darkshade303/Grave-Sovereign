@@ -391,6 +391,29 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "combat.projectiles_cap": ("number", 1, 4096),
     "combat.effects_cap": ("number", 1, 4096),
     "combat.particles_cap": ("number", 1, 20000),
+    "death.fade_s": ("number", 0.1, 10),
+    "death.respawn_fade_s": ("number", 0.05, 5),
+    "death.protect_s": ("number", 0, 30),
+    "death.sample_s": ("number", 0.1, 10),
+    "death.penalty.light.pct": ("number", 0, 1),
+    "death.penalty.light.days": ("number", 0.1, 365),
+    "death.penalty.normal.pct": ("number", 0, 1),
+    "death.penalty.normal.days": ("number", 0.1, 365),
+    "death.penalty.harsh.pct": ("number", 0, 1),
+    "death.penalty.harsh.days": ("number", 0.1, 365),
+    "death.remains_hold_s": ("number", 0, 10),
+    "death.remains_range_px": ("number", 4, 128),
+    "death.beam_alpha": ("number", 0, 1),
+    "death.arrow_margin": ("number", 0, 128),
+    "death.shrine_hold_s": ("number", 0, 10),
+    "death.shrine_range_px": ("number", 4, 128),
+    "death.rest_hostile_px": ("number", 0, 2000),
+    "death.rest_hours_a": ("number", 1, 24),
+    "death.rest_hours_b": ("number", 1, 24),
+    "death.rest_hours_c": ("number", 1, 24),
+    "taint.decay_per_hour": ("number", 0, 100),
+    "taint.legion_cost_mult": ("number", 0, 100),
+    "taint.disguise_max": ("number", 1, 64),
     "combat.budget_ms": ("number", 0.01, None),
     "combat.debug_shape_s": ("number", 0, 10),
     "combat.hitstop.normal": ("number", 0, 30),
@@ -1085,6 +1108,91 @@ def _num(rel: str, doc: dict, fld: str, lo: float, hi: float, rep: Report) -> No
         rep.error(rel, "-", fld, "missing or not a number")
     elif not lo <= v <= hi:
         rep.error(rel, "-", fld, f"{v} is outside {lo} .. {hi}")
+
+
+def schema_game_rules(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """Step 29: data/game_rules.json (docs/schemas/game_rules.md): presets reference slider options, Taint bands."""
+    if not isinstance(doc, dict):
+        rep.error(rel, "-", "-", "root must be an object")
+        return
+    known = {"schema", "version", "notes", "difficulties", "presets", "sliders", "taint_hysteresis", "taint_bands"}
+    for k in doc:
+        if k not in known:
+            rep.warn(rel, "-", k, "unknown field (typo?)")
+    if doc.get("schema") != "game_rules":
+        rep.error(rel, "-", "schema", 'must be "game_rules"')
+    diffs = doc.get("difficulties")
+    if not (isinstance(diffs, list) and diffs and all(isinstance(d, str) for d in diffs)):
+        rep.error(rel, "-", "difficulties", "must be a non-empty array of ids")
+        diffs = []
+    sl = doc.get("sliders") if isinstance(doc.get("sliders"), dict) else {}
+    for need in ("learning_intensity", "world_aggression", "death_penalty"):
+        if need not in sl:
+            rep.error(rel, "-", f"sliders.{need}", "required slider missing")
+    opts: dict[str, list[str]] = {}
+    for sid, s in sl.items():
+        if not isinstance(s, dict) or not isinstance(s.get("options"), list) or not s["options"]:
+            rep.error(rel, "-", f"sliders.{sid}", "must be {default, options: [{id, mult?}, ...]}")
+            continue
+        got = []
+        for i, o in enumerate(s["options"]):
+            if not isinstance(o, dict) or not isinstance(o.get("id"), str):
+                rep.error(rel, "-", f"sliders.{sid}.options[{i}]", "must be an object with a string id")
+                continue
+            got.append(o["id"])
+            if sid != "death_penalty" and type_name(o.get("mult")) != "number":
+                rep.error(rel, "-", f"sliders.{sid}.options[{i}].mult", "missing or not a number")
+        if len(set(got)) != len(got):
+            rep.error(rel, "-", f"sliders.{sid}.options", "duplicate option ids")
+        opts[sid] = got
+        if s.get("default") not in got:
+            rep.error(rel, "-", f"sliders.{sid}.default", "must be one of the option ids")
+    pr = doc.get("presets") if isinstance(doc.get("presets"), dict) else {}
+    for d in diffs:
+        p = pr.get(d)
+        if not isinstance(p, dict):
+            rep.error(rel, "-", f"presets.{d}", "missing preset for a listed difficulty")
+            continue
+        for sid, got in opts.items():
+            if p.get(sid) not in got:
+                rep.error(rel, "-", f"presets.{d}.{sid}", f"must be one of {', '.join(got)}")
+        fm = p.get("fractures_max")
+        if type_name(fm) != "number" or fm < 0 or int(fm) != fm:
+            rep.error(rel, "-", f"presets.{d}.fractures_max", "must be a whole number >= 0")
+    for d in pr:
+        if d not in diffs:
+            rep.error(rel, "-", f"presets.{d}", "not listed in difficulties")
+    # the penalty options must exist in balance.json death.penalty
+    try:
+        bal = json.loads((DATA / "balance.json").read_text(encoding="utf-8-sig"))
+        pen = (bal.get("death") or {}).get("penalty") or {}
+        for o in opts.get("death_penalty", []):
+            if o not in pen:
+                rep.error(rel, "-", f"sliders.death_penalty.{o}", "no row in balance.json death.penalty")
+    except (OSError, ValueError):
+        pass
+    _num(rel, doc, "taint_hysteresis", 0, 25, rep)
+    bands = doc.get("taint_bands")
+    if not isinstance(bands, list) or len(bands) < 2:
+        rep.error(rel, "-", "taint_bands", "must be an array of at least 2 bands {id, min}")
+        return
+    last = -1.0
+    seen = set()
+    for i, b in enumerate(bands):
+        f = f"taint_bands[{i}]"
+        if not isinstance(b, dict) or not isinstance(b.get("id"), str) or type_name(b.get("min")) != "number":
+            rep.error(rel, "-", f, "must be {id: string, min: number}")
+            continue
+        if b["id"] in seen:
+            rep.error(rel, "-", f + ".id", "duplicate band id")
+        seen.add(b["id"])
+        if i == 0 and b["min"] != 0:
+            rep.error(rel, "-", f + ".min", "the first band must start at 0")
+        if b["min"] <= last:
+            rep.error(rel, "-", f + ".min", "bands must be strictly ascending")
+        if b["min"] > 100:
+            rep.error(rel, "-", f + ".min", "above 100")
+        last = b["min"]
 
 
 def schema_lighting(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
@@ -2356,6 +2464,7 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "maps": schema_maps,
     "climate": schema_climate,
     "lighting": schema_lighting,
+    "game_rules": schema_game_rules,
     "appearance": schema_appearance,
     "actor_defs": schema_actor_defs,
     "factions": schema_factions,
@@ -2394,6 +2503,8 @@ def schema_for(rel: str) -> str | None:
         return "climate"
     if p.name == "lighting.json":
         return "lighting"
+    if p.name == "game_rules.json":
+        return "game_rules"
     if p.name == "appearance.json":
         return "appearance"
     if p.name == "actor_defs.json":

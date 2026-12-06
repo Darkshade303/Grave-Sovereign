@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "death": {
+    "title": "You died",
+    "region": "Fell in: {0}",
+    "shrine": "Respawn at: {0}",
+    "shrine_none": "No Grave Shrine attuned: you wake where your journey began.",
+    "remains": "Remains: {0} crowns wait where you fell.",
+    "remains_left": "They crumble to dust in {0} days.",
+    "remains_none": "You carried no crowns: nothing is left behind.",
+    "remains_forfeit": "The Remains you left earlier are lost for good.",
+    "deaths": "Deaths: {0}",
+    "fracture": "Soul Fracture {0} / {1}",
+    "respawn": "Respawn",
+    "load": "Load last save",
+    "quit": "Quit to menu",
+    "legion_stored": "Your legion was stored in the Hall of the Dead.",
+    "load_none": "No save to load.",
+    "over_title": "Your run has ended",
+    "over_body": "The third Soul Fracture shatters you. A memorial arrives in a later update.",
+    "over_back": "Back to the menu",
+    "unlimited": "unlimited",
+    "arrow": "Remains {0}",
+    "arrow_far": "Remains (other map)",
+    "toast_created": "Your Remains await at the place you fell ({0} crowns).",
+    "toast_recovered": "You recover {0} crowns from your Remains.",
+    "toast_expired": "Your Remains have crumbled to dust.",
+    "toast_forfeit": "The Remains you left earlier are lost.",
+    "toast_respawned": "You wake at {0}.",
+    "feed_fracture": "Soul Fracture {0} / {1}",
+    "remains_hint": "Return before then."
+  },
+  "remains": {
+    "verb": "Recover",
+    "name": "Remains"
+  },
+  "shrine": {
+    "name": "{0} Shrine {1}",
+    "name_test": "Test Shrine {0}",
+    "kind": "Grave Shrine",
+    "verb": {
+      "activate": "Activate",
+      "attune": "Attune",
+      "rest": "Rest",
+      "save": "Save",
+      "travel": "Fast travel"
+    },
+    "reason": {
+      "inactive": "Activate it first",
+      "attuned": "Already your respawn point",
+      "hostile": "Enemies nearby",
+      "ironman": "Not in Ironman",
+      "combat": "Not in combat",
+      "travel": "Not yet available",
+      "dead": "Not now"
+    },
+    "msg": {
+      "activated": "The shrine awakens. {0} is now your respawn point.",
+      "attuned": "{0} is now your respawn point.",
+      "saved": "Game saved.",
+      "save_refused": "Cannot save now: {0}",
+      "rested": "You rest {0} h and wake restored.",
+      "rest_refused": "You cannot rest with enemies nearby."
+    },
+    "toast_activated": "Shrine activated: {0}",
+    "rest": {
+      "title": "Rest at the shrine",
+      "dawn": "Until dawn",
+      "h": "{0} hour(s)",
+      "cancel": "Cancel",
+      "resting": "Resting…",
+      "hint": "Rest restores you and your legion and clears curses. Time passes."
+    }
+  },
+  "taint": {
+    "band": {
+      "clean": "Clean",
+      "tainted": "Tainted",
+      "marked": "Marked",
+      "defiled": "Defiled"
+    },
+    "tip": "Taint {0} ({1})",
+    "toast_band": "Your taint deepens: {0}.",
+    "toast_band_down": "Your taint ebbs: {0}.",
+    "disguise_on": "Disguise {0}",
+    "disguise_off": "No disguise"
+  },
+  "rules": {
+    "title": "Rules",
+    "button": "Rules: {0}",
+    "difficulty": "Difficulty: {0}",
+    "ironman": "Ironman: {0}",
+    "learning": "Learning intensity: {0}",
+    "aggression": "World aggression: {0}",
+    "penalty": "Death penalty: {0}",
+    "on": "On",
+    "off": "Off",
+    "locked": "Fixed after the game starts.",
+    "locked_hardcore": "Hardcore: the sliders are fixed.",
+    "no_game": "Start or load a game to change these.",
+    "back": "Done",
+    "difficulty_name": {
+      "normal": "Normal",
+      "hard": "Hard",
+      "hardcore": "Hardcore"
+    },
+    "difficulty_line": {
+      "normal": "The intended experience.",
+      "hard": "Faster-learning enemies, a hostile world, harsh death penalty.",
+      "hardcore": "Three Soul Fractures end the run. Hostile world."
+    },
+    "learning_name": {
+      "off": "Off",
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "brutal": "Brutal"
+    },
+    "aggression_name": {
+      "peaceful": "Peaceful",
+      "normal": "Normal",
+      "hostile": "Hostile"
+    },
+    "penalty_name": {
+      "light": "Light",
+      "normal": "Normal",
+      "harsh": "Harsh"
+    },
+    "penalty_line": "Death leaves {0}% of your crowns in the Remains for {1} days.",
+    "learning_line": "How fast monsters learn from fights (arrives with the learning system).",
+    "aggression_line": "How hostile the world is (arrives with the living world).",
+    "ironman_line": "Autosave only: manual save and reload are hidden.",
+    "warn_hardcore": "Warning: {0} deaths end this run for good.",
+    "warn_ironman": "Warning: no manual saves, no reloading a bad day.",
+    "warn_hard": "Warning: the world is unforgiving.",
+    "changed": "{0}: {1}",
+    "ironman_short": "Ironman"
+  }
+}

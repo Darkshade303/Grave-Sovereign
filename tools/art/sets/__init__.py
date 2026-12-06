@@ -15,4 +15,5 @@ REGISTRY = [
     "vfx_spells",
     "spell_icons",
     "skill_tree",
+    "death",
 ]

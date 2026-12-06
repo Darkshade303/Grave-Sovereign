@@ -1,0 +1,46 @@
+{
+  "schema": "game_rules",
+  "version": 1,
+  "notes": "Step 29. Difficulty presets, slider options with their multipliers, Taint bands. Rules are saved with the game (module `rules`).",
+  "difficulties": ["normal", "hard", "hardcore"],
+  "presets": {
+    "normal":   { "learning_intensity": "normal", "world_aggression": "normal",  "death_penalty": "normal", "fractures_max": 0 },
+    "hard":     { "learning_intensity": "high",   "world_aggression": "hostile", "death_penalty": "harsh",  "fractures_max": 0 },
+    "hardcore": { "learning_intensity": "high",   "world_aggression": "hostile", "death_penalty": "normal", "fractures_max": 3 }
+  },
+  "sliders": {
+    "learning_intensity": {
+      "default": "normal",
+      "options": [
+        { "id": "off",    "mult": 0.0 },
+        { "id": "low",    "mult": 0.5 },
+        { "id": "normal", "mult": 1.0 },
+        { "id": "high",   "mult": 1.5 },
+        { "id": "brutal", "mult": 2.0 }
+      ]
+    },
+    "world_aggression": {
+      "default": "normal",
+      "options": [
+        { "id": "peaceful", "mult": 0.0 },
+        { "id": "normal",   "mult": 1.0 },
+        { "id": "hostile",  "mult": 1.5 }
+      ]
+    },
+    "death_penalty": {
+      "default": "normal",
+      "options": [
+        { "id": "light" },
+        { "id": "normal" },
+        { "id": "harsh" }
+      ]
+    }
+  },
+  "taint_hysteresis": 3,
+  "taint_bands": [
+    { "id": "clean",   "min": 0 },
+    { "id": "tainted", "min": 25 },
+    { "id": "marked",  "min": 50 },
+    { "id": "defiled", "min": 75 }
+  ]
+}

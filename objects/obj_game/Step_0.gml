@@ -46,8 +46,9 @@ dev_prof_begin("state");
 // Step 17 part B: not in MENU / LOADING either (the menu's Continue / Load boot the world first; F9 there would load
 // a save without a world).
 if (!ui_text_input_active() && state != GameState.MENU && state != GameState.LOADING) {     // Step 17: never while typing
-    if (input_pressed("quicksave")) save_quicksave();
-    if (input_pressed("quickload")) save_quickload();
+    // Step 29: Ironman = autosave only (manual save and reload are off; full enforcement TODO(step-82))
+    if (input_pressed("quicksave") && !data_rules_ironman()) save_quicksave();
+    if (input_pressed("quickload") && !data_rules_ironman()) save_quickload();
 }
 
 // Top-level state machine
@@ -171,6 +172,10 @@ corpse_update(_act_tick);             // Step 24: decay, corpse targets
 legion_update(_act_tick);
 combat_update(_act_tick);             // Step 19: projectiles, effects, numbers, DPS (profiled as "combat")
 legion_resolve();                     // Step 25: this frame's minion deaths, then the hero-death auto-store
+actor_death_update();                 // Step 29: the hero's death sequence (after the legion stored its minions)
+world_shrine_update();                // Step 29: shrine registry, Rest
+world_remains_update();               // Step 29: Remains expiry (game time)
+stats_taint_update();                 // Step 29: Taint decay (game minutes), Disguise expiry
 actor_dev_update();
 // Step 16: after the hero moved: unstick, world focus, roof / door tracked point, camera target (look-ahead).
 if (state == GameState.PLAYING) actor_player_post_update();

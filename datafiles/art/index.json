@@ -15,6 +15,16 @@
    "set": "combat"
   },
   {
+   "group": "death",
+   "manifest": "art/death_manifest.json",
+   "mib": 0.125,
+   "pages": [
+    "art/death_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "death"
+  },
+  {
    "group": "font",
    "manifest": "art/font_manifest.json",
    "mib": 0.25,

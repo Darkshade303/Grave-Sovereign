@@ -1,0 +1,236 @@
+{
+ "animations": [
+  {
+   "events": [],
+   "fps": 3,
+   "frames": [
+    "fx/remains_beam/loop_0",
+    "fx/remains_beam/loop_1"
+   ],
+   "hit_frames": [],
+   "key": "fx/remains_beam/loop",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 6,
+   "frames": [
+    "fx/remains_mound/play_0",
+    "fx/remains_mound/play_1",
+    "fx/remains_mound/play_2",
+    "fx/remains_mound/play_3"
+   ],
+   "hit_frames": [],
+   "key": "fx/remains_mound/play",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 8,
+   "frames": [
+    "fx/shrine_glow/loop_0",
+    "fx/shrine_glow/loop_1",
+    "fx/shrine_glow/loop_2",
+    "fx/shrine_glow/loop_3"
+   ],
+   "hit_frames": [],
+   "key": "fx/shrine_glow/loop",
+   "loop": true
+  }
+ ],
+ "frames": [
+  {
+   "flip": false,
+   "h": 96,
+   "key": "fx/remains_beam/loop_0",
+   "ox": 4,
+   "oy": 95,
+   "page": 0,
+   "w": 8,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 96,
+   "key": "fx/remains_beam/loop_1",
+   "ox": 4,
+   "oy": 95,
+   "page": 0,
+   "w": 8,
+   "x": 10,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/remains_mound/play_0",
+   "ox": 8,
+   "oy": 14,
+   "page": 0,
+   "w": 16,
+   "x": 144,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/remains_mound/play_1",
+   "ox": 8,
+   "oy": 14,
+   "page": 0,
+   "w": 16,
+   "x": 161,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/remains_mound/play_2",
+   "ox": 8,
+   "oy": 14,
+   "page": 0,
+   "w": 16,
+   "x": 178,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/remains_mound/play_3",
+   "ox": 8,
+   "oy": 14,
+   "page": 0,
+   "w": 16,
+   "x": 195,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 40,
+   "key": "fx/shrine_glow/loop_0",
+   "ox": 12,
+   "oy": 38,
+   "page": 0,
+   "w": 24,
+   "x": 19,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 40,
+   "key": "fx/shrine_glow/loop_1",
+   "ox": 12,
+   "oy": 38,
+   "page": 0,
+   "w": 24,
+   "x": 44,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 40,
+   "key": "fx/shrine_glow/loop_2",
+   "ox": 12,
+   "oy": 38,
+   "page": 0,
+   "w": 24,
+   "x": 69,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 40,
+   "key": "fx/shrine_glow/loop_3",
+   "ox": 12,
+   "oy": 38,
+   "page": 0,
+   "w": 24,
+   "x": 94,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 32,
+   "key": "prop/grave_shrine/base",
+   "ox": 12,
+   "oy": 30,
+   "page": 0,
+   "w": 24,
+   "x": 119,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "status/icon/disguise_dim",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 212,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "status/icon/disguise_lit",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 225,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "status/icon/fracture_cracked",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 238,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "status/icon/fracture_whole",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 1,
+   "y": 98
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "status/icon/taint",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 14,
+   "y": 98
+  }
+ ],
+ "group": "death",
+ "pages": [
+  {
+   "file": "art/death_atlas_0.png",
+   "h": 128,
+   "w": 256
+  }
+ ],
+ "preload": true,
+ "schema": "art_manifest",
+ "seed": 1009,
+ "set": "death",
+ "set_version": 1,
+ "tiles": {},
+ "tint_slots": [],
+ "variant_groups": {},
+ "version": 1
+}

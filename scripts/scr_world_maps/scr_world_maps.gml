@@ -390,6 +390,14 @@ function world_maps__switch(_id, _entrance) {
     log_info("world", "map switch " + _from + " -> " + _W.cur + " in " + string_format(_W.last_switch_ms, 1, 1) + " ms");
 }
 
+/// @function world_maps_start_point()
+/// @description The new-game spawn on the overworld {x, y (px), facing}: the Mournvale village centre. Used by the
+///              respawn when no Grave Shrine is activated yet. TODO(step-42): the first story shrine replaces it.
+/// @returns {Struct}
+function world_maps_start_point() {
+    return world_maps__start_pos();
+}
+
 /// Overworld start position: the Mournvale village centre (Greymoor, levels 1-10; owner decision, Step 21), else the
 /// world_meta start. Tile centre; the hero spawn nudges off anything solid.
 function world_maps__start_pos() {

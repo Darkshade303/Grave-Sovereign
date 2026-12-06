@@ -490,6 +490,24 @@ function spawn_purse() {
     return { gold: global.__spawn.gold, items: global.__spawn.items };
 }
 
+/// @function spawn_purse_gold_add(amount)
+/// @description Step 29: crowns into / out of the purse (negative = take; never below 0). TODO(step-35): the currency
+///              API of the economy replaces these two functions.
+/// @returns {Real} The purse after the change
+function spawn_purse_gold_add(_n) {
+    var _S = global.__spawn;
+    _S.gold = max(0, _S.gold + floor(_n));
+    return _S.gold;
+}
+
+/// @function spawn_fast_forward(seconds)
+/// @description Step 29 (rest at a shrine): respawn timers run on simulated seconds, so a rest of N game minutes moves
+///              them on by the same amount of play time (a due timer fires on the next frames, one per respawn_gap_s).
+function spawn_fast_forward(_secs) {
+    var _S = global.__spawn;
+    if (_S != undefined && _secs > 0) _S.now += _secs;
+}
+
 // =====================================================================================
 // Save module
 // =====================================================================================

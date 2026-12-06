@@ -66,7 +66,7 @@ Byte layout and header fields: `docs/schemas/save_file.md`.
 - DEBUG boot with the menu skipped (`DEV_SKIP_MENU`, false since Step 17 part B; hold Shift at boot to invert it): end of LOADING starts a game from `balance rng.master_seed` (unless autoexec already started/loaded one), then the test scene. `newgame` without a seed is random.
 - Saving allowed in PLAYING and PAUSED (and the DEBUG test scenes, which stand in for gameplay until Step 16) with an active game. Playtime and the autosave timer count only in PLAYING (+ test scenes), never in PAUSED/MENU/LOADING.
 - Load returns to PLAYING (or to the test scene it was started from).
-- Autosave: every `save.autosave_interval_s` (300) of counted time, plus `save_autosave_request(reason)` from shrines `TODO(step-29)`, town entry `TODO(step-11)`, rest `TODO(step-71)`. Never during combat (`save_in_combat()`; provider `TODO(step-19)`, dev `save combat on`): deferred until it clears. Ironman/Hardcore rules `TODO(step-82)`.
+- Autosave: every `save.autosave_interval_s` (300) of counted time, plus `save_autosave_request(reason)` from shrines (Step 29: activate, rest), town entry `TODO(step-11)`. Never during combat (`save_in_combat()`; provider `TODO(step-19)`, dev `save combat on`): deferred until it clears. Ironman/Hardcore rules `TODO(step-82)`.
 - F5 / F9 (system actions `quicksave` / `quickload`): current slot = last manual slot saved or loaded (default 1). `TODO(step-82)`: off in Ironman.
 - Saving indicator for the UI: subscribe to `save_started` / `save_finished` (`TODO(step-17)`).
 - `continue`: newest valid slot by `timestamp_s` (auto included); corrupt/newer slots skipped with a log line.

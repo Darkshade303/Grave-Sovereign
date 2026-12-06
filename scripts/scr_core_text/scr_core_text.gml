@@ -16,6 +16,8 @@ function data_text_init(_lang = "en") {
     if (file_exists(data_path("data/text/" + _lang + "_tree.json"))) array_push(_files, "data/text/" + _lang + "_tree.json");
     // Step 27: Skill Book, evolutions and passives (<lang>_book.json)
     if (file_exists(data_path("data/text/" + _lang + "_book.json"))) array_push(_files, "data/text/" + _lang + "_book.json");
+    // Step 29: death, Remains, shrines, Taint and game rules (<lang>_death.json)
+    if (file_exists(data_path("data/text/" + _lang + "_death.json"))) array_push(_files, "data/text/" + _lang + "_death.json");
     return data_text_load_files(_files);
 }
 

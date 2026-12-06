@@ -1,6 +1,7 @@
 /// scr_ui_charcreate — Step 17 part B: character creation (main menu → New Game).
 /// Name (1–16 characters the font can draw, no "[" tags), skin ×4, hair style ×4, hair colour ×6 and robe preset
-/// from data/appearance.json, a disabled difficulty row (TODO(step-29)), an optional world seed (digits only, blank =
+/// from data/appearance.json, a Rules panel (Step 29: difficulty preset, Ironman, learning / aggression / death-penalty
+// sliders; ui_rules_screen), an optional world seed (digits only, blank =
 /// random), a live idle preview through the Step 14 rig helper with a Turn button, Begin / Back.
 /// Begin → ui_menu_new_game(seed, name, look) → Step 06 new-game hook + Step 16 hero spawn with that look.
 
@@ -15,6 +16,7 @@ function ui_charcreate_screen() {
     _S.data = ui_charcreate_model();
     _S.on_push = ui_charcreate__build;
     _S.on_update = ui_charcreate__update;
+    _S.on_focus = function(_s) { ui_widget_set_text(_s.data.rules_w, ui_rules_text(_s.data.rules)); };      // back from the Rules panel
     return _S;
 }
 
@@ -35,7 +37,8 @@ function ui_charcreate_model() {
         // widgets
         name_w: undefined, seed_w: undefined, begin_w: undefined,
         skin_w: undefined, style_w: undefined, hair_w: undefined, robe_w: undefined,
-        last_len: -1
+        last_len: -1,
+        rules: data_rules_default_model(), rules_w: undefined           // Step 29: the rules of the new game
     };
     _M.skin_i = ui_charcreate__index_of(_M.skins, data_get(_d, "skin", ""));
     _M.hair_i = ui_charcreate__index_of(_M.hair_colours, data_get(_d, "hair_colour", ""));
@@ -126,10 +129,9 @@ function ui_charcreate__build(_S) {
     _M.style_w = ui_menu_cycler(_L, "", function(_w, _d) { var _m = _w.screen.data; _m.style_i += _d; ui_charcreate__changed(_m); }, _cw);
     _M.hair_w = ui_menu_cycler(_L, "", function(_w, _d) { var _m = _w.screen.data; _m.hair_i += _d; ui_charcreate__changed(_m); }, _cw);
     _M.robe_w = ui_menu_cycler(_L, "", function(_w, _d) { var _m = _w.screen.data; _m.robe_i += _d; ui_charcreate__changed(_m); }, _cw);
-    var _diff = ui_button(_L, T("ui.create.difficulty"), undefined);        // TODO(step-29): difficulty choice
-    ui_set_size(_diff, _cw, 0);
-    _diff.enabled = false;
-    _diff.tooltip = T("ui.settings.placeholder");
+    _M.rules_w = ui_button(_L, ui_rules_text(_M.rules), function(_w) { ui_push(ui_rules_screen(_w.screen.data.rules, "create")); });
+    ui_set_size(_M.rules_w, _cw, 0);
+    _M.rules_w.tooltip = T("rules.title");
     ui_label(_L, T("ui.create.seed"), FontSize.SMALL, "muted");
     _M.seed_w = ui_input(_L, "", UI_CC_SEED_MAX, T("ui.create.seed_ph"), 120);
     _M.seed_w.filter = function(_w, _str) { return string_digits(_str); };
@@ -210,5 +212,5 @@ function ui_charcreate__begin(_w) {
     var _seed = ui_charcreate_seed_value(_M.seed_w.text);
     var _look = ui_charcreate_look(_M);
     ui_pop(_w.screen);
-    ui_menu_new_game(_seed, _name, _look);
+    ui_menu_new_game(_seed, _name, _look, _M.rules);
 }

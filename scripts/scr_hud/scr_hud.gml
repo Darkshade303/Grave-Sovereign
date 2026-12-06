@@ -35,7 +35,7 @@ function hud_init() {
             s_min: data_get(_si, "min_s", 1.0), s_done: data_get(_si, "done_s", 1.5)
         },
         on: true, test: false, test_t: 0, shown: false, dt: 0,
-        providers: {}, order: ["vitals", "xp", "buffs", "target", "hotbar", "minions", "taint", "cast"],
+        providers: {}, order: ["vitals", "xp", "buffs", "target", "hotbar", "minions", "taint", "death", "cast"],
         V: hud_values_create(),
         L: hud_layout_create(), lw: -1, lh: -1,
         // caches (runs rebuilt on change only)
@@ -46,6 +46,8 @@ function hud_init() {
         key_runs: array_create(HUD_HOT_N, undefined), key_dev: -1, cast_key: "", cast_run: undefined,
         clock_min: -1, clock_run: undefined, date_key: -1, date_run: undefined, wx_icons: [], map_run: undefined,
         flash_st: 0,
+        h_taint: -1, h_dis_lit: -1, h_dis_dim: -1, h_fr_ok: -1, h_fr_cr: -1,      // Step 29: icons of the art set `death`
+        nc_rm: undefined, rm_word: undefined, rm_far_run: undefined,
         mn_txt: array_create(12, ""), mn_run: array_create(12, undefined), mn_part: array_create(8, 0),    // minion frame text runs
         // target frame
         tg: { aid: -1, touch: -1000, name_run: undefined, name_aid: -2, lvl: 0, col: c_white },
@@ -59,6 +61,7 @@ function hud_init() {
         ring_t: -1, ring_life: 1.0,             // Step 18: level-up ring (seconds since; -1 off)
         upd_us: 0, draw_us: 0, us_avg: 0
     };
+    _H.nc_rm = ui_text_num_create(FontSize.BODY);
     for (var _i = 0; _i < HUD_HOT_N; _i++) _H.nc_cd[_i] = ui_text_num_create(FontSize.SMALL);
     for (var _k = 0; _k < HUD_HOT_N; _k++) _H.nc_slv[_k] = ui_text_num_create(FontSize.BODY);     // Step 22: spell level
     for (var _j = 0; _j < HUD_BUFF_MAX; _j++) _H.nc_stack[_j] = ui_text_num_create(FontSize.SMALL);
@@ -71,7 +74,8 @@ function hud_init() {
     hud_provider_set("target", hud__prov_target);       // TODO(step-19): combat targeting (console `target` for now)
     hud_provider_set("hotbar", hud__prov_hotbar);       // TODO(step-22): skill cooldowns + icons
     hud_provider_set("minions", hud__prov_minions);     // TODO(step-25): the legion
-    hud_provider_set("taint", hud__prov_taint);         // TODO(step-29): taint
+    hud_provider_set("taint", hud__prov_taint);         // replaced by stats_taint_init (Step 29)
+    hud_provider_set("death", hud__prov_death);         // replaced by actor_death_init (Step 29): fractures + the Remains arrow
     evt_on("region_changed", HUD_OWNER, hud__on_region);
     evt_on("save_started", HUD_OWNER, hud__on_save_started);
     evt_on("save_finished", HUD_OWNER, hud__on_save_finished);
@@ -98,7 +102,8 @@ function hud_shutdown() {
 /// @returns {Struct}
 function hud_values_create() {
     var _V = {
-        hp: 0, hp_max: 1, mana: 0, mana_max: 1, st: 0, st_max: 1, xp: 0, xp_max: 1, level: 1, taint: 0,
+        hp: 0, hp_max: 1, mana: 0, mana_max: 1, st: 0, st_max: 1, xp: 0, xp_max: 1, level: 1, taint: 0, taint_band: 0, disguise: 0,
+        fr_max: 0, fr_n: 0, rm_show: false, rm_x: 0, rm_y: 0, rm_ang: 0, rm_tiles: 0, rm_far: false,
         buff_n: 0, buff_icon: array_create(HUD_BUFF_MAX, -1), buff_stacks: array_create(HUD_BUFF_MAX, 0),
         buff_frac: array_create(HUD_BUFF_MAX, 1), buff_bad: array_create(HUD_BUFF_MAX, false),
         hot_icon: array_create(HUD_HOT_N, -1), hot_cd: array_create(HUD_HOT_N, 0), hot_cd_max: array_create(HUD_HOT_N, 1),
@@ -166,7 +171,7 @@ function hud_cd_seconds(_cd) {
 /// @function hud_layout_create()
 /// @returns {Struct} Rect fields [x, y, w, h] for every HUD area (filled by hud_layout)
 function hud_layout_create() {
-    return { vitals: [0, 0, 0, 0], buffs: [0, 0, 0, 0], taint: [0, 0, 0, 0], minions: [0, 0, 0, 0], hotbar: [0, 0, 0, 0],
+    return { vitals: [0, 0, 0, 0], buffs: [0, 0, 0, 0], taint: [0, 0, 0, 0], fractures: [0, 0, 0, 0], minions: [0, 0, 0, 0], hotbar: [0, 0, 0, 0],
              xp: [0, 0, 0, 0], minimap: [0, 0, 0, 0], clock: [0, 0, 0, 0], quest: [0, 0, 0, 0], target: [0, 0, 0, 0],
              banner: [0, 0, 0, 0], feed: [0, 0, 0, 0], save: [0, 0, 0, 0], slot: 28, gap: 2, names: [] };
 }
@@ -182,7 +187,8 @@ function hud_layout(_gw, _gh, _L, _c = undefined) {
     _L.gap = _g;
     hud__rect(_L.vitals, _m, _m, _c.bar_w, 12 + 3 * 12);
     hud__rect(_L.buffs, _m, _m + 12 + 3 * 12 + 2, HUD_BUFF_MAX * 14, 16);
-    hud__rect(_L.taint, _m + _c.bar_w + 4, _m + 12, 14, 14);
+    hud__rect(_L.taint, _m + _c.bar_w + 4, _m + 12, 28, 20);              // Step 29: taint icon + band bar, Disguise mask beside it
+    hud__rect(_L.fractures, _m + _c.bar_w + 4, _m, 39, 12);
     var _my0 = _L.buffs[1] + _L.buffs[3] + 6;
     hud__rect(_L.minions, _m, _my0, HUD_MINION_W, _c.minions_max * HUD_MINION_PITCH_C);     // full frames (<= 6) or compact (> 6)
     var _hw = HUD_HOT_N * _s + (HUD_HOT_N - 1) * _g;
@@ -386,6 +392,10 @@ function hud__runs_build() {
     _H.name_txt = undefined;
     _H.key_dev = -1;
     _H.tg.name_aid = -2;
+    _H.h_taint = asset_frame("status/icon/taint"); _H.h_dis_lit = asset_frame("status/icon/disguise_lit"); _H.h_dis_dim = asset_frame("status/icon/disguise_dim");
+    _H.h_fr_ok = asset_frame("status/icon/fracture_whole"); _H.h_fr_cr = asset_frame("status/icon/fracture_cracked");
+    _H.rm_word = ui_text_build(T("remains.name"), FontSize.BODY, 0);
+    _H.rm_far_run = ui_text_build(T("death.arrow_far"), FontSize.BODY, 0);
     _H.wx_icons = array_create(WeatherState.COUNT, -1);
     for (var _i = 0; _i < WeatherState.COUNT; _i++) _H.wx_icons[_i] = ui_icon("weather_" + weather_state_name(_i));
 }
@@ -446,8 +456,12 @@ function hud__prov_minions(_V) {              // replaced by legion_init (Step 2
     _V.minion_n = 0;
 }
 
-function hud__prov_taint(_V) {                // TODO(step-29): taint
-    _V.taint = 0;
+function hud__prov_taint(_V) {                // replaced by stats_taint_init (Step 29)
+    _V.taint = 0; _V.taint_band = 0; _V.disguise = 0;
+}
+
+function hud__prov_death(_V) {                // replaced by actor_death_init (Step 29)
+    _V.fr_max = 0; _V.fr_n = 0; _V.rm_show = false;
 }
 
 /// hudtest: every element animated (sines of the test clock; no allocation).
@@ -458,6 +472,10 @@ function hud__prov_test(_V, _t) {
     _V.st_max = 100; _V.st = 50 + 50 * sin(_t * 2.1 + 2);
     _V.xp_max = 100; _V.xp = (_t * 12) mod 100; _V.level = 3 + floor(_t / 8.333);
     _V.taint = max(0, sin(_t * 0.4)) * 100;
+    _V.taint_band = clamp(floor(_V.taint / 25), 0, 3);
+    _V.disguise = (floor(_t / 4) mod 2) * 60;
+    _V.fr_max = 3; _V.fr_n = floor(_t / 6) mod 4;
+    _V.rm_show = false;
     _V.buff_n = 4;
     static _bi = ["shield", "heart", "skull", "star"];
     for (var _b = 0; _b < 4; _b++) {
@@ -589,11 +607,8 @@ function hud_draw() {
     hud__bar(_x, _y + 12, _bw, _V.mana, _V.mana_max, "mana", ui_text_num_set2(_H.nc_mana, _V.mana, _V.mana_max), 1);
     var _fl = (_H.flash_st > 0 && (floor(_H.flash_st * 10) mod 2 == 0)) ? 0.45 : 1;
     hud__bar(_x, _y + 24, _bw, _V.st, _V.st_max, "stamina", ui_text_num_set2(_H.nc_st, _V.st, _V.st_max), _fl);
-    // --- taint (hidden at 0)
-    if (_V.taint > 0) {
-        var _ti = ui_icon("skull");
-        if (_ti >= 0) asset_draw(_ti, _L.taint[0], _L.taint[1], false, ui_theme_colour("bad"), clamp(_V.taint / 100, 0.3, 1), 1);
-    }
+    // --- taint meter (hidden at 0, coloured by band) + Disguise mask (dim / lit) + Soul Fractures + the Remains arrow (Step 29)
+    hud__draw_taint(_H, _V, _L);
     // --- buffs
     var _bx = _L.buffs[0], _by = _L.buffs[1];
     for (var _b = 0; _b < _V.buff_n; _b++) {
@@ -667,6 +682,47 @@ function hud_draw() {
     actor_interact_draw_gui();
     _H.draw_us = get_timer() - _t0;
     _H.us_avg = _H.us_avg * 0.95 + (_H.draw_us + _H.upd_us) * 0.05;
+}
+
+/// Step 29: taint icon + band bar (hidden at 0), the Disguise mask beside it, Soul Fracture gems, the Remains edge arrow.
+function hud__draw_taint(_H, _V, _L) {
+    static _bands = ["good", "accent", "warn", "bad"];
+    var _tl = _L.taint;
+    if (_V.taint > 0) {
+        var _col = ui_theme_colour(_bands[clamp(_V.taint_band, 0, 3)]);
+        asset_draw(_H.h_taint, _tl[0], _tl[1], false, _col, 1, 1);
+        render_rect(_tl[0], _tl[1] + 14, 14, 4, ui_theme_colour("shadow"), 0.8);
+        render_rect(_tl[0] + 1, _tl[1] + 15, floor(12 * clamp(_V.taint / 100, 0, 1)), 2, _col, 1);
+    }
+    var _on = _V.disguise > 0;
+    asset_draw(_on ? _H.h_dis_lit : _H.h_dis_dim, _tl[0] + 16, _tl[1], false, c_white, _on ? 1 : 0.55, 1);
+    if (_V.fr_max > 0) {
+        var _fr = _L.fractures;
+        for (var _f = 0; _f < min(_V.fr_max, 3); _f++) asset_draw((_f < _V.fr_n) ? _H.h_fr_cr : _H.h_fr_ok, _fr[0] + _f * 13, _fr[1], false, c_white, 1, 1);
+    }
+    if (_V.rm_show) {
+        var _gw = render_gui_w(), _gh = render_gui_h();
+        var _sh = ui_theme_colour("shadow"), _ac = ui_theme_colour("accent");
+        if (_V.rm_far) {
+            if (_H.rm_far_run != undefined) ui_text_draw_run(_H.rm_far_run, floor((_gw - _H.rm_far_run.w) / 2), floor(_gh * 0.2), _ac, 0.9, 0, 0, UiFx.SHADOW, _sh);
+        } else {
+            var _x = _V.rm_x, _y = _V.rm_y, _a = _V.rm_ang;
+            draw_set_colour(_ac);
+            draw_primitive_begin(pr_trianglelist);
+            draw_vertex(_x + lengthdir_x(8, _a), _y + lengthdir_y(8, _a));
+            draw_vertex(_x + lengthdir_x(6, _a + 140), _y + lengthdir_y(6, _a + 140));
+            draw_vertex(_x + lengthdir_x(6, _a - 140), _y + lengthdir_y(6, _a - 140));
+            draw_primitive_end();
+            draw_set_colour(c_white);
+            global.__ui.draws += 1;
+            var _nr = ui_text_num_set(_H.nc_rm, _V.rm_tiles);
+            var _w = _H.rm_word.w + 4 + _nr.w;
+            var _tx = clamp(floor(_x - _w / 2), 4, _gw - 4 - _w);
+            var _ty = (_y < _gh / 2) ? _y + 10 : _y - 24;
+            ui_text_draw_run(_H.rm_word, _tx, _ty, _ac, 1, 0, 0, UiFx.OUTLINE, _sh);
+            ui_text_draw_run(_nr, _tx + _H.rm_word.w + 4, _ty, ui_theme_colour("text"), 1, 0, 0, UiFx.OUTLINE, _sh);
+        }
+    }
 }
 
 function hud__bar(_x, _y, _w, _v, _max, _fill, _run, _alpha) {

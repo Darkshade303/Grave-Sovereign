@@ -229,7 +229,9 @@
       "raise_quality_bonus": {"base": 0,    "min": 0, "max": 10,      "group": "legion",    "order": 5,  "fmt": "pct"},
       "corpse_decay_mult":   {"base": 1,    "min": 0, "max": 10,      "group": "legion",    "order": 6,  "fmt": "mult_pct"},
       "soul_yield_mult":     {"base": 1,    "min": 0, "max": 100,     "group": "legion",    "order": 7,  "fmt": "mult_pct"},
-      "raise_fail_reduction": {"base": 0,   "min": 0, "max": 1,       "group": "legion",    "order": 8,  "fmt": "pct"}
+      "raise_fail_reduction": {"base": 0,   "min": 0, "max": 1,       "group": "legion",    "order": 8,  "fmt": "pct"},
+      "taint_gain_mult":    {"base": 1,   "min": 0, "max": 10,      "group": "legion",    "order": 9,  "fmt": "mult_pct"},
+      "taint_decay_mult":   {"base": 1,   "min": 0, "max": 10,      "group": "legion",    "order": 10, "fmt": "mult_pct"}
     },
     "per_point": {
       "might":     {"phys_dmg_mult": 0.015},
@@ -318,5 +320,19 @@
     "aim_assist": { "strength": 1.0, "cone_deg": 20, "bias_deg": 15, "reach_mult": 1.5 },
     "hero": { "weapon_base": 8, "per_level": 0.1, "combo": ["hero_staff_1", "hero_staff_2", "hero_staff_3"],
               "buffer_s": 0.2, "chain_reset_s": 0.5, "move_mult": 0.35 }
+  },
+  "death": {
+    "fade_s": 1.2, "respawn_fade_s": 0.5, "protect_s": 3.0, "sample_s": 1.0,
+    "penalty": {
+      "light":  { "pct": 0.25, "days": 5 },
+      "normal": { "pct": 0.50, "days": 3 },
+      "harsh":  { "pct": 0.75, "days": 2 }
+    },
+    "remains_hold_s": 1.5, "remains_range_px": 20, "beam_alpha": 0.55, "arrow_margin": 14,
+    "shrine_hold_s": 1.0, "shrine_range_px": 28,
+    "rest_hostile_px": 320, "rest_hours_a": 1, "rest_hours_b": 4, "rest_hours_c": 8
+  },
+  "taint": {
+    "decay_per_hour": 1.5, "legion_cost_mult": 0.5, "disguise_max": 16
   }
 }

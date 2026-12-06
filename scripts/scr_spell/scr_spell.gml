@@ -67,6 +67,7 @@ function spell__build() {
             planned: data_get(_row, "status", "live") != "live", cost: data_get(_row, "cost", {}), cooldown: data_get(_row, "cooldown_s", 1),
             cast: data_get(_row, "cast", {}), target: data_get(_row, "target", "self"), range: data_get(_row, "range_px", 0),
             shape: data_get(_row, "shape", {}), effects: data_get(_row, "effects", []), vfx: data_get(_row, "vfx", {}),
+            taint: max(0, data_get(_row, "taint", 0)),          // Step 29: Taint gained per completed cast
             school_col: c_white, name_key: data_get(_row, "name_key", "spell." + _id + ".name"), icon_key: data_get(_row, "icon", "icon/spell/" + _id),
             evolutions: data_get(_row, "evolutions", {}), passives: data_get(_row, "passives", []), unlock: data_get(_row, "unlock", {}),
             desc_key: data_get(_row, "desc_key", "spell." + _id + ".desc"), aff_stat: "affinity_" + data_get(_row, "school", ""), levels: data_get(_row, "levels", []), ix: -1, icon: -1
@@ -101,6 +102,14 @@ function spell_level_curve(_cap) {
 /// @function spell_def(id)
 /// @returns {Struct|Undefined} Compiled spell (read only)
 function spell_def(_id) { return global.__spell.defs[$ _id]; }
+
+/// @function spell_taint(id)
+/// @description Step 29: Taint gained when the hero finishes a cast of this spell (spells.json `taint`, default 0).
+/// @returns {Real}
+function spell_taint(_id) {
+    var _D = spell_def(_id);
+    return (_D == undefined) ? 0 : _D.taint;
+}
 
 /// @function spell_exists(id)
 /// @returns {Bool}

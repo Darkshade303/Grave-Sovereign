@@ -6,6 +6,11 @@ if (!is_duplicate) {
     if (state == GameState.MAP_DEMO) dev_mapdemo_stop();
     if (state == GameState.ANIM_TEST) dev_animtest_stop();
     if (state == GameState.UI_DEMO) ui_demo_stop();
+    actor_death_shutdown();     // Step 29: death flow passes + listeners (before hud / ui / world)
+    world_shrine_shutdown();    // Step 29
+    world_remains_shutdown();   // Step 29
+    stats_taint_shutdown();     // Step 29
+    data_rules_shutdown();      // Step 29
     ui_menu_shutdown();     // Step 17 part B: flow listeners
     hud_shutdown();         // Step 17 part B: HUD passes + listeners
     ui_settings_shutdown(); // Step 17 part B: settings state

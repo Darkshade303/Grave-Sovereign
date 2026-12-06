@@ -564,6 +564,29 @@ function legion__upkeep(_h) {
     }
 }
 
+/// @function legion_rest_heal()
+/// @description Step 29 (rest at a shrine): every minion is restored to full health: stored ones in the Hall of the Dead
+///              list (unless broken), active ones in the field.
+function legion_rest_heal() {
+    var _G = global.__legion;
+    if (_G == undefined) return;
+    for (var _i = 0; _i < array_length(_G.entries); _i++) {
+        var _e = _G.entries[_i];
+        if (_e.state == "stored") {
+            if (!_e.broken && _e.hp_max > 0) _e.hp = _e.hp_max;
+            continue;
+        }
+        var _a = actor_get(_e.aid);
+        if (_e.state == "active" && _a != undefined && _a.alive) {
+            stats_heal_full(_a);
+            combat_status_clear_debuffs(_a);
+            _e.hp = actor_get_hp(_a);
+            _e.hp_max = actor_get_hp_max(_a);
+        }
+    }
+    legion__touch();
+}
+
 /// @function legion_stored_heal(hp, hp_max, game_minutes, pct_per_minute)
 /// @returns {Real} Pure
 function legion_stored_heal(_hp, _max, _mins, _pct) { return min(_max, _hp + _max * _pct * _mins); }

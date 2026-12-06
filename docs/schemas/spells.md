@@ -14,7 +14,7 @@ Top level: `schema`, `notes`, `schools[] {id, name_key}`, `defaults {known[], ho
 | `effects[]` | see below |
 | `level_curve: true` or `levels[10]` | rows `{power, cost, cooldown, range, duration}` multipliers, monotonic |
 | `evolutions` | `{"5": [A, B], "10": [A, B]}`, each `{id, name_key, desc_key, icon, patch {mult, set, add_effects, replace_effects, vfx}}` |
-| `name_key`, `desc_key`, `icon`, `vfx`, `taint`, `passives`, `unlock` | `taint` is read from Step 29 |
+| `name_key`, `desc_key`, `icon`, `vfx`, `taint`, `passives`, `unlock` | `taint` (>= 0) is added to the hero's Taint per finished cast (Step 29, `spell_taint`; first table: Raise Dead 4, Soul Harvest 2, Corpse Explosion 3, ..., Blood Moon Ritual 20) |
 
 `patch.set` writes fields of the resolved spell (`cooldown`, `range`, `radius`, `time_s`, `move_mult`, ...).
 

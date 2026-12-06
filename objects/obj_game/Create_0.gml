@@ -148,6 +148,14 @@ spell_ui_init();
 spell_dev_init();
 necro_dev_init();         // Step 24
 tree_dev_init();          // Step 26
+// Step 29: game rules (module `rules`), Taint + Disguise, Remains, Grave Shrines, the death flow. After hud_init, spell_init,
+// legion_init, actor_interact_init, asset_init (art set `death`) and save_init; the rules first (the others read them).
+data_rules_init();
+stats_taint_init();
+world_remains_init();
+world_shrine_init();
+actor_death_init();
+death_dev_init();
 ui_menu_init();
 ui_demo_init();
 ui_character_init();     // Step 18: Character screen (C)
@@ -182,6 +190,7 @@ if (DEBUG) {
     selftest_register_legion();  // Step 25
     selftest_register_tree();    // Step 26
     selftest_register_book();    // Step 27
+    selftest_register_death();   // Step 29: rules, Taint, Disguise, Remains, shrines, death penalty
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

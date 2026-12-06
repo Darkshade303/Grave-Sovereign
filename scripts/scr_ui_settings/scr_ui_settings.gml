@@ -232,6 +232,8 @@ function ui_settings__build(_S) {
     // Gameplay, Accessibility (TODO(step-79))
     var _pg = ui_box(_P, UiLayout.VSTACK, "", 4);
     array_push(_D.pages, _pg);
+    var _rb = ui_button(_pg, T("rules.title") + "…", function(_w) { ui_push(ui_rules_screen(undefined, "game")); });      // Step 29
+    ui_set_size(_rb, 260, 0);
     ui_settings__placeholders(_pg, ["ui.settings.damage_numbers", "ui.settings.camera_shake", "ui.settings.autosave"]);
     var _px = ui_box(_P, UiLayout.VSTACK, "", 4);
     array_push(_D.pages, _px);

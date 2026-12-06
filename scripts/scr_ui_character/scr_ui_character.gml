@@ -280,7 +280,15 @@ function ui_character__refresh(_S, _force) {
     ui_widget_set_enabled(_M.reset_b, _pend_n > 0);
     // derived: committed values vs the preview of committed + pending
     for (var _s = 0; _s < _G.n; _s++) _M.cur[_s] = stats_val(_h, _s);
-    if (_pend_n > 0) stats_preview(_h, _M.pinv, _M.prv);
+    if (_pend_n > 0) {
+        stats_preview(_h, _M.pinv, _M.prv);
+        // active minions follow Command through a fixed modifier the preview does not see: add the pending steps
+        var _ia = stats_index("active_minions");
+        if (_ia >= 0 && global.__legion != undefined) {
+            var _ls = global.__legion.cfg.limit_steps;
+            _M.prv[_ia] += legion_command_steps(_M.pinv[5], _ls) - legion_command_steps(stats_attr_value(_h, 5), _ls);
+        }
+    }
     for (var _d = 0; _d < array_length(_M.d_ix); _d++) {
         var _ix = _M.d_ix[_d];
         var _v = _M.cur[_ix];

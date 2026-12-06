@@ -258,15 +258,7 @@ function combat__draw_gui() {
         ui_text_draw_run(_C.dps_runs[0], _x, _y, ui_theme_colour("accent"), 1, 0, 0, UiFx.SHADOW, _sh);
         ui_text_draw_run(_C.dps_runs[1], _x, _y + 13, ui_theme_colour("text"), 1, 0, 0, UiFx.SHADOW, _sh);
     }
-    if (_C.hero_dead) {
-        if (_C.dead_run == undefined) {
-            _C.dead_run = ui_text_build(T("combat.you_died"), FontSize.TITLE, 0);
-            _C.dead_hint = ui_text_build(T("combat.you_died_hint"), FontSize.BODY, 0);
-        }
-        var _gw = render_gui_w(), _gh = render_gui_h();
-        ui_text_draw_run(_C.dead_run, floor((_gw - _C.dead_run.w) / 2), floor(_gh * 0.4), ui_theme_colour("bad"), 1, 0, 0, UiFx.OUTLINE, _sh);
-        ui_text_draw_run(_C.dead_hint, floor((_gw - _C.dead_hint.w) / 2), floor(_gh * 0.4) + 22, ui_theme_colour("muted"), 1, 0, 0, UiFx.SHADOW, _sh);
-    }
+    // Step 29: the "You died" text is gone: the death flow (scr_death) fades the world and opens the death screen
 }
 
 function combat__draw_debug() {

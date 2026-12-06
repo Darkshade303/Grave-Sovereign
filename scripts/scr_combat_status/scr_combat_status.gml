@@ -140,6 +140,22 @@ function combat_status_clear(_a, _emit = true) {
     _a.flags = _a.flags & ~(ACTOR_F_ROOTED | ACTOR_F_STUNNED | ACTOR_F_FEARED);
 }
 
+/// @function combat_status_clear_debuffs(actor)
+/// @description Step 29 (rest at a shrine): removes every negative status (statuses.json `debuff`, default true), keeps
+///              the beneficial ones (shield, regen); `status_ended` is emitted for each, the control flags are recomputed.
+/// @returns {Real} Number removed
+function combat_status_clear_debuffs(_a) {
+    if (_a == undefined || _a.cb == undefined) return 0;
+    var _B = _a.cb;
+    var _k = 0;
+    for (var _i = _B.n - 1; _i >= 0; _i--) {
+        if (!_B.sd[_i].debuff) continue;
+        combat__status_remove_at(_a, _B, _i, "removed");
+        _k += 1;
+    }
+    return _k;
+}
+
 /// @function combat_status_count(actor)
 /// @returns {Real}
 function combat_status_count(_a) { return (_a == undefined || _a.cb == undefined) ? 0 : _a.cb.n; }

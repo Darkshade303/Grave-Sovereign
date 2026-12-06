@@ -37,7 +37,7 @@ Table: armor 0 → ×1, 100 → ×0.5, 300 → ×0.25, −50 → ×2, −200 →
 - The hero gets `combat.hero_iframes_s` (0.35 s) after a hit that removed hp.
 - Statuses on hit: chance = base × (1 − min(0.8, `status_resist`)) (`combat_status_chance`).
 - A training dummy (`combat.training`) never drops below 1 hp (the number still shows the full hit) and heals to full after `combat.training_restore_s` (5 s) without damage.
-- Death at hp ≤ 0: `actor_kill` (emits `actor_died`, plays the death clip; the hero stays on its last frame, "You died", console `revive`, TODO(step-29)) → corpse record → loot hook (no-op, TODO(step-32)) → kill XP → `actor_killed`.
+- Death at hp ≤ 0: `actor_kill` (emits `actor_died`, plays the death clip; the hero stays on its last frame; Step 29 replaced the "You died" text with the death flow (docs/systems/death_and_rules.md), console `revive` stays a dev tool) → corpse record → loot hook (no-op, TODO(step-32)) → kill XP → `actor_killed`.
 - Kill XP replaces the Step 18 temporary listener: only kinds in `progression.kill_xp_kinds` (monster, animal) hostile to the hero; `combat_xp_recipient` (pure) decides the recipient and share; never on the selftest map.
 
 ## 3. Hit detection (Part B)
@@ -100,4 +100,4 @@ Swing detection runs inside the attacker's actor tick (counted in the `actors` p
 `formula_table`, `resolve_types`, `shield`, `vuln_weak`, `status_stacking`, `status_expiry`, `stun_diminishing`, `status_immunity`, `iframes`, `kill_credit` (hero, minion → owner, NPC, DoT after the applier dies, environment, contributors), `determinism`, `shapes`, `projectile_pool` (10,000 shots), `knockback`, `poise_stagger`, `swing` (front hit, behind / beside / neutral not, no double hit, max_targets), `save_roundtrip`, `hero_damage_table`.
 
 ## 16. Debt
-TODO(step-21) monster AI (dummy brains are temporary; fear only blocks the hero); TODO(step-23) spells / vfx.json growth; TODO(step-24) real corpses; TODO(step-25) legion owner (`cb.owner_id`, minion credit falls back to the hero); TODO(step-29) death / respawn flow (a dead hero is skipped by the actors save); TODO(step-32) loot hook; TODO(step-33) gear damage; TODO(step-79) shake toggle. `reload data` does not rebuild combat tables (restart). Sheet (non-rig) actors cannot play attack clips (timed windows only).
+TODO(step-21) monster AI (dummy brains are temporary; fear only blocks the hero); TODO(step-23) spells / vfx.json growth; TODO(step-24) real corpses; TODO(step-25) legion owner (`cb.owner_id`, minion credit falls back to the hero); Step 29 done: death / respawn flow in death_and_rules.md (saving is refused while the hero is dead); TODO(step-32) loot hook; TODO(step-33) gear damage; TODO(step-79) shake toggle. `reload data` does not rebuild combat tables (restart). Sheet (non-rig) actors cannot play attack clips (timed windows only).

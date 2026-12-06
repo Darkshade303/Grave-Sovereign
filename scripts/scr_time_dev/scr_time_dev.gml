@@ -72,7 +72,7 @@ function time_dev__on_weather(_p) {
 
 /// GUI: warp progress box (centre top) while a warp runs.
 function time_dev__draw_warp() {
-    if (!variable_global_exists("__clock") || !clock_warp_active()) return;
+    if (!variable_global_exists("__clock") || !clock_warp_active() || world_shrine_busy()) return;      // a shrine Rest draws its own overlay
     var _W = clock_warp_stats();
     var _p = clock_warp_progress();
     var _gw = render_gui_w();

@@ -129,6 +129,7 @@ function combat_dev__cmd_shoot(_a) {
 }
 
 function combat_dev__cmd_revive(_a) {
+    actor_death_reset("revive");                          // Step 29: ends a death sequence in progress (screen, fade)
     if (combat_revive()) con_ok("revived"); else con_warn("the hero is not dead");
 }
 

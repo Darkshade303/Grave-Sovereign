@@ -148,6 +148,28 @@ function ai__set(_a, _m, _s) {
     else stats_mod_remove(_a, "ai:return");
 }
 
+/// @function ai_release_target(target_aid)
+/// @description Step 29 (hero death): every brain that fights `target_aid` gives up and walks home (RETURN, ignoring
+///              targets for balance ai.return_ignore_s).
+/// @returns {Real} Number of monsters released
+function ai_release_target(_aid) {
+    var _n = 0;
+    var _kinds = [ActorKind.MONSTER, ActorKind.ANIMAL, ActorKind.NPC];
+    for (var _k = 0; _k < array_length(_kinds); _k++) {
+        var _L = actor_list_kind(_kinds[_k]);
+        for (var _i = 0; _i < array_length(_L); _i++) {
+            var _a = _L[_i];
+            if (!_a.alive) continue;
+            var _m = ai_component(_a);
+            if (_m == undefined || _m.target != _aid) continue;
+            if (_m.state == AiState.CHASE || _m.state == AiState.ATTACK || _m.state == AiState.SPECIAL || _m.state == AiState.FLEE) ai__return(_a, _m);
+            else _m.target = -1;
+            _n += 1;
+        }
+    }
+    return _n;
+}
+
 /// @function ai_is_engaged(m)
 /// @returns {Bool} In a fight (chase, attack, special, flee)
 function ai_is_engaged(_m) {

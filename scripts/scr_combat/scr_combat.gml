@@ -775,6 +775,17 @@ function combat_revive() {
     return true;
 }
 
+/// @function combat_kill(actor)
+/// @description Step 29 (console `die`): kills an actor through the normal death path (hp to 0, corpse / loot / XP hooks,
+///              `actor_died`, `actor_killed`) as if it had taken lethal damage with no credited killer.
+/// @returns {Bool} True if it died
+function combat_kill(_t) {
+    if (_t == undefined || !_t.alive || _t.cb == undefined) return false;
+    stats_damage(_t, actor_get_hp(_t) + 1);
+    combat__die(_t);
+    return true;
+}
+
 /// @function combat_in_combat()
 /// @description save_in_combat provider: the hero dealt or took damage within the last 5 s.
 /// @returns {Bool}

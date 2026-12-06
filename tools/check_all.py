@@ -48,6 +48,8 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
     ("art-font", lambda: _art_tool("gen_font.py") + ["--check"], False, lambda: bool(_art_tool("gen_font.py"))),
     # Step 19: combat effects + status icons: committed manifest matches its checks
     ("art-combat", lambda: _art_tool("gen_combat.py") + ["--check"], False, lambda: bool(_art_tool("gen_combat.py"))),
+    # Step 29: Grave Shrine, Remains, HUD icons of Taint / Disguise / Soul Fractures
+    ("art-death", lambda: _art_tool("gen_death.py") + ["--check"], False, lambda: bool(_art_tool("gen_death.py"))),
     # Step 23: spell effects and spell icons
     ("art-vfx", lambda: _art_tool("gen_vfx_spells.py") + ["--check"], False, lambda: bool(_art_tool("gen_vfx_spells.py"))),
     ("art-icons", lambda: _art_tool("gen_spell_icons.py") + ["--check"], False, lambda: bool(_art_tool("gen_spell_icons.py"))),

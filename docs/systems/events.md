@@ -95,3 +95,6 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 
 ## Step 26 (skill tree)
 `skill_node_changed` {id, rank} (one per changed node per commit), `tree_recomputed` {n}, `tree_respec` {points, souls, count}; consumes `level_up`. Payloads are scratch (valid during dispatch). Details: skill_tree.md.
+
+## Step 29 (death, shrines, rules, Taint)
+`hero_died` {map_id, pos_x, pos_y, gold_lost, remains_id, deaths, fracture, run_over}, `hero_respawned` {shrine_id, map_id, pos_x, pos_y}, `remains_created` {id, map_id, pos_x, pos_y, gold, expires_at}, `remains_retrieved` {id, gold}, `remains_expired` {id, reason expired | forfeit, gold}, `shrine_activated` {id, name, map_id, pos_x, pos_y, region, first}, `shrine_rested` {hours, minutes, shrine_id}, `soul_fracture` {count, max}, `hardcore_run_ended` {deaths, fractures}, `rules_changed` {key, value}, `taint_changed` {value, reason} (whole-number steps only), `taint_band_changed` {old, new_band, band_id, value}, `disguise_changed` {active, strength} -> 13 new events. Consumes `actor_died`, `spell_cast_completed`, `legion_summoned`, `load_finished`, `save_new_game_started`. Scratch payloads. Details: death_and_rules.md.
