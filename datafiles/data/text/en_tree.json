@@ -200,6 +200,790 @@
    "raise_fallen_link": {
     "name": "Raise Fallen Link",
     "desc": "Link the Dominion rite of Raise Fallen to your legion."
+   },
+   "bone_golem_call": {
+    "name": "Bone Golem",
+    "desc": "Learn Bone Golem: Fuse bones into a Bone Golem. Waits for its system."
+   },
+   "wraith_call_node": {
+    "name": "Call Wraith",
+    "desc": "Learn Call Wraith: Bind a wraith to your legion. Waits for its system."
+   },
+   "hardened_dead": {
+    "name": "Hardened Dead",
+    "desc": "Minion health {v} (next rank {n})."
+   },
+   "rending_claws": {
+    "name": "Rending Claws",
+    "desc": "Minion damage {v} (next rank {n})."
+   },
+   "dread_legion": {
+    "name": "Dread Legion",
+    "desc": "Legion capacity {v} (next rank {n})."
+   },
+   "soul_economy": {
+    "name": "Soul Economy",
+    "desc": "Soul yield {v} (next rank {n})."
+   },
+   "warlords_presence": {
+    "name": "Warlord's Presence",
+    "desc": "Command {v} (next rank {n})."
+   },
+   "army_of_the_dead_node": {
+    "name": "Army of the Dead",
+    "desc": "Learn Army of the Dead: The whole grave answers. Waits for its system."
+   },
+   "death_attunement": {
+    "name": "Death Attunement",
+    "desc": "Spell damage {v} (next rank {n})."
+   },
+   "death_coil_node": {
+    "name": "Death Coil",
+    "desc": "Learn Death Coil: Hurl a coil of necrotic energy."
+   },
+   "reap_node": {
+    "name": "Reap",
+    "desc": "Learn Reap: A wide scythe sweep in front of you."
+   },
+   "grim_focus": {
+    "name": "Grim Focus",
+    "desc": "Intellect {v} (next rank {n})."
+   },
+   "shard_mastery": {
+    "name": "Shard Mastery",
+    "desc": "Bone Shard damage {v} (next rank {n})."
+   },
+   "shard_cadence": {
+    "name": "Shard Cadence",
+    "desc": "Bone Shard cooldown {v} (next rank {n})."
+   },
+   "spike_mastery": {
+    "name": "Spike Mastery",
+    "desc": "Bone Spike damage {v} (next rank {n})."
+   },
+   "spike_reach": {
+    "name": "Spike Reach",
+    "desc": "Bone Spike range {v} (next rank {n})."
+   },
+   "coil_power": {
+    "name": "Coil Power",
+    "desc": "Death Coil damage {v} (next rank {n})."
+   },
+   "soul_rend_node": {
+    "name": "Soul Rend",
+    "desc": "Learn Soul Rend: Tear at a foe's soul: heavy damage and vulnerability."
+   },
+   "reap_power": {
+    "name": "Reaper's Edge",
+    "desc": "Reap damage {v} (next rank {n})."
+   },
+   "chill_mastery": {
+    "name": "Chill Mastery",
+    "desc": "Grave Chill damage {v} (next rank {n})."
+   },
+   "winters_grasp_node": {
+    "name": "Winter's Grasp",
+    "desc": "Learn Winter's Grasp: A patch of grave frost that chills and slows."
+   },
+   "corpse_mastery": {
+    "name": "Corpse Mastery",
+    "desc": "Corpse Explosion damage {v} (next rank {n})."
+   },
+   "spectral_chain_node": {
+    "name": "Spectral Chain",
+    "desc": "Learn Spectral Chain: A chain of spirit energy leaps between foes."
+   },
+   "chain_reach": {
+    "name": "Chain Reach",
+    "desc": "Spectral Chain range {v} (next rank {n})."
+   },
+   "rend_power": {
+    "name": "Rending Power",
+    "desc": "Soul Rend damage {v} (next rank {n})."
+   },
+   "bone_nova_node": {
+    "name": "Bone Nova",
+    "desc": "Learn Bone Nova: A ring of bone shrapnel bursts around you."
+   },
+   "nova_power": {
+    "name": "Nova Power",
+    "desc": "Bone Nova damage {v} (next rank {n})."
+   },
+   "bone_cage_node": {
+    "name": "Bone Cage",
+    "desc": "Learn Bone Cage: Ribs close around foes and stun them."
+   },
+   "ossuary_eruption_node": {
+    "name": "Ossuary Eruption",
+    "desc": "Learn Ossuary Eruption: A great field of bone spikes erupts from the ground."
+   },
+   "hungry_dead": {
+    "name": "Hungry Dead",
+    "desc": "Corpse Explosion mana cost {v} (next rank {n})."
+   },
+   "necrotic_force": {
+    "name": "Necrotic Force",
+    "desc": "Spell damage {v} (next rank {n})."
+   },
+   "death_precision": {
+    "name": "Death's Precision",
+    "desc": "Critical chance {v} (next rank {n})."
+   },
+   "bone_hardening": {
+    "name": "Bone Hardening",
+    "desc": "Physical damage {v} (next rank {n})."
+   },
+   "eruption_power": {
+    "name": "Eruption Power",
+    "desc": "Ossuary Eruption damage {v} (next rank {n})."
+   },
+   "cage_hold": {
+    "name": "Cage Hold",
+    "desc": "Bone Cage duration {v} (next rank {n})."
+   },
+   "deathly_ward": {
+    "name": "Deathly Ward",
+    "desc": "Necrotic resistance {v} (next rank {n})."
+   },
+   "deaths_reckoning_node": {
+    "name": "Death's Reckoning",
+    "desc": "Learn Death's Reckoning: The dead cry out: huge necrotic burst, foes flee."
+   },
+   "swift_casting": {
+    "name": "Swift Casting",
+    "desc": "Cooldowns {v} (next rank {n})."
+   },
+   "deep_reserves": {
+    "name": "Deep Reserves",
+    "desc": "Maximum mana {v} (next rank {n})."
+   },
+   "master_of_death": {
+    "name": "Master of Death",
+    "desc": "Spell damage {v}."
+   },
+   "vital_attunement": {
+    "name": "Vital Attunement",
+    "desc": "Maximum health {v} (next rank {n})."
+   },
+   "transfusion_node": {
+    "name": "Transfusion",
+    "desc": "Learn Transfusion: Mend your own wounds."
+   },
+   "hemorrhage_node": {
+    "name": "Hemorrhage",
+    "desc": "Learn Hemorrhage: Open a wound that bleeds heavily."
+   },
+   "hardy_blood": {
+    "name": "Hardy Blood",
+    "desc": "Vigor {v} (next rank {n})."
+   },
+   "drain_mastery": {
+    "name": "Drain Mastery",
+    "desc": "Life Drain damage {v} (next rank {n})."
+   },
+   "drain_efficiency": {
+    "name": "Drain Efficiency",
+    "desc": "Life Drain mana cost {v} (next rank {n})."
+   },
+   "transfusion_power": {
+    "name": "Richer Blood",
+    "desc": "Transfusion damage {v} (next rank {n})."
+   },
+   "transfusion_haste": {
+    "name": "Hasty Transfusion",
+    "desc": "Transfusion cooldown {v} (next rank {n})."
+   },
+   "blood_pact_node": {
+    "name": "Blood Pact",
+    "desc": "Learn Blood Pact: Spend blood now to regenerate over time."
+   },
+   "hemorrhage_power": {
+    "name": "Deeper Cuts",
+    "desc": "Hemorrhage damage {v} (next rank {n})."
+   },
+   "vampiric_touch_node": {
+    "name": "Vampiric Touch",
+    "desc": "Learn Vampiric Touch: A short, ferocious drain that heals most of what it takes."
+   },
+   "regeneration": {
+    "name": "Regeneration",
+    "desc": "Health regeneration {v} (next rank {n})."
+   },
+   "crimson_veil_node": {
+    "name": "Crimson Veil",
+    "desc": "Learn Crimson Veil: Pay blood for a thick shield."
+   },
+   "veil_depth": {
+    "name": "Veil Depth",
+    "desc": "Crimson Veil duration {v} (next rank {n})."
+   },
+   "touch_power": {
+    "name": "Hungry Touch",
+    "desc": "Vampiric Touch damage {v} (next rank {n})."
+   },
+   "blood_boil_node": {
+    "name": "Blood Boil",
+    "desc": "Learn Blood Boil: Boil the blood of every foe close to you."
+   },
+   "boil_power": {
+    "name": "Fiercer Boil",
+    "desc": "Blood Boil damage {v} (next rank {n})."
+   },
+   "vampiric_vigor": {
+    "name": "Vampiric Vigor",
+    "desc": "Maximum health {v} (next rank {n})."
+   },
+   "blood_tolerance": {
+    "name": "Blood Tolerance",
+    "desc": "Poison resistance {v} (next rank {n})."
+   },
+   "drain_reach": {
+    "name": "Drain Reach",
+    "desc": "Life Drain range {v} (next rank {n})."
+   },
+   "pact_potency": {
+    "name": "Pact Potency",
+    "desc": "Blood Pact duration {v} (next rank {n})."
+   },
+   "iron_blood": {
+    "name": "Iron Blood",
+    "desc": "Armor {v} (next rank {n})."
+   },
+   "crimson_regen": {
+    "name": "Crimson Regeneration",
+    "desc": "Health regeneration {v} (next rank {n})."
+   },
+   "sanguine_will": {
+    "name": "Sanguine Will",
+    "desc": "Maximum health {v} (next rank {n})."
+   },
+   "feeding_frenzy": {
+    "name": "Feeding Frenzy",
+    "desc": "Attack speed {v} (next rank {n})."
+   },
+   "crimson_tithe": {
+    "name": "Crimson Tithe",
+    "desc": "Spell damage {v}."
+   },
+   "undying_blood": {
+    "name": "Undying Blood",
+    "desc": "Maximum health {v} (next rank {n})."
+   },
+   "bloodlust": {
+    "name": "Bloodlust",
+    "desc": "Physical damage {v} (next rank {n})."
+   },
+   "hemomancer": {
+    "name": "Hemomancer",
+    "desc": "Spell damage {v} (next rank {n})."
+   },
+   "hex_attunement": {
+    "name": "Hex Attunement",
+    "desc": "Spell damage {v} (next rank {n})."
+   },
+   "curse_of_decay_node": {
+    "name": "Curse of Decay",
+    "desc": "Learn Curse of Decay: The cursed rot from within."
+   },
+   "curse_of_terror_node": {
+    "name": "Curse of Terror",
+    "desc": "Learn Curse of Terror: The cursed flee in terror."
+   },
+   "dark_will": {
+    "name": "Dark Will",
+    "desc": "Willpower {v} (next rank {n})."
+   },
+   "weakness_mastery": {
+    "name": "Weakness Mastery",
+    "desc": "Curse of Weakness duration {v} (next rank {n})."
+   },
+   "weakness_economy": {
+    "name": "Weakness Economy",
+    "desc": "Curse of Weakness mana cost {v} (next rank {n})."
+   },
+   "decay_mastery": {
+    "name": "Decay Mastery",
+    "desc": "Curse of Decay damage {v} (next rank {n})."
+   },
+   "decay_lingering": {
+    "name": "Lingering Decay",
+    "desc": "Curse of Decay duration {v} (next rank {n})."
+   },
+   "plague_cloud_node": {
+    "name": "Plague Cloud",
+    "desc": "Learn Plague Cloud: A lingering cloud of pestilence."
+   },
+   "terror_mastery": {
+    "name": "Terror Mastery",
+    "desc": "Curse of Terror duration {v} (next rank {n})."
+   },
+   "terror_range": {
+    "name": "Terror's Reach",
+    "desc": "Curse of Terror range {v} (next rank {n})."
+   },
+   "hex_resist": {
+    "name": "Hex Ward",
+    "desc": "Status resistance {v} (next rank {n})."
+   },
+   "mind_shell": {
+    "name": "Mind Shell",
+    "desc": "Interrupt resistance {v} (next rank {n})."
+   },
+   "doom_node": {
+    "name": "Doom",
+    "desc": "Learn Doom: A foe takes more damage and deals less."
+   },
+   "doom_reach": {
+    "name": "Doom's Reach",
+    "desc": "Doom range {v} (next rank {n})."
+   },
+   "cloud_power": {
+    "name": "Virulent Cloud",
+    "desc": "Plague Cloud damage {v} (next rank {n})."
+   },
+   "cloud_duration": {
+    "name": "Lingering Cloud",
+    "desc": "Plague Cloud duration {v} (next rank {n})."
+   },
+   "terror_economy": {
+    "name": "Terror Economy",
+    "desc": "Curse of Terror mana cost {v} (next rank {n})."
+   },
+   "hex_swiftness": {
+    "name": "Hex Swiftness",
+    "desc": "Curse of Weakness cooldown {v} (next rank {n})."
+   },
+   "curse_efficiency": {
+    "name": "Curse Efficiency",
+    "desc": "Cooldowns {v} (next rank {n})."
+   },
+   "hexweaver": {
+    "name": "Hexweaver",
+    "desc": "Spell damage {v} (next rank {n})."
+   },
+   "dark_insight": {
+    "name": "Dark Insight",
+    "desc": "Spell XP {v} (next rank {n})."
+   },
+   "grim_resolve": {
+    "name": "Grim Resolve",
+    "desc": "Status resistance {v} (next rank {n})."
+   },
+   "plague_bearer": {
+    "name": "Plague Bearer",
+    "desc": "Poison resistance {v} (next rank {n})."
+   },
+   "dread_presence": {
+    "name": "Dread Presence",
+    "desc": "Willpower {v} (next rank {n})."
+   },
+   "blood_moon_ritual_node": {
+    "name": "Blood Moon Ritual",
+    "desc": "Learn Blood Moon Ritual: A vast ritual: every foe nearby is weakened, exposed and afraid."
+   },
+   "curse_mastery": {
+    "name": "Curse Mastery",
+    "desc": "Cooldowns {v} (next rank {n})."
+   },
+   "hex_marksman": {
+    "name": "Hex Marksman",
+    "desc": "Critical chance {v} (next rank {n})."
+   },
+   "archhex": {
+    "name": "Arch-Hexer",
+    "desc": "Spell damage {v}."
+   },
+   "spirit_attunement": {
+    "name": "Spirit Attunement",
+    "desc": "Maximum mana {v} (next rank {n})."
+   },
+   "spirit_bolt_node": {
+    "name": "Spirit Bolt",
+    "desc": "Learn Spirit Bolt: A quick bolt of spirit energy."
+   },
+   "shadow_step_node": {
+    "name": "Shadow Step",
+    "desc": "Learn Shadow Step: Slip through shadow to a nearby point."
+   },
+   "calm_mind": {
+    "name": "Calm Mind",
+    "desc": "Mana regeneration {v} (next rank {n})."
+   },
+   "ward_mastery": {
+    "name": "Ward Mastery",
+    "desc": "Spectral Ward strength {v} (next rank {n})."
+   },
+   "ward_duration": {
+    "name": "Lasting Ward",
+    "desc": "Spectral Ward duration {v} (next rank {n})."
+   },
+   "ward_economy": {
+    "name": "Ward Economy",
+    "desc": "Spectral Ward mana cost {v} (next rank {n})."
+   },
+   "bolt_power": {
+    "name": "Bolt Power",
+    "desc": "Spirit Bolt damage {v} (next rank {n})."
+   },
+   "bolt_haste": {
+    "name": "Bolt Haste",
+    "desc": "Spirit Bolt cooldown {v} (next rank {n})."
+   },
+   "step_reach": {
+    "name": "Step Reach",
+    "desc": "Shadow Step range {v} (next rank {n})."
+   },
+   "step_haste": {
+    "name": "Step Haste",
+    "desc": "Shadow Step cooldown {v} (next rank {n})."
+   },
+   "fleet_shadow": {
+    "name": "Fleet Shadow",
+    "desc": "Movement speed {v} (next rank {n})."
+   },
+   "ghostly_poise": {
+    "name": "Ghostly Poise",
+    "desc": "Interrupt resistance {v} (next rank {n})."
+   },
+   "soul_sight_node": {
+    "name": "Soul Sight",
+    "desc": "Learn Soul Sight: See souls through walls and darkness. Waits for its system."
+   },
+   "shadow_cloak_node": {
+    "name": "Shadow Cloak",
+    "desc": "Learn Shadow Cloak: Fade from sight. Waits for its system."
+   },
+   "disguise_self_node": {
+    "name": "Disguise Self",
+    "desc": "Learn Disguise Self: An illusion that hides your taint from the Empire. Waits for its system."
+   },
+   "spectral_flow": {
+    "name": "Spectral Flow",
+    "desc": "Mana regeneration {v} (next rank {n})."
+   },
+   "phantom_grace": {
+    "name": "Phantom Grace",
+    "desc": "Movement speed {v} (next rank {n})."
+   },
+   "ward_potency": {
+    "name": "Ward Potency",
+    "desc": "Spectral Ward cooldown {v} (next rank {n})."
+   },
+   "frost_veil": {
+    "name": "Frost Veil",
+    "desc": "Frost resistance {v} (next rank {n})."
+   },
+   "shadow_reserves": {
+    "name": "Shadow Reserves",
+    "desc": "Maximum mana {v} (next rank {n})."
+   },
+   "evasive_spirit": {
+    "name": "Evasive Spirit",
+    "desc": "Stamina {v} (next rank {n})."
+   },
+   "spirit_sight": {
+    "name": "Spirit Sight",
+    "desc": "Spell XP {v} (next rank {n})."
+   },
+   "silent_steps": {
+    "name": "Silent Steps",
+    "desc": "Your footsteps are muffled to the living."
+   },
+   "possess_node": {
+    "name": "Possess",
+    "desc": "Learn Possess: Take control of a weakened foe. Waits for its system."
+   },
+   "veil_walker": {
+    "name": "Veil Walker",
+    "desc": "Movement speed {v} (next rank {n})."
+   },
+   "pickpocket_hands": {
+    "name": "Light Fingers",
+    "desc": "Pickpocketing becomes possible."
+   },
+   "lockpick_touch": {
+    "name": "Lockbreaker",
+    "desc": "Lockpicking becomes possible."
+   },
+   "master_of_shadow": {
+    "name": "Master of Shadow",
+    "desc": "Spell damage {v}."
+   },
+   "hardy_traveler": {
+    "name": "Hardy Traveler",
+    "desc": "Maximum stamina {v} (next rank {n})."
+   },
+   "necrotic_salve_node": {
+    "name": "Necrotic Salve",
+    "desc": "Learn Necrotic Salve: A grave-herb salve that regenerates over time."
+   },
+   "tough_hide": {
+    "name": "Tough Hide",
+    "desc": "Armor {v} (next rank {n})."
+   },
+   "stamina_regen": {
+    "name": "Second Wind",
+    "desc": "Stamina regeneration {v} (next rank {n})."
+   },
+   "salve_potency": {
+    "name": "Salve Potency",
+    "desc": "Necrotic Salve duration {v} (next rank {n})."
+   },
+   "salve_economy": {
+    "name": "Salve Economy",
+    "desc": "Necrotic Salve mana cost {v} (next rank {n})."
+   },
+   "mining_basics": {
+    "name": "Prospector",
+    "desc": "Mining yields are better."
+   },
+   "woodcutting_basics": {
+    "name": "Woodsman",
+    "desc": "Woodcutting yields are better."
+   },
+   "herbalism_basics": {
+    "name": "Herb Lore",
+    "desc": "Herbalism yields are better."
+   },
+   "gravedigging_basics": {
+    "name": "Gravedigger",
+    "desc": "Gravedigging finds more."
+   },
+   "fishing_basics": {
+    "name": "Angler",
+    "desc": "Fishing bites sooner."
+   },
+   "hunting_basics": {
+    "name": "Tracker",
+    "desc": "Hunting yields more."
+   },
+   "cooking_basics": {
+    "name": "Camp Cook",
+    "desc": "Meals last longer."
+   },
+   "crafting_basics": {
+    "name": "Tinkerer",
+    "desc": "Crafting is cheaper."
+   },
+   "bonecraft_basics": {
+    "name": "Bonecarver",
+    "desc": "Bone items last longer."
+   },
+   "alchemy_basics": {
+    "name": "Alchemist",
+    "desc": "Potions are stronger."
+   },
+   "smithing_basics": {
+    "name": "Smith",
+    "desc": "Metal gear is better."
+   },
+   "tailoring_basics": {
+    "name": "Tailor",
+    "desc": "Cloth gear is better."
+   },
+   "jewelry_basics": {
+    "name": "Jeweller",
+    "desc": "Jewellery has more affixes."
+   },
+   "enchanting_basics": {
+    "name": "Enchanter",
+    "desc": "Enchantments are stronger."
+   },
+   "marsh_blood": {
+    "name": "Marsh Blood",
+    "desc": "Disease resistance {v} (next rank {n})."
+   },
+   "forager": {
+    "name": "Forager",
+    "desc": "Health regeneration {v} (next rank {n})."
+   },
+   "thick_skin": {
+    "name": "Thick Skin",
+    "desc": "Physical resistance {v} (next rank {n})."
+   },
+   "weathered": {
+    "name": "Weathered",
+    "desc": "Fire and frost resistance: frost {v} (next rank {n})."
+   },
+   "lean_and_mean": {
+    "name": "Lean and Mean",
+    "desc": "Movement speed {v} (next rank {n})."
+   },
+   "iron_stomach": {
+    "name": "Iron Stomach",
+    "desc": "Poison resistance {v} (next rank {n})."
+   },
+   "master_artisan": {
+    "name": "Master Artisan",
+    "desc": "All crafting skills advance faster."
+   },
+   "master_provider": {
+    "name": "Master Provider",
+    "desc": "Cooking, hunting and fishing yield more."
+   },
+   "survivor": {
+    "name": "Survivor",
+    "desc": "Maximum health {v} (next rank {n})."
+   },
+   "endurance": {
+    "name": "Endurance",
+    "desc": "Maximum stamina {v} (next rank {n})."
+   },
+   "lore_of_the_land": {
+    "name": "Lore of the Land",
+    "desc": "Spell XP {v}."
+   },
+   "dominion_attunement": {
+    "name": "Dominion Attunement",
+    "desc": "Command {v} (next rank {n})."
+   },
+   "fell_banner_node": {
+    "name": "Fell Banner",
+    "desc": "Learn Fell Banner: Plant a banner that saps nearby foes."
+   },
+   "iron_will": {
+    "name": "Iron Will",
+    "desc": "Willpower {v} (next rank {n})."
+   },
+   "tyrants_bearing": {
+    "name": "Tyrant's Bearing",
+    "desc": "Status resistance {v} (next rank {n})."
+   },
+   "banner_reach": {
+    "name": "Banner Reach",
+    "desc": "Fell Banner range {v} (next rank {n})."
+   },
+   "banner_duration": {
+    "name": "Lasting Banner",
+    "desc": "Fell Banner duration {v} (next rank {n})."
+   },
+   "terror_aura_node": {
+    "name": "Terror Aura",
+    "desc": "Learn Terror Aura: An aura of dread follows you."
+   },
+   "aura_duration": {
+    "name": "Enduring Dread",
+    "desc": "Terror Aura duration {v} (next rank {n})."
+   },
+   "aura_economy": {
+    "name": "Dread Economy",
+    "desc": "Terror Aura mana cost {v} (next rank {n})."
+   },
+   "dread_decree_node": {
+    "name": "Dread Decree",
+    "desc": "Learn Dread Decree: A command no living thing can ignore: damage and stun."
+   },
+   "decree_power": {
+    "name": "Decree Power",
+    "desc": "Dread Decree damage {v} (next rank {n})."
+   },
+   "raise_fallen_node": {
+    "name": "Raise Fallen",
+    "desc": "Learn Raise Fallen: Raise the fallen of the living world. Waits for its system."
+   },
+   "siege_legion_node": {
+    "name": "Siege Legion",
+    "desc": "Learn Siege Legion: Call siege horrors to war. Waits for its system."
+   },
+   "necropolis_lord": {
+    "name": "Necropolis Lord",
+    "desc": "Unlock the Necropolis upgrades."
+   },
+   "guild_infamy": {
+    "name": "Guild Infamy",
+    "desc": "The Adventurers' Guild treats your name as a threat."
+   },
+   "imperial_scorn": {
+    "name": "Imperial Scorn",
+    "desc": "Holy resistance {v} (next rank {n})."
+   },
+   "commanding_voice": {
+    "name": "Commanding Voice",
+    "desc": "Command {v} (next rank {n})."
+   },
+   "fearsome_reputation": {
+    "name": "Fearsome Reputation",
+    "desc": "Spell damage {v} (next rank {n})."
+   },
+   "unbowed": {
+    "name": "Unbowed",
+    "desc": "Maximum health {v} (next rank {n})."
+   },
+   "legion_banner_node": {
+    "name": "Legion Banner",
+    "desc": "Active minions +{v} (next rank {n})."
+   },
+   "tyrant": {
+    "name": "Tyrant",
+    "desc": "Command {v} (next rank {n})."
+   },
+   "apotheosis_node": {
+    "name": "Apotheosis",
+    "desc": "Learn Apotheosis: Ascend into something beyond a mortal necromancer. Waits for its system."
+   },
+   "necropolis_crew_2": {
+    "name": "Necropolis Garrison",
+    "desc": "More minions defend your necropolis."
+   },
+   "dominant_presence": {
+    "name": "Dominant Presence",
+    "desc": "Spell damage {v}."
+   },
+   "dread_sovereign": {
+    "name": "Dread Sovereign",
+    "desc": "Spell damage {v}."
+   },
+   "grim_tithe": {
+    "name": "Grim Tithe",
+    "desc": "Soul yield {v} (next rank {n})."
+   },
+   "banner_economy": {
+    "name": "Banner Economy",
+    "desc": "Fell Banner mana cost {v} (next rank {n})."
+   },
+   "decree_economy": {
+    "name": "Decree Economy",
+    "desc": "Dread Decree mana cost {v} (next rank {n})."
+   },
+   "legion_discipline": {
+    "name": "Legion Discipline",
+    "desc": "Minion XP share {v} (next rank {n})."
+   },
+   "eternal_bond": {
+    "name": "Eternal Bond",
+    "desc": "Minion XP share {v} (next rank {n})."
+   },
+   "bone_bulwark": {
+    "name": "Bone Bulwark",
+    "desc": "Minion health {v} (next rank {n})."
+   },
+   "bone_shard_node": {
+    "name": "Bone Shard",
+    "desc": "Learn Bone Shard: Hurl a sliver of bone."
+   },
+   "bone_spike_node": {
+    "name": "Bone Spike",
+    "desc": "Learn Bone Spike: A line of spikes erupts from the ground."
+   },
+   "grave_chill_node": {
+    "name": "Grave Chill",
+    "desc": "Learn Grave Chill: A cone of frost that slows."
+   },
+   "corpse_explosion_node": {
+    "name": "Corpse Explosion",
+    "desc": "Learn Corpse Explosion: Burst a corpse to hurt nearby foes."
+   },
+   "life_drain_node": {
+    "name": "Life Drain",
+    "desc": "Learn Life Drain: Channel: drain a foe and heal yourself."
+   },
+   "curse_of_weakness_node": {
+    "name": "Curse of Weakness",
+    "desc": "Learn Curse of Weakness: The cursed deal less damage."
+   },
+   "spectral_ward_node": {
+    "name": "Spectral Ward",
+    "desc": "Learn Spectral Ward: A ghostly shield that absorbs damage."
    }
   }
  }

@@ -240,6 +240,7 @@ function ui_character__refresh(_S, _force) {
     if (_h == undefined) return;
     var _R = stats_record(_h);
     var _G = stats_registry();
+    if (global.__legion != undefined) legion__command_sync(_h);     // Command steps -> active_minions (it was only refreshed on a summon)
     stats_val(_h, 0);                       // flushes a pending recompute / expiry so the counter is current
     if (!_force && _R.recomputes == _M.s_rc && _R.level == _M.s_lv && _R.xp == _M.s_xp && _R.ap == _M.s_ap
         && _M.pend_ver == _M.s_pv && _G.gen == _M.s_gen) return;

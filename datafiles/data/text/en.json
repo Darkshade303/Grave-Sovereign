@@ -821,6 +821,150 @@
       "name": "Test Blink",
       "desc": "A dev teleport."
     },
+    "death_coil": {
+      "name": "Death Coil",
+      "desc": "Hurl a coil of necrotic energy."
+    },
+    "soul_rend": {
+      "name": "Soul Rend",
+      "desc": "Tear at a foe's soul: heavy damage and vulnerability."
+    },
+    "reap": {
+      "name": "Reap",
+      "desc": "A wide scythe sweep in front of you."
+    },
+    "bone_nova": {
+      "name": "Bone Nova",
+      "desc": "A ring of bone shrapnel bursts around you."
+    },
+    "winters_grasp": {
+      "name": "Winter's Grasp",
+      "desc": "A patch of grave frost that chills and slows."
+    },
+    "bone_cage": {
+      "name": "Bone Cage",
+      "desc": "Ribs close around foes and stun them."
+    },
+    "spectral_chain": {
+      "name": "Spectral Chain",
+      "desc": "A chain of spirit energy leaps between foes."
+    },
+    "ossuary_eruption": {
+      "name": "Ossuary Eruption",
+      "desc": "A great field of bone spikes erupts from the ground."
+    },
+    "deaths_reckoning": {
+      "name": "Death's Reckoning",
+      "desc": "The dead cry out: huge necrotic burst, foes flee."
+    },
+    "transfusion": {
+      "name": "Transfusion",
+      "desc": "Mend your own wounds."
+    },
+    "hemorrhage": {
+      "name": "Hemorrhage",
+      "desc": "Open a wound that bleeds heavily."
+    },
+    "vampiric_touch": {
+      "name": "Vampiric Touch",
+      "desc": "A short, ferocious drain that heals most of what it takes."
+    },
+    "crimson_veil": {
+      "name": "Crimson Veil",
+      "desc": "Pay blood for a thick shield."
+    },
+    "blood_boil": {
+      "name": "Blood Boil",
+      "desc": "Boil the blood of every foe close to you."
+    },
+    "blood_pact": {
+      "name": "Blood Pact",
+      "desc": "Spend blood now to regenerate over time."
+    },
+    "curse_of_decay": {
+      "name": "Curse of Decay",
+      "desc": "The cursed rot from within."
+    },
+    "curse_of_terror": {
+      "name": "Curse of Terror",
+      "desc": "The cursed flee in terror."
+    },
+    "doom": {
+      "name": "Doom",
+      "desc": "A foe takes more damage and deals less."
+    },
+    "plague_cloud": {
+      "name": "Plague Cloud",
+      "desc": "A lingering cloud of pestilence."
+    },
+    "blood_moon_ritual": {
+      "name": "Blood Moon Ritual",
+      "desc": "A vast ritual: every foe nearby is weakened, exposed and afraid."
+    },
+    "shadow_step": {
+      "name": "Shadow Step",
+      "desc": "Slip through shadow to a nearby point."
+    },
+    "spirit_bolt": {
+      "name": "Spirit Bolt",
+      "desc": "A quick bolt of spirit energy."
+    },
+    "soul_sight": {
+      "name": "Soul Sight",
+      "desc": "See souls through walls and darkness. (Planned.)"
+    },
+    "shadow_cloak": {
+      "name": "Shadow Cloak",
+      "desc": "Fade from sight. (Planned.)"
+    },
+    "disguise_self": {
+      "name": "Disguise Self",
+      "desc": "An illusion that hides your taint from the Empire. (Planned.)"
+    },
+    "possess": {
+      "name": "Possess",
+      "desc": "Take control of a weakened foe. (Planned.)"
+    },
+    "necrotic_salve": {
+      "name": "Necrotic Salve",
+      "desc": "A grave-herb salve that regenerates over time."
+    },
+    "terror_aura": {
+      "name": "Terror Aura",
+      "desc": "An aura of dread follows you."
+    },
+    "dread_decree": {
+      "name": "Dread Decree",
+      "desc": "A command no living thing can ignore: damage and stun."
+    },
+    "fell_banner": {
+      "name": "Fell Banner",
+      "desc": "Plant a banner that saps nearby foes."
+    },
+    "raise_fallen": {
+      "name": "Raise Fallen",
+      "desc": "Raise the fallen of the living world. (Planned.)"
+    },
+    "siege_legion": {
+      "name": "Siege Legion",
+      "desc": "Call siege horrors to war. (Planned.)"
+    },
+    "apotheosis": {
+      "name": "Apotheosis",
+      "desc": "Ascend into something beyond a mortal necromancer. (Planned.)"
+    },
+    "bone_golem": {
+      "name": "Bone Golem",
+      "desc": "Fuse bones into a Bone Golem. (Planned.)"
+    },
+    "wraith_call": {
+      "name": "Call Wraith",
+      "desc": "Bind a wraith to your legion. (Planned.)"
+    },
+    "army_of_the_dead": {
+      "name": "Army of the Dead",
+      "desc": "The whole grave answers. (Planned.)"
+    },
     "msg": {
       "placeholder": "Placeholder (Step 24)",
       "norise": "This cannot be raised",

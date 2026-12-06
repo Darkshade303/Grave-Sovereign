@@ -2,7 +2,7 @@
 
 Prefix `tree_` (+ `ui_tree_` for the screen). Scripts: `scr_tree` (Magic: data, rules, stage, recompute, systems, save),
 `scr_tree_ui` (UI: the screen), `scr_tree_dev` (Debug: console), `scr_tree_selftests` (Magic). Data: `data/skill_tree.json`
-(29 nodes of the Reanimation branch), `data/text/en_tree.json`, balance `tree.*`. Schema: `docs/schemas/skill_tree.md`.
+(225 nodes, 7 branches: Step 28), `data/text/en_tree.json`, balance `tree.*`. Schema: `docs/schemas/skill_tree.md`.
 
 ## 1. Model
 - **Ranks** (`id -> rank`) are the only state. Everything else (stat modifiers, spell modifiers, known spells, legion bonuses, passives,
@@ -33,6 +33,18 @@ Soul Siphon, Reanimator's Study (spell XP), Steady Hands I-II (fail reduction), 
 Planned (3): Soul Vessel Affinity, Necropolis Crew, Raise Fallen Link. Names and numbers are tunable; Step 28 extends, never renames ids.
 `spells.json` defaults no longer list Raise Dead / Soul Harvest (tree-gated; an older save that listed them loses them until the tree
 unlocks them again; the spent points are unspent in that save).
+
+## 2b. Full tree (Step 28)
+225 nodes (Reanimation 39, Death Magic 36, Blood & Life 30, Curses & Hexes 30, Spirit & Shadow 30, Survival & Craft 31, Dominion 29), gate tiers
+0 / 3 / 7 / 12 / 18 / 26 / 34 (a node's gate follows its column: x 0-2 = 0, 3-5 = 3, 6-8 = 7, 9-11 = 12, 12-14 = 18, 15-17 = 26, 18+ = 34). Every
+branch has a root (a `<school> Attunement` stat node, Reanimation: Raise Dead) and a capstone. 45 spells come from the tree: NO spell is known at level 1 (owner decision; `spells.json` defaults are empty, the hotbar starts empty,
+the first skill point arrives at level 2). The seven former starters (Bone Shard, Life Drain, Curse of Weakness, Bone Spike, Corpse Explosion,
+Grave Chill, Spectral Ward) have a 1-point unlock node at gate 0 under their branch root (`<spell>_node`); their mastery nodes now need it. Learned
+spells are NOT slotted automatically: open the Skill Book (B) and assign. Their other tree nodes are improvements (power / cost / cooldown / range / duration). Total cost is about 750 points against about 130 earnable
+(~17%, the design wants ~40% fillable): balance debt, tune by lowering rank counts or raising points per level in `balance.json`.
+New systems in `balance.json tree.known_systems`: `minion_lines` (Bone Golem, Call Wraith, Army of the Dead) and `soul_sight`.
+Survival & Craft is mostly `system_perk` nodes waiting for the Step 66-70 crafts; its live nodes are stat mods and Necrotic Salve.
+Content was generated once by a throw-away script; `skill_tree.json` / `spells.json` are the source of truth. Ids are never renamed.
 
 ## 3. Screen (K; action `skill_tree`, pad RB + Back)
 - Seven branch tabs (Q / E, LB / RB); the empty ones show a note and a node count. One canvas per branch: drag to pan (right stick),
@@ -71,7 +83,7 @@ Deviations: connectors are drawn as thick rectangles in code (no connector tiles
 (the art validator allows three-part keys).
 
 ## 8. Debt
-- TODO(step-28): Bone Shard and the other starter spells stay default-known until Step 28 gives them nodes; 220-node content.
+- Learning a spell does not auto-slot it on the hotbar (`spell_learn` is shared with the selftests); a "slot it now?" prompt on learn is a later nicety.
 - TODO(step-35): gold respec. TODO(step-27): Skill Book, evolution choice, loadouts.
-- Passive `master_reanimator` and the three `system_perk`s have no reader yet (their own steps).
+- Passive `master_reanimator` and every `system_perk` have no reader yet (their own steps). `spell_mod` fields other than `extra.xp_bonus` of an `extra.*` key are unread (none used).
 - The screen is unverified in GameMaker (layout at 640 x 360, pad focus / zoom, minimap surface, perf with 250 nodes); the Python side is verified.

@@ -68,7 +68,7 @@ function selftest__tree_hero(_level) {
 }
 
 function selftest_tree_data() {
-    assert_eq(tree_count(), 29, "starter branch node count");
+    assert_eq(tree_count(), 225, "full tree node count (Step 28)");
     assert_eq(array_length(tree_errors()), 0, "no validation errors: " + ((array_length(tree_errors()) > 0) ? tree_errors()[0] : ""));
     assert_true(tree_ix("raise_dead") >= 0 && tree_ix("soul_harvest") >= 0, "both spells");
     var _rd = tree_node(tree_ix("raise_dead"));
@@ -80,13 +80,16 @@ function selftest_tree_data() {
         var _N = tree_node(_i);
         _gates[$ string(_N.gate)] = true;
         if (_N.planned) _planned += 1;
-        assert_true(_N.branch == "reanimation", _N.id + " branch");
-        for (var _j = _i + 1; _j < tree_count(); _j++) assert_true(point_distance(_N.x, _N.y, tree_node(_j).x, tree_node(_j).y) >= 0.8, "no overlap " + _N.id);
+        for (var _j = _i + 1; _j < tree_count(); _j++) {
+            var _O = tree_node(_j);
+            if (_O.branch == _N.branch) assert_true(point_distance(_N.x, _N.y, _O.x, _O.y) >= 0.8, "no overlap " + _N.id + " / " + _O.id);
+        }
     }
-    assert_true(_gates[$ "0"] && _gates[$ "3"] && _gates[$ "7"] && _gates[$ "12"], "gate tiers 0 / 3 / 7 / 12");
-    assert_eq(_planned, 3, "three planned nodes");
+    assert_true(_gates[$ "0"] && _gates[$ "3"] && _gates[$ "7"] && _gates[$ "12"] && _gates[$ "18"] && _gates[$ "26"] && _gates[$ "34"], "gate tiers 0 / 3 / 7 / 12 / 18 / 26 / 34");
+    assert_eq(_planned, 36, "36 planned nodes (they wait for systems)");
+    for (var _b = 0; _b < array_length(tree_branches()); _b++) assert_true(array_length(tree_branch_nodes(_b)) >= 25, "every branch is filled: " + string(_b));
     assert_true(tree_node(tree_ix("swift_raising")).excl == tree_node(tree_ix("efficient_raising")).excl, "swift / efficient share an exclusion group");
-    assert_eq(array_length(tree_gated_spells()), 2, "two spells come from the tree");
+    assert_eq(array_length(tree_gated_spells()), 45, "45 spells come from the tree (no spell is known at the start)");
     return true;
 }
 

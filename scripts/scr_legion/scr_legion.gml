@@ -512,6 +512,7 @@ function legion_update(_tick) {
     if (_G.recall_cd > 0) _G.recall_cd -= DT;
     var _h = actor_player_hero();
     if (_h == undefined) return;
+    legion__command_sync(_h);
     if (_h.alive) {
         legion__input(_h);
         legion__summon_step(_h, DT);

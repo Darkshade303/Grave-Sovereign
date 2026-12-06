@@ -287,7 +287,7 @@
   {
    "group": "spell_icons",
    "manifest": "art/spell_icons_manifest.json",
-   "mib": 0.0312,
+   "mib": 0.125,
    "pages": [
     "art/spell_icons_atlas_0.png"
    ],
