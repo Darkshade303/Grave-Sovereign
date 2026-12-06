@@ -80,7 +80,7 @@ function stats_dev__cmd_points(_a) {
         _kind = string_lower(_a.a);
         _n = _a.b;
     }
-    if (_kind == "skill") _R.sp = max(0, _R.sp + _n);
+    if (_kind == "skill") tree_grant(_n);               // Step 26: counted as a grant so the point invariant holds
     else if (_kind == "attr") _R.ap = max(0, _R.ap + _n);
     else { con_error("points: kind is attr or skill"); return; }
     con_ok("points: " + string(_R.ap) + " attribute / " + string(_R.sp) + " skill unspent");

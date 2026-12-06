@@ -25,7 +25,7 @@ function spell_init(_cfg) {
             pool: max(1, data_get(_c, "pool_casts", 32)), zones: max(1, data_get(_c, "pool_zones", 16))
         },
         defs: {}, ids: [], schools: [], default_known: [], default_bar: [], res: {}, gen: -1,
-        book: undefined, book_aid: -1
+        mods: [], mres: {}, book: undefined, book_aid: -1
     };
     // action names are built once (no per-frame string building)
     global.__spell_actions = ["hotbar_1", "hotbar_2", "hotbar_3", "hotbar_4", "hotbar_5", "hotbar_6", "hotbar_7", "hotbar_8"];
@@ -45,7 +45,7 @@ function spell_shutdown() {
 
 function spell__build() {
     var _G = global.__spell;
-    _G.defs = {}; _G.ids = []; _G.res = {};
+    _G.defs = {}; _G.ids = []; _G.res = {}; _G.mres = {};
     var _doc = data_load_json(SPELL_FILE);
     _G.gen = data_generation();
     if (!is_struct(_doc)) { log_error("spell", SPELL_FILE + " :: - :: - :: not loaded"); return; }
@@ -182,7 +182,7 @@ function spell_resolve(_id, _level, _e5 = "", _e10 = "") {
         mode: _mode, time_s: _ca[$ "time_s"] ?? 0, tick_s: max(0.1, _ca[$ "tick_s"] ?? 0.5), max_s: _ca[$ "max_s"] ?? 5,
         move_mult: _ca[$ "move_mult"] ?? ((_mode == "channel") ? _G.cfg.move_chan : _G.cfg.move_cast),
         interruptible: _ca[$ "interruptible"] ?? true, gcd: _ca[$ "gcd"] ?? true,
-        target: _D.target, radius: _D.shape[$ "radius"] ?? 0, effects: _fx, vfx: _D.vfx, damaging: false
+        target: _D.target, radius: _D.shape[$ "radius"] ?? 0, effects: _fx, vfx: _D.vfx, damaging: false, extra: {}
     };
     _R[$ "id"] = _id;
     if (_L >= 5) { var _a = spell__evo_find(_D, "5", _e5); if (_a != undefined) spell_apply_patch(_R, _a[$ "patch"]); }
@@ -198,11 +198,11 @@ function spell_resolve(_id, _level, _e5 = "", _e10 = "") {
 // =====================================================================================
 
 function spell__book_new() {
-    return { known: {}, lv: {}, xp: {}, e5: {}, e10: {}, bar: array_create(SPELL_SLOTS, ""), cd: {}, cd_max: {}, cd_ids: [], gcd: 0 };
+    return { known: {}, lv: {}, xp: {}, e5: {}, e10: {}, bar: array_create(SPELL_SLOTS, ""), cd: {}, cd_max: {}, cd_ids: [], gcd: 0, srcs: {}, src: {} };
 }
 
 /// @function spell_book_reset()
-/// @description New game: defaults. TODO(step-26): the skill tree shrinks the known set.
+/// @description New game: defaults (Step 26: Raise Dead and Soul Harvest come from the skill tree through spell_source_set).
 function spell_book_reset() {
     var _G = global.__spell;
     var _B = spell__book_new();
@@ -220,7 +220,10 @@ function spell__is_book(_a) {
 
 /// @function spell_knows(id)
 /// @returns {Bool}
-function spell_knows(_id) { return global.__spell.book.known[$ _id] ?? false; }
+function spell_knows(_id) {
+    var _B = global.__spell.book;
+    return (_B.known[$ _id] ?? false) || (_B.src[$ _id] ?? false);
+}
 
 /// @function spell_level(id)
 /// @returns {Real} 1..10
@@ -314,8 +317,164 @@ function spell_evolve(_id, _ms, _eid) {
 /// @function spell_book_resolve(id)
 /// @returns {Struct|Undefined} The hero's current version of a spell
 function spell_book_resolve(_id) {
+    var _G = global.__spell;
+    var _B = _G.book;
+    var _R = spell_resolve(_id, spell_level(_id), _B.e5[$ _id] ?? "", _B.e10[$ _id] ?? "");
+    if (_R == undefined || array_length(_G.mods) == 0) return _R;
+    return spell__modded(_R, _id);
+}
+
+// =====================================================================================
+// Step 26: spell modifiers and known-spell sources (the skill tree writes both)
+// =====================================================================================
+
+/// @function spell_schools()
+/// @returns {Array<Struct>} The schools {id, name_key, tint} in file order (the skill tree branches)
+function spell_schools() { return global.__spell.schools; }
+
+/// @function spell_mod_field_ok(field)
+/// @returns {Bool} power, cost, cooldown, range, duration, cast_time, or extra.<key>
+function spell_mod_field_ok(_f) {
+    return _f == "power" || _f == "cost" || _f == "cooldown" || _f == "range" || _f == "duration" || _f == "cast_time"
+        || (string_pos("extra.", _f) == 1 && string_length(_f) > 6);
+}
+
+/// @function spell_mod_set(source, spell, field, mode, value)
+/// @description Source-keyed modifier of the hero's version of a spell; the same (source) replaces. mode "add" adds to the
+///              field, "mult" is a FACTOR (0.9 = -10 %). Order per field: (base + sum of adds) x product of factors.
+///              extra.<key> is read by the spell's handlers (e.g. extra.xp_bonus = +fraction of spell XP).
+/// @returns {Bool} False for an unknown field / mode
+function spell_mod_set(_src, _spell, _field, _mode, _v) {
+    if (!spell_mod_field_ok(_field) || (_mode != "add" && _mode != "mult")) return false;
+    var _G = global.__spell;
+    for (var _i = 0; _i < array_length(_G.mods); _i++) {
+        if (_G.mods[_i].src == _src) { _G.mods[_i] = { src: _src, spell: _spell, field: _field, mode: _mode, v: _v }; _G.mres = {}; return true; }
+    }
+    array_push(_G.mods, { src: _src, spell: _spell, field: _field, mode: _mode, v: _v });
+    _G.mres = {};
+    return true;
+}
+
+/// @function spell_mod_clear_prefix(prefix)
+/// @returns {Real} Modifiers removed
+function spell_mod_clear_prefix(_pre) {
+    var _G = global.__spell;
+    var _len = string_length(_pre), _n = 0;
+    for (var _i = array_length(_G.mods) - 1; _i >= 0; _i--) {
+        if (string_copy(_G.mods[_i].src, 1, _len) == _pre) { array_delete(_G.mods, _i, 1); _n += 1; }
+    }
+    if (_n > 0) _G.mres = {};
+    return _n;
+}
+
+/// @function spell_mod_count_prefix(prefix)
+/// @returns {Real}
+function spell_mod_count_prefix(_pre) {
+    var _G = global.__spell;
+    var _len = string_length(_pre), _n = 0;
+    for (var _i = 0; _i < array_length(_G.mods); _i++) if (string_copy(_G.mods[_i].src, 1, _len) == _pre) _n += 1;
+    return _n;
+}
+
+/// @function spell_mod_get(source)
+/// @returns {Real} The modifier's value (0 when absent)
+function spell_mod_get(_src) {
+    var _G = global.__spell;
+    for (var _i = 0; _i < array_length(_G.mods); _i++) if (_G.mods[_i].src == _src) return _G.mods[_i].v;
+    return 0;
+}
+
+/// A private, cached copy of a resolved spell with the modifiers of its id applied (the cache drops on any change).
+function spell__modded(_R, _id) {
+    var _G = global.__spell;
+    var _key = _id + ":" + string(_R.level) + ":" + string(spell__ptr_key(_R));
+    var _c = _G.mres[$ _key];
+    if (_c != undefined) return _c;
+    var _list = [];
+    for (var _i = 0; _i < array_length(_G.mods); _i++) if (_G.mods[_i].spell == _id) array_push(_list, _G.mods[_i]);
+    if (array_length(_list) == 0) { _G.mres[$ _key] = _R; return _R; }
+    var _M = {};
+    var _nm = variable_struct_get_names(_R);
+    for (var _j = 0; _j < array_length(_nm); _j++) _M[$ _nm[_j]] = _R[$ _nm[_j]];
+    _M.cost = { mana: _R.cost.mana, stamina: _R.cost.stamina, hp: _R.cost.hp, souls: _R.cost.souls };
+    _M.extra = {};
+    var _ex = variable_struct_get_names(_R.extra);
+    for (var _x = 0; _x < array_length(_ex); _x++) _M.extra[$ _ex[_x]] = _R.extra[$ _ex[_x]];
+    var _f = {}, _fk = [];
+    for (var _k = 0; _k < array_length(_list); _k++) {
+        var _m = _list[_k];
+        if (!variable_struct_exists(_f, _m.field)) { _f[$ _m.field] = { a: 0, m: 1, has_a: false }; array_push(_fk, _m.field); }
+        if (_m.mode == "add") { _f[$ _m.field].a += _m.v; _f[$ _m.field].has_a = true; } else _f[$ _m.field].m *= _m.v;
+    }
+    for (var _q = 0; _q < array_length(_fk); _q++) {
+        var _name = _fk[_q], _t = _f[$ _name];
+        switch (_name) {
+            case "power": _M.pw = max(0, (_M.pw + _t.a) * _t.m); break;
+            case "cost":
+                _M.cost.mana = max(0, (_M.cost.mana + _t.a) * _t.m); _M.cost.stamina = max(0, _M.cost.stamina * _t.m);
+                _M.cost.hp = max(0, _M.cost.hp * _t.m); _M.cost.souls = max(0, _M.cost.souls * _t.m);
+                break;
+            case "cooldown": _M.cooldown = max(0, (_M.cooldown + _t.a) * _t.m); break;
+            case "range": _M.range = max(0, (_M.range + _t.a) * _t.m); break;
+            case "duration": _M.duration = max(0, (_M.duration + _t.a) * _t.m); break;
+            case "cast_time": _M.time_s = max(0, (_M.time_s + _t.a) * _t.m); break;
+            default:
+                var _ek = string_delete(_name, 1, 6);
+                var _base = _M.extra[$ _ek] ?? ((!_t.has_a && _t.m != 1) ? 1 : 0);
+                _M.extra[$ _ek] = (_base + _t.a) * _t.m;
+        }
+    }
+    _G.mres[$ _key] = _M;
+    return _M;
+}
+
+/// Cache identity of a resolved spell: its evolution ids (they change the resolved struct, the level is in the key).
+function spell__ptr_key(_R) {
     var _B = global.__spell.book;
-    return spell_resolve(_id, spell_level(_id), _B.e5[$ _id] ?? "", _B.e10[$ _id] ?? "");
+    var _id = _R[$ "id"];
+    return (_B.e5[$ _id] ?? "") + "/" + (_B.e10[$ _id] ?? "");
+}
+
+/// @function spell_source_set(owner, ids, [notify])
+/// @description The spells an owner (the skill tree) makes known, replacing its previous set. A spell nobody makes known
+///              any more leaves its hotbar slot (toast when notify); level and XP are kept. Emits spell_learned for new ones.
+function spell_source_set(_owner, _ids, _notify = false) {
+    var _B = global.__spell.book;
+    var _was = {};
+    var _all = spell_ids();
+    for (var _i = 0; _i < array_length(_all); _i++) if (spell_knows(_all[_i])) _was[$ _all[_i]] = true;
+    var _copy = [];
+    array_copy(_copy, 0, _ids, 0, array_length(_ids));
+    _B.srcs[$ _owner] = _copy;
+    _B.src = {};
+    var _own = variable_struct_get_names(_B.srcs);
+    for (var _o = 0; _o < array_length(_own); _o++) {
+        var _l = _B.srcs[$ _own[_o]];
+        for (var _j = 0; _j < array_length(_l); _j++) _B.src[$ _l[_j]] = true;
+    }
+    for (var _s = 0; _s < SPELL_SLOTS; _s++) {
+        var _id = _B.bar[_s];
+        if (_id == "" || spell_knows(_id)) continue;
+        _B.bar[_s] = "";
+        if (_notify) ui_toast(T("tree.msg.hotbar_cleared", [spell_name(_id)]), "warn", 4);
+    }
+    for (var _n = 0; _n < array_length(_copy); _n++) {
+        if (!(_was[$ _copy[_n]] ?? false) && spell_exists(_copy[_n])) spell_emit("spell_learned", _copy[_n], spell_level(_copy[_n]));
+    }
+}
+
+/// @function spell_has_source(owner, id)
+/// @returns {Bool}
+function spell_has_source(_owner, _id) {
+    var _l = global.__spell.book.srcs[$ _owner];
+    return _l != undefined && array_get_index(_l, _id) >= 0;
+}
+
+/// @function spell_source_count(owner)
+/// @returns {Real}
+function spell_source_count(_owner) {
+    var _l = global.__spell.book.srcs[$ _owner];
+    return (_l == undefined) ? 0 : array_length(_l);
 }
 
 // =====================================================================================
@@ -424,6 +583,11 @@ function spell__load(_d, _bufs) {
     if (!_old) _B.known = {};
     var _known = _d[$ "known"] ?? [];
     for (var _i = 0; _i < array_length(_known); _i++) _B.known[$ _known[_i]] = true;
+    // Step 26: spells the skill tree unlocks are known through the tree only (an older save listed them as known)
+    if (variable_global_exists("__tree") && global.__tree != undefined) {
+        var _gated = tree_gated_spells();
+        for (var _g = 0; _g < array_length(_gated); _g++) _B.known[$ _gated[_g]] = false;
+    }
     var _sp = _d[$ "spells"] ?? {};
     var _n = variable_struct_get_names(_sp);
     for (var _j = 0; _j < array_length(_n); _j++) {

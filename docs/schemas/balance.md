@@ -192,3 +192,6 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `ai.*` | numbers | see balance.json | >= 0 | Step 21 monster AI: think rate, senses, LOS cap, leash, return, pathing, packs, morale / flee, ranged, charge, howl |
 | `combat.hero.buffer_s/chain_reset_s/move_mult` | number | 0.2 / 0.5 / 0.35 | — | input buffer, chain reset, move speed while attacking |
 The crit multiplier is the `crit_mult` stat (`stats.defs.crit_mult.base` 1.5).
+| `tree.respec_free_until` / `tree.respec_souls_div` | number | 10 / 5 | >= 0 / >= 1 | `tree_init`, `tree_respec_price` | Step 26: skill respec is free up to this hero level; above it costs ceil(level / div) Souls per refunded point (same numbers as `progression.*`, which they default to) |
+| `tree.max_rank` / `tree.overlap_cells` | number | 5 / 0.8 | 1-5 / 0-2 | `tree__build`, validator | highest `max_rank` of a node; nodes of a branch closer than this many cells overlap |
+| `tree.known_systems` | [string] | 30 names | — | `tree_system_register`, validator | system names a planned node may wait for (docs/schemas/skill_tree.md) |

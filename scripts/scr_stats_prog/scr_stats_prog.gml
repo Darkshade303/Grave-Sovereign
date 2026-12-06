@@ -173,10 +173,18 @@ function stats_attr_points(_a) {
 }
 
 /// @function stats_skill_points(actor)
-/// @returns {Real} Unspent skill points (spent by the skill tree, TODO(step-24))
+/// @returns {Real} Unspent skill points (the skill tree, Step 26, spends and refunds them)
 function stats_skill_points(_a) {
     var _R = stats_record(_a);
     return (_R == undefined) ? 0 : _R.sp;
+}
+
+/// @function stats_skill_points_add(actor, n)
+/// @description Adds (or with a negative n takes) unspent skill points; never below 0. The skill tree calls it.
+function stats_skill_points_add(_a, _n) {
+    var _R = stats_record(_a);
+    if (_R == undefined || !stats__finite(_n)) return;
+    _R.sp = max(0, _R.sp + _n);
 }
 
 /// @function stats_invested(actor, attr_ix)
@@ -484,6 +492,7 @@ function stats_reset_progress(_a) {
     stats_mod_remove_prefix(_a, "dev:");
     stats__sync_auto(_a, _R, false);
     stats_heal_full(_a);
+    if (_R.kind == ActorKind.PLAYER) tree_on_reset();       // Step 26: the tree forgets its ranks too
 }
 
 // =====================================================================================

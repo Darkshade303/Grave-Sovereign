@@ -1,0 +1,206 @@
+{
+ "schema": 1,
+ "tree": {
+  "ui": {
+   "title": "Skill Tree",
+   "points": "Skill points: {0}",
+   "points_after": "Skill points: {0} (after changes: {1})",
+   "spent": "Spent",
+   "search": "Search",
+   "filter": "Show",
+   "filter_all": "All",
+   "filter_learned": "Learned",
+   "filter_available": "Available",
+   "filter_planned": "Planned",
+   "confirm": "Confirm",
+   "undo": "Undo",
+   "redo": "Redo",
+   "reset": "Discard changes",
+   "reset_all": "Reset all",
+   "close": "Close",
+   "staged": "Changes staged. Confirm to apply.",
+   "staged_refund": "Refunding {0} points costs {1} Souls.",
+   "empty": "This branch has no skills yet.",
+   "node_count": "{0} nodes"
+  },
+  "tab": {
+   "reanimation": "Reanimation",
+   "death_magic": "Death",
+   "blood_life": "Blood",
+   "curses_hexes": "Curses",
+   "spirit_shadow": "Spirit",
+   "survival_craft": "Survival",
+   "dominion": "Dominion",
+   "none": "-"
+  },
+  "tip": {
+   "rank": "Rank {0}/{1}",
+   "now_next": "Now {0} -> next {1}",
+   "now_max": "Now {0} (maximum)",
+   "cost": "Cost: {0} points",
+   "req": "Requires {0} (rank {1})",
+   "any": "Requires one of: {0}",
+   "gate": "Points spent before this node: {0} of {1}",
+   "excl": "Cannot be combined with: {0}"
+  },
+  "reason": {
+   "planned": "Requires {0}",
+   "maxed": "Already at maximum rank",
+   "req": "Requires {0}",
+   "any": "Requires {0} or an alternative",
+   "gate": "Spend more points in this branch",
+   "excl": "Excluded by {0}",
+   "points": "Not enough skill points",
+   "unknown": "Unknown skill"
+  },
+  "msg": {
+   "unspent": "{0} unspent skill points. Press {1} to open the skill tree.",
+   "hotbar_cleared": "{0} was removed from your hotbar.",
+   "applied": "Skill tree updated.",
+   "blocked": "Cannot refund: {0} depends on it."
+  },
+  "commit": {
+   "nohero": "No hero.",
+   "points": "Not enough skill points.",
+   "souls": "Not enough Souls: {0} needed, you have {1}.",
+   "invalid": "That combination is not valid."
+  },
+  "leave": {
+   "title": "Unsaved changes",
+   "body": "You have staged skill changes. Apply them?",
+   "apply": "Apply",
+   "discard": "Discard",
+   "keep": "Keep editing"
+  },
+  "swap": {
+   "title": "Swap skills",
+   "body": "Refund {0} and buy {1} instead?",
+   "yes": "Swap",
+   "no": "Cancel"
+  },
+  "system": {
+   "soul_vessel": "the Soul Vessel",
+   "necropolis": "the Necropolis",
+   "dominion_raise_fallen": "the Dominion rite of Raise Fallen",
+   "crafting": "Crafting"
+  },
+  "node": {
+   "raise_dead": {
+    "name": "Raise Dead",
+    "desc": "Learn Raise Dead: raise a corpse into a minion of your legion."
+   },
+   "soul_harvest": {
+    "name": "Soul Harvest",
+    "desc": "Learn Soul Harvest: reap the soul essence of a fresh corpse."
+   },
+   "command_training": {
+    "name": "Command Training",
+    "desc": "Your Command attribute rises by {v} (next rank {n})."
+   },
+   "bone_servants_1": {
+    "name": "Bone Servants I",
+    "desc": "Legion capacity {v} (next rank {n})."
+   },
+   "bone_servants_2": {
+    "name": "Bone Servants II",
+    "desc": "Legion capacity {v} (next rank {n})."
+   },
+   "bone_servants_3": {
+    "name": "Bone Servants III",
+    "desc": "Legion capacity {v} (next rank {n})."
+   },
+   "greater_binding_1": {
+    "name": "Greater Binding I",
+    "desc": "You may keep {v} more minions summoned at once."
+   },
+   "greater_binding_2": {
+    "name": "Greater Binding II",
+    "desc": "You may keep {v} more minions summoned at once."
+   },
+   "sturdy_bones_1": {
+    "name": "Sturdy Bones I",
+    "desc": "Minion health {v} (next rank {n})."
+   },
+   "sturdy_bones_2": {
+    "name": "Sturdy Bones II",
+    "desc": "Minion health {v} (next rank {n})."
+   },
+   "undying_vigor": {
+    "name": "Undying Vigor",
+    "desc": "Minion health {v} (next rank {n})."
+   },
+   "vicious_strikes_1": {
+    "name": "Vicious Strikes I",
+    "desc": "Minion damage {v} (next rank {n})."
+   },
+   "vicious_strikes_2": {
+    "name": "Vicious Strikes II",
+    "desc": "Minion damage {v} (next rank {n})."
+   },
+   "growing_dead": {
+    "name": "Growing Dead",
+    "desc": "Minions may exceed your level by {v} (next rank {n})."
+   },
+   "shared_spoils": {
+    "name": "Shared Spoils",
+    "desc": "Minions earn {v} more experience (next rank {n})."
+   },
+   "unbreakable_bond": {
+    "name": "Unbreakable Bond",
+    "desc": "Minion bonds grow {v} faster (next rank {n})."
+   },
+   "swift_raising": {
+    "name": "Swift Raising",
+    "desc": "Raise Dead cast time {v} (next rank {n}). Cannot be combined with Efficient Raising."
+   },
+   "efficient_raising": {
+    "name": "Efficient Raising",
+    "desc": "Raise Dead mana cost {v} (next rank {n}). Cannot be combined with Swift Raising."
+   },
+   "reaping_rhythm": {
+    "name": "Reaping Rhythm",
+    "desc": "Soul Harvest cast time {v} (next rank {n})."
+   },
+   "soul_siphon": {
+    "name": "Soul Siphon",
+    "desc": "Soul Harvest yields {v} more soul essence (next rank {n})."
+   },
+   "reanimators_study": {
+    "name": "Reanimator's Study",
+    "desc": "Raise Dead gains {v} more spell experience (next rank {n})."
+   },
+   "steady_hands": {
+    "name": "Steady Hands",
+    "desc": "Raising fails {v} less often (next rank {n})."
+   },
+   "steady_hands_2": {
+    "name": "Steady Hands II",
+    "desc": "Raising fails {v} less often (next rank {n})."
+   },
+   "grave_artisan": {
+    "name": "Grave Artisan",
+    "desc": "Raised minions are {v} better in quality (next rank {n})."
+   },
+   "slow_decay": {
+    "name": "Slow Decay",
+    "desc": "Corpses rot {v} slower (next rank {n})."
+   },
+   "master_reanimator": {
+    "name": "Master Reanimator",
+    "desc": "Raised minions are {v} better in quality, and you are a master of the craft."
+   },
+   "soul_vessel_affinity": {
+    "name": "Soul Vessel Affinity",
+    "desc": "Your Soul Vessel holds and returns more power to your legion."
+   },
+   "necropolis_crew": {
+    "name": "Necropolis Crew",
+    "desc": "Stored minions labour in your Necropolis."
+   },
+   "raise_fallen_link": {
+    "name": "Raise Fallen Link",
+    "desc": "Link the Dominion rite of Raise Fallen to your legion."
+   }
+  }
+ }
+}

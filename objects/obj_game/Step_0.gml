@@ -117,6 +117,8 @@ switch (state) {
         // Step 18: Character screen (C toggles; its own screen closes it with C / Esc / B too)
         if (!ui_text_input_active() && input_pressed("character")) ui_character_toggle();
         if (!ui_text_input_active() && input_pressed("legion")) ui_legion_toggle();       // Step 25 part B
+        if (!ui_text_input_active() && input_pressed("skill_tree")) ui_tree_toggle();      // Step 26
+        tree_update();                                                                      // Step 26: effects follow the hero (re)spawning
         if (!ui_sim_paused && input_pressed("pause")) { state_change(GameState.PAUSED); break; }   // Step 17 part B: pushes the pause menu
         // Step 16: hero (spawn, world follow, input -> controller -> velocity / facing / roll, interaction), F1 help.
         // Step 18: not while a pauses_game screen (Character) is open: the simulation holds (see _act_tick below).

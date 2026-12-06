@@ -590,8 +590,10 @@ function ui_legion_confirm(_title, _body, _buttons, _cb) {
         ui_set_anchor(_P, 0.5, 0.5);
         ui_label(_P, _s.data.title, FontSize.TITLE, "title", 280);
         ui_label(_P, _s.data.body, FontSize.TITLE, "text", 280);
-        var _row = ui_box(_P, UiLayout.HSTACK, "", 8);
-        _row.ax = 1;
+        // three or more buttons would not fit side by side in TITLE font: stack them
+        var _many = array_length(_s.data.buttons) > 2;
+        var _row = ui_box(_P, _many ? UiLayout.VSTACK : UiLayout.HSTACK, "", _many ? 4 : 8);
+        _row.ax = _many ? 0.5 : 1;
         for (var _i = 0; _i < array_length(_s.data.buttons); _i++) {
             var _b = ui_button(_row, _s.data.buttons[_i], function(_w) {
                 var _sc = _w.screen;
@@ -599,7 +601,7 @@ function ui_legion_confirm(_title, _body, _buttons, _cb) {
                 if (is_callable(_sc.data.cb)) _sc.data.cb(_w.data);
             });
             _b.data = _i;
-            _b.req_w = 70;
+            _b.req_w = _many ? 160 : 70;
             _b.font = FontSize.TITLE;
         }
     };

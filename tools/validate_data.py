@@ -315,6 +315,11 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "progression.spell_tier_max": ("number", 1, 100),
     "progression.respec_free_until": ("number", 0, 1000),
     "progression.respec_souls_div": ("number", 1, None),
+    "tree.respec_free_until": ("number", 0, None),
+    "tree.respec_souls_div": ("number", 1, None),
+    "tree.max_rank": ("number", 1, 5),
+    "tree.overlap_cells": ("number", 0, 2),
+    "tree.known_systems": ("array", None, None),
     "progression.kill_xp_kinds": ("array", None, None),
     # Step 19: combat core (docs/schemas/balance.md, docs/systems/combat.md)
     "ai.think_frames": ("number", 0, 10000),
@@ -2105,6 +2110,195 @@ def schema_legion(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> 
         rep.warn(rel, "-", f"names.{fam}", "no name pool for this family (the `any` pool is used)")
 
 
+TREE_LEGION_KEYS = ("capacity", "active_limit", "level_cap", "minion_hp_pct", "minion_dmg_pct", "xp_share_pct", "bond_gain_pct")
+TREE_ATTRS = ("might", "vigor", "agility", "intellect", "willpower", "command")
+TREE_SPELL_FIELDS = ("power", "cost", "cooldown", "range", "duration", "cast_time")
+
+
+def _tree_effect_ok(field: str) -> bool:
+    return field in TREE_SPELL_FIELDS or (field.startswith("extra.") and len(field) > 6)
+
+
+def schema_skill_tree(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """Step 26: data/skill_tree.json (docs/schemas/skill_tree.md). Mirrors the GML validator (tree_validate)."""
+    if not isinstance(doc, dict) or doc.get("schema") != 1:
+        rep.error(rel, "-", "schema", "must be 1")
+        return
+    try:
+        spells = json.loads((DATA / "spells.json").read_text(encoding="utf-8-sig"))
+        bal = json.loads((DATA / "balance.json").read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        spells, bal = {}, {}
+    schools = [s.get("id") for s in spells.get("schools", []) if isinstance(s, dict)]
+    spell_ids = {r.get("id") for r in spells.get("rows", []) if isinstance(r, dict)}
+    tcfg = bal.get("tree", {}) if isinstance(bal.get("tree"), dict) else {}
+    known_sys = set(tcfg.get("known_systems", []))
+    max_rank_cap = int(tcfg.get("max_rank", 5))
+    overlap = float(tcfg.get("overlap_cells", 0.8))
+    stats, text, frames = _stat_ids() | set(TREE_ATTRS), _text_keys(), _art_frame_keys()
+    nodes = doc.get("nodes")
+    if not isinstance(nodes, list) or not nodes:
+        rep.error(rel, "-", "nodes", "a non-empty array")
+        return
+    by_id: dict[str, dict] = {}
+    for i, n in enumerate(nodes):
+        rid = str(n.get("id", f"#{i}")) if isinstance(n, dict) else f"#{i}"
+        if not isinstance(n, dict) or not ID_RE.match(rid):
+            rep.error(rel, rid, "id", "missing or malformed")
+            continue
+        if rid in by_id:
+            rep.error(rel, rid, "id", "duplicate id")
+            continue
+        by_id[rid] = n
+    maxr: dict[str, int] = {}
+    for rid, n in by_id.items():
+        mr = n.get("max_rank")
+        if type_name(mr) != "number" or mr != int(mr) or not 1 <= mr <= max_rank_cap:
+            rep.error(rel, rid, "max_rank", f"integer 1..{max_rank_cap}")
+            mr = 1
+        maxr[rid] = int(mr)
+    graph: dict[str, list[tuple[str, int]]] = {}
+    for rid, n in by_id.items():
+        mr = maxr[rid]
+        if n.get("branch") not in schools:
+            rep.error(rel, rid, "branch", f"'{n.get('branch')}' is not a school in spells.json")
+        for k in ("x", "y"):
+            if type_name(n.get(k)) != "number":
+                rep.error(rel, rid, k, "layout cell number")
+        icon = n.get("icon", "")
+        if icon and icon not in frames:
+            rep.error(rel, rid, "icon", f"'{icon}' is not a frame in any art manifest")
+        raw = n.get("name_raw", "")
+        for k in ("name", "desc"):
+            if not raw and n.get(k) not in text:
+                rep.error(rel, rid, k, f"text key '{n.get(k)}' is missing")
+        cost = n.get("cost")
+        if isinstance(cost, list):
+            if len(cost) != mr:
+                rep.error(rel, rid, "cost", f"array has {len(cost)} entries for max_rank {mr}")
+            if any(type_name(c) != "number" or c < 0 or c != int(c) for c in cost):
+                rep.error(rel, rid, "cost", "whole numbers >= 0")
+        elif type_name(cost) != "number" or cost < 0 or cost != int(cost):
+            rep.error(rel, rid, "cost", "a whole number >= 0 or an array")
+        if n.get("status") not in ("live", "planned"):
+            rep.error(rel, rid, "status", "live|planned")
+        rs = n.get("requires_system", "")
+        if n.get("status") == "planned" and not rs:
+            rep.error(rel, rid, "requires_system", "planned nodes name the system they wait for")
+        if rs and rs not in known_sys:
+            rep.warn(rel, rid, "requires_system", f"'{rs}' is not in balance tree.known_systems")
+        if type_name(n.get("gate_points", 0)) != "number" or n.get("gate_points", 0) < 0:
+            rep.error(rel, rid, "gate_points", "a number >= 0")
+        for fld in ("requires_all", "requires_any"):
+            for e in n.get(fld, []):
+                tid, _, mn = str(e).partition(":")
+                if tid not in by_id:
+                    rep.error(rel, rid, fld, f"'{tid}' is not a node")
+                    continue
+                need = int(mn) if mn.isdigit() else 1
+                graph.setdefault(rid, []).append((tid, need))
+        for j, e in enumerate(n.get("effects", [])):
+            kind = e.get("kind") if isinstance(e, dict) else None
+            where = f"effects[{j}]"
+            vals = e.get("values") if isinstance(e, dict) else None
+            if kind not in ("unlock_spell", "stat_mod", "spell_mod", "legion_mod", "passive", "system_perk"):
+                rep.error(rel, rid, where, f"unknown effect kind {kind!r}")
+                continue
+            if not isinstance(vals, list) or len(vals) != mr or any(type_name(v) != "number" for v in vals):
+                rep.error(rel, rid, where, f"values must be {mr} numbers (one per rank)")
+            if kind == "unlock_spell" and e.get("spell") not in spell_ids:
+                rep.error(rel, rid, where, f"spell '{e.get('spell')}' does not exist")
+            if kind == "stat_mod":
+                if e.get("stat") not in stats:
+                    rep.error(rel, rid, where, f"stat '{e.get('stat')}' does not exist")
+                if e.get("mode") not in ("add", "mult", "override"):
+                    rep.error(rel, rid, where, "mode add|mult|override")
+            if kind == "spell_mod":
+                if e.get("spell") not in spell_ids:
+                    rep.error(rel, rid, where, f"spell '{e.get('spell')}' does not exist")
+                if not _tree_effect_ok(str(e.get("field", ""))):
+                    rep.error(rel, rid, where, f"field '{e.get('field')}' is not power|cost|cooldown|range|duration|cast_time|extra.<key>")
+                if e.get("mode") not in ("add", "mult"):
+                    rep.error(rel, rid, where, "mode add|mult")
+            if kind == "legion_mod" and e.get("key") not in TREE_LEGION_KEYS:
+                rep.error(rel, rid, where, f"legion key '{e.get('key')}' is not one of {list(TREE_LEGION_KEYS)}")
+            if kind == "passive" and not e.get("flag"):
+                rep.error(rel, rid, where, "passive needs a flag")
+            if kind == "system_perk" and not e.get("perk"):
+                rep.error(rel, rid, where, "system_perk needs a perk")
+    # exclusion groups
+    groups: dict[str, list[str]] = {}
+    for rid, n in by_id.items():
+        if n.get("excl_group"):
+            groups.setdefault(n["excl_group"], []).append(rid)
+    for g, members in sorted(groups.items()):
+        if len(members) < 2:
+            rep.error(rel, members[0], "excl_group", f"exclusion group '{g}' has a single node")
+    # layout overlap (same branch)
+    items = [(rid, n) for rid, n in by_id.items() if type_name(n.get("x")) == "number" and type_name(n.get("y")) == "number"]
+    for a in range(len(items)):
+        for b in range(a + 1, len(items)):
+            na, nb = items[a][1], items[b][1]
+            if na.get("branch") == nb.get("branch") and ((na["x"] - nb["x"]) ** 2 + (na["y"] - nb["y"]) ** 2) ** 0.5 < overlap:
+                rep.error(rel, items[a][0], "x/y", f"overlaps {items[b][0]} (< {overlap} cell)")
+    # branches without a root
+    for br in schools:
+        members = [rid for rid, n in by_id.items() if n.get("branch") == br]
+        if members and not any(not graph.get(r) and not by_id[r].get("gate_points", 0) for r in members):
+            rep.error(rel, br, "branch", "has no root node (no prerequisite and no gate)")
+    # cycles
+    colour: dict[str, int] = {}
+
+    def dfs(u: str) -> bool:
+        colour[u] = 1
+        for v, _ in graph.get(u, []):
+            if colour.get(v, 0) == 1 or (colour.get(v, 0) == 0 and dfs(v)):
+                return True
+        colour[u] = 2
+        return False
+
+    for rid in sorted(by_id):
+        if colour.get(rid, 0) == 0 and dfs(rid):
+            rep.error(rel, rid, "requires", "prerequisite cycle")
+            break
+
+    # unreachable: fixpoint of what could ever be learned (everything at max rank, exclusion ignored)
+    def total(n: dict, mr: int) -> int:
+        c = n.get("cost")
+        return int(sum(c)) if isinstance(c, list) else int(c or 0) * mr
+
+    reach: set[str] = set()
+    changed = True
+    while changed:
+        changed = False
+        pts: dict[str, int] = {}
+        for r in reach:
+            pts[by_id[r].get("branch")] = pts.get(by_id[r].get("branch"), 0) + total(by_id[r], maxr[r])
+        for rid, n in by_id.items():
+            if rid in reach:
+                continue
+            ok = True
+            for fld, need_all in (("requires_all", True), ("requires_any", False)):
+                ents = []
+                for e in n.get(fld, []):
+                    tid, _, mn = str(e).partition(":")
+                    if tid in by_id:
+                        ents.append((tid, int(mn) if mn.isdigit() else 1))
+                if need_all and any(t not in reach or m > maxr[t] for t, m in ents):
+                    ok = False
+                if not need_all and ents and not any(t in reach and m <= maxr[t] for t, m in ents):
+                    ok = False
+            if ok and n.get("gate_points", 0) > pts.get(n.get("branch"), 0):
+                ok = False
+            if ok:
+                reach.add(rid)
+                changed = True
+    for rid in sorted(set(by_id) - reach):
+        rep.error(rel, rid, "requires/gate_points", "unreachable: prerequisites or gate can never be met")
+    ids["skill_tree"] = set(by_id)
+
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "balance": schema_balance,
     "input": schema_input,
@@ -2126,6 +2320,7 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "vfx": schema_vfx,
     "spells": schema_spells,
     "legion": schema_legion,
+    "skill_tree": schema_skill_tree,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
@@ -2168,6 +2363,8 @@ def schema_for(rel: str) -> str | None:
         return "spells"
     if p.name == "legion.json":
         return "legion"
+    if p.name == "skill_tree.json":
+        return "skill_tree"
     if p.name in ("attacks.json", "statuses.json", "projectiles.json", "vfx.json"):
         return p.stem
     if p.parent.name == "text" or re.match(r"^[a-z]{2}(_[a-z]{2})?\.json$", p.name):

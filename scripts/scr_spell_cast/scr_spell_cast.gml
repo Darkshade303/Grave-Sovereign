@@ -360,7 +360,7 @@ function spell__try_finish(_c) {
         if (_a != undefined) {
             var _R = _c.R;
             var _id = _R[$ "id"];
-            var _mult = actor_get_stat(_a, "spell_xp_mult"), _hlv = stats_level(_a);
+            var _mult = actor_get_stat(_a, "spell_xp_mult") * (1 + (_R.extra[$ "xp_bonus"] ?? 0)), _hlv = stats_level(_a);   // Step 26: tree modifier extra.xp_bonus
             var _pts = spell_xp_points(_R.damaging, _c.hits, _c.kill, _c.tlv, _hlv, _R.def.tier, _mult, global.__spell.cfg.xp_rate);
             log_info("spell", "xp " + _id + " +" + string_format(_pts, 1, 2) + " (hits " + string(_c.hits) + (_c.kill ? ", kill +2" : "")
                 + ", target level " + string(_c.tlv) + ", mult " + string_format(_mult, 1, 2) + ")");

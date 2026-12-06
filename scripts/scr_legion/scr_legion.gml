@@ -223,6 +223,13 @@ function legion_bonus(_key) {
     return _sum;
 }
 
+/// @function legion_bonus_from(source_id, key)
+/// @returns {Real} What one source gives for a key (0 when none)
+function legion_bonus_from(_src, _key) {
+    var _k = global.__legion.bonus[$ _key];
+    return (_k == undefined) ? 0 : (_k[$ _src] ?? 0);
+}
+
 /// @function legion_limit_calc(stat_value, bonus, max)
 /// @returns {Real} Pure: the active limit
 function legion_limit_calc(_stat, _bonus, _max) { return clamp(floor(_stat) + floor(_bonus), 1, _max); }

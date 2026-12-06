@@ -61,3 +61,6 @@ Recompute on change only: ≤ 0.02 ms per actor (31 stats, ≤ 64 modifiers, no 
 
 ## 12. Debt
 TODO(step-20) monster rarity / flat growth; TODO(step-24) skill points spent by the tree; TODO(step-35) shrine respec cost; TODO(step-78) sounds. Perk flags have no readers yet.
+
+## 13. Step 26
+`stats_skill_points_add(actor, n)` (the tree spends / refunds through it), `stats_mod_count_prefix`, `stats_mod_get(actor, stat, op, source)`; modifier sources `tree:<stat>:<op>` (one aggregated modifier per stat and op, never one per node); `stats_reset_progress` calls `tree_on_reset()` for the hero. The respec price of skill points is `tree_respec_price()` (docs/systems/skill_tree.md).

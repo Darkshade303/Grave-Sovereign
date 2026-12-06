@@ -12,6 +12,8 @@ function data_text_init(_lang = "en") {
     var _files = ["data/text/" + _lang + ".json"];
     // Step 11: generated world names (tools/worldgen writes <lang>_world.json: regions, settlements)
     if (file_exists(data_path("data/text/" + _lang + "_world.json"))) array_push(_files, "data/text/" + _lang + "_world.json");
+    // Step 26: skill tree node + UI text (<lang>_tree.json)
+    if (file_exists(data_path("data/text/" + _lang + "_tree.json"))) array_push(_files, "data/text/" + _lang + "_tree.json");
     return data_text_load_files(_files);
 }
 

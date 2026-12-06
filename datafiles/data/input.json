@@ -50,7 +50,11 @@
 
     { "id": "inventory", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:i"], "pad": ["pad:back"] },
     { "id": "character", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:c"], "pad": [] },
-    { "id": "skill_tree", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:k"], "pad": [] },
+    { "id": "skill_tree", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:k"], "pad": ["pad:rb+pad:back"] },
+    { "id": "tree_refund", "type": "button", "contexts": ["ui"], "kbm": ["key:r"], "pad": ["pad:x"] },
+    { "id": "tree_confirm", "type": "button", "contexts": ["ui"], "kbm": ["key:f"], "pad": ["pad:y"] },
+    { "id": "tree_undo", "type": "button", "contexts": ["ui"], "kbm": ["key:z"], "pad": [] },
+    { "id": "tree_redo", "type": "button", "contexts": ["ui"], "kbm": ["key:y"], "pad": [] },
     { "id": "skill_book", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:b"], "pad": [] },
     { "id": "legion", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:l"], "pad": ["pad:lb+pad:back"] },
     { "id": "map", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:m"], "pad": [] },

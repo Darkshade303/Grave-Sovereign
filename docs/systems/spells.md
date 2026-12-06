@@ -58,3 +58,8 @@ TODO(step-26) tree gating of the known set; TODO(step-24) souls, raise, real cor
 TODO(step-31) item hotbar slots; TODO(step-47) monster / NPC casting (they can cast but have no cooldowns);
 channel XP is lost if the caster dies mid-channel; `balance.json` spells.* is read at boot only.
 Owner wish (2026-12-06): Raise Dead is one of the first spells to unlock; at Steps 26 / 28 keep it a root node buyable with the first skill point.
+
+## Step 26: skill tree hooks
+- Known set = book `known` (defaults, `spell_learn`) OR a **source**: `spell_source_set(owner, ids, [notify])` replaces an owner's set (the tree is owner `tree`); a spell nobody makes known leaves its hotbar slot (toast when notify), level and XP stay; `spell_has_source`, `spell_source_count`. Raise Dead and Soul Harvest are no longer in the `spells.json` defaults.
+- **Spell modifiers** (hero's version only, `spell_book_resolve`): `spell_mod_set(source, spell, field, mode, value)`, `spell_mod_clear_prefix`, `spell_mod_count_prefix`, `spell_mod_get`. Fields `power cost cooldown range duration cast_time extra.<key>`; `add` adds, `mult` is a factor; per field (base + adds) x factors; the cache drops on any change. The resolved spell gained `extra {}` (`extra.xp_bonus` = +fraction of that spell's XP, read in `spell__try_finish`).
+- `spell_schools()` returns the schools (the tree's branches).

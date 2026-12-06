@@ -143,13 +143,16 @@ combat_ui_init();         // Step 19: HUD buff row = hero statuses, target frame
 spell_init(data_bal("spells", {}));
 corpse_init(data_bal("corpses", {}));     // Step 24
 legion_init();
+tree_init(data_bal("tree", {}));     // Step 26: skill tree (after spell_init, legion_init; save module `skill_tree`)
 spell_ui_init();
 spell_dev_init();
 necro_dev_init();         // Step 24
+tree_dev_init();          // Step 26
 ui_menu_init();
 ui_demo_init();
 ui_character_init();     // Step 18: Character screen (C)
 ui_legion_init();        // Step 25 part B: Legion screen (L)
+ui_tree_init();          // Step 26: skill tree screen (K)
 dev_overlay_init();
 selftest_init();
 if (DEBUG) {
@@ -175,6 +178,7 @@ if (DEBUG) {
     selftest_register_spell();   // Step 22
     selftest_register_necro();   // Step 24
     selftest_register_legion();  // Step 25
+    selftest_register_tree();    // Step 26
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

@@ -46,9 +46,7 @@
    "bone_spike",
    "corpse_explosion",
    "grave_chill",
-   "spectral_ward",
-   "soul_harvest",
-   "raise_dead"
+   "spectral_ward"
   ],
   "hotbar": [
    "bone_shard",
@@ -57,8 +55,7 @@
    "bone_spike",
    "corpse_explosion",
    "grave_chill",
-   "spectral_ward",
-   "raise_dead"
+   "spectral_ward"
   ],
   "debug_known": []
  },

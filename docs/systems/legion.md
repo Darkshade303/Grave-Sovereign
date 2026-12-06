@@ -92,3 +92,6 @@ Target (part B check): 10 actives <= 1.0 ms/frame; HUD minion frames <= 0.3 ms; 
 - TODO(step-28/62): no undead def has a support ability yet, so support only follows and attacks the hero's target.
 - Summon / store / death / evolution VFX reuse `death_puff`.
 - Not run in GameMaker (part B): the Legion screen layout and focus, the HUD frames, traits' stat modifiers on a live actor (move speed, armor, status resist, knockback resist, attack speed are read by Steps 15 / 19 / 21 - not checked per trait).
+
+## 11. Step 26 callers
+The skill tree sets `legion_bonus_set("tree:<node id>", key, value)` for every learned `legion_mod` effect (keys `capacity active_limit level_cap minion_hp_pct minion_dmg_pct xp_share_pct bond_gain_pct`); `legion_bonus_from(source, key)` reads one source back.

@@ -720,6 +720,27 @@ function stats_mod_remove_prefix(_a, _pre) {
     return _n;
 }
 
+/// @function stats_mod_count_prefix(actor, prefix)
+/// @returns {Real} Modifiers whose source starts with prefix
+function stats_mod_count_prefix(_a, _pre) {
+    var _R = (_a != undefined) ? _a.stats : undefined;
+    if (!stats__is_rec(_R)) return 0;
+    var _len = string_length(_pre), _n = 0;
+    for (var _j = 0; _j < _R.m_n; _j++) if (string_copy(_R.m_src[_j], 1, _len) == _pre) _n += 1;
+    return _n;
+}
+
+/// @function stats_mod_get(actor, stat_id, op, source)
+/// @returns {Real|Undefined} The value of one modifier (undefined when absent)
+function stats_mod_get(_a, _stat, _op, _src) {
+    var _R = (_a != undefined) ? _a.stats : undefined;
+    if (!stats__is_rec(_R)) return undefined;
+    var _ix = is_string(_stat) ? stats_index(_stat) : _stat;
+    var _o = is_string(_op) ? stats_op_from_name(_op) : _op;
+    for (var _j = 0; _j < _R.m_n; _j++) if (_R.m_stat[_j] == _ix && _R.m_op[_j] == _o && _R.m_src[_j] == _src) return _R.m_val[_j];
+    return undefined;
+}
+
 /// @function stats_mod_count(actor)
 /// @returns {Real}
 function stats_mod_count(_a) {

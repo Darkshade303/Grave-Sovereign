@@ -51,6 +51,7 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
     # Step 23: spell effects and spell icons
     ("art-vfx", lambda: _art_tool("gen_vfx_spells.py") + ["--check"], False, lambda: bool(_art_tool("gen_vfx_spells.py"))),
     ("art-icons", lambda: _art_tool("gen_spell_icons.py") + ["--check"], False, lambda: bool(_art_tool("gen_spell_icons.py"))),
+    ("art-tree", lambda: _art_tool("gen_skill_tree.py") + ["--check"], False, lambda: bool(_art_tool("gen_skill_tree.py"))),
     # Step 20: creature art: committed manifests / atlases (clips, corpses, orphans, jitter)
     ("art-monsters", lambda: _art_tool("gen_monsters.py") + ["--check"], False, lambda: bool(_art_tool("gen_monsters.py"))),
     # Step 10: committed world outputs (header, hashes, meta schema, test file) — no regeneration

@@ -480,7 +480,7 @@ function ui__measure(_w, _aw, _ah) {
             if (_w.run == undefined) _w.run = ui_text_run(_w.text, _w.font);
             var _bp = ui__nine_pad("button");
             _nw = _w.run.w + _bp[0] + _bp[2] + ((_w.icon >= 0) ? 14 : 0);
-            _nh = max(16, font_line_h(_w.font) + _bp[1] + _bp[3]);
+            _nh = max(16, max(font_line_h(_w.font), _w.run.h) + _bp[1] + _bp[3]);   // multi-line text (save slots) grows the button
             _nw = max(_nw, ui_style_get("button", "min_w", 40));
             break;
         case UiKind.ICON: _nw = _w.isz; _nh = _w.isz; break;
@@ -975,11 +975,12 @@ function ui_modal_open(_title, _body, _buttons, _cb = undefined) {
     var _S = new UiScreen("modal", { modal: true, transparent: true, dim: true, closable: false });
     _S.data = { title: _title, body: _body, buttons: _buttons, cb: _cb };
     _S.on_push = function(_s) {
-        var _P = ui_box(_s.root, UiLayout.VSTACK, "panel_parchment", 6);
+        // light text on the dark stone panel, TITLE font (the parchment/BODY dialog was unreadable at small scales)
+        var _P = ui_box(_s.root, UiLayout.VSTACK, "panel_stone", 8, 12);
         ui_set_anchor(_P, 0.5, 0.5);
-        ui_label(_P, _s.data.title, FontSize.BODY, "ink");
-        ui_label(_P, _s.data.body, FontSize.BODY, "ink", ui_style_get("modal", "max_w", 220));
-        var _row = ui_box(_P, UiLayout.HSTACK, "", 4);
+        ui_label(_P, _s.data.title, FontSize.TITLE, "title", 280);
+        ui_label(_P, _s.data.body, FontSize.TITLE, "text", 280);
+        var _row = ui_box(_P, UiLayout.HSTACK, "", 8);
         _row.ax = 1;
         var _bs = _s.data.buttons;
         for (var _i = 0; _i < array_length(_bs); _i++) {
@@ -989,6 +990,8 @@ function ui_modal_open(_title, _body, _buttons, _cb = undefined) {
                 if (is_callable(_sc.data.cb)) _sc.data.cb(_w.data);
             });
             _b.data = _i;
+            _b.req_w = 70;
+            _b.font = FontSize.TITLE;
         }
     };
     _S.on_back = function(_s) {

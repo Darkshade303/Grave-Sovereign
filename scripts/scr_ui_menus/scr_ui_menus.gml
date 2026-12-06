@@ -70,7 +70,7 @@ function ui_menu__main_build(_S) {
     ui_set_anchor(_col, 0.5, 0.4);
     var _t = ui_label(_col, T("ui.menu.title"), FontSize.TITLE, "title");
     _t.ax = 0.5;
-    var _st = ui_label(_col, T("ui.menu.subtitle"), FontSize.SMALL, "muted");
+    var _st = ui_label(_col, T("ui.menu.subtitle"), FontSize.BODY, "text");
     _st.ax = 0.5;
     ui_spacer(_col, 1, 10);
     var _P = ui_box(_col, UiLayout.VSTACK, "panel_stone", 4);
@@ -167,7 +167,7 @@ function ui_menu__pause_build(_S) {
     ui_set_size(_b, _bw, 0);
     _b = ui_button(_P, T("ui.pause.quit"), function(_w) { ui_menu_quit_confirm(); });
     ui_set_size(_b, _bw, 0);
-    var _h = ui_label(_P, T("ui.pause.help_hint", [input_action_label("help", "kbm")]), FontSize.SMALL, "muted");
+    var _h = ui_label(_P, T("ui.pause.help_hint", [input_action_label("help", "kbm")]), FontSize.BODY, "muted");
     _h.ax = 0.5;
 }
 

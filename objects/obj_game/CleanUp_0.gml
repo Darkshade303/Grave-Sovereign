@@ -19,6 +19,7 @@ if (!is_duplicate) {
     ai_dev_shutdown();      // Step 21
     ai_shutdown();          // Step 21: listeners, path requests (before combat / nav)
     legion_shutdown();      // Step 24
+    tree_shutdown();        // Step 26
     corpse_shutdown();
     spell_shutdown();       // Step 22
     combat_shutdown();      // Step 19: combat hook, passes, listeners (before stats / actors)

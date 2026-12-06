@@ -92,3 +92,6 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 
 ## Step 25 (legion)
 `legion_summoned`, `legion_stored`, `minion_died`, `legion_command`, `legion_capacity_changed` (part A); part B: `legion_level_up` {entry_id, level, gained}, `legion_evolved` {entry_id, from_def, to_def, stage}, `legion_released` {entry_id, souls, dismantled}. `legion_capacity_changed` now also fires when the used capacity changes. Details: legion.md §7.
+
+## Step 26 (skill tree)
+`skill_node_changed` {id, rank} (one per changed node per commit), `tree_recomputed` {n}, `tree_respec` {points, souls, count}; consumes `level_up`. Payloads are scratch (valid during dispatch). Details: skill_tree.md.

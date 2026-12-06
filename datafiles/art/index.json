@@ -275,6 +275,16 @@
    "set": "props_outdoor"
   },
   {
+   "group": "skill_tree",
+   "manifest": "art/skill_tree_manifest.json",
+   "mib": 0.5,
+   "pages": [
+    "art/skill_tree_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "skill_tree"
+  },
+  {
    "group": "spell_icons",
    "manifest": "art/spell_icons_manifest.json",
    "mib": 0.0312,
