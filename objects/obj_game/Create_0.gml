@@ -156,6 +156,9 @@ world_remains_init();
 world_shrine_init();
 actor_death_init();
 death_dev_init();
+// Step 30: item definitions, affixes, rarities (after data_text_init, stats_init, asset_init) and the item console.
+item_init();
+item_dev_init();
 ui_menu_init();
 ui_demo_init();
 ui_character_init();     // Step 18: Character screen (C)
@@ -191,6 +194,7 @@ if (DEBUG) {
     selftest_register_tree();    // Step 26
     selftest_register_book();    // Step 27
     selftest_register_death();   // Step 29: rules, Taint, Disguise, Remains, shrines, death penalty
+    selftest_register_items();   // Step 30
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

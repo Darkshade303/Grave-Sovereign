@@ -589,6 +589,24 @@ function asset_frame_exists(_key) {
     return variable_struct_exists(_S.r_index, _key) || variable_struct_exists(_S.key_vg, _key);
 }
 
+/// @function asset_keys(prefix)
+/// @description Step 30: every frame key that starts with the prefix, sorted (allocates: tools and menus only).
+/// @param {String} _prefix e.g. "icons/item/"
+/// @returns {Array<String>}
+function asset_keys(_prefix) {
+    var _S = global.__asset;
+    var _seen = {};
+    var _out = [];
+    for (var _i = 0; _i < array_length(_S.r_key); _i++) {
+        var _k = _S.r_key[_i];
+        if (string_pos(_prefix, _k) != 1 || variable_struct_exists(_seen, _k)) continue;
+        _seen[$ _k] = true;
+        array_push(_out, _k);
+    }
+    array_sort(_out, true);
+    return _out;
+}
+
 /// @function asset_frame_key(h)
 /// @returns {String} The key a handle was created for ("" if the handle is invalid)
 function asset_frame_key(_h) {

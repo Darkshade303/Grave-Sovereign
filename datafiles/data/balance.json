@@ -194,6 +194,12 @@
       "hp_regen":            {"base": 1,    "min": 0, "max": 10000,   "group": "resources", "order": 4,  "fmt": "per_s"},
       "mana_regen":          {"base": 2,    "min": 0, "max": 10000,   "group": "resources", "order": 5,  "fmt": "per_s"},
       "stamina_regen":       {"base": 20,   "min": 0, "max": 10000,   "group": "resources", "order": 6,  "fmt": "per_s"},
+      "dmg_fire_mult": {"base": 1, "min": 0, "max": 100, "group": "gear", "order": 1, "fmt": "mult_pct"},
+      "dmg_frost_mult": {"base": 1, "min": 0, "max": 100, "group": "gear", "order": 2, "fmt": "mult_pct"},
+      "dmg_shock_mult": {"base": 1, "min": 0, "max": 100, "group": "gear", "order": 3, "fmt": "mult_pct"},
+      "dmg_poison_mult": {"base": 1, "min": 0, "max": 100, "group": "gear", "order": 4, "fmt": "mult_pct"},
+      "dmg_necrotic_mult": {"base": 1, "min": 0, "max": 100, "group": "gear", "order": 5, "fmt": "mult_pct"},
+      "dmg_holy_mult": {"base": 1, "min": 0, "max": 100, "group": "gear", "order": 6, "fmt": "mult_pct"},
       "phys_dmg_mult":       {"base": 1,    "min": 0, "max": 100,     "group": "offence",   "order": 1,  "fmt": "mult_pct"},
       "attack_speed_mult":   {"base": 1,    "min": 0.1, "max": 5,     "group": "offence",   "order": 2,  "fmt": "mult_pct"},
       "crit_chance":         {"base": 0.05, "min": 0, "max": 1,       "group": "offence",   "order": 3,  "fmt": "pct"},
@@ -334,5 +340,13 @@
   },
   "taint": {
     "decay_per_hour": 1.5, "legion_cost_mult": 0.5, "disguise_max": 16
+  },
+  "items": {
+    "level_req_offset": 5, "max_ilvl": 100, "default_stream": "loot",
+    "quality": {
+      "poor": {"stat": 0.85, "value": 0.6, "weight": 15}, "normal": {"stat": 1.0, "value": 1.0, "weight": 64},
+      "fine": {"stat": 1.1, "value": 1.25, "weight": 15}, "superior": {"stat": 1.2, "value": 1.6, "weight": 5},
+      "masterwork": {"stat": 1.35, "value": 2.2, "weight": 1}
+    }
   }
 }

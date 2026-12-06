@@ -77,7 +77,7 @@ function spawn_dev__cmd_loot(_a) {
     con_print("crowns " + string(_P.gold));
     var _k = variable_struct_get_names(_P.items);
     array_sort(_k, true);
-    for (var _i = 0; _i < array_length(_k); _i++) con_print(T("item." + _k[_i]) + " x" + string(_P.items[$ _k[_i]]));
+    for (var _i = 0; _i < array_length(_k); _i++) con_print(item_def_name(_k[_i]) + " x" + string(_P.items[$ _k[_i]]));
 }
 
 function spawn_dev__cmd_debug(_a) {

@@ -414,6 +414,24 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "taint.decay_per_hour": ("number", 0, 100),
     "taint.legion_cost_mult": ("number", 0, 100),
     "taint.disguise_max": ("number", 1, 64),
+    "items.level_req_offset": ("number", 0, 100),
+    "items.max_ilvl": ("number", 1, 100),
+    "items.default_stream": ("string", None, None),
+    "items.quality.poor.stat": ("number", 0, 1000),
+    "items.quality.poor.value": ("number", 0, 1000),
+    "items.quality.poor.weight": ("number", 0, 1000),
+    "items.quality.normal.stat": ("number", 0, 1000),
+    "items.quality.normal.value": ("number", 0, 1000),
+    "items.quality.normal.weight": ("number", 0, 1000),
+    "items.quality.fine.stat": ("number", 0, 1000),
+    "items.quality.fine.value": ("number", 0, 1000),
+    "items.quality.fine.weight": ("number", 0, 1000),
+    "items.quality.superior.stat": ("number", 0, 1000),
+    "items.quality.superior.value": ("number", 0, 1000),
+    "items.quality.superior.weight": ("number", 0, 1000),
+    "items.quality.masterwork.stat": ("number", 0, 1000),
+    "items.quality.masterwork.value": ("number", 0, 1000),
+    "items.quality.masterwork.weight": ("number", 0, 1000),
     "combat.budget_ms": ("number", 0.01, None),
     "combat.debug_shape_s": ("number", 0, 10),
     "combat.hitstop.normal": ("number", 0, 30),
@@ -558,7 +576,7 @@ def _balance_combat(rel: str, doc: dict, rep: Report) -> None:
 BALANCE_DYNAMIC = ("stats.defs.", "stats.per_point.", "combat.colours.", "monsters.")
 COMBAT_TYPES = ("physical", "fire", "frost", "shock", "poison", "necrotic", "holy")
 STATS_ATTRS = ("might", "vigor", "agility", "intellect", "willpower", "command")
-STATS_GROUPS = ("resources", "offence", "defence", "magic", "legion")
+STATS_GROUPS = ("resources", "offence", "defence", "magic", "legion", "gear")
 STATS_FMTS = ("int", "per_s", "mult_pct", "pct", "times", "dec1")
 STATS_REQUIRED = ("hp_max", "mana_max", "stamina_max", "hp_regen", "mana_regen", "stamina_regen", "move_speed")
 
@@ -2456,6 +2474,247 @@ def schema_skill_tree(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]])
 
 
 
+# ------------------------------------------------------------------------------------------- Step 30: items
+ITEM_TYPES = ("weapon", "armor", "accessory", "tool", "consumable", "material", "ingredient", "food", "quest", "key",
+              "trophy", "tome", "soul_vessel", "bag")
+ITEM_SLOTS = ("main_hand", "off_hand", "head", "chest", "legs", "boots", "gloves", "cloak", "amulet", "ring",
+              "soul_vessel", "bag")
+ITEM_SINGLE = ("weapon", "armor", "accessory", "tool", "bag", "soul_vessel")      # stack_max must be 1
+WEAPON_KINDS = ("staff", "dagger", "sword", "mace", "bow", "wand", "scythe", "focus")
+ARMOR_CLASSES = ("cloth", "leather", "mail", "plate")
+QUALITIES = ("poor", "normal", "fine", "superior", "masterwork")
+RARITY_IDS = ("common", "uncommon", "rare", "epic", "legendary", "relic")
+USE_EFFECTS = {"restore_hp": "amount", "restore_mana": "amount", "restore_stamina": "amount", "apply_status": "status",
+               "add_souls": "amount", "learn_spell": "spell", "learn_recipe": "recipe", "toggle_light": None}
+
+
+def _num_in(v: Any, lo: float, hi: float) -> bool:
+    return type_name(v) == "number" and lo <= v <= hi
+
+
+def _item_stat_ids() -> set[str]:
+    return _stat_ids() | set(STATS_ATTRS)
+
+
+def schema_rarities(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    frames = _art_frame_keys()
+    text = _text_keys()
+    orders: list[Any] = []
+
+    def row_check(rel: str, rid: str, row: dict, rep: Report) -> None:
+        orders.append(row.get("order"))
+        c = row.get("affix_count")
+        if not (isinstance(c, dict) and _num_in(c.get("min"), 0, 10) and _num_in(c.get("max"), c.get("min"), 10)):
+            rep.error(rel, rid, "affix_count", "must be {min, max} with 0 <= min <= max <= 10")
+        if not _num_in(row.get("value_mult"), 0, 1000):
+            rep.error(rel, rid, "value_mult", "must be a number >= 0")
+        if row.get("frame") not in frames:
+            rep.error(rel, rid, "frame", f"no art frame '{row.get('frame')}' (tools/art/gen_item_icons.py)")
+        if not (isinstance(row.get("hex"), str) and HEX_RE.match(row["hex"])):
+            rep.error(rel, rid, "hex", "must be #rrggbb (lower case)")
+        if f"rarity.{rid}" not in text:
+            rep.error(rel, rid, "id", f"missing text key rarity.{rid}")
+
+    got = check_rows(rel, doc, rep, {"id": ("string", True), "order": ("number", True), "color": ("string", True),
+                                     "hex": ("string", True), "frame": ("string", True),
+                                     "affix_count": ("object", True), "value_mult": ("number", True)}, row_check)
+    ids[rel] = got
+    for rid in RARITY_IDS:
+        if rid not in got:
+            rep.error(rel, rid, "id", "required rarity missing")
+    if sorted(o for o in orders if type_name(o) == "number") != list(range(len(orders))):
+        rep.error(rel, "-", "order", "orders must be 0..n-1 without gaps")
+
+
+def schema_affixes(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    stats = _item_stat_ids()
+    text = _text_keys()
+    kinds = {"prefix": 0, "suffix": 0}
+
+    def row_check(rel: str, rid: str, row: dict, rep: Report) -> None:
+        if row.get("kind") not in kinds:
+            rep.error(rel, rid, "kind", "must be prefix or suffix")
+        else:
+            kinds[row["kind"]] += 1
+        if not (isinstance(row.get("group"), str) and ID_RE.match(row["group"])):
+            rep.error(rel, rid, "group", "must be an id")
+        slots, types = row.get("slots", []), row.get("types", [])
+        if not slots and not types:
+            rep.error(rel, rid, "slots", "needs slots[] or types[]")
+        for v in slots if isinstance(slots, list) else []:
+            if v not in ITEM_SLOTS:
+                rep.error(rel, rid, "slots", f"unknown slot '{v}'")
+        for v in types if isinstance(types, list) else []:
+            if v not in ITEM_TYPES:
+                rep.error(rel, rid, "types", f"unknown item type '{v}'")
+        lo, hi = row.get("ilvl_min"), row.get("ilvl_max")
+        if not (_num_in(lo, 1, 100) and _num_in(hi, 1, 100) and lo <= hi):
+            rep.error(rel, rid, "ilvl_min", "ilvl_min / ilvl_max must be 1..100, min <= max")
+        if not _num_in(row.get("weight"), 0, 100000):
+            rep.error(rel, rid, "weight", "must be a number >= 0")
+        if row.get("rarity_min") not in RARITY_IDS:
+            rep.error(rel, rid, "rarity_min", f"unknown rarity '{row.get('rarity_min')}'")
+        eff = row.get("effects")
+        if not (isinstance(eff, list) and eff):
+            rep.error(rel, rid, "effects", "needs at least one effect")
+        for i, e in enumerate(eff if isinstance(eff, list) else []):
+            f = f"effects[{i}]"
+            if not isinstance(e, dict):
+                rep.error(rel, rid, f, "must be an object")
+                continue
+            if e.get("stat") not in stats:
+                rep.error(rel, rid, f + ".stat", f"unknown stat '{e.get('stat')}'")
+            if e.get("op") not in ("add", "mul"):
+                rep.error(rel, rid, f + ".op", "must be add or mul")
+            if not all(type_name(e.get(k)) == "number" for k in ("base_min", "base_max", "per_ilvl")):
+                rep.error(rel, rid, f, "base_min, base_max and per_ilvl must be numbers")
+            elif e["base_min"] > e["base_max"]:
+                rep.error(rel, rid, f + ".base_min", "above base_max")
+        if f"affix.{rid}" not in text:
+            rep.error(rel, rid, "id", f"missing text key affix.{rid}")
+
+    ids[rel] = check_rows(rel, doc, rep, {
+        "id": ("string", True), "kind": ("string", True), "group": ("string", True), "slots": ("array", False),
+        "types": ("array", False), "ilvl_min": ("number", True), "ilvl_max": ("number", True),
+        "weight": ("number", True), "rarity_min": ("string", True), "tags": ("array", False),
+        "effects": ("array", True)}, row_check)
+    for k, n in kinds.items():
+        if n < 20:
+            rep.error(rel, "-", "kind", f"only {n} {k} affixes (need at least 20)")
+
+
+def schema_items(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    stats = _item_stat_ids()
+    frames = _art_frame_keys()
+    text = _text_keys()
+    statuses, attacks, spells = _ids_of("statuses.json"), _ids_of("attacks.json"), _ids_of("spells.json")
+    seen_alias: dict[str, str] = {}
+    all_ids = {r.get("id") for r in doc.get("rows", []) if isinstance(r, dict)} if isinstance(doc, dict) else set()
+    used_icons: set[str] = set()
+
+    def row_check(rel: str, rid: str, row: dict, rep: Report) -> None:
+        typ, slot = row.get("type"), row.get("slot", "")
+        if typ not in ITEM_TYPES:
+            rep.error(rel, rid, "type", f"unknown type '{typ}'")
+        if slot != "" and slot not in ITEM_SLOTS:
+            rep.error(rel, rid, "slot", f"unknown slot '{slot}'")
+        if typ in ("weapon", "armor", "accessory", "soul_vessel", "bag") and slot == "":
+            rep.error(rel, rid, "slot", f"a {typ} needs a slot")
+        if not _num_in(row.get("ilvl"), 1, 100):
+            rep.error(rel, rid, "ilvl", "must be 1..100")
+        if row.get("rarity") not in RARITY_IDS:
+            rep.error(rel, rid, "rarity", f"unknown rarity '{row.get('rarity')}'")
+        key = f"icons/item/{row.get('icon')}"
+        used_icons.add(key)
+        if key not in frames:
+            rep.error(rel, rid, "icon", f"no art frame '{key}' (tools/art/gen_item_icons.py)")
+        if not _num_in(row.get("stack_max"), 1, 999):
+            rep.error(rel, rid, "stack_max", "must be 1..999")
+        elif (typ in ITEM_SINGLE or row.get("unique")) and row["stack_max"] != 1:
+            rep.error(rel, rid, "stack_max", f"must be 1 for {'a unique' if row.get('unique') else typ}")
+        for f in ("value", "dur_max"):
+            if not _num_in(row.get(f), 0, 1000000000):
+                rep.error(rel, rid, f, "must be a number >= 0")
+        req = row.get("req", {})
+        for k, v in (req.items() if isinstance(req, dict) else []):
+            if k != "level" and k not in STATS_ATTRS:
+                rep.error(rel, rid, f"req.{k}", "unknown requirement")
+            elif not _num_in(v, 1, 100):
+                rep.error(rel, rid, f"req.{k}", "must be 1..100")
+        for i, st in enumerate(row.get("stats", [])):
+            if not isinstance(st, dict) or st.get("stat") not in stats:
+                rep.error(rel, rid, f"stats[{i}].stat", "unknown stat")
+            elif st.get("op") not in ("add", "mul") or type_name(st.get("value")) != "number":
+                rep.error(rel, rid, f"stats[{i}]", "needs op add|mul and a number value")
+        for a in row.get("aliases", []):
+            if not (isinstance(a, str) and ID_RE.match(a)) or a in all_ids or a in seen_alias:
+                rep.error(rel, rid, "aliases", f"'{a}' is not a free old id")
+            seen_alias[a] = rid
+        w = row.get("weapon")
+        if (typ == "weapon") != isinstance(w, dict):
+            rep.error(rel, rid, "weapon", "weapons (and only weapons) need a weapon block")
+        elif isinstance(w, dict):
+            if w.get("kind") not in WEAPON_KINDS or w.get("kind") != row.get("subtype"):
+                rep.error(rel, rid, "weapon.kind", "must be a weapon kind equal to subtype")
+            if w.get("hands") not in (1, 2):
+                rep.error(rel, rid, "weapon.hands", "must be 1 or 2")
+            lo, hi = w.get("damage_min"), w.get("damage_max")
+            if not (_num_in(lo, 0, 100000) and _num_in(hi, 0, 100000) and lo <= hi):
+                rep.error(rel, rid, "weapon.damage_min", "damage_min <= damage_max, both >= 0")
+            if w.get("damage_type") not in COMBAT_TYPES:
+                rep.error(rel, rid, "weapon.damage_type", f"unknown damage type '{w.get('damage_type')}'")
+            for f in ("speed", "reach"):
+                if not _num_in(w.get(f), 0.01, 100000):
+                    rep.error(rel, rid, f"weapon.{f}", "must be a number > 0")
+            if w.get("attack_ref") not in attacks:
+                rep.error(rel, rid, "weapon.attack_ref", f"no attack '{w.get('attack_ref')}' in attacks.json")
+        ar = row.get("armor")
+        if (typ == "armor") != isinstance(ar, dict):
+            rep.error(rel, rid, "armor", "armour (and only armour) needs an armor block")
+        elif isinstance(ar, dict):
+            if ar.get("class") not in ARMOR_CLASSES:
+                rep.error(rel, rid, "armor.class", f"unknown class '{ar.get('class')}'")
+            if not _num_in(ar.get("armor"), 0, 100000):
+                rep.error(rel, rid, "armor.armor", "must be a number >= 0")
+            for k, v in ar.get("resists", {}).items():
+                if k not in COMBAT_TYPES or type_name(v) != "number":
+                    rep.error(rel, rid, f"armor.resists.{k}", "unknown damage type or not a number")
+        if typ == "soul_vessel" and not _num_in(row.get("legion_capacity"), 1, 100):
+            rep.error(rel, rid, "legion_capacity", "a soul vessel needs legion_capacity >= 1")
+        if typ == "bag" and not _num_in(row.get("bag_slots"), 1, 60):
+            rep.error(rel, rid, "bag_slots", "a bag needs bag_slots 1..60")
+        teaches = row.get("teaches")
+        if isinstance(teaches, dict) and "spell" in teaches and teaches["spell"] not in spells:
+            rep.error(rel, rid, "teaches.spell", f"unknown spell '{teaches['spell']}'")
+        u = row.get("use")
+        if u is not None:
+            if not (isinstance(u, dict) and isinstance(u.get("effects"), list) and u["effects"]):
+                rep.error(rel, rid, "use.effects", "use needs a non-empty effects array")
+            else:
+                if type_name(u.get("consume")) != "bool":
+                    rep.error(rel, rid, "use.consume", "must be true or false")
+                if not _num_in(u.get("cooldown", 0), 0, 3600):
+                    rep.error(rel, rid, "use.cooldown", "must be a number >= 0")
+                for i, e in enumerate(u["effects"]):
+                    f = f"use.effects[{i}]"
+                    et = e.get("type") if isinstance(e, dict) else None
+                    if et not in USE_EFFECTS:
+                        rep.error(rel, rid, f + ".type", f"unknown effect '{et}'")
+                        continue
+                    need = USE_EFFECTS[et]
+                    if need == "amount" and not _num_in(e.get("amount"), 0, 1000000):
+                        rep.error(rel, rid, f + ".amount", "must be a number >= 0")
+                    if need == "status" and e.get("status") not in statuses:
+                        rep.error(rel, rid, f + ".status", f"unknown status '{e.get('status')}'")
+                    if need == "spell" and e.get("spell") not in spells:
+                        rep.error(rel, rid, f + ".spell", f"unknown spell '{e.get('spell')}'")
+        for k in (f"item.{rid}.name", f"item.{rid}.flavor"):
+            if k not in text:
+                rep.error(rel, rid, "id", f"missing text key {k}")
+
+    fields = {f: (t, r) for f, t, r in (
+        ("id", "string", True), ("type", "string", True), ("subtype", "string", True), ("slot", "string", False),
+        ("ilvl", "number", True), ("rarity", "string", True), ("icon", "string", True), ("unique", "bool", False),
+        ("aliases", "array", False), ("req", "object", False), ("stats", "array", False), ("tags", "array", False),
+        ("stack_max", "number", True), ("value", "number", True), ("dur_max", "number", True), ("use", "object", False),
+        ("weapon", "object", False), ("armor", "object", False), ("teaches", "object", False),
+        ("legion_capacity", "number", False), ("bag_slots", "number", False))}
+    got = check_rows(rel, doc, rep, fields, row_check)
+    ids[rel] = got
+    unused = len([k for k in frames if k.startswith("icons/item/") and k not in used_icons])
+    print(f"INFO  {rel}: {len(got)} items, {unused} item icons have no definition yet")
+    known = got | set(seen_alias)
+    for name in ("monsters", "animals"):
+        try:
+            rows = json.loads((DATA / f"{name}.json").read_text(encoding="utf-8-sig")).get("rows", [])
+        except (OSError, ValueError):
+            continue
+        for r in rows:
+            drop = r.get("drops", {}).get("item") if isinstance(r.get("drops"), dict) else None
+            if drop and drop not in known:
+                rep.error(f"data/{name}.json", str(r.get("id")), "drops.item", f"no item '{drop}' in items.json")
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "balance": schema_balance,
     "input": schema_input,
@@ -2479,6 +2738,9 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "spells": schema_spells,
     "legion": schema_legion,
     "skill_tree": schema_skill_tree,
+    "items": schema_items,
+    "affixes": schema_affixes,
+    "rarities": schema_rarities,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
@@ -2525,6 +2787,8 @@ def schema_for(rel: str) -> str | None:
         return "legion"
     if p.name == "skill_tree.json":
         return "skill_tree"
+    if p.name in ("items.json", "affixes.json", "rarities.json"):
+        return p.stem
     if p.name in ("attacks.json", "statuses.json", "projectiles.json", "vfx.json"):
         return p.stem
     if p.parent.name == "text" or re.match(r"^[a-z]{2}(_[a-z]{2})?\.json$", p.name):

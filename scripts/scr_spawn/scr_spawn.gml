@@ -480,7 +480,7 @@ function spawn__loot(_p) {
     var _item = _drops[$ "item"];
     if (is_string(_item)) {
         _S.items[$ _item] = (_S.items[$ _item] ?? 0) + 1;
-        hud_feed(T("item." + _item));
+        hud_feed(item_def_name(_item));
     }
 }
 

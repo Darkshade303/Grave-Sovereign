@@ -195,6 +195,16 @@
    "set": "hero_outfit_shackles"
   },
   {
+   "group": "item_icons",
+   "manifest": "art/item_icons_manifest.json",
+   "mib": 1.0,
+   "pages": [
+    "art/item_icons_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "item_icons"
+  },
+  {
    "group": "monsters_start",
    "manifest": "art/monsters_manifest.json",
    "mib": 8.0,
