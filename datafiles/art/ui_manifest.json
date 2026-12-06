@@ -75,8 +75,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 185,
-   "y": 83
+   "x": 107,
+   "y": 123
   },
   {
    "flip": false,
@@ -86,8 +86,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 187,
-   "y": 83
+   "x": 109,
+   "y": 123
   },
   {
    "flip": false,
@@ -97,8 +97,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 189,
-   "y": 83
+   "x": 111,
+   "y": 123
   },
   {
    "flip": false,
@@ -108,8 +108,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 191,
-   "y": 83
+   "x": 113,
+   "y": 123
   },
   {
    "flip": false,
@@ -119,8 +119,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 193,
-   "y": 83
+   "x": 115,
+   "y": 123
   },
   {
    "flip": false,
@@ -130,8 +130,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 195,
-   "y": 83
+   "x": 117,
+   "y": 123
   },
   {
    "flip": false,
@@ -141,8 +141,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 197,
-   "y": 83
+   "x": 119,
+   "y": 123
   },
   {
    "flip": false,
@@ -152,8 +152,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 199,
-   "y": 83
+   "x": 121,
+   "y": 123
   },
   {
    "flip": false,
@@ -163,8 +163,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 219,
-   "y": 83
+   "x": 141,
+   "y": 123
   },
   {
    "flip": false,
@@ -174,8 +174,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 221,
-   "y": 83
+   "x": 143,
+   "y": 123
   },
   {
    "flip": false,
@@ -185,8 +185,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 223,
-   "y": 83
+   "x": 145,
+   "y": 123
   },
   {
    "flip": false,
@@ -196,8 +196,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 225,
-   "y": 83
+   "x": 147,
+   "y": 123
   },
   {
    "flip": false,
@@ -207,8 +207,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 227,
-   "y": 83
+   "x": 149,
+   "y": 123
   },
   {
    "flip": false,
@@ -218,8 +218,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 229,
-   "y": 83
+   "x": 151,
+   "y": 123
   },
   {
    "flip": false,
@@ -229,8 +229,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 231,
-   "y": 83
+   "x": 153,
+   "y": 123
   },
   {
    "flip": false,
@@ -240,8 +240,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 233,
-   "y": 83
+   "x": 155,
+   "y": 123
   },
   {
    "flip": false,
@@ -251,8 +251,8 @@
    "oy": 0,
    "page": 0,
    "w": 12,
-   "x": 172,
-   "y": 83
+   "x": 94,
+   "y": 123
   },
   {
    "flip": false,
@@ -262,8 +262,8 @@
    "oy": 0,
    "page": 0,
    "w": 8,
-   "x": 201,
-   "y": 83
+   "x": 123,
+   "y": 123
   },
   {
    "flip": false,
@@ -273,8 +273,8 @@
    "oy": 0,
    "page": 0,
    "w": 16,
-   "x": 151,
-   "y": 30
+   "x": 226,
+   "y": 55
   },
   {
    "flip": false,
@@ -284,8 +284,8 @@
    "oy": 0,
    "page": 0,
    "w": 16,
-   "x": 168,
-   "y": 30
+   "x": 1,
+   "y": 80
   },
   {
    "flip": false,
@@ -295,8 +295,8 @@
    "oy": 0,
    "page": 0,
    "w": 16,
-   "x": 185,
-   "y": 30
+   "x": 18,
+   "y": 80
   },
   {
    "flip": false,
@@ -306,8 +306,8 @@
    "oy": 0,
    "page": 0,
    "w": 16,
-   "x": 202,
-   "y": 30
+   "x": 35,
+   "y": 80
   },
   {
    "flip": false,
@@ -317,8 +317,8 @@
    "oy": 0,
    "page": 0,
    "w": 16,
-   "x": 219,
-   "y": 30
+   "x": 52,
+   "y": 80
   },
   {
    "flip": false,
@@ -328,8 +328,8 @@
    "oy": 0,
    "page": 0,
    "w": 10,
-   "x": 236,
-   "y": 30
+   "x": 69,
+   "y": 80
   },
   {
    "flip": false,
@@ -339,8 +339,8 @@
    "oy": 5,
    "page": 0,
    "w": 11,
-   "x": 152,
-   "y": 83
+   "x": 74,
+   "y": 123
   },
   {
    "flip": false,
@@ -350,8 +350,8 @@
    "oy": 0,
    "page": 0,
    "w": 12,
-   "x": 52,
-   "y": 55
+   "x": 131,
+   "y": 80
   },
   {
    "flip": false,
@@ -361,8 +361,8 @@
    "oy": 5,
    "page": 0,
    "w": 7,
-   "x": 164,
-   "y": 83
+   "x": 86,
+   "y": 123
   },
   {
    "flip": false,
@@ -372,486 +372,13 @@
    "oy": 0,
    "page": 0,
    "w": 8,
-   "x": 210,
-   "y": 83
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/focus_ring/base",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 65,
-   "y": 55
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/arrow_down",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 78,
-   "y": 55
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/arrow_left",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 91,
-   "y": 55
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/arrow_right",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 104,
-   "y": 55
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/arrow_up",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 117,
-   "y": 55
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/bag",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 130,
-   "y": 55
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/bond",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 143,
-   "y": 55
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/check",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 156,
-   "y": 55
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/close",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 169,
-   "y": 55
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/coin",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 182,
-   "y": 55
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/evolve",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 195,
-   "y": 55
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/exclaim",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 208,
-   "y": 55
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/eye",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 221,
-   "y": 55
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/focus",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 234,
-   "y": 55
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/gear",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 1,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/heart",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 14,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/hold",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 27,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/hourglass",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 40,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/lock",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 53,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/mana",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 66,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/minus",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 79,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/plus",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 92,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/question",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 105,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/recall",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 118,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/shield",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 131,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/skull",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 144,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/soul",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 157,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/stamina",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 170,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/stance_aggressive",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 183,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/stance_defensive",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 196,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/stance_passive",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 209,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/stance_support",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 222,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/star",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 235,
-   "y": 70
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/sword",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 1,
-   "y": 83
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/weather_ash",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 14,
-   "y": 83
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/weather_clear",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 27,
-   "y": 83
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/weather_cloudy",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 40,
-   "y": 83
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/weather_fog",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 53,
-   "y": 83
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/weather_rain",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 66,
-   "y": 83
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/weather_snow",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 79,
-   "y": 83
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/icon/weather_storm",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 92,
-   "y": 83
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/input/focused",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 105,
-   "y": 83
-  },
-  {
-   "flip": false,
-   "h": 12,
-   "key": "ui/input/normal",
-   "ox": 0,
-   "oy": 0,
-   "page": 0,
-   "w": 12,
-   "x": 118,
-   "y": 83
+   "x": 132,
+   "y": 123
   },
   {
    "flip": false,
    "h": 24,
-   "key": "ui/panel_glass/base",
+   "key": "ui/equip_slot/amulet",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -862,7 +389,7 @@
   {
    "flip": false,
    "h": 24,
-   "key": "ui/panel_parchment/base",
+   "key": "ui/equip_slot/bag",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -873,7 +400,7 @@
   {
    "flip": false,
    "h": 24,
-   "key": "ui/panel_stone/base",
+   "key": "ui/equip_slot/boots",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -883,14 +410,707 @@
   },
   {
    "flip": false,
+   "h": 24,
+   "key": "ui/equip_slot/chest",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 151,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "ui/equip_slot/cloak",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 176,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "ui/equip_slot/gloves",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 201,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "ui/equip_slot/head",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 226,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "ui/equip_slot/legs",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 1,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "ui/equip_slot/main_hand",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 26,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "ui/equip_slot/off_hand",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 51,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "ui/equip_slot/ring1",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 76,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "ui/equip_slot/ring2",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 101,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "ui/equip_slot/soul_vessel",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 126,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/focus_ring/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 144,
+   "y": 80
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/arrow_down",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 157,
+   "y": 80
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/arrow_left",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 170,
+   "y": 80
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/arrow_right",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 183,
+   "y": 80
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/arrow_up",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 196,
+   "y": 80
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/bag",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 209,
+   "y": 80
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/bond",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 222,
+   "y": 80
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/broken",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 235,
+   "y": 80
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/check",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 1,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/close",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 14,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/coin",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 27,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/drop",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 40,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/evolve",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 53,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/exclaim",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 66,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/eye",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 79,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/focus",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 92,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/gear",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 105,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/heart",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 118,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/hold",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 131,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/hourglass",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 144,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/lock",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 157,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/mana",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 170,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/minus",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 183,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/plus",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 196,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/question",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 209,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/recall",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 222,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/shield",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 235,
+   "y": 97
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/skull",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 1,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/soul",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 14,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/stamina",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 27,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/stance_aggressive",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 40,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/stance_defensive",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 53,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/stance_passive",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 66,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/stance_support",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 79,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/star",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 92,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/sword",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 105,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/tab_all",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 118,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/tab_consumables",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 131,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/tab_gear",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 144,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/tab_materials",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 157,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/tab_quest",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 170,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_ash",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 183,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_clear",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 196,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_cloudy",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 209,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_fog",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 222,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_rain",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 235,
+   "y": 110
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_snow",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 1,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_storm",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 14,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/input/focused",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 27,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/input/normal",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 40,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "ui/panel_glass/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 151,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "ui/panel_parchment/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 176,
+   "y": 55
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "ui/panel_stone/base",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 24,
+   "x": 201,
+   "y": 55
+  },
+  {
+   "flip": false,
    "h": 12,
    "key": "ui/scroll_thumb/hover",
    "ox": 0,
    "oy": 0,
    "page": 0,
    "w": 6,
-   "x": 131,
-   "y": 83
+   "x": 53,
+   "y": 123
   },
   {
    "flip": false,
@@ -900,8 +1120,8 @@
    "oy": 0,
    "page": 0,
    "w": 6,
-   "x": 138,
-   "y": 83
+   "x": 60,
+   "y": 123
   },
   {
    "flip": false,
@@ -911,8 +1131,8 @@
    "oy": 0,
    "page": 0,
    "w": 6,
-   "x": 145,
-   "y": 83
+   "x": 67,
+   "y": 123
   },
   {
    "flip": false,
@@ -988,8 +1208,8 @@
    "oy": 0,
    "page": 0,
    "w": 16,
-   "x": 1,
-   "y": 55
+   "x": 80,
+   "y": 80
   },
   {
    "flip": false,
@@ -999,8 +1219,8 @@
    "oy": 0,
    "page": 0,
    "w": 16,
-   "x": 18,
-   "y": 55
+   "x": 97,
+   "y": 80
   },
   {
    "flip": false,
@@ -1010,15 +1230,15 @@
    "oy": 0,
    "page": 0,
    "w": 16,
-   "x": 35,
-   "y": 55
+   "x": 114,
+   "y": 80
   }
  ],
  "group": "ui",
  "pages": [
   {
    "file": "art/ui_atlas_0.png",
-   "h": 128,
+   "h": 256,
    "w": 256
   }
  ],
@@ -1079,9 +1299,11 @@
    "arrow_up": "ui/icon/arrow_up",
    "bag": "ui/icon/bag",
    "bond": "ui/icon/bond",
+   "broken": "ui/icon/broken",
    "check": "ui/icon/check",
    "close": "ui/icon/close",
    "coin": "ui/icon/coin",
+   "drop": "ui/icon/drop",
    "evolve": "ui/icon/evolve",
    "exclaim": "ui/icon/exclaim",
    "eye": "ui/icon/eye",
@@ -1106,6 +1328,11 @@
    "stance_support": "ui/icon/stance_support",
    "star": "ui/icon/star",
    "sword": "ui/icon/sword",
+   "tab_all": "ui/icon/tab_all",
+   "tab_consumables": "ui/icon/tab_consumables",
+   "tab_gear": "ui/icon/tab_gear",
+   "tab_materials": "ui/icon/tab_materials",
+   "tab_quest": "ui/icon/tab_quest",
    "weather_ash": "ui/icon/weather_ash",
    "weather_clear": "ui/icon/weather_clear",
    "weather_cloudy": "ui/icon/weather_cloudy",

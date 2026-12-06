@@ -1,0 +1,42 @@
+{
+  "inv": {
+    "title": { "equipment": "Equipment", "backpack": "Backpack", "stash": "Stash", "hotbar": "Hotbar: drag consumables here" },
+    "tab": { "0": "All", "1": "Gear", "2": "Consumables", "3": "Materials", "4": "Quest" },
+    "slot": {
+      "main_hand": "Main hand", "off_hand": "Off hand", "head": "Head", "chest": "Chest", "legs": "Legs", "boots": "Boots",
+      "gloves": "Gloves", "cloak": "Cloak", "amulet": "Amulet", "ring1": "Ring", "ring2": "Ring", "soul_vessel": "Soul Vessel", "bag": "Bag"
+    },
+    "slots": "{used} / {max} slots",
+    "hint": { "quick": "Shift+click moves items across." },
+    "hot": { "empty": "Hotbar slot {n}" },
+    "btn": { "sort": "Sort", "ok": "OK", "cancel": "Cancel", "close": "Close" },
+    "menu": {
+      "use": "Use", "equip": "Equip", "unequip": "Unequip", "split": "Split", "drop": "Drop", "lock": "Lock", "unlock": "Unlock",
+      "fav": "Favourite", "unfav": "Unfavourite", "inspect": "Inspect", "clear": "Clear slot", "to_stash": "To stash", "to_bag": "To backpack"
+    },
+    "tip": { "compare": "If equipped:", "same": "No change to your stats" },
+    "verb": { "pickup": "Pick up" },
+    "msg": {
+      "full": "Inventory full",
+      "full_ground": "Inventory full: {name} lies at your feet",
+      "picked": "Picked up {name} x{n}",
+      "compacted": "Backpack compacted into the lower slots",
+      "broke": "{name} broke"
+    },
+    "reason": {
+      "level": "Requires level {n}",
+      "attr": "Requires {n} {attr}",
+      "req": "You do not meet the requirements",
+      "not_gear": "That does not go there",
+      "two_handed": "Your two-handed weapon needs both hands",
+      "full": "Inventory full",
+      "bag_items": "Cannot shrink the backpack: empty the extra slots first",
+      "locked": "That item is locked",
+      "not_usable": "That cannot be used",
+      "cooldown": "Not ready yet",
+      "no_effect": "That would have no effect now",
+      "dead": "You cannot do that now",
+      "none": "You have none left"
+    }
+  }
+}

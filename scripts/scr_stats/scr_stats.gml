@@ -8,7 +8,7 @@
 
 #macro STATS_OWNER      "stats"
 #macro STATS_ATTR_N     6           // locked by Master Brief §3: Might, Vigor, Agility, Intellect, Willpower, Command
-#macro STATS_MOD_CAP    64          // per-record capacity (balance stats.max_mods ≤ this)
+#macro STATS_MOD_CAP    128         // per-record capacity (balance stats.max_mods ≤ this)
 #macro STATS_AUTO_CAP   128         // milestone + perk modifiers generated from invested points
 
 enum StatsOp { ADD, MUL, OVR }
@@ -142,7 +142,7 @@ function stats__build() {
     // --- tunables
     _G.attr_cap = max(1, data_bal("stats.attr_cap", 100));
     _G.start_points = max(0, data_bal("stats.start_points", 0));
-    _G.max_mods = clamp(data_bal("stats.max_mods", 64), 8, STATS_MOD_CAP);
+    _G.max_mods = clamp(data_bal("stats.max_mods", 128), 8, STATS_MOD_CAP);
     _G.ms_every = max(1, data_bal("stats.milestone_every", 10));
     _G.ms_mult = data_bal("stats.milestone_mult", 2);
     // --- attributes.json: effects (numbers from balance stats.per_point), milestones, perks
@@ -613,7 +613,7 @@ function stats_heal_full(_a) {
 /// @description Adds a modifier {stat, op add|mul|ovr (name or StatsOp), value, source, expires_at = now + secs
 ///              (0 = permanent), priority (overrides: highest wins, ties = newest)}. The same (source, stat, op)
 ///              replaces the old entry (re-adding is idempotent). Non-finite values and unknown stats are refused
-///              (logged). Over the cap (balance stats.max_mods, ≤ 64) the oldest non-permanent modifier is dropped
+///              (logged). Over the cap (balance stats.max_mods, ≤ 128) the oldest non-permanent modifier is dropped
 ///              (logged); with none, the new one is refused.
 /// @returns {Bool}
 function stats_mod_add(_a, _stat, _op, _value, _src, _secs = 0, _prio = 0) {

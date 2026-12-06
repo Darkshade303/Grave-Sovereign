@@ -1,8 +1,7 @@
-/// scr_items_dev (IDE folder Items) — Step 30 console commands, the temporary dev holding list and the item gallery.
-///   give <def_id> [count] [rarity] [ilvl]     full pipeline; parks the stacks in the dev list (not saved)
+/// scr_items_dev (IDE folder Items) — Step 30 console commands and the item gallery.
+///   give <def_id> [count] [rarity] [ilvl]     full pipeline into the backpack (Step 31)
 ///   iteminfo <def_id>        itemlist [type|tag]        itemroll <def_id> <ilvl> <rarity> <n> [seed]
 ///   itemgallery              paged icon grid (Left / Right page, Esc closes)
-/// TODO(step-31): `give` moves to the real backpack and the dev list goes away.
 /// Selftests: scr_items_selftests. Docs: docs/systems/items.md.
 
 #macro ITEM_GAL_COLS    6
@@ -13,8 +12,7 @@
 /// @function item_dev_init()
 /// @description Boot, after item_init and con_init.
 function item_dev_init() {
-    global.__itemdev = { held: [] };
-    con_register("give", "give <def_id> [count] [rarity] [ilvl]: create an item (dev holding list)", item_dev__cmd_give,
+    con_register("give", "give <def_id> [count] [rarity] [ilvl]: create items in the backpack (overflow drops at your feet)", item_dev__cmd_give,
         [{ name: "def_id", type: "string" }, { name: "count", type: "int", optional: true, def: 1 },
          { name: "rarity", type: "string", optional: true, def: "" }, { name: "ilvl", type: "int", optional: true, def: 0 }]);
     con_register("iteminfo", "iteminfo <def_id>: definition and tooltip lines", item_dev__cmd_info, [{ name: "def_id", type: "string" }]);
@@ -24,26 +22,6 @@ function item_dev_init() {
         [{ name: "def_id", type: "string" }, { name: "ilvl", type: "int" }, { name: "rarity", type: "string" },
          { name: "n", type: "int" }, { name: "seed", type: "int", optional: true, def: 1 }]);
     con_register("itemgallery", "itemgallery: every item icon with names and rarity frames", item_dev__cmd_gallery);
-}
-
-/// @function item_dev_held()
-/// @returns {Array<Struct>} The dev holding list (not saved)
-function item_dev_held() {
-    return global.__itemdev.held;
-}
-
-/// @function item_dev_hold(stack)
-/// @description Merges into matching held stacks first; what is left becomes its own stack.
-/// @param {Struct} _s ItemStack (its count shrinks by what was merged)
-/// @returns {Real} Units that did not fit into existing stacks
-function item_dev_hold(_s) {
-    var _held = global.__itemdev.held;
-    var _left = _s.count;
-    for (var _i = 0; _i < array_length(_held) && _left > 0; _i++) {
-        if (item_can_merge(_held[_i], _s)) _left = item_merge(_held[_i], _s);
-    }
-    if (_left > 0) array_push(_held, _s);
-    return _left;
 }
 
 /// Affix lines of a stack for the console.
@@ -71,7 +49,7 @@ function item_dev__cmd_give(_a) {
     if (_def == undefined) { con_error("unknown item '" + _a.def_id + "' (itemlist)"); return; }
     if (_a.rarity != "" && !data_has("rarities", _a.rarity)) { con_error("unknown rarity '" + _a.rarity + "'"); return; }
     var _left = clamp(_a.count, 1, 9999);
-    var _made = 0;
+    var _made = 0, _parked = 0;
     while (_left > 0) {
         var _opts = {};
         if (_a.rarity != "") _opts.rarity = _a.rarity;
@@ -80,16 +58,13 @@ function item_dev__cmd_give(_a) {
         var _n = _s.count;
         _left -= _n;
         _made += _n;
-        var _rest = item_dev_hold(_s);
         con_ok(item_name(_s) + ((_n > 1) ? " x" + string(_n) : "") + " [" + _s.rarity + ", ilvl " + string(_s.ilvl) + "]");
-        if (_def.stack_max > 1 && _rest > 0 && _rest < _n) log_info("item", "give " + _s.def_id + ": " + string(_n - _rest) + " merged, remainder " + string(_rest));
         item_dev__print_affixes(_s);
+        _parked += inv_give(_s);
     }
-    var _held = item_dev_held();
-    var _stacks = "";
     var _id = item_resolve_id(_a.def_id);
-    for (var _i = 0; _i < array_length(_held); _i++) if (_held[_i].def_id == _id) _stacks += (_stacks == "" ? "" : " + ") + string(_held[_i].count);
-    con_print("held " + _id + ": " + _stacks + " (stack_max " + string(_def.stack_max) + ", added " + string(_made) + ")");
+    con_print("backpack " + _id + ": " + string(inv_count_def(inv_backpack(), _id)) + " (stack_max " + string(_def.stack_max) + ", added " + string(_made - _parked)
+        + ((_parked > 0) ? ", " + string(_parked) + " on the ground" : "") + ")");
 }
 
 function item_dev__cmd_info(_a) {

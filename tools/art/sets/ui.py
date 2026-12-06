@@ -607,6 +607,86 @@ def _nine_canvas(name: str, state: str) -> Canvas:
     raise KeyError(name)
 
 
+# Step 31: broken / drop-to-ground marks and the five inventory tab icons (10x10 masks, auto-shaded)
+INV_MASKS: dict[str, tuple[str, list[str]]] = {
+    "broken": ("cloth_red", [
+        "......##..", ".....###..", "....###...", "...###....", "..####....",
+        "....####..", "....###...", "...###....", "..###.....", "..##......"]),
+    "drop": ("holy_gold", [
+        "....##....", "....##....", "....##....", "..######..", "...####...",
+        "....##....", "..........", "#........#", "##########", ".........."]),
+    "tab_all": ("bone", [
+        "..........", ".###..###.", ".###..###.", ".###..###.", "..........",
+        "..........", ".###..###.", ".###..###.", ".###..###.", ".........."]),
+    "tab_gear": ("metal", [
+        "........##", ".......###", "......###.", ".....###..", "#...###...",
+        "##.###....", ".####.....", "..###.....", ".##.##....", "##...#...."]),
+    "tab_consumables": ("cloth_red", [
+        "...####...", "....##....", "....##....", "...####...", "..#....#..",
+        ".#......#.", ".########.", ".########.", "..######..", ".........."]),
+    "tab_materials": ("holy_gold", [
+        "..........", "...####...", "..######..", "..######..", "..........",
+        ".####.####", "#####.####", "#####.####", "..........", ".........."]),
+    "tab_quest": ("fire", [
+        "...####...", "..##..##..", "......##..", ".....##...", "....##....",
+        "....##....", "..........", "....##....", "....##....", ".........."]),
+}
+for _n, (_ramp, _mask) in INV_MASKS.items():
+    ICONS[_n] = _auto_icon(_ramp, _mask)
+
+
+# Step 31: the 13 paper-doll silhouettes (24x24), drawn as one dim shape with a darker rim
+def _equip_shape(slot_id: str) -> list[tuple]:
+    """Primitives: ("r", x0, y0, x1, y1) rectangle, ("e", ...) ellipse, ("p", [points]) polygon, "-" prefix = cut."""
+    ring = [("e", 6, 8, 17, 19), ("-e", 9, 11, 14, 16), ("p", [(12, 3), (15, 6), (12, 9), (9, 6)])]
+    shapes = {
+        "main_hand": [("p", [(18, 3), (21, 3), (21, 6), (10, 17), (7, 14)]), ("p", [(5, 12), (12, 19), (10, 20), (4, 14)]),
+                      ("p", [(6, 16), (8, 18), (5, 21), (3, 19)])],
+        "off_hand": [("p", [(4, 4), (19, 4), (19, 12), (12, 21), (11, 21), (4, 12)]), ("-r", 11, 7, 12, 16)],
+        "head": [("e", 5, 3, 18, 18), ("r", 5, 11, 18, 19), ("-r", 9, 11, 14, 19)],
+        "chest": [("p", [(7, 4), (10, 4), (12, 7), (14, 4), (17, 4), (21, 9), (18, 12), (17, 11), (17, 20), (7, 20), (7, 11),
+                         (6, 12), (3, 9)])],
+        "legs": [("p", [(7, 4), (17, 4), (19, 20), (14, 20), (12, 10), (10, 20), (5, 20)])],
+        "boots": [("p", [(7, 4), (13, 4), (13, 14), (20, 16), (20, 20), (7, 20)])],
+        "gloves": [("r", 7, 10, 18, 17), ("r", 7, 4, 10, 10), ("r", 11, 3, 14, 10), ("r", 15, 4, 18, 10),
+                   ("p", [(2, 11), (6, 11), (9, 15), (7, 18)]), ("r", 8, 18, 17, 21)],
+        "cloak": [("p", [(9, 3), (14, 3), (17, 7), (20, 21), (15, 19), (12, 21), (9, 19), (3, 21), (6, 7)])],
+        "amulet": [("p", [(5, 3), (7, 3), (12, 11), (17, 3), (19, 3), (13, 13), (10, 13)]), ("e", 8, 12, 15, 20)],
+        "ring1": ring,
+        "ring2": ring,
+        "soul_vessel": [("r", 9, 3, 14, 5), ("r", 10, 5, 13, 8), ("e", 5, 7, 18, 20), ("-e", 9, 11, 14, 16),
+                        ("e", 10, 12, 13, 15)],
+        "bag": [("p", [(8, 8), (15, 8), (19, 14), (19, 20), (4, 20), (4, 14)]), ("r", 9, 4, 14, 7), ("-r", 8, 9, 15, 9)],
+    }
+    return shapes[slot_id]
+
+
+EQUIP_SLOT_IDS = ["main_hand", "off_hand", "head", "chest", "legs", "boots", "gloves", "cloak", "amulet", "ring1", "ring2",
+                  "soul_vessel", "bag"]
+
+
+def equip_slot_canvas(slot_id: str) -> Canvas:
+    mask = Image.new("L", (24, 24), 0)
+    d = ImageDraw.Draw(mask)
+    for prim in _equip_shape(slot_id):
+        kind, args = prim[0], prim[1:]
+        val = 0 if kind.startswith("-") else 255
+        kind = kind.lstrip("-")
+        if kind == "r":
+            d.rectangle(list(args), fill=val)
+        elif kind == "e":
+            d.ellipse(list(args), fill=val)
+        else:
+            d.polygon(args[0], fill=val)
+    on = np.asarray(mask) > 0
+    cv = Canvas.new(24, 24)
+    pad = np.pad(on, 1)
+    inner = pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:] & on
+    cv.px[on] = P.outline
+    cv.px[inner] = P.shade_4
+    return cv
+
+
 def build_sets(global_seed: int, pal: Palette, seed_fn) -> list[dict]:
     _pal(pal)
     _RAMPS.clear()
@@ -646,6 +726,8 @@ def build_sets(global_seed: int, pal: Palette, seed_fn) -> list[dict]:
     for nm in sorted(ICONS):
         frames.append(Frame(f"ui/icon/{nm}", icon_canvas(nm), 0, 0))
         icons[nm] = f"ui/icon/{nm}"
+    for nm in EQUIP_SLOT_IDS:
+        frames.append(Frame(f"ui/equip_slot/{nm}", equip_slot_canvas(nm), 0, 0))
     demo = {}
     for nm in DEMO_ICONS:
         rng = np.random.Generator(np.random.PCG64(seed_fn(f"icon/ui_demo_{nm}")))

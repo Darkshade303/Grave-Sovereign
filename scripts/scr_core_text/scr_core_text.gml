@@ -18,6 +18,8 @@ function data_text_init(_lang = "en") {
     if (file_exists(data_path("data/text/" + _lang + "_book.json"))) array_push(_files, "data/text/" + _lang + "_book.json");
     // Step 29: death, Remains, shrines, Taint and game rules (<lang>_death.json)
     if (file_exists(data_path("data/text/" + _lang + "_death.json"))) array_push(_files, "data/text/" + _lang + "_death.json");
+    // Step 31: inventory, equipment and stash (<lang>_inv.json)
+    if (file_exists(data_path("data/text/" + _lang + "_inv.json"))) array_push(_files, "data/text/" + _lang + "_inv.json");
     return data_text_load_files(_files);
 }
 

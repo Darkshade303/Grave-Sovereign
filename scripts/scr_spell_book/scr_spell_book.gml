@@ -156,6 +156,11 @@ function spell__bar_emit(_slot, _id) {
 function spell_hotbar_check(_slot, _id) {
     if (_slot < 0 || _slot >= SPELL_SLOTS) return "slot";
     if (_id == "") return "";
+    var _it = spell_bar_item(_id);
+    if (_it != "") {                                    // Step 31: consumables only
+        var _idef = item_def(_it);
+        return (_idef != undefined && is_struct(_idef[$ "use"])) ? "" : "unknown";
+    }
     var _D = spell_def(_id);
     if (_D == undefined) return "unknown";
     if (_D.planned) return "planned";

@@ -299,7 +299,7 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "spells.taint.spectral_ward": ("number", 0, None),
     "stats.attr_cap": ("number", 1, 1000),
     "stats.start_points": ("number", 0, 1000),
-    "stats.max_mods": ("number", 8, 64),
+    "stats.max_mods": ("number", 8, 128),
     "stats.milestone_every": ("number", 1, 100),
     "stats.milestone_mult": ("number", 0, 100),
     "progression.level_cap": ("number", 2, 1000),

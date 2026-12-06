@@ -30,12 +30,15 @@ function spell_init(_cfg) {
         mods: [], mres: {}, mver: 0, pulse: {}, pulse_ids: [], book: undefined, book_aid: -1, fx_dirty: true, fx_aid: -1
     };
     // action names are built once (no per-frame string building)
+    global.__spell.bar_item_key = array_create(SPELL_SLOTS, "");   // Step 31: parsed item entries (no per-frame strings)
+    global.__spell.bar_item_def = array_create(SPELL_SLOTS, "");
+    global.__spell.bar_item_icon = array_create(SPELL_SLOTS, -1);
     global.__spell_actions = ["hotbar_1", "hotbar_2", "hotbar_3", "hotbar_4", "hotbar_5", "hotbar_6", "hotbar_7", "hotbar_8"];
     spell__build();
     spell_book_reset();
     spell_cast_init();
     spell_book_init();                 // Step 27: favourites, recent, loadouts, passives, affinity (scr_spell_book)
-    save_register("spellbook", 2, spell__save, spell__load, spell__migrate, 138, ["stats"]);
+    save_register("spellbook", 3, spell__save, spell__load, spell__migrate, 138, ["stats"]);
 }
 
 /// @function spell_shutdown()
@@ -315,15 +318,29 @@ function spell_unlearn(_id) {
     return true;
 }
 
+/// @function spell_bar_item(entry)
+/// @description Step 31: a hotbar entry is "" (empty), a spell id, or "item:<def_id>".
+/// @returns {String} The item def id, or "" when the entry is not an item
+function spell_bar_item(_e) {
+    return (string_pos("item:", _e) == 1) ? string_delete(_e, 1, 5) : "";
+}
+
+/// @function spell_bar_name(entry)
+/// @returns {String} Name of whatever sits on a hotbar slot
+function spell_bar_name(_e) {
+    var _it = spell_bar_item(_e);
+    return (_it != "") ? item_def_name(_it) : spell_name(_e);
+}
+
 /// @function spell_hotbar_set(slot, id)
-/// @description slot 0..7; id "" clears. A spell sits on one slot only. Unknown / planned / not learned refused.
+/// @description slot 0..7; id "" clears; "item:<def_id>" puts a consumable there. An entry sits on one slot only.
+///              Unknown / planned / not learned spells and unusable items are refused.
 /// @returns {Bool}
 function spell_hotbar_set(_slot, _id) {
     if (_slot < 0 || _slot >= SPELL_SLOTS) return false;
     var _B = global.__spell.book;
     if (_id != "") {
-        var _D = spell_def(_id);
-        if (_D == undefined || _D.planned || !spell_knows(_id)) return false;
+        if (spell_hotbar_check(_slot, _id) != "") return false;
         for (var _i = 0; _i < SPELL_SLOTS; _i++) if (_B.bar[_i] == _id) _B.bar[_i] = "";
     }
     _B.bar[_slot] = _id;
@@ -519,7 +536,7 @@ function spell_source_set(_owner, _ids, _notify = false) {
     }
     for (var _s = 0; _s < SPELL_SLOTS; _s++) {
         var _id = _B.bar[_s];
-        if (_id == "" || spell_knows(_id)) continue;
+        if (_id == "" || spell_bar_item(_id) != "" || spell_knows(_id)) continue;
         _B.bar[_s] = "";
         if (_notify) ui_toast(T("tree.msg.hotbar_cleared", [spell_name(_id)]), "warn", 4);
     }
@@ -649,7 +666,7 @@ function spell__save() {
         array_copy(_sl, 0, _L.slots, 0, SPELL_SLOTS);
         array_push(_lo, { name: _L.name, slots: _sl });
     }
-    return { format: 3, known: _known, spells: _sp, hotbar: _bar, cd: _cd, fav: _fav, recent: _recent, loadouts: _lo };
+    return { format: 4, known: _known, spells: _sp, hotbar: _bar, cd: _cd, fav: _fav, recent: _recent, loadouts: _lo };
 }
 
 /// Absent module (old save) and new game: d undefined -> defaults. Casts in flight are dropped.
@@ -699,6 +716,7 @@ function spell__load(_d, _bufs) {
 }
 
 function spell__migrate(_d, _from, _bufs) {
+    // 2 -> 3 (Step 31): hotbar and loadout entries may be "item:<def_id>"; older bars hold spell ids only: unchanged
     return _d;
 }
 
@@ -721,8 +739,25 @@ function spell__prov_hotbar(_V) {
     _V.hot_gcd = (_G.cfg.gcd > 0) ? _B.gcd / _G.cfg.gcd : 0;
     for (var _i = 0; _i < SPELL_SLOTS; _i++) {
         var _id = _B.bar[_i];
-        _V.hot_icon[_i] = -1; _V.hot_cd[_i] = 0; _V.hot_level[_i] = 0; _V.hot_nomana[_i] = false; _V.hot_pulse[_i] = 0;
+        _V.hot_icon[_i] = -1; _V.hot_cd[_i] = 0; _V.hot_level[_i] = 0; _V.hot_nomana[_i] = false; _V.hot_pulse[_i] = 0; _V.hot_count[_i] = -1;
         if (_id == "") continue;
+        if (_G.bar_item_key[_i] != _id) {
+            _G.bar_item_key[_i] = _id;
+            _G.bar_item_def[_i] = spell_bar_item(_id);
+            var _nd = (_G.bar_item_def[_i] == "") ? undefined : item_def(_G.bar_item_def[_i]);
+            if (_nd != undefined) _G.bar_item_icon[_i] = asset_frame("icons/item/" + _nd.icon);
+            else _G.bar_item_icon[_i] = (_G.bar_item_def[_i] == "") ? -1 : asset_frame("icon/spell/missing");     // spells: unused
+        }
+        var _it = _G.bar_item_def[_i];
+        if (_it != "") {                        // Step 31: summed backpack count, greyed at 0, the item's group cooldown
+            var _idef = item_def(_it);
+            _V.hot_icon[_i] = _G.bar_item_icon[_i];
+            if (_idef == undefined) continue;
+            _V.hot_count[_i] = inv_count_def(inv_backpack(), _it);
+            _V.hot_cd[_i] = inv_cooldown_left(_idef);
+            if (_V.hot_cd[_i] > 0) _V.hot_cd_max[_i] = inv_cooldown_length(_idef);
+            continue;
+        }
         var _D = _G.defs[$ _id];
         if (_D == undefined) { _V.hot_icon[_i] = asset_frame("icon/spell/missing"); continue; }
         _V.hot_icon[_i] = _D.icon;

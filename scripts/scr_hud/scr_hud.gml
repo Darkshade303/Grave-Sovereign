@@ -108,6 +108,7 @@ function hud_values_create() {
         buff_frac: array_create(HUD_BUFF_MAX, 1), buff_bad: array_create(HUD_BUFF_MAX, false),
         hot_icon: array_create(HUD_HOT_N, -1), hot_cd: array_create(HUD_HOT_N, 0), hot_cd_max: array_create(HUD_HOT_N, 1),
         hot_gcd: 0, hot_level: array_create(HUD_HOT_N, 0), hot_nomana: array_create(HUD_HOT_N, false), hot_pulse: array_create(HUD_HOT_N, 0),   // Step 22 / 27
+        hot_count: array_create(HUD_HOT_N, -1),     // Step 31: item slots (-1 = not an item)
         cast_id: "", cast_frac: 0, cast_flash: 0,
         minion_n: 0, minion_frac: array_create(12, 1), minion_icon: array_create(12, -1),
         minion_txt: array_create(12, ""), minion_stance: array_create(12, -1),      // Step 25 part B: portrait frame, "Name  L12", stance icon
@@ -776,6 +777,11 @@ function hud__draw_hotbar(_H, _V, _L) {
         }
         var _kr = _H.key_runs[_i];
         if (_kr != undefined) ui_text_draw_run(_kr, _x + 2, _y + 1, ui_theme_colour("muted"), 1, 0, 0, UiFx.OUTLINE, _sh);
+        if (_V.hot_count[_i] >= 0) {                                  // Step 31: item count, greyed at 0
+            if (_V.hot_count[_i] == 0) render_rect(_x + 2, _y + 2, _s - 4, _s - 4, c_black, 0.6);
+            var _ir = ui_text_num_set(_H.nc_slv[_i], _V.hot_count[_i]);
+            ui_text_draw_run(_ir, _x + _s - 2 - _ir.w, _y + _s - 10, ui_theme_colour((_V.hot_count[_i] == 0) ? "bad" : "text"), 1, 0, 0, UiFx.OUTLINE, _sh);
+        }
         if (_V.hot_level[_i] > 0) {                                   // spell level, bottom-right
             var _lr2 = ui_text_num_set(_H.nc_slv[_i], _V.hot_level[_i]);
             ui_text_draw_run(_lr2, _x + _s - 2 - _lr2.w, _y + _s - 10, ui_theme_colour("text"), 1, 0, 0, UiFx.OUTLINE, _sh);

@@ -123,6 +123,7 @@ switch (state) {
         if (!ui_text_input_active() && ui_top() == undefined) {                             // Step 27: hotbar loadouts F6-F8
             for (var _lo = 0; _lo < SPELL_LOADOUTS; _lo++) if (input_pressed("hotbar_loadout_" + string(_lo + 1))) ui_book_loadout_load(_lo);
         }
+        if (!ui_text_input_active() && input_pressed("inventory")) ui_inv_toggle();         // Step 31
         tree_update();                                                                      // Step 26: effects follow the hero (re)spawning
         if (!ui_sim_paused && input_pressed("pause")) { state_change(GameState.PAUSED); break; }   // Step 17 part B: pushes the pause menu
         // Step 16: hero (spawn, world follow, input -> controller -> velocity / facing / roll, interaction), F1 help.
@@ -170,6 +171,7 @@ stats_update(_act_tick ? DT : 0);     // Step 18: stats clock (modifier expiry) 
 spell_update(_act_tick);              // Step 22: cooldowns, casts, channels, zones
 corpse_update(_act_tick);             // Step 24: decay, corpse targets
 legion_update(_act_tick);
+inv_update(_act_tick);                // Step 31: equipment follows the hero, item cooldowns
 combat_update(_act_tick);             // Step 19: projectiles, effects, numbers, DPS (profiled as "combat")
 legion_resolve();                     // Step 25: this frame's minion deaths, then the hero-death auto-store
 actor_death_update();                 // Step 29: the hero's death sequence (after the legion stored its minions)

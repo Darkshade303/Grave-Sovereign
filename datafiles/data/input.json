@@ -49,6 +49,11 @@
     { "id": "help", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:f1"], "pad": [] },
 
     { "id": "inventory", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:i"], "pad": ["pad:back"] },
+    { "id": "inv_menu", "type": "button", "contexts": ["ui"], "kbm": ["key:x"], "pad": ["pad:x"] },
+    { "id": "inv_split", "type": "button", "contexts": ["ui"], "kbm": ["key:z"], "pad": ["pad:y"] },
+    { "id": "inv_fav", "type": "button", "contexts": ["ui"], "kbm": ["key:f"], "pad": ["pad:rs"] },
+    { "id": "inv_sort", "type": "button", "contexts": ["ui"], "kbm": ["key:g"], "pad": ["pad:ls"] },
+    { "id": "inv_compare", "type": "button", "contexts": ["ui"], "kbm": ["key:v"], "pad": ["pad:lt"] },
     { "id": "character", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:c"], "pad": [] },
     { "id": "skill_tree", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:k"], "pad": ["pad:rb+pad:back"] },
     { "id": "tree_refund", "type": "button", "contexts": ["ui"], "kbm": ["key:r"], "pad": ["pad:x"] },

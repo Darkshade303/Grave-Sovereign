@@ -30,7 +30,7 @@ Merge rule: same def, rarity and item level; no uid, no affixes, full durability
 `{v, d, n, l, r, q, dur, u?, a?: [{i, r[]}], m?}`. Unknown def: kept raw as a "missing" stack (`[def_id]`, logged once, written back unchanged). Aliases remap; count / ilvl / durability clamp; unknown affixes are dropped with a log line. No save module yet (Steps 31 / 32).
 
 ## Console (DEBUG)
-`give <id> [count] [rarity] [ilvl]` (dev holding list, not saved, `TODO(step-31)`), `iteminfo <id>`, `itemlist [type|tag]`, `itemroll <id> <ilvl> <rarity> <n> [seed]`, `itemgallery`. `reload data` reloads the three files.
+`give <id> [count] [rarity] [ilvl]` (fills the backpack since Step 31, see inventory.md), `iteminfo <id>`, `itemlist [type|tag]`, `itemroll <id> <ilvl> <rarity> <n> [seed]`, `itemgallery`. `reload data` reloads the three files.
 
 ## Art
 `python tools\art\gen_item_icons.py` writes set `item_icons` (preload): 257 icons `icons/item/<template>_<material>`, six frames `ui/rarity/<id>`, shimmer `ui/rarity/legendary_shine` / `relic_shine`. Library `tools/art/items/`. Previews `tools/out/item_icons_sheet.png`, `item_rarity_frames.png`. Review pass 1 fixed: daggers looked like small swords, maces like lollipops, the scale like leaves, dark steel ore too faint. The shimmer is generated but nothing animates it yet (Step 31 UI).

@@ -484,6 +484,8 @@ function ui_book__refresh_bottom(_M) {
         var _D = (_id != "") ? spell_def(_id) : undefined;
         _sl.icon = (_D != undefined) ? _D.icon : -1;
         _sl.tooltip = (_D != undefined) ? (spell_name(_id) + "  " + T("book.level", [spell_level(_id), 10])) : T("book.slot_empty", [_s + 1]);
+        var _it = spell_bar_item(_id);
+        if (_it != "" && item_def(_it) != undefined) { _sl.icon = asset_frame("icons/item/" + item_def(_it).icon); _sl.tooltip = spell_bar_name(_id); }
     }
     for (var _n = 0; _n < SPELL_LOADOUTS; _n++) {
         ui_widget_set_text(_M.lo_load[_n], T("book.loadout.load", [spell_loadout_name(_n)]));
@@ -619,7 +621,7 @@ function ui_book__open_assign_menu(_M, _x, _y, _extra) {
     var _items = [];
     for (var _i = 0; _i < SPELL_SLOTS; _i++) {
         var _cur = spell_hotbar_get(_i);
-        array_push(_items, T("book.menu.slot", [_i + 1]) + ((_cur != "") ? "  (" + spell_name(_cur) + ")" : ""));
+        array_push(_items, T("book.menu.slot", [_i + 1]) + ((_cur != "") ? "  (" + spell_bar_name(_cur) + ")" : ""));
     }
     if (_extra) {
         array_push(_items, T(spell_fav(_id) ? "book.btn.unfav" : "book.btn.fav"));
@@ -658,7 +660,7 @@ function ui_book__row_drag(_w) {
 function ui_book__slot_drag(_w) {
     var _id = global.__spell.book.bar[_w.data.slot];
     if (_id == "") return undefined;
-    return { type: "spell", id: _id, count: 1, icon: spell_def(_id).icon, from: _w.data.slot };
+    return { type: "spell", id: _id, count: 1, icon: _w.icon, from: _w.data.slot };
 }
 
 function ui_book__slot_accepts(_w, _p) {
@@ -714,7 +716,7 @@ function ui_book__slot_context(_w, _x, _y) {
 function ui_book__slot_activate(_w) {
     var _M = _w.screen.data;
     var _id = global.__spell.book.bar[_w.data.slot];
-    if (_id == "") return;
+    if (_id == "" || spell_def(_id) == undefined) return;     // empty or an item (Step 31)
     var _def = spell_def(_id);
     for (var _t = 0; _t < array_length(_M.tab_defs); _t++) {
         if (_M.tab_defs[_t].kind == "school" && _M.tab_defs[_t].id == _def.school) { ui_tabs_select(_M.tabs, _t); break; }

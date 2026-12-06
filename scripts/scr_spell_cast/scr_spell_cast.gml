@@ -927,6 +927,8 @@ function spell_hero_input(_a, _Ctl) {
         if (!input_pressed(global.__spell_actions[_i])) continue;
         var _id = _G.book.bar[_i];
         if (_id == "") continue;
+        var _it = spell_bar_item(_id);
+        if (_it != "") { inv_use_def(_it); continue; }      // Step 31: consumable on the hotbar
         var _cur = spell_current(_a.aid);
         if (_cur != undefined && _cur.phase == SpellPhase.CHANNEL && _cur.R[$ "id"] == _id) { spell_interrupt(_a.aid, "end"); continue; }
         var _D = spell_def(_id);

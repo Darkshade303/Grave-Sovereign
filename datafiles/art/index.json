@@ -437,7 +437,7 @@
   {
    "group": "ui",
    "manifest": "art/ui_manifest.json",
-   "mib": 0.125,
+   "mib": 0.25,
    "pages": [
     "art/ui_atlas_0.png"
    ],

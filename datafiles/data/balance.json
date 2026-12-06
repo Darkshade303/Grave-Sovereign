@@ -184,7 +184,7 @@
   "stats": {
     "attr_cap": 100,
     "start_points": 0,
-    "max_mods": 64,
+    "max_mods": 128,
     "milestone_every": 10,
     "milestone_mult": 2,
     "defs": {
@@ -348,5 +348,9 @@
       "fine": {"stat": 1.1, "value": 1.25, "weight": 15}, "superior": {"stat": 1.2, "value": 1.6, "weight": 5},
       "masterwork": {"stat": 1.35, "value": 2.2, "weight": 1}
     }
+  },
+  "inventory": {
+    "base_slots": 20, "max_slots": 60, "stash_default_slots": 40, "potion_cooldown_s": 1.0,
+    "weapon_hits_per_wear": 5, "armor_hits_per_wear": 3
   }
 }

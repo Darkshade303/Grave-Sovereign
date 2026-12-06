@@ -131,7 +131,7 @@ function selftest_stats_mod_cap() {
         assert_eq(stats_mod_remove(_a, "t:temp"), 0, "t:temp was dropped");
         assert_true(!stats_mod_add(_a, "armor", "add", 1, "t:new2"), "no temporary left: refused");
         log_set_expected(false);
-        assert_near(stats_get(_a, "armor"), _cap, 0.0001, "64 x +1");
+        assert_near(stats_get(_a, "armor"), _cap, 0.0001, "cap x +1");
     } finally {
         log_set_expected(false);
         selftest__stats_cleanup();
