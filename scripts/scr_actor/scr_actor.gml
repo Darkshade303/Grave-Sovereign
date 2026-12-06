@@ -395,7 +395,7 @@ function actor__creature_variants(_id) {
 /// The actor-def row of one species variant (elite: balance monsters.elite multipliers).
 function actor__creature_row(_row, _kind, _prefix, _elite) {
     var _id = _prefix + _row.id;
-    var _base = "creature/" + _id + "/";
+    var _base = "creature/" + _prefix + (_row[$ "art_from"] ?? _row.id) + "/";       // Step 25 part B: evolved forms reuse a species' art
     var _bs = _row.base_stats;
     var _hp = _bs.hp * ((_prefix == "elite_") ? (_elite[$ "hp"] ?? 2) : 1);
     var _tags = _row[$ "tags"] ?? [];
@@ -419,7 +419,8 @@ function actor__creatures_build(_A, _type, _kind) {
     var _ids = data_ids(_type);
     for (var _i = 0; _i < array_length(_ids); _i++) {
         var _row = data_row(_type, _ids[_i]);
-        var _vars = actor__creature_variants(_row.id);
+        var _mo = (_row[$ "minion_only"] == true);       // evolved minion form: only the undead variant, art of art_from
+        var _vars = _mo ? ["undead_"] : actor__creature_variants(_row.id);
         for (var _v = 0; _v < array_length(_vars); _v++) {
             var _r = actor__creature_row(_row, _kind, _vars[_v], _elite);
             if (variable_struct_exists(_A.defs, _r.id)) { log_error("actor", "data/" + _type + ".json :: " + _row.id + " :: id :: '" + _r.id + "' already defined"); _A.def_errors += 1; continue; }
@@ -432,7 +433,11 @@ function actor__creatures_build(_A, _type, _kind) {
             _D.growth_hp = _gr[$ "hp"] ?? 0;
             _D.growth_dmg = _gr[$ "damage"] ?? 0;
             _D.xp_mult = (_vars[_v] == "elite_") ? (_elite[$ "xp"] ?? 3) : 1;
-            _D.corpse_key = "creature/" + _r.id + "/corpse_fresh";
+            _D.art_id = _vars[_v] + (_row[$ "art_from"] ?? _row.id);
+            _D.minion_only = _mo;
+            _D.draw_col = (_row[$ "tint"] != undefined) ? asset_tint_colour(_row.tint) : c_white;
+            _D.draw_scale = _row[$ "scale"] ?? 1;
+            _D.corpse_key = "creature/" + _D.art_id + "/corpse_fresh";
             _D.corpse = asset_frame(_D.corpse_key);
             _A.defs[$ _D.id] = _D;
             array_push(_A.def_ids, _D.id);

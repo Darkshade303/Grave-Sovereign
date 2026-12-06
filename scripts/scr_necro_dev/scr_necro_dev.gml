@@ -21,6 +21,18 @@ function necro_dev_init() {
         [{ name: "name", type: "string" }, { name: "id", type: "int", optional: true, def: -1 }]);
     con_register("legion hall", "legion hall: the fallen", necro_dev__cmd_hall);
     con_register("legion debug", "legion debug: AI labels and leash", necro_dev__cmd_debug);
+    // Step 25 part B
+    con_register("legion xp", "legion xp <id> <n>: give XP (stops at hero level + level_cap)", necro_dev__cmd_xp,
+        [{ name: "id", type: "int" }, { name: "n", type: "int" }]);
+    con_register("legion evolve", "legion evolve <id>: evolve now (reasons when refused)", necro_dev__cmd_evolve, [{ name: "id", type: "int" }]);
+    con_register("legion trait", "legion trait <id> <trait>: add a trait (max 3)", necro_dev__cmd_trait,
+        [{ name: "id", type: "int" }, { name: "trait", type: "string" }]);
+    con_register("legion bond", "legion bond <id> <n>: add bond (0..100)", necro_dev__cmd_bond,
+        [{ name: "id", type: "int" }, { name: "n", type: "float" }]);
+    con_register("legion rename", "legion rename <id> <name>", necro_dev__cmd_rename,
+        [{ name: "id", type: "int" }, { name: "name", type: "string" }]);
+    con_register("legion release", "legion release <id>: delete, no Souls", necro_dev__cmd_release, [{ name: "id", type: "int" }]);
+    con_register("legion dismantle", "legion dismantle <id>: delete, Souls back", necro_dev__cmd_dismantle, [{ name: "id", type: "int" }]);
     con_register("legion_add", "legion_add <species> [level]", necro_dev__cmd_add,
         [{ name: "species", type: "string" }, { name: "level", type: "int", optional: true, def: 1 }]);
     con_register("raise", "raise: the nearest corpse, free (capacity applies)", necro_dev__cmd_raise);
@@ -77,7 +89,8 @@ function necro_dev__cmd_legion(_a) {
         var _act = actor_get(_e.aid);
         var _hp = (_act != undefined) ? actor_get_hp(_act) : _e.hp;
         con_print(string(_e[$ "id"]) + ": " + _e.name + " " + _e.state + (_e.broken ? " (broken)" : "") + ", tier " + string(_e.tier)
-            + ", level " + string(_e.level) + ", hp " + ((_hp < 0) ? "full" : string(round(_hp))) + ", kills " + string(_e.kills)
+            + ", level " + string(_e.level) + " (xp " + string(_e.xp) + "/" + string(legion_xp_next(_e.level)) + ", bond " + string(floor(_e.bond))
+            + ((array_length(_e.traits) > 0) ? (", " + util_str_join(_e.traits, "+")) : "") + "), hp " + ((_hp < 0) ? "full" : string(round(_hp))) + ", kills " + string(_e.kills)
             + ((_e.stance_override != "") ? (", " + _e.stance_override) : ""));
     }
     var _h = actor_player_hero();
@@ -147,6 +160,55 @@ function necro_dev__cmd_hall(_a) {
 function necro_dev__cmd_debug(_a) {
     global.__legion.debug = !global.__legion.debug;
     con_ok("legion debug " + (global.__legion.debug ? "on" : "off"));
+}
+
+function necro_dev__cmd_xp(_a) {
+    var _e = legion_entry(_a.id);
+    if (_e == undefined) { con_error("no entry " + string(_a.id)); return; }
+    var _g = legion_xp_add(_e, _a.n);
+    con_ok(_e.name + ": level " + string(_e.level) + " (+" + string(_g) + "), cap " + string(legion_level_cap(actor_player_hero())));
+}
+
+function necro_dev__cmd_evolve(_a) {
+    var _e = legion_entry(_a.id);
+    if (_e == undefined) { con_error("no entry " + string(_a.id)); return; }
+    var _why = legion_evolve_reasons(_e);
+    if (array_length(_why) > 0) {
+        for (var _i = 0; _i < array_length(_why); _i++) con_warn(_why[_i]);
+        return;
+    }
+    legion_evolve(_a.id);
+    con_ok(_e.name + " is now " + _e.undead_def);
+}
+
+function necro_dev__cmd_trait(_a) {
+    var _r = legion_trait_add(_a.id, _a.trait);
+    if (_r == "") con_ok("trait added"); else con_warn("refused: " + _r);
+}
+
+function necro_dev__cmd_bond(_a) {
+    var _e = legion_entry(_a.id);
+    if (_e == undefined) { con_error("no entry " + string(_a.id)); return; }
+    legion_bond_add(_e, _a.n);
+    legion__touch();
+    con_ok("bond " + string_format(_e.bond, 1, 2));
+}
+
+function necro_dev__cmd_rename(_a) {
+    var _r = legion_rename(_a.id, _a.name);
+    if (_r == "") con_ok("renamed"); else con_warn("refused: " + _r + " (1 to 16 characters)");
+}
+
+function necro_dev__cmd_release(_a) {
+    if (legion_release(_a.id) == "") con_ok("released " + string(_a.id)); else con_error("no entry " + string(_a.id));
+}
+
+function necro_dev__cmd_dismantle(_a) {
+    var _e = legion_entry(_a.id);
+    if (_e == undefined) { con_error("no entry " + string(_a.id)); return; }
+    var _before = soul_count();
+    legion_dismantle(_a.id);
+    con_ok("dismantled, souls " + string(_before) + " -> " + string(soul_count()));
 }
 
 function necro_dev__cmd_add(_a) {

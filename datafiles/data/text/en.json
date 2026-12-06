@@ -87,6 +87,8 @@
   },
   "monster": {
     "skeleton": "Skeleton",
+    "skeleton_warrior": "Skeleton Warrior",
+    "bone_knight": "Bone Knight",
     "zombie": "Zombie",
     "goblin_grunt": "Goblin grunt",
     "goblin_archer": "Goblin archer",
@@ -116,6 +118,8 @@
   },
   "bestiary": {
     "skeleton": "Old soldiers who were never told the war had ended.",
+    "skeleton_warrior": "A skeleton hardened by your service. It stands straighter now.",
+    "bone_knight": "A knight of bone. Even the dead salute it.",
     "zombie": "Buried without rites, and restless for it.",
     "goblin_grunt": "Brave exactly as long as its friends outnumber you.",
     "goblin_archer": "It shoots, runs, and shoots again.",
@@ -567,7 +571,16 @@
       "recall": "Legion recalled",
       "recall_wait": "Recall is not ready",
       "distance": "Follow distance: {0}",
-      "formation": "Formation: {0}"
+      "formation": "Formation: {0}",
+      "level_up": "{0} reaches level {1}",
+      "released": "{0} is released",
+      "dismantled": "{0} is dismantled (+{1} Souls)",
+      "evolved": "{0} evolves into {1}",
+      "renamed": "Renamed",
+      "need_selection": "Select a minion first",
+      "refused": "Not possible: {0}",
+      "summoned": "Summoned {0}",
+      "stored": "Stored {0}"
     },
     "stance": {
       "defensive": "Defensive",
@@ -585,6 +598,165 @@
       "column": "Column",
       "ring": "Ring",
       "vanguard": "Vanguard"
+    },
+    "evo": {
+      "broken": "This minion is broken.",
+      "no_line": "This kind of minion cannot evolve yet.",
+      "last": "Fully evolved.",
+      "need_level": "Needs level {0} (now {1})",
+      "need_souls": "Needs {0} Souls (you have {1})",
+      "need_capacity": "Needs {0} free capacity (free {1})"
+    },
+    "hud": {
+      "name": "{0}  L{1}"
+    },
+    "trait": {
+      "sturdy": {
+        "name": "Sturdy",
+        "desc": "+15% health."
+      },
+      "swift": {
+        "name": "Swift",
+        "desc": "+15% movement speed."
+      },
+      "armored": {
+        "name": "Armored",
+        "desc": "+10 armor."
+      },
+      "keen": {
+        "name": "Keen",
+        "desc": "+12% damage."
+      },
+      "regenerating": {
+        "name": "Regenerating",
+        "desc": "Heals an extra 1% of its health per second when unhurt."
+      },
+      "berserker": {
+        "name": "Berserker",
+        "desc": "+20% damage, -10% health."
+      },
+      "loyal": {
+        "name": "Loyal",
+        "desc": "Bond grows 50% faster."
+      },
+      "resolute": {
+        "name": "Resolute",
+        "desc": "+25% resistance to harmful effects."
+      },
+      "stalwart": {
+        "name": "Stalwart",
+        "desc": "Hard to knock back."
+      },
+      "brittle": {
+        "name": "Brittle",
+        "desc": "-20% health."
+      },
+      "sluggish": {
+        "name": "Sluggish",
+        "desc": "-15% movement speed."
+      },
+      "clumsy": {
+        "name": "Clumsy",
+        "desc": "-15% attack speed."
+      },
+      "fickle": {
+        "name": "Fickle",
+        "desc": "Bond grows 50% slower."
+      }
+    },
+    "line": {
+      "bone_guard": "Bone Guard"
+    },
+    "reason": {
+      "limit": "The active limit is full",
+      "dead": "You are dead",
+      "not_stored": "Not in storage",
+      "broken": "Broken entry",
+      "not_active": "Not summoned",
+      "unknown": "Unknown minion",
+      "capacity": "Not enough capacity"
+    },
+    "ui": {
+      "title": "Legion",
+      "roster": "Roster",
+      "fallen": "Fallen",
+      "sort": "Sort: {0}",
+      "filter": "Show: {0}",
+      "search": "Search name",
+      "sort_by": {
+        "level": "Level",
+        "tier": "Tier",
+        "name": "Name",
+        "species": "Species",
+        "state": "State",
+        "kills": "Kills"
+      },
+      "filter_by": {
+        "all": "All",
+        "active": "Summoned",
+        "stored": "Stored"
+      },
+      "capacity": "Capacity {0}/{1}",
+      "active": "Summoned {0}/{1}",
+      "over": "Over capacity",
+      "summon": "Summon",
+      "store": "Store",
+      "mark": "Mark",
+      "unmark": "Unmark",
+      "mark_all": "Mark all",
+      "clear_marks": "Clear marks",
+      "marked": "{0} marked",
+      "rename": "Rename",
+      "evolve": "Evolve",
+      "release": "Release",
+      "dismantle": "Dismantle",
+      "close": "Close",
+      "stance_of": "Own stance: {0}",
+      "stance_group": "Group",
+      "cmd_stance": "Stance: {0}",
+      "cmd_hold": "Hold: {0}",
+      "cmd_follow": "Follow: {0}",
+      "cmd_formation": "Form: {0}",
+      "cmd_recall": "Recall",
+      "on": "on",
+      "off": "off",
+      "none": "Select a minion",
+      "empty": "Your legion is empty.\nRaise the dead to fill it.",
+      "no_match": "No minion matches.",
+      "level": "Level {0} / {1}",
+      "xp": "XP {0}/{1}",
+      "xp_cap": "XP held at the level cap",
+      "hp": "Health {0}/{1}",
+      "dmg": "Damage {0}",
+      "bond": "Bond {0}",
+      "kills": "Kills {0}",
+      "tier": "Tier {0}, uses {1}",
+      "state": {
+        "active": "Summoned",
+        "stored": "Stored",
+        "broken": "Broken"
+      },
+      "origin": {
+        "corpse": "Raised from a level {1} {0}",
+        "dev": "Called by the console"
+      },
+      "no_traits": "No traits",
+      "next_evo": "Evolves into {0} at level {1} for {2} Souls",
+      "no_evo": "Cannot evolve further",
+      "fallen_row": "{0}  L{1} {2}  {3} kills  {4}, {5}",
+      "fallen_empty": "No minion has fallen yet.",
+      "fallen_cause": "slain by {0}",
+      "fallen_unknown": "lost",
+      "rename_title": "Rename minion",
+      "rename_hint": "1 to 16 characters.",
+      "release_title": "Release {0}?",
+      "release_body": "{0} is let go for good. No Souls are returned.",
+      "dismantle_title": "Dismantle {0}?",
+      "dismantle_body": "{0} is broken down for {1} Souls. This cannot be undone.",
+      "yes": "Yes",
+      "no": "No",
+      "ok": "OK",
+      "cancel": "Cancel"
     }
   },
   "spell": {

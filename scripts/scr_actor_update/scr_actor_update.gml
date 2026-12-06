@@ -468,7 +468,12 @@ function actor__submit() {
 function actor__draw_one(_a) {
     var _N = _a.anim;
     var _x = floor(_a.pos_x), _y = floor(_a.pos_y);
-    if (!_N.layered) { _N.S.draw(_x, _y, _N.flip); return; }
+    if (!_N.layered) {
+        var _D = _a.def;
+        if (_D != undefined && _D[$ "draw_scale"] != undefined) _N.S.draw(_x, _y, _N.flip, _D.draw_col, 1, _D.draw_scale);
+        else _N.S.draw(_x, _y, _N.flip);
+        return;
+    }
     var _A = global.__actor;
     var _t0 = _A.prof ? get_timer() : 0;
     var _P = _N.P;

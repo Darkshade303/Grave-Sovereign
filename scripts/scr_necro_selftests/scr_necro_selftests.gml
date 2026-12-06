@@ -58,11 +58,12 @@ function selftest_necro_capacity() {
     var _keep = _G.entries, _id = _G.next_id;
     try {
         _G.entries = [];
-        assert_eq(legion_tier_cost(5), 8, "tier 5 costs 8");
+        assert_eq(legion_tier_cost(3), 1, "tiers 1-3 take 1 capacity");
+        assert_eq(legion_tier_cost(5), 2, "higher tiers take 2");
         assert_eq(T("spell.msg.capacity", [8, 6]), "Needs 8, free 6", "message");
         legion_add_entry("giant_rat", "undead_giant_rat", 1, 1, 1, {});
         legion_add_entry("wolf", "undead_wolf", 2, 1, 1, {});
-        assert_eq(legion_used(), 3, "used");
+        assert_eq(legion_used(), 2, "used");
         _G.entries[1].state = "dead";
         assert_eq(legion_used(), 1, "dead frees capacity");
         assert_eq(legion_active_count(), 1, "active");

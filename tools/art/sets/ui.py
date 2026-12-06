@@ -431,6 +431,73 @@ ICONS: dict[str, tuple[str, list[str]]] = {
 }
 
 
+# Step 25 part B: legion icons (4 stances, hold, recall, focus mark, bond, evolve). Drawn as 10x10 masks
+# ('#' ramp fill, 'w' white, 'k' dark accent, '.' empty) centred in the 12x12 icon; the outline and the 3-tone shading
+# (light from the top-left) are added by `_auto_icon`, so every legion icon is shaded the same way.
+LEGION_MASKS: dict[str, tuple[str, list[str]]] = {
+    "stance_aggressive": ("cloth_red", [
+        "##..##....", ".##..##...", "..##..##..", "...##..##.", "....##..##",
+        "....##..##", "...##..##.", "..##..##..", ".##..##...", "##..##...."]),
+    "stance_defensive": ("cloth_blue", [
+        "##########", "##########", "####ww####", "##wwwwww##", "####ww####",
+        "####ww####", ".########.", "..######..", "...####...", "....##...."]),
+    "stance_support": ("necro_green", [
+        ".###..###.", "##########", "####ww####", "##wwwwww##", "####ww####",
+        ".########.", "..######..", "...####...", "....##....", ".........."]),
+    "stance_passive": ("bone", [
+        "##........", "##wwwwwww.", "##wwwwwwww", "##wwwwwww.", "##wwwwww..",
+        "##........", "##........", "##........", "##........", "##........"]),
+    "hold": ("metal", [
+        ".###..###.", ".###..###.", ".###..###.", ".###..###.", ".###..###.",
+        ".###..###.", ".###..###.", ".###..###.", ".###..###.", ".###..###."]),
+    "recall": ("ghost_blue", [
+        "..#.......", ".##.......", "#########.", ".##.....##", "..#......#",
+        "........##", "........##", ".......###", "..#######.", "..........",]),
+    "focus": ("fire", [
+        "....##....", "..######..", ".##.##.##.", ".#..##..#.", "###.##.###",
+        "###.##.###", ".#..##..#.", ".##.##.##.", "..######..", "....##...."]),
+    "bond": ("holy_gold", [
+        "..........", ".########.", "##..##..##", "#...##...#", "#...##...#",
+        "#...##...#", "#...##...#", "##..##..##", ".########.", ".........."]),
+    "evolve": ("water", [
+        "....##....", "...####...", "..######..", ".########.", "....##....",
+        "....##....", "...####...", "..######..", ".########.", "....##...."]),
+}
+
+
+def _auto_icon(ramp: str, mask: list[str]) -> tuple[str, list[str]]:
+    assert len(mask) == 10 and all(len(r) == 10 for r in mask), "legion icon masks are 10x10"
+    grid = [["."] * 12 for _ in range(12)]
+    filled = [[False] * 12 for _ in range(12)]
+    for y, row in enumerate(mask):
+        for x, ch in enumerate(row):
+            filled[y + 1][x + 1] = ch != "."
+    for y in range(12):
+        for x in range(12):
+            if filled[y][x]:
+                ch = mask[y - 1][x - 1]
+                if ch in "wk":
+                    grid[y][x] = ch
+                    continue
+                up = not filled[y - 1][x] if y > 0 else True
+                left = not filled[y][x - 1] if x > 0 else True
+                down = not filled[y + 1][x] if y < 11 else True
+                right = not filled[y][x + 1] if x < 11 else True
+                grid[y][x] = "3" if (up or left) else ("1" if (down or right) else "2")
+    for y in range(12):
+        for x in range(12):
+            if not filled[y][x]:
+                near = any(0 <= y + dy < 12 and 0 <= x + dx < 12 and filled[y + dy][x + dx]
+                           for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                if near:
+                    grid[y][x] = "o"
+    return ramp, ["".join(r) for r in grid]
+
+
+for _n, (_ramp, _mask) in LEGION_MASKS.items():
+    ICONS[_n] = _auto_icon(_ramp, _mask)
+
+
 def icon_canvas(name: str) -> Canvas:
     ramp_name, rows = ICONS[name]
     # P has no ramps; read them from the module-level palette set by build_sets

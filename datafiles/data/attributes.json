@@ -59,13 +59,13 @@
   },
   {
    "id": "command", "name_key": "stats.attr.command", "desc_key": "stats.attr_desc.command", "primary": "minion_hp_mult",
-   "effects": [{"stat": "legion_capacity", "mode": "add"}, {"stat": "minion_hp_mult", "mode": "add"}, {"stat": "minion_dmg_mult", "mode": "add"}, {"stat": "active_minions", "mode": "add"}, {"stat": "raise_quality_bonus", "mode": "add"}],
+   "effects": [{"stat": "legion_capacity", "mode": "add"}, {"stat": "minion_hp_mult", "mode": "add"}, {"stat": "minion_dmg_mult", "mode": "add"}, {"stat": "raise_quality_bonus", "mode": "add"}],
    "milestone": {"stats": ["minion_hp_mult", "minion_dmg_mult"]},
    "perks": [
     {"id": "command_drillmaster", "at": 25,  "name_key": "stats.perk.command_drillmaster", "mods": [{"stat": "legion_capacity", "op": "add", "value": 5}]},
     {"id": "command_grave_lord",  "at": 50,  "name_key": "stats.perk.command_grave_lord",  "mods": [{"stat": "minion_hp_mult", "op": "add", "value": 0.12}]},
     {"id": "command_harvester",   "at": 75,  "name_key": "stats.perk.command_harvester",   "mods": [{"stat": "raise_quality_bonus", "op": "add", "value": 0.06}]},
-    {"id": "command_warlord",     "at": 100, "name_key": "stats.perk.command_warlord",     "mods": [{"stat": "active_minions", "op": "add", "value": 1}], "flag": "legion_banner", "requires_system": "legion"}
+    {"id": "command_warlord",     "at": 100, "name_key": "stats.perk.command_warlord",     "mods": [], "flag": "legion_banner", "requires_system": "legion"}
    ]
   }
  ]

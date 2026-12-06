@@ -27,6 +27,9 @@ One row per species. Every row registers actor defs `<id>` plus `elite_<id>`, `m
 | `ichor` | string | ooze \| bone \| ichor |
 | `ai` | object | `{profile melee|ranged|charger|skittish|passive, sight, hearing, home_range, leash, aggro, flee_hp_pct, pack {alert_radius}, howl (bool, optional)}` (read by `scr_ai`; leash capped by balance `ai.leash_max_px`) |
 | `raise` | object | `{allowed, requires, undead_def, tier 1..10, soul_cost, evolution_line [ids]}`; allowed or gated rows need an undead variant |
+| `minion_only` | bool | optional (Step 25 B): an evolved minion form. Only the `undead_<id>` def is built; not raisable, not spawned, no biomes |
+| `art_from` | id | with `minion_only`: the species whose undead art is reused (`creature/undead_<art_from>/...`) |
+| `tint`, `scale` | `#rrggbb`, number | with `minion_only`: palette variant (multiplies the pixels) and draw scale (0.5..3); read as `draw_col` / `draw_scale` on the def |
 
 Budget (warning above `monsters.budget.warn_pct`): hp = hp_base x L^hp_exp x family.hp at `level_min`; damage likewise.
 Elite (balance `monsters.elite`): hp x2, damage x1.3, xp x3 (xp is consumed by Step 21).
@@ -35,3 +38,4 @@ Elite (balance `monsters.elite`): hp x2, damage x1.3, xp x3 (xp is consumed by S
 | Version | Step | Change |
 |---|---|---|
 | 1 | 20 | created (Part A) |
+| 1 | 25 B | optional `minion_only`, `art_from`, `tint`, `scale` (evolved minion forms) |

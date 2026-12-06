@@ -238,6 +238,8 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "raise.spawn_protect_s": ("number", 0, None),
     "raise.souls_from_tier": ("number", 0, None),
     "legion.tier_cost": ("array", None, None),
+    "legion.soul_cost": ("array", None, None),
+    "legion.limit_steps": ("array", None, None),
     "legion.limit_max": ("number", 0, None),
     "legion.hall_cap": ("number", 0, None),
     "legion.summon_s": ("number", 0, None),
@@ -263,6 +265,23 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "legion.teleport_px": ("number", 0, None),
     "legion.teleport_lock_s": ("number", 0, None),
     "legion.follow_px": ("array", None, None),
+    "legion.xp_hero_min": ("number", 0, 1),
+    "legion.xp_next_mult": ("number", 0, None),
+    "legion.bond_max": ("number", 0, None),
+    "legion.bond_per_s": ("number", 0, None),
+    "legion.bond_range_px": ("number", 0, None),
+    "legion.bond_per_kill": ("number", 0, None),
+    "legion.bond_stat": ("number", 0, None),
+    "legion.trait_first_base": ("number", 0, None),
+    "legion.trait_first_q": ("number", 0, None),
+    "legion.trait_second_q": ("number", 0, None),
+    "legion.trait_negative_below": ("number", 0, None),
+    "legion.trait_max": ("number", 0, None),
+    "legion.name_max": ("number", 0, None),
+    "legion.dismantle_pct": ("number", 0, None),
+    "legion.dismantle_min_tier": ("number", 0, None),
+    "legion.evolve_s": ("number", 0, None),
+    "legion.hud_compact_above": ("number", 0, None),
     "spells.taint.raise_dead": ("number", 0, None),
     "spells.taint.soul_harvest": ("number", 0, None),
     "spells.taint.life_drain": ("number", 0, None),
@@ -1808,6 +1827,9 @@ CREATURE_FIELDS: dict[str, FieldRule] = {
         ("art_group", "string"), ("art", "object"), ("base_stats", "object"), ("growth", "object"), ("radius", "number"),
         ("hit_radius", "number"), ("shadow", "number"), ("resists", "object"), ("immune", "array"), ("attacks", "array"),
         ("drops", "object"), ("ichor", "string"), ("ai", "object"), ("raise", "object"))}
+# optional (Step 25 part B: evolved minion forms reuse another species' art)
+CREATURE_FIELDS.update({"minion_only": ("bool", False), "art_from": ("string", False), "tint": ("string", False),
+                        "scale": ("number", False), "spawn_hints": ("array", False), "spawn_weight": ("number", False)})
 
 
 def schema_creatures(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
@@ -1840,8 +1862,23 @@ def schema_creatures(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) 
                 rep2.error(rel2, rid, "attacks", f"'{a}' is not an id in data/attacks.json")
         art = row.get("art", {})
         key = art.get("key")
+        mo = bool(row.get("minion_only"))
+        if mo:      # Step 25 part B: evolved minion forms reuse another species' art (tint + scale)
+            key = row.get("art_from")
+            if not key or key not in species or f"creature/undead_{key}/idle_down" not in anims:
+                rep2.error(rel2, rid, "art_from", f"'{key}' must be a species with undead art")
+            if row.get("raise", {}).get("allowed") or row.get("spawn_hints") or row.get("biomes"):
+                rep2.error(rel2, rid, "minion_only", "evolved forms are not raisable, spawned or placed in biomes")
+            t = row.get("tint", "#ffffff")
+            if not (isinstance(t, str) and re.match(r"^#[0-9a-fA-F]{6}$", t)):
+                rep2.error(rel2, rid, "tint", "#rrggbb")
+            sc = row.get("scale", 1)
+            if type_name(sc) != "number" or not 0.5 <= sc <= 3:
+                rep2.error(rel2, rid, "scale", "0.5..3")
         variants = [v for v in ("", "elite_", "mutant_", "undead_") if f"creature/{v}{key}/idle_down" in anims]
-        if "" not in variants:
+        if mo:
+            variants = ["undead_"] if "undead_" in variants else []
+        elif "" not in variants:
             rep2.error(rel2, rid, "art.key", f"no animations creature/{key}/... in any art manifest")
         for v in variants:
             for clip in art.get("clips", []):
@@ -1966,6 +2003,108 @@ def schema_spells(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> 
     ids[rel] = seen
 
 
+def _monster_rows() -> dict[str, dict]:
+    try:
+        doc = json.loads((DATA / "monsters.json").read_text(encoding="utf-8-sig"))
+    except (json.JSONDecodeError, OSError):
+        return {}
+    return {r["id"]: r for r in doc.get("rows", []) if isinstance(r, dict) and "id" in r}
+
+
+def schema_legion(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """Step 25 part B: data/legion.json (docs/schemas/legion.md): traits, evolution lines, name pools."""
+    if not isinstance(doc, dict) or doc.get("schema") != 1:
+        rep.error(rel, "-", "schema", "must be 1")
+        return
+    text, stats, mons = _text_keys(), _stat_ids(), _monster_rows()
+    nmax = 16
+    seen: set[str] = set()
+    traits = doc.get("traits")
+    if not isinstance(traits, list) or len(traits) < 10:
+        rep.error(rel, "-", "traits", "an array of at least 10 traits")
+        traits = traits if isinstance(traits, list) else []
+    for i, tr in enumerate(traits):
+        rid = str(tr.get("id", f"#{i}")) if isinstance(tr, dict) else f"#{i}"
+        if not isinstance(tr, dict) or not re.match(r"^[a-z][a-z0-9_]*$", rid):
+            rep.error(rel, rid, "id", "snake_case id required")
+            continue
+        if rid in seen:
+            rep.error(rel, rid, "id", "duplicate trait id")
+        seen.add(rid)
+        for f in ("name_key", "desc_key"):
+            if text and tr.get(f) not in text:
+                rep.error(rel, rid, f, f"'{tr.get(f)}' is not a key in data/text/en.json")
+        if type_name(tr.get("good")) != "bool":
+            rep.error(rel, rid, "good", "true | false")
+        if type_name(tr.get("weight")) != "number" or tr["weight"] <= 0:
+            rep.error(rel, rid, "weight", "> 0")
+        for f in ("hp_mult", "dmg_mult", "bond_mult"):
+            if type_name(tr.get(f)) != "number" or not 0.1 <= tr[f] <= 5:
+                rep.error(rel, rid, f, "0.1..5")
+        if type_name(tr.get("regen_pct")) != "number" or not 0 <= tr["regen_pct"] <= 0.5:
+            rep.error(rel, rid, "regen_pct", "0..0.5 (fraction of max hp per second)")
+        for j, m in enumerate(tr.get("mods", []) or []):
+            if not isinstance(m, dict) or (stats and m.get("stat") not in stats):
+                rep.error(rel, rid, f"mods[{j}].stat", "unknown stat (balance stats.defs)")
+            elif m.get("op") not in ("add", "mul", "ovr") or type_name(m.get("value")) != "number":
+                rep.error(rel, rid, f"mods[{j}]", "op add | mul | ovr and a numeric value")
+    ids[rel] = seen
+    lines = doc.get("lines")
+    if not isinstance(lines, list):
+        rep.error(rel, "-", "lines", "array required")
+        lines = []
+    used_defs: dict[str, str] = {}
+    for i, ln in enumerate(lines):
+        lid = str(ln.get("id", f"#{i}")) if isinstance(ln, dict) else f"#{i}"
+        if not isinstance(ln, dict):
+            rep.error(rel, lid, "-", "object required")
+            continue
+        if text and ln.get("name_key") not in text:
+            rep.error(rel, lid, "name_key", f"'{ln.get('name_key')}' is not a key in data/text/en.json")
+        chain = [str(ln.get("base", ""))]
+        stages = ln.get("stages")
+        if not isinstance(stages, list) or not stages:
+            rep.error(rel, lid, "stages", "a non-empty array")
+            continue
+        lv, tier = 0, 0
+        for k, st in enumerate(stages):
+            if not isinstance(st, dict):
+                rep.error(rel, lid, f"stages[{k}]", "object required")
+                continue
+            chain.append(str(st.get("def", "")))
+            if type_name(st.get("level_req")) != "number" or st["level_req"] <= lv or st["level_req"] > 100:
+                rep.error(rel, lid, f"stages[{k}].level_req", "must rise from stage to stage (1..100)")
+            else:
+                lv = st["level_req"]
+            if type_name(st.get("soul_cost")) != "number" or st["soul_cost"] < 0:
+                rep.error(rel, lid, f"stages[{k}].soul_cost", ">= 0")
+            if type_name(st.get("tier")) != "number" or not 1 <= st["tier"] <= 10 or st["tier"] < tier:
+                rep.error(rel, lid, f"stages[{k}].tier", "1..10 and not below the previous stage")
+            else:
+                tier = st["tier"]
+            if not isinstance(st.get("item_cost"), list):
+                rep.error(rel, lid, f"stages[{k}].item_cost", "array (TODO(step-62): items)")
+        for d in chain:
+            sp = d[7:] if d.startswith("undead_") else ""
+            if sp not in mons:
+                rep.error(rel, lid, "stages", f"'{d}' is not an undead def of a species in data/monsters.json")
+            if d in chain[:chain.index(d)]:
+                rep.error(rel, lid, "stages", f"cycle: '{d}' appears twice in the chain")
+            if d in used_defs and used_defs[d] != lid:
+                rep.error(rel, lid, "stages", f"'{d}' is already part of line '{used_defs[d]}'")
+            used_defs[d] = lid
+    names = doc.get("names")
+    if not isinstance(names, dict) or not isinstance(names.get("any"), list) or not names["any"]:
+        rep.error(rel, "-", "names.any", "a non-empty array of names")
+        names = names if isinstance(names, dict) else {}
+    for fam, pool in names.items():
+        if not isinstance(pool, list) or not pool or any(not isinstance(n, str) or not 1 <= len(n) <= nmax for n in pool):
+            rep.error(rel, "-", f"names.{fam}", f"array of 1..{nmax} character names")
+    fams = {r.get("family") for r in mons.values()}
+    for fam in sorted(f for f in fams if f and f not in names):
+        rep.warn(rel, "-", f"names.{fam}", "no name pool for this family (the `any` pool is used)")
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "balance": schema_balance,
     "input": schema_input,
@@ -1986,6 +2125,7 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "projectiles": schema_projectiles,
     "vfx": schema_vfx,
     "spells": schema_spells,
+    "legion": schema_legion,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
@@ -2026,6 +2166,8 @@ def schema_for(rel: str) -> str | None:
         return "titles"
     if p.name == "spells.json":
         return "spells"
+    if p.name == "legion.json":
+        return "legion"
     if p.name in ("attacks.json", "statuses.json", "projectiles.json", "vfx.json"):
         return p.stem
     if p.parent.name == "text" or re.match(r"^[a-z]{2}(_[a-z]{2})?\.json$", p.name):

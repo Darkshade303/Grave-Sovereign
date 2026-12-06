@@ -119,6 +119,7 @@ function dev_bestiary__fill() {
     for (var _t = 0; _t < 2; _t++) {
         var _ids = data_ids(_types[_t]);
         for (var _i = 0; _i < array_length(_ids); _i++) {
+            if (data_row(_types[_t], _ids[_i])[$ "minion_only"] == true) continue;       // evolved forms have no art of their own
             var _name = T(data_row(_types[_t], _ids[_i]).name_key);
             if (_B.filter != "" && string_pos(_B.filter, string_lower(_name)) == 0 && string_pos(_B.filter, _ids[_i]) == 0) continue;
             array_push(_names, _name);

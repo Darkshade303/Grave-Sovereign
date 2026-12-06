@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_legion_prog",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_legion_prog",
+  "parent":{
+    "name":"Magic",
+    "path":"folders/Scripts/Magic.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

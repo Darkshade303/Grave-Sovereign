@@ -415,6 +415,11 @@ function selftest_actor_creature_art() {
         assert_true(array_length(_ids) > 0, _types[_t] + " loaded");
         for (var _i = 0; _i < array_length(_ids); _i++) {
             var _row = data_row(_types[_t], _ids[_i]);
+            if (_row[$ "minion_only"] == true) {         // Step 25 part B: evolved form = the art of art_from, tinted and scaled
+                assert_true(actor_def("undead_" + _row.id) != undefined, "def undead_" + _row.id);
+                assert_true(asset_anim_exists("creature/undead_" + _row.art_from + "/idle_down"), _row.id + " art_from art");
+                continue;
+            }
             var _vars = actor__creature_variants(_row.id);
             for (var _v = 0; _v < array_length(_vars); _v++) {
                 var _id = _vars[_v] + _row.id;

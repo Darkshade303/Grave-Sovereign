@@ -1,0 +1,319 @@
+{
+ "schema": 1,
+ "notes": "Legion progression data (Step 25 part B). Schema: docs/schemas/legion.md. Stance numbers stay in balance.json legion.*.",
+ "traits": [
+  {
+   "id": "sturdy",
+   "name_key": "legion.trait.sturdy.name",
+   "desc_key": "legion.trait.sturdy.desc",
+   "good": true,
+   "weight": 10,
+   "hp_mult": 1.15,
+   "dmg_mult": 1,
+   "regen_pct": 0,
+   "bond_mult": 1,
+   "mods": []
+  },
+  {
+   "id": "swift",
+   "name_key": "legion.trait.swift.name",
+   "desc_key": "legion.trait.swift.desc",
+   "good": true,
+   "weight": 10,
+   "hp_mult": 1,
+   "dmg_mult": 1,
+   "regen_pct": 0,
+   "bond_mult": 1,
+   "mods": [
+    {
+     "stat": "move_speed",
+     "op": "mul",
+     "value": 1.15
+    }
+   ]
+  },
+  {
+   "id": "armored",
+   "name_key": "legion.trait.armored.name",
+   "desc_key": "legion.trait.armored.desc",
+   "good": true,
+   "weight": 8,
+   "hp_mult": 1,
+   "dmg_mult": 1,
+   "regen_pct": 0,
+   "bond_mult": 1,
+   "mods": [
+    {
+     "stat": "armor",
+     "op": "add",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "id": "keen",
+   "name_key": "legion.trait.keen.name",
+   "desc_key": "legion.trait.keen.desc",
+   "good": true,
+   "weight": 10,
+   "hp_mult": 1,
+   "dmg_mult": 1.12,
+   "regen_pct": 0,
+   "bond_mult": 1,
+   "mods": []
+  },
+  {
+   "id": "regenerating",
+   "name_key": "legion.trait.regenerating.name",
+   "desc_key": "legion.trait.regenerating.desc",
+   "good": true,
+   "weight": 6,
+   "hp_mult": 1,
+   "dmg_mult": 1,
+   "regen_pct": 0.01,
+   "bond_mult": 1,
+   "mods": []
+  },
+  {
+   "id": "berserker",
+   "name_key": "legion.trait.berserker.name",
+   "desc_key": "legion.trait.berserker.desc",
+   "good": true,
+   "weight": 5,
+   "hp_mult": 0.9,
+   "dmg_mult": 1.2,
+   "regen_pct": 0,
+   "bond_mult": 1,
+   "mods": []
+  },
+  {
+   "id": "loyal",
+   "name_key": "legion.trait.loyal.name",
+   "desc_key": "legion.trait.loyal.desc",
+   "good": true,
+   "weight": 7,
+   "hp_mult": 1,
+   "dmg_mult": 1,
+   "regen_pct": 0,
+   "bond_mult": 1.5,
+   "mods": []
+  },
+  {
+   "id": "resolute",
+   "name_key": "legion.trait.resolute.name",
+   "desc_key": "legion.trait.resolute.desc",
+   "good": true,
+   "weight": 6,
+   "hp_mult": 1,
+   "dmg_mult": 1,
+   "regen_pct": 0,
+   "bond_mult": 1,
+   "mods": [
+    {
+     "stat": "status_resist",
+     "op": "add",
+     "value": 0.25
+    }
+   ]
+  },
+  {
+   "id": "stalwart",
+   "name_key": "legion.trait.stalwart.name",
+   "desc_key": "legion.trait.stalwart.desc",
+   "good": true,
+   "weight": 6,
+   "hp_mult": 1,
+   "dmg_mult": 1,
+   "regen_pct": 0,
+   "bond_mult": 1,
+   "mods": [
+    {
+     "stat": "knockback_resist",
+     "op": "add",
+     "value": 0.5
+    }
+   ]
+  },
+  {
+   "id": "brittle",
+   "name_key": "legion.trait.brittle.name",
+   "desc_key": "legion.trait.brittle.desc",
+   "good": false,
+   "weight": 10,
+   "hp_mult": 0.8,
+   "dmg_mult": 1,
+   "regen_pct": 0,
+   "bond_mult": 1,
+   "mods": []
+  },
+  {
+   "id": "sluggish",
+   "name_key": "legion.trait.sluggish.name",
+   "desc_key": "legion.trait.sluggish.desc",
+   "good": false,
+   "weight": 8,
+   "hp_mult": 1,
+   "dmg_mult": 1,
+   "regen_pct": 0,
+   "bond_mult": 1,
+   "mods": [
+    {
+     "stat": "move_speed",
+     "op": "mul",
+     "value": 0.85
+    }
+   ]
+  },
+  {
+   "id": "clumsy",
+   "name_key": "legion.trait.clumsy.name",
+   "desc_key": "legion.trait.clumsy.desc",
+   "good": false,
+   "weight": 8,
+   "hp_mult": 1,
+   "dmg_mult": 1,
+   "regen_pct": 0,
+   "bond_mult": 1,
+   "mods": [
+    {
+     "stat": "attack_speed_mult",
+     "op": "mul",
+     "value": 0.85
+    }
+   ]
+  },
+  {
+   "id": "fickle",
+   "name_key": "legion.trait.fickle.name",
+   "desc_key": "legion.trait.fickle.desc",
+   "good": false,
+   "weight": 6,
+   "hp_mult": 1,
+   "dmg_mult": 1,
+   "regen_pct": 0,
+   "bond_mult": 0.5,
+   "mods": []
+  }
+ ],
+ "lines": [
+  {
+   "id": "bone_guard",
+   "name_key": "legion.line.bone_guard",
+   "base": "undead_skeleton",
+   "stages": [
+    {
+     "def": "undead_skeleton_warrior",
+     "level_req": 10,
+     "soul_cost": 3,
+     "item_cost": [],
+     "tier": 3
+    },
+    {
+     "def": "undead_bone_knight",
+     "level_req": 25,
+     "soul_cost": 8,
+     "item_cost": [],
+     "tier": 4
+    }
+   ]
+  }
+ ],
+ "names": {
+  "any": [
+   "Ash",
+   "Dusk",
+   "Grim",
+   "Hollow",
+   "Murk",
+   "Pale",
+   "Rook",
+   "Sable",
+   "Thorn",
+   "Wane"
+  ],
+  "undead": [
+   "Marrow",
+   "Rattle",
+   "Gravel",
+   "Cairn",
+   "Bleak",
+   "Ossa",
+   "Tallow",
+   "Crypt",
+   "Dirge",
+   "Wither"
+  ],
+  "beast": [
+   "Fang",
+   "Gnash",
+   "Hound",
+   "Maul",
+   "Rend",
+   "Snarl",
+   "Claw",
+   "Pelt",
+   "Gore",
+   "Howl"
+  ],
+  "vermin": [
+   "Skitter",
+   "Gnaw",
+   "Scrabble",
+   "Nit",
+   "Chitter",
+   "Mite",
+   "Creep",
+   "Sting",
+   "Scuttle",
+   "Pest"
+  ],
+  "bird": [
+   "Caw",
+   "Talon",
+   "Pinion",
+   "Gloom",
+   "Carrion",
+   "Shriek",
+   "Plume",
+   "Roost",
+   "Swoop",
+   "Dusk"
+  ],
+  "goblin": [
+   "Snik",
+   "Grub",
+   "Nogg",
+   "Skrit",
+   "Blort",
+   "Ratch",
+   "Zug",
+   "Mog",
+   "Pik",
+   "Dreg"
+  ],
+  "slime": [
+   "Gloop",
+   "Ooze",
+   "Splat",
+   "Drip",
+   "Murk",
+   "Glob",
+   "Sludge",
+   "Slick",
+   "Blob",
+   "Seep"
+  ],
+  "bandit": [
+   "Cutter",
+   "Rook",
+   "Sly",
+   "Knave",
+   "Jack",
+   "Crow",
+   "Mace",
+   "Vane",
+   "Brand",
+   "Rake"
+  ]
+ }
+}

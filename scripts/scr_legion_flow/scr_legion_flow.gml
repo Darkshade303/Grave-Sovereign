@@ -40,6 +40,7 @@ function legion_store(_id) {
     _e.aid = -1;
     _e.state = "stored";
     legion__slots();
+    legion__touch();
     evt_emit("legion_stored", { entry_id: _id });
     return "";
 }
@@ -67,6 +68,16 @@ function legion_summon(_id) {
     if (_G.summon_id == _id || array_get_index(_G.summon_q, _id) >= 0) return "";
     if (_G.summon_id < 0) { _G.summon_id = _id; _G.summon_t = 0; }
     else array_push(_G.summon_q, _id);
+    return "";
+}
+
+/// @function legion_summon_instant(entry_id)
+/// @description Summon without the 1 s channel (the Legion screen pauses the game, so it cannot channel).
+/// @returns {String} "" or a refusal code of legion_summon_check
+function legion_summon_instant(_id) {
+    var _why = legion_summon_check(_id);
+    if (_why != "") return _why;
+    legion__summon_now(actor_player_hero(), legion_entry(_id));
     return "";
 }
 
@@ -105,6 +116,7 @@ function legion__summon_now(_h, _e) {
     var _a = legion__spawn(_e, _x, _y, true);
     if (_a == undefined) _a = legion__spawn(_e, _h.pos_x, _h.pos_y, true);
     if (_a == undefined) { _e.state = "stored"; return; }
+    legion__touch();
     combat_fx_spawn_named("death_puff", _a.pos_x, _a.pos_y, 0, _a.map_id);
     evt_emit("legion_summoned", { entry_id: _e[$ "id"], tier_cost: legion_tier_cost(_e.tier), map_id: _h.map_id,
         pos: { x: _a.pos_x, y: _a.pos_y } });
@@ -166,6 +178,8 @@ function legion__bury(_d) {
     array_push(_G.hall, _rec);
     while (array_length(_G.hall) > _G.cfg.hall_cap) array_delete(_G.hall, 0, 1);
     array_delete(_G.entries, _i, 1);
+    legion__touch();
+    legion__limits_check();
     hud_feed(T("legion.msg.died", [_e.name]), "warn");
     evt_emit("minion_died", { entry_id: _d.entry_id, record: _rec });
 }
@@ -240,6 +254,7 @@ function legion_command(_cmd, _v = undefined, _id = -1) {
         default:
             return false;
     }
+    legion__touch();
     evt_emit("legion_command", { command: _cmd, value: _v, entry_id: _id });
     return true;
 }

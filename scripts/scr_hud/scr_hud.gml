@@ -14,6 +14,10 @@
 #macro HUD_BUFF_MAX     8
 #macro HUD_STATUS_MAX   4
 #macro HUD_FEED_CAP     8
+#macro HUD_MINION_W     112         // Step 25 part B: full minion frame 112 x 19 (portrait 16, name + level, hp bar, stance icon)
+#macro HUD_MINION_H     19
+#macro HUD_MINION_PITCH 20
+#macro HUD_MINION_PITCH_C 13        // compact frame 64 x 12 above legion.hud_compact_above minions
 #macro HUD_FEED_BIG_W   960         // from this GUI width the feed uses the TITLE font (owner: feed too small)
 
 /// @function hud_init()
@@ -42,6 +46,7 @@ function hud_init() {
         key_runs: array_create(HUD_HOT_N, undefined), key_dev: -1, cast_key: "", cast_run: undefined,
         clock_min: -1, clock_run: undefined, date_key: -1, date_run: undefined, wx_icons: [], map_run: undefined,
         flash_st: 0,
+        mn_txt: array_create(12, ""), mn_run: array_create(12, undefined), mn_part: array_create(8, 0),    // minion frame text runs
         // target frame
         tg: { aid: -1, touch: -1000, name_run: undefined, name_aid: -2, lvl: 0, col: c_white },
         // region banner
@@ -100,6 +105,7 @@ function hud_values_create() {
         hot_gcd: 0, hot_level: array_create(HUD_HOT_N, 0), hot_nomana: array_create(HUD_HOT_N, false),   // Step 22
         cast_id: "", cast_frac: 0, cast_flash: 0,
         minion_n: 0, minion_frac: array_create(12, 1), minion_icon: array_create(12, -1),
+        minion_txt: array_create(12, ""), minion_stance: array_create(12, -1),      // Step 25 part B: portrait frame, "Name  L12", stance icon
         tg_aid: -1, tg_name: "", tg_level: 1, tg_frac: 1, tg_status_n: 0, tg_status: array_create(HUD_STATUS_MAX, -1)
     };
     return _V;
@@ -178,7 +184,7 @@ function hud_layout(_gw, _gh, _L, _c = undefined) {
     hud__rect(_L.buffs, _m, _m + 12 + 3 * 12 + 2, HUD_BUFF_MAX * 14, 16);
     hud__rect(_L.taint, _m + _c.bar_w + 4, _m + 12, 14, 14);
     var _my0 = _L.buffs[1] + _L.buffs[3] + 6;
-    hud__rect(_L.minions, _m, _my0, 52, _c.minions_max * 13);
+    hud__rect(_L.minions, _m, _my0, HUD_MINION_W, _c.minions_max * HUD_MINION_PITCH_C);     // full frames (<= 6) or compact (> 6)
     var _hw = HUD_HOT_N * _s + (HUD_HOT_N - 1) * _g;
     hud__rect(_L.xp, floor((_gw - _hw) / 2), _gh - _m - 4, _hw, 4);
     hud__rect(_L.hotbar, _L.xp[0], _L.xp[1] - 3 - _s, _hw, _s);
@@ -193,6 +199,20 @@ function hud_layout(_gw, _gh, _L, _c = undefined) {
     var _fh = _c.f_max * ((_gw >= HUD_FEED_BIG_W) ? 20 : 13);
     hud__rect(_L.feed, _m, _L.hotbar[1] + _s - _fh, min(_c.f_w, _L.hotbar[0] - _m - 8), _fh);
     hud__rect(_L.save, _gw - _m - 72, _gh - _m - 14, 72, 14);
+}
+
+/// @function hud_minion_compact_above()
+/// @returns {Real} Frames switch to the compact form above this many minions (balance legion.hud_compact_above)
+function hud_minion_compact_above() {
+    return data_get(data_bal("legion", {}), "hud_compact_above", 6);
+}
+
+/// A w x w crop of the top of a creature frame (head and chest) at x, y; nothing for a missing frame.
+function hud__draw_portrait(_h, _x, _y, _w, _P) {
+    if (_h < 0) return;
+    if (asset_frame_part(_h, _P) != 0) return;
+    var _fw = _P[3];
+    draw_sprite_part_ext(_P[0], 0, _P[1] + max(0, (_fw - _w) div 2), _P[2], min(_fw, _w), _w, _x, _y, 1, 1, c_white, 1);
 }
 
 function hud__rect(_r, _x, _y, _w, _h) {
@@ -422,7 +442,7 @@ function hud__prov_hotbar(_V) {               // TODO(step-22): skills on the ho
     for (var _i = 0; _i < HUD_HOT_N; _i++) { _V.hot_icon[_i] = -1; _V.hot_cd[_i] = 0; }
 }
 
-function hud__prov_minions(_V) {              // TODO(step-25): the legion
+function hud__prov_minions(_V) {              // replaced by legion_init (Step 25)
     _V.minion_n = 0;
 }
 
@@ -453,7 +473,12 @@ function hud__prov_test(_V, _t) {
         _V.hot_cd[_i] = max(0, _V.hot_cd_max[_i] - ((_t + _i * 0.7) mod (_V.hot_cd_max[_i] + 1.5)));
     }
     _V.minion_n = 2 + (floor(_t / 2) mod 11);
-    for (var _m = 0; _m < 12; _m++) { _V.minion_frac[_m] = 0.5 + 0.5 * sin(_t + _m); _V.minion_icon[_m] = ui_icon("skull"); }
+    for (var _m = 0; _m < 12; _m++) {
+        _V.minion_frac[_m] = 0.5 + 0.5 * sin(_t + _m);
+        _V.minion_icon[_m] = -1;
+        _V.minion_txt[_m] = "Test " + string(_m + 1) + "  L" + string(10 + _m);
+        _V.minion_stance[_m] = ui_icon("skull");
+    }
     // target: touched for 3 s every 10 s (then fades after fade_after_s)
     var _ph = _t mod 10;
     if (_ph < 3) _H.tg.touch = current_time / 1000;
@@ -581,14 +606,29 @@ function hud_draw() {
             ui_text_draw_run(_sr, _ix + 13 - _sr.w, _by + 5, _tx, 1, 0, 0, UiFx.OUTLINE, _sh);
         }
     }
-    // --- minions (left)
+    // --- minions (left): full frames up to balance legion.hud_compact_above, then compact ones (Step 25 part B)
     var _mx = _L.minions[0], _my = _L.minions[1];
     var _mn = min(_V.minion_n, _H.cfg.minions_max);
+    var _full = (_mn <= hud_minion_compact_above());
     for (var _m = 0; _m < _mn; _m++) {
-        var _yy = _my + _m * 13;
-        ui_nine_draw("panel_glass", "base", _mx, _yy, 52, 12, 0.8);
-        if (_V.minion_icon[_m] >= 0) asset_draw(_V.minion_icon[_m], _mx, _yy, false, c_white, 1, 1);
-        ui_bar_draw(_mx + 14, _yy + 4, 36, _V.minion_frac[_m], "soul", true, 1);
+        var _yy = _my + _m * (_full ? HUD_MINION_PITCH : HUD_MINION_PITCH_C);
+        var _pw = _full ? 16 : 12;
+        if (_full) {
+            ui_nine_draw("panel_glass", "base", _mx, _yy, HUD_MINION_W, HUD_MINION_H, 0.8);
+            if (_V.minion_txt[_m] != _H.mn_txt[_m]) {
+                _H.mn_txt[_m] = _V.minion_txt[_m];
+                _H.mn_run[_m] = ui_text_build(_V.minion_txt[_m], FontSize.BODY, 0);
+            }
+            ui_text_draw_run(_H.mn_run[_m], _mx + 19, _yy + 1, _tx, 1, 0, 0, UiFx.SHADOW, _sh);
+            hud__draw_portrait(_V.minion_icon[_m], _mx + 1, _yy + 1, _pw, _H.mn_part);
+            ui_bar_draw(_mx + 19, _yy + 13, 76, _V.minion_frac[_m], "soul", true, 1);
+            if (_V.minion_stance[_m] >= 0) asset_draw(_V.minion_stance[_m], _mx + HUD_MINION_W - 14, _yy + 3, false, c_white, 1, 1);
+        } else {
+            ui_nine_draw("panel_glass", "base", _mx, _yy, 64, 12, 0.8);
+            hud__draw_portrait(_V.minion_icon[_m], _mx, _yy, _pw, _H.mn_part);
+            ui_bar_draw(_mx + 14, _yy + 4, 36, _V.minion_frac[_m], "soul", true, 1);
+            if (_V.minion_stance[_m] >= 0) asset_draw(_V.minion_stance[_m], _mx + 51, _yy, false, c_white, 1, 1);
+        }
     }
     // --- minimap frame + clock / date / weather (top-right)
     var _mm = _L.minimap;

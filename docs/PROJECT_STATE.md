@@ -1,7 +1,7 @@
 # PROJECT STATE — Grave Sovereign (project `GraveSovereign`, pack name "NM")
 > **Claude: keep this file under ~600 lines.** One line per fact; details go to `docs/systems/<system>.md`; update at the end of every step, part, fix and content pack; chat mode = output the complete file in one code block.
 
-Last updated: `2026-12-06` · after `Step 25 part A legion (written, not run in GameMaker)` · written by `Claude Code`
+Last updated: `2026-12-06` · after `Step 25 part B legion progression + Legion screen (written, not run in GameMaker; part A passed in-game)` · written by `Claude Code`
 
 ## 1. Project meta
 | Item | Value |
@@ -46,8 +46,8 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `22 spell-framework-and-hotbar` | `Runs (247/247); acceptance playtest pending` | 2026-12-06 | `scr_spell`, `scr_spell_cast`, `scr_spell_selftests` (Magic), `scr_spell_dev` (Debug); `spells.json` (4 dev spells), `spells` save module, hotbar + cast bar; 8 selftests (247 passed after one test fix); `check_all` ALL OK; `docs/systems/spells.md`, `docs/schemas/spells.md` |
 | `23 starter-spells-vfx-icons` | `Done (owner playtest 2026-12-06: all worked, no errors)` | 2026-12-06 | 9 spells, `scr_combat_vfx` (new), `vfx.json` spell rows, art sets `vfx_spells` / `spell_icons`, corpse find / remove, console `vfx`, 6 selftests (expected 253 + 4 manual); `check_all` ALL OK; VFX budget unmeasured; `docs/systems/vfx.md` |
 | `24 corpses-souls-raise-dead` | `Done (owner playtest 2026-12-06: everything works; selftest 258/258 on first run)` | 2026-12-06 | `scr_corpse`, `scr_legion`, `scr_necro_selftests` (Magic), `scr_necro_dev` (Debug); rng stream `raise`; save modules `corpses` / `souls` / `legion`; 5 selftests (expected 258 + 4 manual); `check_all --fast` OK; `docs/systems/corpses_souls.md` |
-| `scr_legion_flow`, `scr_legion_ai`, `scr_legion_selftests` (Magic); `docs/systems/legion.md` | legion flows, commands, minion AI | 25 |
-| `25 legion-system` | `Part A written; not run in GameMaker` | 2026-12-06 | `scr_legion` rewritten + `scr_legion_flow`, `scr_legion_ai`, `scr_legion_selftests` (Magic); store / summon, bonus registry, permadeath + Hall, hero-death auto-store, commands + 6 input actions, minion AI, save `legion` v2; 6 selftests (expected 264 + 4 manual); `check_all` ALL OK. Part B (XP, traits, evolution, Legion screen, HUD) not started. `docs/systems/legion.md` |
+| `scr_legion_flow`, `scr_legion_ai`, `scr_legion_selftests`, `scr_legion_prog` (Magic), `scr_ui_legion` (UI); `datafiles/data/legion.json`; `docs/systems/legion.md`, `docs/schemas/legion.md` | legion flows, commands, minion AI, progression, Legion screen | 25 |
+| `25 legion-system` | `Part A done (owner playtest: acceptance 1-7 passed); Part B written, not run in GameMaker` | 2026-12-06 | Part B: `scr_legion_prog` (Magic: XP / levels, bond, traits, evolution, names, rename / release / dismantle, roster view), `scr_ui_legion` (UI: Legion screen, L), HUD minion frames (`scr_hud`), 9 legion icons (`tools/art/sets/ui.py`, `legion_icons_preview.py`), `datafiles/data/legion.json`, `minion_only` evolved forms (Skeleton Warrior, Bone Knight) as `monsters.json` rows; 7 new selftests (`legion.data`, `xp_levels`, `bond_traits`, `evolution`, `names_release`, `roster_view`, `save_progress`; expected 271 + 4 manual); `check_all` ALL OK. Acceptance 8-12 await the owner. `docs/systems/legion.md`, `docs/schemas/legion.md` |
 
 ## 4. File inventory
 | Path | Purpose | Owner step |
@@ -262,6 +262,8 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 - elsewhere (19): `actor_set_combat_hook(init, tick)`, `actor__brains()`, Actor fields `hitstop`, `clip_ovr`, `anim_rate`, `cb`; `stats_kill_xp_kind(kind)`
 
 **Spells** → `docs/systems/spells.md` (Step 22; full signatures there)
+
+**Legion** → `docs/systems/legion.md` (Step 25; full list there). Part B: `legion_xp_add(entry, n)`, `legion_xp_next(level)`, `legion_xp_step` / `legion_xp_share` (pure), `legion_level_cap(hero)`, `legion_bond_add`, `legion_trait(id)`, `legion_traits_roll(q, rolls)` (pure), `legion_trait_add(id, trait)`, `legion_evolve_next|reasons|evolve(…)`, `legion_rename`, `legion_release`, `legion_dismantle(_souls)`, `legion_view(sort, filter, search, out)`, `legion_calc(entry)`, `legion_summon_instant(id)`, `ui_legion_toggle()`.
 
 **Time / weather / lighting** → `docs/systems/time_weather.md` (Step 12)
 - clock: `clock_init(cfg)`, `clock_update`, `clock_state_changed(state)`, `clock_pause|resume(reason)`, `clock_paused`, `clock_pause_reasons`, `clock_add(min)`, `clock_minutes_until_hm(h,m)`, `clock_minutes_until_season(i)`, `clock_warp_begin(min,[auto])`, `clock_warp_slice|cancel|active|progress|stats`, `clock_set_scale(x)`, `clock_scale`, `clock_total|frac|minute_of_day|minute_f|hour|day_index|day|season|year|weekday`, `clock_season_name([i])`, `clock_season_index(name)`, `clock_dawn_min|dusk_min([s])`, `clock_sun_progress`, `clock_is_night`, `clock_moon_phase|moon_phases|moon_light`, `clock_format(total)`, `clock_string`, `clock_export|import(d)`, `clock_update_us`, `clock_events_fired`; pure: `clock_parse_hm(s,def)`, `clock_compose(y,s,d,h,m)`, `clock_fields(total,out)`, `clock_moon_phase_of(di,cycle,phases)`; private-clock core `clock__create|tick|advance_to|pause|resume|warp_begin|warp_slice|warp_step|warp_cancel|export|import(C,…)`
@@ -500,6 +502,9 @@ Created in the IDE by the user: the blank project (Blank Game, GML Code) and its
 | — | no slime family in world data (slimes fill rat / ghoul / boar / crow / wolf hints); zones without art-batch-1 families stay empty; NPC / monster footsteps make no noise | `monsters.json` `spawn_hints` | 21 |
 | `TODO(step-45/58/59/60)` | `ai_tick_abstract` only rests; no stealth multiplier; tactic hook unused; Near tier has no cone / pack alerts | `scr_ai`, `scr_ai_sense` | 21 A |
 | `TODO(step-23/24/25/31/47)` | spells: art / VFX, souls + raise + corpse targets, summon, item slots, monster casting | `scr_spell*` | 22 |
+| `TODO(step-62)` | evolution item costs (`item_cost` empty), dedicated art for evolved forms (tint + scale of the skeleton rig), evolution lines for the other species (ids exist on the rows, no data yet) | `legion.json`, `monsters.json` | 25 B |
+| `TODO(step-28/62)` | no support ability on any undead def; traits are stat modifiers only (no venom / on-hit traits) | `legion.json` | 25 B |
+| — | Legion screen is unverified in GameMaker (layout at 640x360, grid inside a scroll, gamepad focus); Summon from the screen is instant (the screen pauses the game); stored minions show estimated HP / damage until summoned | `scr_ui_legion` | 25 B |
 
 ## 15. Known issues
 Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
@@ -679,7 +684,7 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 | 2026-12-05 | Step 19 rules: DoT ticks ignore i-frames and never grant the hero's post-hit i-frames; "poise ×2 while winding up" = poise damage halved in a windup; status icons `status/icon/<id>` (art category `status` 12×12); brains registrable before `actor_init` (`combat_register_brains()` first); the dead hero is never destroyed by the state machine | a dodge does not cleanse; art validator categories; defs compile without errors; "freeze on the last frame" until Step 29 |
 
 ## 17. Next step
-Step 25 part A written 2026-12-06: owner runs acceptance 1-7, then **Step 25 part B** (new chat): XP, bond, traits, evolution, rename / release / dismantle, Legion screen, HUD frames, icons. Notes: Command 25 perk (+5 capacity) makes the step's capacity numbers read 23 / 36 at Command 25 / 50 (perk kept); on a map change far minions are stored.
+Step 25 part B written 2026-12-06 (not run in GameMaker): owner runs the Part B checklist (acceptance 8-12), then **Step 26: Skill tree engine and UI** (it calls `legion_bonus_set` and consumes `level_cap`, `xp_share_pct`, `bond_gain_pct`). Part A passed in-game (owner).
 Step 22 written 2026-12-06 (KI-024): owner runs the checklist, then **Step 23: Starter spells, VFX and icons**. Decisions: `spell_xp_rate` 0.42; pad hotbar stays on the d-pad (face buttons clash with Step 16).
 
 Step 19 done 2026-12-05 (selftest 229/229, owner playtest: all acceptance checks OK; KI-021 closed). Still open: KI-014 (Step 13 re-run), KI-012 (Step 11 checklist), KI-005 (Step 04 checklist). Next: **Step 20: Monster art batch 1 (levels 1–10) and wildlife** in a new session.

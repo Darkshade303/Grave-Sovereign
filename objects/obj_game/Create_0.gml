@@ -149,6 +149,7 @@ necro_dev_init();         // Step 24
 ui_menu_init();
 ui_demo_init();
 ui_character_init();     // Step 18: Character screen (C)
+ui_legion_init();        // Step 25 part B: Legion screen (L)
 dev_overlay_init();
 selftest_init();
 if (DEBUG) {

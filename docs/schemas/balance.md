@@ -180,7 +180,7 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `combat.debug_shape_s` | number | 0.5 | 0–10 | `debug combat` shape lifetime |
 | `combat.hitstop.normal/heavy/slam` | number | 3 / 5 / 6 | 0–30 frames | hit-stop by attack class (crit ≥ heavy) |
 | `combat.poise.hero/default/stagger_s/regen/regen_delay_s/windup_mult` | number | 30 / 20 / 0.4 / 10 / 2 / 2 | — | poise per actor (def `combat.poise` overrides), stagger, regen, windup protection |
-| `combat.xp_share.player/minion` | number | 1.0 / 0.5 | 0–10 | kill XP shares |
+| `combat.xp_share.player/minion` | number | 1.0 / 0.5 | 0–10 | kill XP shares (unused since Step 25 B: one pool per kill, `legion.xp_hero_min`) |
 | `combat.numbers.cap/rise_px/life_s/fade_s/merge_s` | number | 64 / 24 / 0.7 / 0.25 / 1.0 | — | damage numbers |
 | `combat.colours.<type\|heal\|immune>` | "#rrggbb" | see file | — | number colours |
 | `combat.shake.scale/max` | number | 1.0 / 0.6 | — | shake multiplier (Step 79 toggle) / cap |

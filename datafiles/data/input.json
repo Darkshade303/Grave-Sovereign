@@ -52,7 +52,7 @@
     { "id": "character", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:c"], "pad": [] },
     { "id": "skill_tree", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:k"], "pad": [] },
     { "id": "skill_book", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:b"], "pad": [] },
-    { "id": "legion", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:l"], "pad": [] },
+    { "id": "legion", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:l"], "pad": ["pad:lb+pad:back"] },
     { "id": "map", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:m"], "pad": [] },
     { "id": "journal", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:j"], "pad": [] },
     { "id": "pause", "type": "button", "contexts": ["gameplay"], "kbm": ["key:escape"], "pad": ["pad:start"] },
