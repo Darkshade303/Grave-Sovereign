@@ -118,6 +118,10 @@ switch (state) {
         if (!ui_text_input_active() && input_pressed("character")) ui_character_toggle();
         if (!ui_text_input_active() && input_pressed("legion")) ui_legion_toggle();       // Step 25 part B
         if (!ui_text_input_active() && input_pressed("skill_tree")) ui_tree_toggle();      // Step 26
+        if (!ui_text_input_active() && input_pressed("skill_book")) ui_book_toggle();       // Step 27
+        if (!ui_text_input_active() && ui_top() == undefined) {                             // Step 27: hotbar loadouts F6-F8
+            for (var _lo = 0; _lo < SPELL_LOADOUTS; _lo++) if (input_pressed("hotbar_loadout_" + string(_lo + 1))) ui_book_loadout_load(_lo);
+        }
         tree_update();                                                                      // Step 26: effects follow the hero (re)spawning
         if (!ui_sim_paused && input_pressed("pause")) { state_change(GameState.PAUSED); break; }   // Step 17 part B: pushes the pause menu
         // Step 16: hero (spawn, world follow, input -> controller -> velocity / facing / roll, interaction), F1 help.

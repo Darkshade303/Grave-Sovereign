@@ -459,7 +459,14 @@
       "cooldown_mult": "Cooldown",
       "corpse_decay_mult": "Corpse decay",
       "soul_yield_mult": "Soul yield",
-      "raise_fail_reduction": "Raise failure reduction"
+      "raise_fail_reduction": "Raise failure reduction",
+      "affinity_reanimation": "Reanimation affinity",
+      "affinity_death_magic": "Death Magic affinity",
+      "affinity_blood_life": "Blood Life affinity",
+      "affinity_curses_hexes": "Curses Hexes affinity",
+      "affinity_spirit_shadow": "Spirit Shadow affinity",
+      "affinity_survival_craft": "Survival Craft affinity",
+      "affinity_dominion": "Dominion affinity"
     },
     "group": {
       "resources": "Resources",

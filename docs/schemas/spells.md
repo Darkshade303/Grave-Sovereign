@@ -24,3 +24,11 @@ Effects: `damage {type, base}` · `heal {base, to}` · `status {status, duration
 `corpse_blast {per_level, effects}` · `placeholder` · damage may carry `poise` · status may carry `absorb` ·
 `summon` / `raise` (refused
 until Steps 25 / 24). Damage and heal = `base x level power x spell_dmg_mult`.
+
+## Step 27 additions
+- `evolutions."5"|"10"[]`: `id` is unique across ALL spells; `name_key` / `desc_key` must exist in a text file (`evo.<id>`, `evo.<id>_desc`); `patch.mult` keys power / cost / cooldown / range / duration (numbers > 0);
+  `patch.set` keys are dotted paths (`effects.0.pierce`): every part but the last must exist in the spell row (validator).
+- Projectile effect parameters: `count` (shards), `spread` (fan angle in degrees), `pierce` (extra targets), `speed_mult`. Drain effect: `chain` (extra targets), `chain_mult`, `chain_px`, `share`.
+- `passives[]`: `{at_level 1..10, text_key, effect {stat (a balance stats.defs id), op add|mul, value}}`.
+- `unlock`: optional `{level: N}` used only for the Skill Book hint when no skill-tree node unlocks the spell.
+- Balance `spells.*`: `evo_price_mult` 2, `evo_price_div` 5, `evo_free_until` 10, `affinity_levels_per_pct` 5, `affinity_pct` 0.01, `recent_max` 6; stats `affinity_<school>` (group magic).

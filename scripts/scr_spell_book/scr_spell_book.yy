@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_spell_book",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_spell_book",
+  "parent":{
+    "name":"Magic",
+    "path":"folders/Scripts/Magic.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

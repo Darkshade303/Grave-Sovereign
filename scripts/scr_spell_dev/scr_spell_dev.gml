@@ -14,7 +14,7 @@ function spell_dev_init() {
         [{ name: "slot", type: "int", optional: true, def: 0 }, { name: "id", type: "string", optional: true, def: "" }]);
     con_register("spells", "spells: every spell, known, level, XP", spell_dev__cmd_spells);
     con_register("spell info", "spell info <id> [level]: numbers of one spell level", spell_dev__cmd_info,
-        [_id, { name: "level", type: "int", optional: true, def: 1 }]);
+        [_id, { name: "level", type: "int", optional: true, def: 0 }]);
     con_register("spellxp", "spellxp <id> <n>: add spell XP", spell_dev__cmd_xp, [_id, { name: "n", type: "float" }]);
     con_register("spellxp pace", "spellxp pace: hours to L5 / L10 at the tuned rate", spell_dev__cmd_pace);
     con_register("spelllvl", "spelllvl <id> <n>: set a spell level", spell_dev__cmd_lvl, [_id, { name: "n", type: "int" }]);
@@ -74,7 +74,9 @@ function spell_dev__cmd_spells(_a) {
 
 function spell_dev__cmd_info(_a) {
     if (!spell_dev__known_id(_a.id)) return;
-    var _R = spell_resolve(_a.id, _a.level);
+    // Step 27: level 0 (default) = the hero's level with the hero's evolutions and modifiers (spell_book_resolve)
+    var _B = global.__spell.book;
+    var _R = (_a.level <= 0) ? spell_book_resolve(_a.id) : spell_resolve_modded(_a.id, _a.level, _B.e5[$ _a.id] ?? "", _B.e10[$ _a.id] ?? "");
     con_print(_a.id + " level " + string(_R.level) + " (tier " + string(_R.def.tier) + ", " + _R.def.school + ", " + _R.mode + ", " + _R.target + ")");
     con_print("power x" + string_format(_R.pw, 1, 2) + ", mana " + string_format(_R.cost.mana, 1, 2) + ", cooldown " + string_format(_R.cooldown, 1, 2)
         + " s, range " + string_format(_R.range, 1, 1) + " px, duration x" + string_format(_R.duration, 1, 2));
@@ -94,6 +96,8 @@ function spell_dev__print_effects(_R, _list, _mult) {
             var _d = (_e[$ "base"] ?? 0) * _R.pw * _mult;
             con_print("  " + _k + " " + string_format(_d, 1, 1) + " " + (_e[$ "type"] ?? "necrotic") + " (" + string_format(_d * 0.9, 1, 1) + " - " + string_format(_d * 1.1, 1, 1) + ")");
         }
+        if (_k == "projectile") con_print("  shards x" + string(floor(_e[$ "count"] ?? 1)) + ", fan " + string(_e[$ "spread"] ?? 0) + " deg, pierce " + string(floor(_e[$ "pierce"] ?? 0)) + ", speed x" + string_format(_e[$ "speed_mult"] ?? 1, 1, 2));
+        if (_k == "drain" && (_e[$ "chain"] ?? 0) > 0) con_print("  chains to " + string(_e.chain) + " more at " + string(round((_e[$ "chain_mult"] ?? 0.5) * 100)) + " %, heals " + string(round((_e[$ "share"] ?? 0.5) * 100)) + " %");
         if (_k == "status") con_print("  status " + _e.status + " " + string_format((_e[$ "duration"] ?? 0) * _R.duration, 1, 1) + " s"
             + (((_e[$ "absorb"] ?? 0) > 0) ? ", absorbs " + string_format(_e.absorb * _R.pw, 1, 1) : ""));
         if (_k == "corpse_blast") con_print("  +" + string_format((_e[$ "per_level"] ?? 0) * _R.pw * _mult, 1, 1) + " per corpse level, radius " + string(_R.radius));
@@ -139,7 +143,14 @@ function spell_dev__cmd_pace(_a) {
 
 function spell_dev__cmd_lvl(_a) {
     if (!spell_dev__known_id(_a.id)) return;
+    var _old = spell_level(_a.id);
     spell_set_level(_a.id, _a.n);
+    var _lv = spell_level(_a.id);
+    if (_lv > _old) {                              // Step 27: the same events and toasts as earning the level
+        spell_emit("spell_level_up", _a.id, _lv);
+        ui_toast(T("spell.msg.level_up", [spell_name(_a.id), _lv]), "good");
+        if (_lv == 5 || _lv == 10) spell_emit("spell_mastery", _a.id, _lv);
+    }
     con_ok(_a.id + " level " + string(spell_level(_a.id)));
 }
 

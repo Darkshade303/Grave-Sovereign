@@ -153,6 +153,8 @@ ui_demo_init();
 ui_character_init();     // Step 18: Character screen (C)
 ui_legion_init();        // Step 25 part B: Legion screen (L)
 ui_tree_init();          // Step 26: skill tree screen (K)
+ui_book_init();          // Step 27: Skill Book screen (B)
+spell_book_dev_init();   // Step 27: console
 dev_overlay_init();
 selftest_init();
 if (DEBUG) {
@@ -179,6 +181,7 @@ if (DEBUG) {
     selftest_register_necro();   // Step 24
     selftest_register_legion();  // Step 25
     selftest_register_tree();    // Step 26
+    selftest_register_book();    // Step 27
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

@@ -22,17 +22,20 @@ function spell_init(_cfg) {
             int_cd_cap: data_get(_c, "interrupt_cd_cap_s", 1.0), refund: data_get(_c, "cancel_refund", 0.5),
             slack: data_get(_c, "channel_range_slack", 1.25), xp_rate: data_get(_c, "xp_rate", 0.42), xp_base: data_get(_c, "xp_base", 40),
             xp_growth: data_get(_c, "xp_growth", 1.45), cap: data_get(_c, "level_cap", 10), pick_px: data_get(_c, "pick_radius_px", 32),
-            pool: max(1, data_get(_c, "pool_casts", 32)), zones: max(1, data_get(_c, "pool_zones", 16))
+            pool: max(1, data_get(_c, "pool_casts", 32)), zones: max(1, data_get(_c, "pool_zones", 16)),
+            evo_mult: data_get(_c, "evo_price_mult", 2), evo_div: max(1, data_get(_c, "evo_price_div", 5)), evo_free: data_get(_c, "evo_free_until", 10),
+            aff_levels: max(1, data_get(_c, "affinity_levels_per_pct", 5)), aff_pct: data_get(_c, "affinity_pct", 0.01), recent_max: max(1, data_get(_c, "recent_max", 6))
         },
         defs: {}, ids: [], schools: [], default_known: [], default_bar: [], res: {}, gen: -1,
-        mods: [], mres: {}, book: undefined, book_aid: -1
+        mods: [], mres: {}, mver: 0, pulse: {}, pulse_ids: [], book: undefined, book_aid: -1, fx_dirty: true, fx_aid: -1
     };
     // action names are built once (no per-frame string building)
     global.__spell_actions = ["hotbar_1", "hotbar_2", "hotbar_3", "hotbar_4", "hotbar_5", "hotbar_6", "hotbar_7", "hotbar_8"];
     spell__build();
     spell_book_reset();
     spell_cast_init();
-    save_register("spellbook", 1, spell__save, spell__load, spell__migrate, 138, ["stats"]);
+    spell_book_init();                 // Step 27: favourites, recent, loadouts, passives, affinity (scr_spell_book)
+    save_register("spellbook", 2, spell__save, spell__load, spell__migrate, 138, ["stats"]);
 }
 
 /// @function spell_shutdown()
@@ -40,12 +43,13 @@ function spell_shutdown() {
     if (!variable_global_exists("__spell") || global.__spell == undefined) return;
     spell_cast_shutdown();
     evt_off_owner(SPELL_OWNER);
+    evt_off_owner(SPELL_BOOK_OWNER);
     global.__spell = undefined;
 }
 
 function spell__build() {
     var _G = global.__spell;
-    _G.defs = {}; _G.ids = []; _G.res = {}; _G.mres = {};
+    _G.defs = {}; _G.ids = []; _G.res = {}; _G.mres = {}; _G.mver += 1; _G.fx_dirty = true;
     var _doc = data_load_json(SPELL_FILE);
     _G.gen = data_generation();
     if (!is_struct(_doc)) { log_error("spell", SPELL_FILE + " :: - :: - :: not loaded"); return; }
@@ -64,7 +68,8 @@ function spell__build() {
             cast: data_get(_row, "cast", {}), target: data_get(_row, "target", "self"), range: data_get(_row, "range_px", 0),
             shape: data_get(_row, "shape", {}), effects: data_get(_row, "effects", []), vfx: data_get(_row, "vfx", {}),
             school_col: c_white, name_key: data_get(_row, "name_key", "spell." + _id + ".name"), icon_key: data_get(_row, "icon", "icon/spell/" + _id),
-            evolutions: data_get(_row, "evolutions", {}), levels: data_get(_row, "levels", []), ix: -1, icon: -1
+            evolutions: data_get(_row, "evolutions", {}), passives: data_get(_row, "passives", []), unlock: data_get(_row, "unlock", {}),
+            desc_key: data_get(_row, "desc_key", "spell." + _id + ".desc"), aff_stat: "affinity_" + data_get(_row, "school", ""), levels: data_get(_row, "levels", []), ix: -1, icon: -1
         };
         _D[$ "id"] = _id;
         if (data_get(_row, "level_curve", false) != false || array_length(_D.levels) < _G.cfg.cap) _D.levels = spell_level_curve(_G.cfg.cap);
@@ -130,7 +135,7 @@ function spell_apply_patch(_R, _p) {
     var _s = _p[$ "set"];
     if (is_struct(_s)) {
         var _n = variable_struct_get_names(_s);
-        for (var _i = 0; _i < array_length(_n); _i++) _R[$ _n[_i]] = _s[$ _n[_i]];
+        for (var _i = 0; _i < array_length(_n); _i++) spell__set_path(_R, _n[_i], _s[$ _n[_i]]);
     }
     var _re = _p[$ "replace_effects"];
     if (is_array(_re)) { var _copy = []; array_copy(_copy, 0, _re, 0, array_length(_re)); _R.effects = _copy; }
@@ -138,6 +143,53 @@ function spell_apply_patch(_R, _p) {
     if (is_array(_ae)) for (var _a = 0; _a < array_length(_ae); _a++) array_push(_R.effects, _ae[_a]);
     var _v = _p[$ "vfx"];
     if (is_struct(_v)) _R.vfx = _v;
+}
+
+/// Shallow copy of a struct / array (other values returned as they are).
+function spell__clone_shallow(_v) {
+    if (is_array(_v)) {
+        var _c = [];
+        array_copy(_c, 0, _v, 0, array_length(_v));
+        return _c;
+    }
+    if (is_struct(_v)) {
+        var _o = {};
+        var _n = variable_struct_get_names(_v);
+        for (var _i = 0; _i < array_length(_n); _i++) _o[$ _n[_i]] = _v[$ _n[_i]];
+        return _o;
+    }
+    return _v;
+}
+
+/// Step 27: `patch.set` keys are dotted paths into the resolved spell ("effects.0.pierce"; numbers index arrays). Every
+/// container on the way is cloned first, so the shared definition rows are never changed. Pure apart from `_R`.
+/// @function spell__set_path(resolved, path, value)
+/// @returns {Bool} False when the path leaves the spell (nothing written)
+function spell__set_path(_R, _path, _v) {
+    var _parts = string_split(_path, ".");
+    var _n = array_length(_parts);
+    if (_n == 1) { _R[$ _path] = _v; return true; }
+    var _cur = _R;
+    for (var _i = 0; _i < _n - 1; _i++) {
+        var _k = _parts[_i];
+        var _child;
+        if (is_array(_cur)) {
+            var _ix = real(_k);
+            if (_ix < 0 || _ix >= array_length(_cur)) return false;
+            _child = _cur[_ix];
+        } else _child = _cur[$ _k];
+        if (!is_struct(_child) && !is_array(_child)) return false;
+        _child = spell__clone_shallow(_child);
+        if (is_array(_cur)) _cur[real(_k)] = _child; else _cur[$ _k] = _child;
+        _cur = _child;
+    }
+    var _last = _parts[_n - 1];
+    if (is_array(_cur)) {
+        var _li = real(_last);
+        if (_li < 0 || _li >= array_length(_cur)) return false;
+        _cur[_li] = _v;
+    } else _cur[$ _last] = _v;
+    return true;
 }
 
 function spell__evo_find(_D, _ms, _eid) {
@@ -182,7 +234,7 @@ function spell_resolve(_id, _level, _e5 = "", _e10 = "") {
         mode: _mode, time_s: _ca[$ "time_s"] ?? 0, tick_s: max(0.1, _ca[$ "tick_s"] ?? 0.5), max_s: _ca[$ "max_s"] ?? 5,
         move_mult: _ca[$ "move_mult"] ?? ((_mode == "channel") ? _G.cfg.move_chan : _G.cfg.move_cast),
         interruptible: _ca[$ "interruptible"] ?? true, gcd: _ca[$ "gcd"] ?? true,
-        target: _D.target, radius: _D.shape[$ "radius"] ?? 0, effects: _fx, vfx: _D.vfx, damaging: false, extra: {}
+        target: _D.target, radius: _D.shape[$ "radius"] ?? 0, effects: _fx, vfx: _D.vfx, damaging: false, extra: {}, ekey: _key
     };
     _R[$ "id"] = _id;
     if (_L >= 5) { var _a = spell__evo_find(_D, "5", _e5); if (_a != undefined) spell_apply_patch(_R, _a[$ "patch"]); }
@@ -198,7 +250,8 @@ function spell_resolve(_id, _level, _e5 = "", _e10 = "") {
 // =====================================================================================
 
 function spell__book_new() {
-    return { known: {}, lv: {}, xp: {}, e5: {}, e10: {}, bar: array_create(SPELL_SLOTS, ""), cd: {}, cd_max: {}, cd_ids: [], gcd: 0, srcs: {}, src: {} };
+    return { known: {}, lv: {}, xp: {}, e5: {}, e10: {}, bar: array_create(SPELL_SLOTS, ""), cd: {}, cd_max: {}, cd_ids: [], gcd: 0, srcs: {}, src: {},
+             fav: {}, recent: [], loadouts: spell_loadouts_new(), pend: [] };
 }
 
 /// @function spell_book_reset()
@@ -239,6 +292,7 @@ function spell_learn(_id) {
     var _D = spell_def(_id);
     if (_D == undefined || _D.planned || spell_knows(_id)) return false;
     global.__spell.book.known[$ _id] = true;
+    global.__spell.fx_dirty = true;
     spell_emit("spell_learned", _id, spell_level(_id));
     return true;
 }
@@ -248,6 +302,7 @@ function spell_learn(_id) {
 function spell_unlearn(_id) {
     if (!spell_knows(_id)) return false;
     global.__spell.book.known[$ _id] = false;
+    global.__spell.fx_dirty = true;
     return true;
 }
 
@@ -348,10 +403,10 @@ function spell_mod_set(_src, _spell, _field, _mode, _v) {
     if (!spell_mod_field_ok(_field) || (_mode != "add" && _mode != "mult")) return false;
     var _G = global.__spell;
     for (var _i = 0; _i < array_length(_G.mods); _i++) {
-        if (_G.mods[_i].src == _src) { _G.mods[_i] = { src: _src, spell: _spell, field: _field, mode: _mode, v: _v }; _G.mres = {}; return true; }
+        if (_G.mods[_i].src == _src) { _G.mods[_i] = { src: _src, spell: _spell, field: _field, mode: _mode, v: _v }; _G.mres = {}; _G.mver += 1; return true; }
     }
     array_push(_G.mods, { src: _src, spell: _spell, field: _field, mode: _mode, v: _v });
-    _G.mres = {};
+    _G.mres = {}; _G.mver += 1;
     return true;
 }
 
@@ -363,7 +418,7 @@ function spell_mod_clear_prefix(_pre) {
     for (var _i = array_length(_G.mods) - 1; _i >= 0; _i--) {
         if (string_copy(_G.mods[_i].src, 1, _len) == _pre) { array_delete(_G.mods, _i, 1); _n += 1; }
     }
-    if (_n > 0) _G.mres = {};
+    if (_n > 0) { _G.mres = {}; _G.mver += 1; }
     return _n;
 }
 
@@ -387,7 +442,7 @@ function spell_mod_get(_src) {
 /// A private, cached copy of a resolved spell with the modifiers of its id applied (the cache drops on any change).
 function spell__modded(_R, _id) {
     var _G = global.__spell;
-    var _key = _id + ":" + string(_R.level) + ":" + string(spell__ptr_key(_R));
+    var _key = _R.ekey;                                    // id:level:evo5:evo10 (the resolve key)
     var _c = _G.mres[$ _key];
     if (_c != undefined) return _c;
     var _list = [];
@@ -446,6 +501,7 @@ function spell_source_set(_owner, _ids, _notify = false) {
     var _copy = [];
     array_copy(_copy, 0, _ids, 0, array_length(_ids));
     _B.srcs[$ _owner] = _copy;
+    global.__spell.fx_dirty = true;
     _B.src = {};
     var _own = variable_struct_get_names(_B.srcs);
     for (var _o = 0; _o < array_length(_own); _o++) {
@@ -512,6 +568,7 @@ function spell_add_xp(_id, _pts) {
         _lv += 1;
         _gained += 1;
         _B.lv[$ _id] = _lv;
+        _G.fx_dirty = true;
         spell_emit("spell_level_up", _id, _lv);
         var _mastery = (_lv == 5 || _lv == 10);
         if (_mastery) spell_emit("spell_mastery", _id, _lv);
@@ -527,6 +584,7 @@ function spell_set_level(_id, _lv) {
     var _B = global.__spell.book;
     _B.lv[$ _id] = clamp(floor(_lv), 1, global.__spell.cfg.cap);
     _B.xp[$ _id] = 0;
+    global.__spell.fx_dirty = true;
 }
 
 /// @function spell_pace_hours(rate)
@@ -570,7 +628,19 @@ function spell__save() {
         if (spell_cooldown_left(_id) > 0) _cd[$ _id] = { left: _B.cd[$ _id], total: _B.cd_max[$ _id] };
     }
     for (var _s = 0; _s < SPELL_SLOTS; _s++) array_push(_bar, _B.bar[_s]);
-    return { format: 2, known: _known, spells: _sp, hotbar: _bar, cd: _cd };
+    // Step 27 (module version 2, format 3): favourites, the last cast spells, three hotbar loadouts
+    var _fav = [], _fk = variable_struct_get_names(_B.fav);
+    array_sort(_fk, true);
+    for (var _f = 0; _f < array_length(_fk); _f++) if (_B.fav[$ _fk[_f]]) array_push(_fav, _fk[_f]);
+    var _recent = [];
+    array_copy(_recent, 0, _B.recent, 0, array_length(_B.recent));
+    var _lo = [];
+    for (var _l = 0; _l < SPELL_LOADOUTS; _l++) {
+        var _L = _B.loadouts[_l], _sl = [];
+        array_copy(_sl, 0, _L.slots, 0, SPELL_SLOTS);
+        array_push(_lo, { name: _L.name, slots: _sl });
+    }
+    return { format: 3, known: _known, spells: _sp, hotbar: _bar, cd: _cd, fav: _fav, recent: _recent, loadouts: _lo };
 }
 
 /// Absent module (old save) and new game: d undefined -> defaults. Casts in flight are dropped.
@@ -594,7 +664,20 @@ function spell__load(_d, _bufs) {
         var _k = _n[_j];
         var _r = _sp[$ _k];
         _B.lv[$ _k] = _r.lv; _B.xp[$ _k] = _r.xp; _B.e5[$ _k] = _r.e5; _B.e10[$ _k] = _r.e10;
+        // Step 27: an evolution id that vanished from the data is dropped (the badge shows again), never kept dangling
+        var _D = spell_def(_k);
+        if (_D != undefined) {
+            if (_B.e5[$ _k] != "" && spell__evo_find(_D, "5", _B.e5[$ _k]) == undefined) {
+                log_warn("spell", "save: evolution '" + string(_B.e5[$ _k]) + "' of " + _k + " no longer exists, choice dropped");
+                _B.e5[$ _k] = "";
+            }
+            if (_B.e10[$ _k] != "" && spell__evo_find(_D, "10", _B.e10[$ _k]) == undefined) {
+                log_warn("spell", "save: evolution '" + string(_B.e10[$ _k]) + "' of " + _k + " no longer exists, choice dropped");
+                _B.e10[$ _k] = "";
+            }
+        }
     }
+    spell_book_load_extra(_d);
     var _bar = _d[$ "hotbar"] ?? [];
     if (!_old) for (var _s = 0; _s < SPELL_SLOTS; _s++) _B.bar[_s] = (_s < array_length(_bar)) ? _bar[_s] : "";
     var _cd = _d[$ "cd"] ?? {};
@@ -629,12 +712,13 @@ function spell__prov_hotbar(_V) {
     _V.hot_gcd = (_G.cfg.gcd > 0) ? _B.gcd / _G.cfg.gcd : 0;
     for (var _i = 0; _i < SPELL_SLOTS; _i++) {
         var _id = _B.bar[_i];
-        _V.hot_icon[_i] = -1; _V.hot_cd[_i] = 0; _V.hot_level[_i] = 0; _V.hot_nomana[_i] = false;
+        _V.hot_icon[_i] = -1; _V.hot_cd[_i] = 0; _V.hot_level[_i] = 0; _V.hot_nomana[_i] = false; _V.hot_pulse[_i] = 0;
         if (_id == "") continue;
         var _D = _G.defs[$ _id];
         if (_D == undefined) { _V.hot_icon[_i] = asset_frame("icon/spell/missing"); continue; }
         _V.hot_icon[_i] = _D.icon;
         _V.hot_level[_i] = _B.lv[$ _id] ?? 1;
+        _V.hot_pulse[_i] = _G.pulse[$ _id] ?? 0;
         var _cd = _B.cd[$ _id] ?? 0;
         _V.hot_cd[_i] = _cd;
         if (_cd > 0) _V.hot_cd_max[_i] = _B.cd_max[$ _id];

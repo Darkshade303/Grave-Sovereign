@@ -102,7 +102,7 @@ function hud_values_create() {
         buff_n: 0, buff_icon: array_create(HUD_BUFF_MAX, -1), buff_stacks: array_create(HUD_BUFF_MAX, 0),
         buff_frac: array_create(HUD_BUFF_MAX, 1), buff_bad: array_create(HUD_BUFF_MAX, false),
         hot_icon: array_create(HUD_HOT_N, -1), hot_cd: array_create(HUD_HOT_N, 0), hot_cd_max: array_create(HUD_HOT_N, 1),
-        hot_gcd: 0, hot_level: array_create(HUD_HOT_N, 0), hot_nomana: array_create(HUD_HOT_N, false),   // Step 22
+        hot_gcd: 0, hot_level: array_create(HUD_HOT_N, 0), hot_nomana: array_create(HUD_HOT_N, false), hot_pulse: array_create(HUD_HOT_N, 0),   // Step 22 / 27
         cast_id: "", cast_frac: 0, cast_flash: 0,
         minion_n: 0, minion_frac: array_create(12, 1), minion_icon: array_create(12, -1),
         minion_txt: array_create(12, ""), minion_stance: array_create(12, -1),      // Step 25 part B: portrait frame, "Name  L12", stance icon
@@ -707,6 +707,7 @@ function hud__draw_hotbar(_H, _V, _L) {
             asset_draw(_ic, _x + floor((_s - asset_frame_w(_ic)) / 2) + (_miss ? 8 : 0), _y + floor((_s - asset_frame_h(_ic)) / 2) + (_miss ? 15 : 0), false, c_white, 1, 1);
         }
         if (_V.hot_nomana[_i]) render_rect(_x + 2, _y + 2, _s - 4, _s - 4, c_blue, 0.45);
+        if (_V.hot_pulse[_i] > 0) render_rect_outline(_x - 1, _y - 1, _s + 2, _s + 2, ui_theme_colour("title"), clamp(_V.hot_pulse[_i], 0, 1) * (0.55 + 0.45 * sin(current_time * 0.015)));   // Step 27: level-up pulse (TODO(step-79) reduce motion)
         if (_V.hot_gcd > 0 && _V.hot_level[_i] > 0 && _V.hot_cd[_i] <= 0) hud__sweep(_x + _s / 2, _y + _s / 2, _s / 2 - 2, clamp(_V.hot_gcd, 0, 1), _sh);
         var _cd = _V.hot_cd[_i];
         if (_cd > 0) {

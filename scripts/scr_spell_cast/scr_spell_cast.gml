@@ -276,7 +276,7 @@ function spell_cast(_a, _id, _aim, _level = 0) {
     _G.peak = max(_G.peak, _G.active);
     // snapshot: level / evolution (R), spell damage and cooldown multipliers, crit, credit
     _c.R = _R; _c.aid = _a.aid; _c.book = _book; _c.map = _a.map_id;
-    _c.dmg_mult = actor_get_stat(_a, "spell_dmg_mult");
+    _c.dmg_mult = actor_get_stat(_a, "spell_dmg_mult") * (1 + actor_get_stat(_a, _R.def.aff_stat));    // Step 27: school affinity
     _c.cd_mult = actor_get_stat(_a, "cooldown_mult");
     _G.A[$ "id"] = _id;
     _a.aim_angle = _aim.angle;
@@ -498,6 +498,7 @@ function spell_update(_tick) {
     }
     if (!_tick) return;
     dev_prof_begin("spells");
+    spell_book_update();                                   // Step 27: deferred hotbar changes, passives, affinity
     spell_cooldowns_tick(DT);
     if (_G.hero.flash > 0) _G.hero.flash = max(0, _G.hero.flash - DT);
     if (_G.flash_t > 0) _G.flash_t -= DT;
@@ -529,12 +530,12 @@ function spell__mark(_c, _t) {
 }
 
 /// One hit through the Step 19 pipeline with the cast's snapshot. Returns hp removed.
-function spell__hit(_c, _e, _t) {
+function spell__hit(_c, _e, _t, _m = 1) {
     if (_t == undefined || !_t.alive || _t.aid == _c.aid) return 0;
     var _S = _c.S;
     _S.src = _c.R[$ "id"];
     _S.type = max(0, combat_type_index(_e[$ "type"] ?? "necrotic"));
-    _S.base = ((_e[$ "base"] ?? 0) + _c.base_add) * _c.R.pw;
+    _S.base = ((_e[$ "base"] ?? 0) + _c.base_add) * _c.R.pw * _m;
     _S.poise = _e[$ "poise"] ?? global.__spell.A.poise;
     _S.impact = spell__vfx(_c.R, "impact");
     _S.scale = _c.dmg_mult;
@@ -555,8 +556,31 @@ function spell__fx_damage(_c, _e, _a, _t, _x, _y) {
 /// Heals a share of the hp actually removed (no overkill).
 function spell__fx_drain(_c, _e, _a, _t, _x, _y) {
     var _hp = spell__hit(_c, _e, _t);
-    if (_hp > 0 && _a != undefined) {
-        combat_heal(_a, _hp * (_e[$ "share"] ?? 0.5));
+    var _heal = _hp;
+    // Step 27 evolution `chain` (Siphon): the same drain jumps to the nearest other hostile at chain_mult damage; it heals too
+    var _jumps = _e[$ "chain"] ?? 0;
+    if (_jumps > 0 && _t != undefined && _a != undefined) {
+        var _G = global.__spell;
+        var _seen = [_t.aid];
+        var _cur = _t;
+        var _cm = _e[$ "chain_mult"] ?? 0.5;
+        for (var _j = 0; _j < _jumps; _j++) {
+            var _n = actor_query_radius(_c.map, _cur.pos_x, _cur.pos_y, _e[$ "chain_px"] ?? 64, _G.q, ACTOR_KIND_ALL, _c.aid, true);
+            var _next = undefined, _bd = infinity;
+            for (var _i = 0; _i < _n; _i++) {
+                var _o = _G.q[_i];
+                if (array_get_index(_seen, _o.aid) >= 0 || !spell__hostile(_c.S.fac, _o)) continue;
+                var _d = point_distance(_cur.pos_x, _cur.pos_y, _o.pos_x, _o.pos_y);
+                if (_d < _bd) { _bd = _d; _next = _o; }
+            }
+            if (_next == undefined) break;
+            _cur = _next;
+            array_push(_seen, _cur.aid);
+            _heal += spell__hit(_c, _e, _cur, _cm);
+        }
+    }
+    if (_heal > 0 && _a != undefined) {
+        combat_heal(_a, _heal * (_e[$ "share"] ?? 0.5));
         if (_a.map_id == actor_current_map_id()) combat_vfx_spawn(spell__vfx(_c.R, "end"), 0, 0, 0, 1, _a.aid);   // heal pulse
     }
 }
@@ -587,8 +611,15 @@ function spell__fx_projectile(_c, _e, _a, _t, _x, _y) {
     if (_a == undefined) return;
     var _P = global.__combat.projs[$ _e[$ "projectile"] ?? "bolt"];
     if (_P == undefined) return;
-    var _life = (_c.R.range > 0) ? _c.R.range / _P.speed : -1;
-    if (combat_fire_projectile_cast(_a, _P, _c.angle, _life, _c, _e)) _c.pending += 1;
+    // Step 27 evolution parameters: count (shards), spread (total fan angle, degrees), pierce, speed_mult
+    var _sp = max(0.05, _e[$ "speed_mult"] ?? 1);
+    var _life = (_c.R.range > 0) ? _c.R.range / (_P.speed * _sp) : -1;
+    var _count = max(1, floor(_e[$ "count"] ?? 1));
+    var _spread = _e[$ "spread"] ?? 0;
+    for (var _k = 0; _k < _count; _k++) {
+        var _ang = _c.angle + ((_count > 1) ? (-_spread * 0.5 + _spread * _k / (_count - 1)) : 0);
+        if (combat_fire_projectile_cast(_a, _P, _ang, _life, _c, _e)) _c.pending += 1;
+    }
 }
 
 /// @function spell_projectile_hit(cast, gen, effect, target)

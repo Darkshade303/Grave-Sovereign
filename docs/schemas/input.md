@@ -61,3 +61,5 @@ Step 16: `dodge` buffer 150 ms; `verb_next` (wheel down / RB), `verb_prev` (whee
 | 1 | 08 | + `sprint` (no schema change) |
 | 1 | 16 | + `verb_next`, `verb_prev`, `help`; wheel sources; dodge buffer 150 (no schema change) |
 Skill tree screen (Step 26, ui context only): `tree_refund` (R, pad X), `tree_confirm` (F, pad Y), `tree_undo` (Z), `tree_redo` (Y). Mouse buttons, the wheel and the pad stick / triggers are read by the screen itself.
+
+Step 27: `skill_book` (B; pad RB + right stick click) opens the Skill Book; ui-only `book_fav` (X / pad X), `book_evolve` (V / pad Y); gameplay `hotbar_loadout_1..3` (F6, F7, F8: F1-F3 are help, console, overlay).

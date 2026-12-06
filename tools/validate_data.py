@@ -204,6 +204,12 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "spells.pick_radius_px": ("number", 0, None),
     "spells.pool_casts": ("number", 0, None),
     "spells.pool_zones": ("number", 0, None),
+    "spells.evo_price_mult": ("number", 0, None),
+    "spells.evo_price_div": ("number", 1, None),
+    "spells.evo_free_until": ("number", 0, None),
+    "spells.affinity_levels_per_pct": ("number", 1, None),
+    "spells.affinity_pct": ("number", 0, 1),
+    "spells.recent_max": ("number", 1, 32),
     "corpses.life_days.tiny": ("number", 0, None),
     "corpses.life_days.small": ("number", 0, None),
     "corpses.life_days.medium": ("number", 0, None),
@@ -1940,6 +1946,7 @@ def schema_spells(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> 
     types = {"physical", "fire", "frost", "shock", "poison", "necrotic", "holy"}
     seen: set[str] = set()
     frames, vfx = _art_frame_keys(), _ids_of("vfx.json")
+    text_keys, stat_ids, evo_seen = _text_keys(), _stat_ids(), set()
 
     def effects(rid: str, lst: Any, where: str) -> None:
         if not isinstance(lst, list):
@@ -1989,10 +1996,52 @@ def schema_spells(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> 
         for ms, lst in (row.get("evolutions") or {}).items():
             if ms not in ("5", "10"):
                 rep.error(rel, rid, "evolutions", "keys are 5 and 10")
+            if not isinstance(lst, list):
+                rep.error(rel, rid, f"evolutions.{ms}", "must be an array")
+                continue
             for evo in lst:
                 for k in ("add_effects", "replace_effects"):
                     if k in evo.get("patch", {}):
                         effects(rid, evo["patch"][k], f"evolutions.{ms}.{k}")
+                # Step 27: unique ids, text keys, patch paths that resolve
+                eid = str(evo.get("id"))
+                where = f"evolutions.{ms}.{eid}"
+                if not ID_RE.match(eid) or eid in evo_seen:
+                    rep.error(rel, rid, where, "evolution id missing, malformed or duplicate")
+                evo_seen.add(eid)
+                for tk in ("name_key", "desc_key"):
+                    if evo.get(tk) not in text_keys:
+                        rep.error(rel, rid, f"{where}.{tk}", f"text key {evo.get(tk)!r} missing")
+                patch = evo.get("patch")
+                if not isinstance(patch, dict):
+                    rep.error(rel, rid, where, "patch must be an object")
+                    continue
+                for mk, mv in (patch.get("mult") or {}).items():
+                    if mk not in ("power", "cost", "cooldown", "range", "duration") or type_name(mv) != "number" or mv <= 0:
+                        rep.error(rel, rid, f"{where}.mult.{mk}", "power|cost|cooldown|range|duration, number > 0")
+                for sk in (patch.get("set") or {}):
+                    parts = str(sk).split(".")
+                    cur: Any = {"effects": row.get("effects", [])}
+                    ok = True
+                    for i, part in enumerate(parts[:-1]):
+                        if isinstance(cur, list) and part.isdigit() and int(part) < len(cur):
+                            cur = cur[int(part)]
+                        elif isinstance(cur, dict) and part in cur:
+                            cur = cur[part]
+                        else:
+                            ok = False
+                            break
+                        if not isinstance(cur, (dict, list)):
+                            ok = False
+                            break
+                    if len(parts) > 1 and not ok:
+                        rep.error(rel, rid, f"{where}.set.{sk}", "dotted path does not exist in the spell definition")
+        for ps in row.get("passives") or []:
+            pe = ps.get("effect") if isinstance(ps, dict) else None
+            if not isinstance(pe, dict) or pe.get("stat") not in stat_ids or pe.get("op") not in ("add", "mul") or type_name(pe.get("value")) != "number":
+                rep.error(rel, rid, "passives", "each passive needs effect {stat (a stat id), op add|mul, value number}")
+            elif ps.get("at_level") not in range(1, 11) or ps.get("text_key") not in text_keys:
+                rep.error(rel, rid, "passives", "at_level 1..10 and a text_key that exists")
         if not row.get("level_curve"):
             lv = row.get("levels")
             if not isinstance(lv, list) or len(lv) != 10:

@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "book": {
+    "title": "Skill Book",
+    "close": "Close",
+    "pick": "Pick a spell on the left.",
+    "badge": "{0} evolution choice(s) waiting",
+    "locked_on": "Locked: shown",
+    "locked_off": "Locked: hidden",
+    "sort": "Sort: {0}",
+    "sort_by": {
+      "0": "school",
+      "1": "tier",
+      "2": "name",
+      "3": "level",
+      "4": "recent"
+    },
+    "tab": {
+      "fav": "Favourites",
+      "recent": "Recent"
+    },
+    "head": "Spell levels {0}   Affinity +{1}% {2} damage",
+    "head_fav": "Your favourite spells",
+    "head_recent": "The last spells you cast",
+    "empty_tab": "No spells here yet.",
+    "empty_fav": "Press X or the Favourite button to star a spell.",
+    "empty_recent": "Cast a spell to fill this list.",
+    "level": "Level {0}/{1}",
+    "tier": "Tier {0}",
+    "mastered": "Mastered",
+    "xp": "XP {0} / {1}",
+    "xp_hint": "Hits and kills earn more XP.",
+    "locked_hint": "Not learned. {0}",
+    "hint": {
+      "planned": "Not yet in the game",
+      "node": "Unlock: {0} ({1} branch, press {2})",
+      "level": "Reach level {0}",
+      "unknown": "Not learned yet"
+    },
+    "tbl": {
+      "level": "Level"
+    },
+    "stat": {
+      "dmg": "Damage",
+      "count": "Shards",
+      "pierce": "Pierce",
+      "speed": "Speed",
+      "heal": "Heal",
+      "absorb": "Absorbs",
+      "share": "Heals you",
+      "chain": "Chains",
+      "per_corpse": "Per corpse level",
+      "cost": "Mana",
+      "souls": "Souls",
+      "cd": "Cooldown",
+      "cast": "Cast time",
+      "range": "Range",
+      "radius": "Radius",
+      "dur": "Channel"
+    },
+    "btn": {
+      "evo": "Choose evolution",
+      "evo_change": "Change evolution",
+      "fav": "Favourite",
+      "unfav": "Unfavourite",
+      "assign": "Assign to slot"
+    },
+    "menu": {
+      "slot": "Slot {0}",
+      "clear": "Clear slot"
+    },
+    "hotbar": "Hotbar (drag spells here, drag off to clear)",
+    "slot_empty": "Slot {0}: empty",
+    "loadouts": "Loadouts",
+    "loadout": {
+      "default": "Loadout {0}",
+      "load": "{0}",
+      "save": "Save",
+      "rename": "Name",
+      "saved": "Saved {0}",
+      "loaded": "Loaded {0}",
+      "skipped": " ({0} skipped: not learned)",
+      "casting": "Cannot switch loadout while casting",
+      "empty": "{0} is empty",
+      "tip": "Load (key {0}); right-click renames"
+    },
+    "rename": {
+      "title": "Rename loadout",
+      "ok": "OK",
+      "cancel": "Cancel",
+      "bad": "1 to 16 characters"
+    },
+    "msg": {
+      "assigned": "{0} -> slot {1}",
+      "cleared": "Slot {0} cleared",
+      "deferred": "The hotbar changes after the cast ends",
+      "fav_on": "{0} starred",
+      "fav_off": "{0} unstarred",
+      "milestone": "{0}: mastery! An evolution is waiting (press {1})"
+    },
+    "reason": {
+      "locked": "{0} is not learned yet",
+      "planned": "{0} is not in the game yet",
+      "unknown": "Unknown spell"
+    },
+    "passive": "Level {0}: {1}",
+    "passive_none": "",
+    "evo": {
+      "title": "Evolution: {0}, level {1}",
+      "first": "Your first choice is free.",
+      "price": "Changing costs {0} Souls (you have {1}).",
+      "choose": "Choose",
+      "choose_cost": "Choose ({0} Souls)",
+      "chosen": "Chosen",
+      "cancel": "Cancel",
+      "done": "{0} evolved: {1}",
+      "line": "Level {0}: {1}",
+      "none": "Level {0}: choose an evolution",
+      "locked": "Level {0}: evolution locked",
+      "need_level": "Reach level 5 with this spell first",
+      "none_defined": "This spell has no evolutions yet",
+      "reason_souls": "Not enough Souls ({0} needed)",
+      "reason_level": "The spell is not high enough",
+      "reason_evo": "Unknown evolution",
+      "reason_same": "Already chosen",
+      "reason_spell": "Unknown spell",
+      "reason_milestone": "No such milestone"
+    }
+  },
+  "passive": {
+    "bone_shard_keen": "+2% critical chance"
+  },
+  "evo": {
+    "bone_shard_splinter": "Splinter",
+    "bone_shard_splinter_desc": "Fans out into 3 shards, each at 45% damage.",
+    "bone_shard_lance": "Lance",
+    "bone_shard_lance_desc": "One slow, heavy shard that pierces up to 3 foes (damage x1.3, speed x0.7).",
+    "bone_shard_barrage": "Barrage",
+    "bone_shard_barrage_desc": "A wide fan of 5 shards at 80% damage each.",
+    "bone_shard_impaler": "Impaler",
+    "bone_shard_impaler_desc": "The shard pierces up to 5 foes (damage x1.25, costs 10% more).",
+    "life_drain_siphon": "Siphon",
+    "life_drain_siphon_desc": "The drain chains to a second foe at 50% strength.",
+    "life_drain_surge": "Surge",
+    "life_drain_surge_desc": "Heals 70% of the damage dealt, but damage x0.8.",
+    "life_drain_conduit": "Conduit",
+    "life_drain_conduit_desc": "Chains to two more foes at 50% and recovers 10% faster.",
+    "life_drain_torrent": "Torrent",
+    "life_drain_torrent_desc": "Heals 90% of the damage dealt (damage x0.9)."
+  }
+}

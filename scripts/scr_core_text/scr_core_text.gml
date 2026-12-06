@@ -14,6 +14,8 @@ function data_text_init(_lang = "en") {
     if (file_exists(data_path("data/text/" + _lang + "_world.json"))) array_push(_files, "data/text/" + _lang + "_world.json");
     // Step 26: skill tree node + UI text (<lang>_tree.json)
     if (file_exists(data_path("data/text/" + _lang + "_tree.json"))) array_push(_files, "data/text/" + _lang + "_tree.json");
+    // Step 27: Skill Book, evolutions and passives (<lang>_book.json)
+    if (file_exists(data_path("data/text/" + _lang + "_book.json"))) array_push(_files, "data/text/" + _lang + "_book.json");
     return data_text_load_files(_files);
 }
 

@@ -447,13 +447,14 @@ function combat_fire_projectile_cast(_a, _P, _ang, _life, _cast, _fx) {
     _C.p_def[_i] = _P;
     _C.p_x[_i] = _a.pos_x + lengthdir_x(_a.radius + _P.radius, _ang);
     _C.p_y[_i] = _a.pos_y - 6 + lengthdir_y(_a.radius + _P.radius, _ang);
-    _C.p_vx[_i] = lengthdir_x(_P.speed, _ang);
-    _C.p_vy[_i] = lengthdir_y(_P.speed, _ang);
+    var _spd = _P.speed * max(0.05, _fx[$ "speed_mult"] ?? 1);      // Step 27: evolution speed_mult
+    _C.p_vx[_i] = lengthdir_x(_spd, _ang);
+    _C.p_vy[_i] = lengthdir_y(_spd, _ang);
     _C.p_age[_i] = 0;
     _C.p_map[_i] = _a.map_id;
     _C.p_owner[_i] = _a.aid;
     _C.p_hn[_i] = 0;
-    _C.p_pierce[_i] = _P.pierce;
+    _C.p_pierce[_i] = max(_P.pierce, floor(_fx[$ "pierce"] ?? 0));  // Step 27: evolution pierce
     _C.p_life[_i] = (_life > 0) ? _life : _P.life;
     _C.p_cast[_i] = _cast;
     _C.p_gen[_i] = _cast.gen;
