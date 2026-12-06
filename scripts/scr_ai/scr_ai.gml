@@ -6,7 +6,7 @@
 #macro AI_PATH_CAP    32        // waypoints kept per monster
 #macro AI_ATK_CAP     4
 
-enum AiState { IDLE, WANDER, INVESTIGATE, CHASE, ATTACK, FLEE, RETURN, SPECIAL, COUNT }
+enum AiState { IDLE, WANDER, INVESTIGATE, CHASE, ATTACK, FLEE, RETURN, SPECIAL, FOLLOW, HOLD, PROTECT, COUNT }   // FOLLOW..PROTECT: minions (Step 25)
 
 /// @function ai_register_brains()
 /// @description Before actor_init (creature defs name the brain).
@@ -72,7 +72,7 @@ function ai_set_tactic(_fn) { global.__ai.tactic = _fn; }
 /// @function ai_state_name(state)
 /// @returns {String}
 function ai_state_name(_s) {
-    static _n = ["idle", "wander", "investigate", "chase", "attack", "flee", "return", "special"];
+    static _n = ["idle", "wander", "investigate", "chase", "attack", "flee", "return", "special", "follow", "hold", "protect"];
     return (_s >= 0 && _s < AiState.COUNT) ? _n[_s] : "?";
 }
 
@@ -176,7 +176,7 @@ function ai_engage(_a, _t) {
 /// @description Go and look (ignored while fighting or in the first seconds of a return).
 function ai_investigate(_a, _x, _y) {
     var _m = ai_component(_a);
-    if (_m == undefined || ai_is_engaged(_m) || _m.ignore_t > 0 || _m.never) return;
+    if (_m == undefined || _a.kind == ActorKind.MINION || ai_is_engaged(_m) || _m.ignore_t > 0 || _m.never) return;
     if (point_distance(_m.home_x, _m.home_y, _x, _y) > _m.leash) return;
     ai__set(_a, _m, AiState.INVESTIGATE);
     _m.gx = _x; _m.gy = _y; _m.t = 0; _m.phase = 0;
@@ -467,7 +467,7 @@ function ai__path_drop(_m) {
 
 /// Straight when the way is clear (ray), else a Step 13 path (re-asked at most every repath_s, and only when the goal
 /// moved more than repath_move_px).
-function ai__travel(_a, _m, _x, _y, _sp) {
+function ai__travel(_a, _m, _x, _y, _sp, _move_px = -1) {
     var _G = global.__ai;
     var _M = ai__map(_a);
     if (_M == undefined) return;
@@ -492,7 +492,7 @@ function ai__travel(_a, _m, _x, _y, _sp) {
     var _clear = (_m.clear && _a.ai.stall < 0.3);
     if (_clear) { ai__toward(_a, _x, _y, _sp); return; }
     if (_m.path_h < 0 && _m.repath_t >= _G.cfg.repath_s
-        && (_m.path_n == 0 || _m.path_i >= _m.path_n || point_distance(_m.path_tx, _m.path_ty, _x, _y) > _G.cfg.repath_move_px)) {
+        && (_m.path_n == 0 || _m.path_i >= _m.path_n || point_distance(_m.path_tx, _m.path_ty, _x, _y) > ((_move_px >= 0) ? _move_px : _G.cfg.repath_move_px))) {
         _m.repath_t = 0;
         _m.path_tx = _x;
         _m.path_ty = _y;

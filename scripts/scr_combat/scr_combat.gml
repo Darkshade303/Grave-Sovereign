@@ -483,7 +483,7 @@ function combat_snapshot(_S, _att, _A, _base = -1, _type = -1) {
     _S.att = (_att != undefined) ? _att.aid : -1;
     _S.kind = (_att != undefined) ? combat_credit_kind_of(_att) : CombatCredit.ENVIRONMENT;
     _S.owner = (_att != undefined && _att.cb != undefined) ? _att.cb.owner_id : -1;
-    if (_S.kind == CombatCredit.MINION && _S.owner < 0) _S.owner = actor_player_aid();     // TODO(step-25): legion owner
+    if (_S.kind == CombatCredit.MINION && _S.owner < 0) _S.owner = actor_player_aid();
     _S.src = _A.id;
     _S.type = (_type >= 0) ? _type : _A.type;
     var _b = (_base >= 0) ? _base : _A.base;
@@ -498,7 +498,7 @@ function combat_snapshot(_S, _att, _A, _base = -1, _type = -1) {
     _S.crit_ch = (_att != undefined && _C.ix_crit >= 0) ? stats_val(_att, _C.ix_crit) : 0;
     _S.crit_mult = (_att != undefined && _C.ix_crit_mult >= 0) ? stats_val(_att, _C.ix_crit_mult) : 1.5;
     _S.dealt = (_att != undefined && _att.cb != undefined) ? _att.cb.dealt : 0;
-    _S.kb = _A.kb; _S.poise = _A.poise; _S.hs = _A.hs; _S.soh = _A.soh; _S.ff = _A.ff; _S.shake = _A.shake; _S.impact = _A.impact;
+    _S.kb = _A.kb; _S.poise = _A.poise; _S.hs = _A.hs; _S.soh = _A.soh; _S.ff = _A.ff && _S.kind != CombatCredit.MINION; _S.shake = _A.shake; _S.impact = _A.impact;
     _S.fac = (_att != undefined) ? actor_faction_of(_att) : "";
     _S.ox = (_att != undefined) ? _att.pos_x : 0;
     _S.oy = (_att != undefined) ? _att.pos_y : 0;

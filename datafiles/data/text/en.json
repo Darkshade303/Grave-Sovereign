@@ -226,6 +226,12 @@
       "skill_tree": "Skill tree",
       "skill_book": "Skill book",
       "legion": "Legion",
+      "minion_stance": "Minions: next stance",
+      "minion_focus": "Minions: focus target",
+      "minion_hold": "Minions: hold / follow",
+      "minion_recall": "Minions: recall",
+      "minion_distance": "Minions: follow distance",
+      "minion_formation": "Minions: formation",
       "map": "Map",
       "journal": "Journal",
       "pause": "Pause",
@@ -548,6 +554,38 @@
     "stage": {"fresh": "fresh", "rotting": "rotting", "bones": "bones", "gone": "gone"},
     "msg": {"loot": "Nothing to take yet", "inspect": "{0}, level {1}, {2}, {3}", "raisable": "can be raised",
       "not_raisable": "cannot be raised", "raised": "The dead rise", "failed": "The raising fails", "souls": "+{0} Souls"}
+  },
+  "legion": {
+    "msg": {
+      "raised_stored": "{0} rises into storage",
+      "died": "{0} is lost forever",
+      "stance": "Legion stance: {0}",
+      "focus": "Focus target marked",
+      "focus_clear": "Focus cleared",
+      "hold": "Legion holds",
+      "follow": "Legion follows",
+      "recall": "Legion recalled",
+      "recall_wait": "Recall is not ready",
+      "distance": "Follow distance: {0}",
+      "formation": "Formation: {0}"
+    },
+    "stance": {
+      "defensive": "Defensive",
+      "aggressive": "Aggressive",
+      "support": "Support",
+      "passive": "Passive"
+    },
+    "distance": {
+      "0": "Close",
+      "1": "Medium",
+      "2": "Far"
+    },
+    "formation": {
+      "loose": "Loose",
+      "column": "Column",
+      "ring": "Ring",
+      "vanguard": "Vanguard"
+    }
   },
   "spell": {
     "bone_shard": {

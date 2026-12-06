@@ -4,6 +4,7 @@
 - `scr_corpse` (`corpse_`): extends the Step 19 ring (same creation point) with decay, quality inputs, rarity, size,
   flags; 1 Hz decay on the current map (others catch up from their timestamp at the current rate when visited); caps
   200 total / 8 per chunk; draws at most 64; interaction targets within 96 px (4 Hz). Save module `corpses`.
+- Step 25 moved the legion rules to legion.md.
 - `scr_legion` (`soul_`, `legion_`): souls, raise rules, `LegionEntry` store, follower brain `minion`
   (profile of the Step 21 AI). Save modules `souls`, `legion`. Minion actors are transient; the 1 Hz update recreates
   active entries near the hero (after loads and map changes).
@@ -23,6 +24,6 @@ Cast time 2.0 s, -3 % per spell level. Dodge-cancel refunds half (Step 22 rule);
 `necro.decay`, `raise_numbers`, `souls`, `capacity_and_cull`, `save_roundtrip`.
 
 ## Debt
-TODO(step-25) legion commands, storage, permadeath; TODO(step-32) corpse loot; TODO(step-55) Dominion perk;
+TODO(step-32) corpse loot; TODO(step-55) Dominion perk;
 TODO(step-59) scavengers; TODO(step-65) ritual unlock. Costs unmeasured. `corpses.draw_max` counts submitted corpses,
 newest first.

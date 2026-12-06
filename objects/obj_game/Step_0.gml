@@ -163,6 +163,7 @@ spell_update(_act_tick);              // Step 22: cooldowns, casts, channels, zo
 corpse_update(_act_tick);             // Step 24: decay, corpse targets
 legion_update(_act_tick);
 combat_update(_act_tick);             // Step 19: projectiles, effects, numbers, DPS (profiled as "combat")
+legion_resolve();                     // Step 25: this frame's minion deaths, then the hero-death auto-store
 actor_dev_update();
 // Step 16: after the hero moved: unstick, world focus, roof / door tracked point, camera target (look-ahead).
 if (state == GameState.PLAYING) actor_player_post_update();

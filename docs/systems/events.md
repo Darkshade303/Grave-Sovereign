@@ -89,3 +89,6 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 
 ## Step 22 (spells)
 `spell_cast_started`, `spell_cast_completed`, `spell_cast_interrupted`, `spell_learned`, `spell_level_up`, `spell_mastery`: `{actor_id, spell_id, level, reason}` (scratch). `actor_killed` gained `spell_id`. Details: spells.md.
+
+## Step 25 (legion)
+`legion_summoned`, `legion_stored`, `minion_died`, `legion_command`, `legion_capacity_changed`. Details: legion.md §7.

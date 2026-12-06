@@ -173,6 +173,7 @@ if (DEBUG) {
     selftest_register_combat();  // Step 19: formula, statuses, credit, shapes, projectiles, swings, save
     selftest_register_spell();   // Step 22
     selftest_register_necro();   // Step 24
+    selftest_register_legion();  // Step 25
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

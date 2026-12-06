@@ -212,7 +212,7 @@ function combat_swing_fire(_a) {
         var _t = _q[_i];
         if (_t == _a || !_t.alive || _t.pending) continue;
         if (actor_is_invuln(_t)) continue;
-        if (!_A.ff && actor_relation(_a, _t) != ActorRel.HOSTILE) continue;
+        if ((!_A.ff || _a.kind == ActorKind.MINION) && actor_relation(_a, _t) != ActorRel.HOSTILE && !legion_may_hit(_a, _t)) continue;   // minions never hit friends
         var _seen = false;
         for (var _h = 0; _h < _B.sw_hn; _h++) if (_B.sw_hit[_h] == _t.aid) { _seen = true; break; }
         if (_seen) continue;
@@ -524,7 +524,8 @@ function combat_projectiles_update(_map_id, _M) {
                 if (_t.pending || !_t.alive || _t.aid == _S.att) continue;
                 // bodies are hit at their centre (feet y - 6), within projectile radius + hit radius
                 if (point_distance(_px, _py, _t.pos_x, _t.pos_y - 6) > _P.radius + _t.hit_radius) continue;
-                if (!_S.ff && actor_faction_relation(_S.fac, actor_faction_of(_t)) != ActorRel.HOSTILE) continue;
+                if (!_S.ff && actor_faction_relation(_S.fac, actor_faction_of(_t)) != ActorRel.HOSTILE
+                    && !(_S.kind == CombatCredit.MINION && legion_may_hit(actor_get(_S.att), _t))) continue;
                 if (actor_is_invuln(_t)) continue;                                 // dodged: flies on
                 var _seen = false;
                 var _hl = _C.p_hit[_i];

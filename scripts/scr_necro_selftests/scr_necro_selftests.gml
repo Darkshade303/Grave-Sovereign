@@ -73,10 +73,9 @@ function selftest_necro_capacity() {
 
 function selftest_necro_save() {
     var _G = global.__legion;
-    var _keep = _G.entries, _id = _G.next_id, _souls = _G.souls;
+    var _keep = selftest__legion_swap(), _souls = _G.souls;
     var _uid = -1;
     try {
-        _G.entries = [];
         legion_add_entry("wolf", "undead_wolf", 2, 7, 0.5, { kind: "dev" });
         soul_set(42);
         var _j = json_stringify(legion__save()), _s = json_stringify(soul__save());
@@ -92,7 +91,7 @@ function selftest_necro_save() {
         assert_true(_found, "corpse saved");
     } finally {
         combat_corpse_remove(_uid, "selftest");
-        _G.entries = _keep; _G.next_id = _id; _G.souls = _souls;
+        selftest__legion_restore(_keep); _G.souls = _souls;
     }
     return true;
 }

@@ -10,7 +10,20 @@ function necro_dev_init() {
         [{ name: "def", type: "string" }, { name: "level", type: "int", optional: true, def: 1 }, { name: "n", type: "int", optional: true, def: 1 },
          { name: "tier", type: "string", optional: true, def: "" }]);
     con_register("souls", "souls <n>: set Soul Essence", necro_dev__cmd_souls, [{ name: "n", type: "int" }]);
-    con_register("legion", "legion: entries and capacity (read only)", necro_dev__cmd_legion);
+    con_register("legion", "legion: entries, capacity, settings", necro_dev__cmd_legion);
+    var _id = [{ name: "id", type: "string" }];
+    con_register("legion store", "legion store <id|all>", necro_dev__cmd_store, _id);
+    con_register("legion summon", "legion summon <id|all> (1 s each)", necro_dev__cmd_summon, _id);
+    con_register("legion kill", "legion kill <id>: permanent death", necro_dev__cmd_kill, [{ name: "id", type: "int" }]);
+    con_register("legion bonus", "legion bonus <key> <n> (source dev; 0 removes)", necro_dev__cmd_bonus,
+        [{ name: "key", type: "string" }, { name: "n", type: "float" }]);
+    con_register("legion stance", "legion stance <name> [id]", necro_dev__cmd_stance,
+        [{ name: "name", type: "string" }, { name: "id", type: "int", optional: true, def: -1 }]);
+    con_register("legion hall", "legion hall: the fallen", necro_dev__cmd_hall);
+    con_register("legion debug", "legion debug: AI labels and leash", necro_dev__cmd_debug);
+    con_register("legion_add", "legion_add <species> [level]", necro_dev__cmd_add,
+        [{ name: "species", type: "string" }, { name: "level", type: "int", optional: true, def: 1 }]);
+    con_register("raise", "raise: the nearest corpse, free (capacity applies)", necro_dev__cmd_raise);
     dev_overlay_add_section("necro", necro_dev__overlay);
 }
 
@@ -62,12 +75,93 @@ function necro_dev__cmd_legion(_a) {
     for (var _i = 0; _i < array_length(_E); _i++) {
         var _e = _E[_i];
         var _act = actor_get(_e.aid);
-        con_print(string(_e[$ "id"]) + ": " + _e.name + " " + _e.state + ", tier " + string(_e.tier) + ", level " + string(_e.level)
-            + ", hp " + string(round((_act != undefined) ? actor_get_hp(_act) : max(0, _e.hp))));
+        var _hp = (_act != undefined) ? actor_get_hp(_act) : _e.hp;
+        con_print(string(_e[$ "id"]) + ": " + _e.name + " " + _e.state + (_e.broken ? " (broken)" : "") + ", tier " + string(_e.tier)
+            + ", level " + string(_e.level) + ", hp " + ((_hp < 0) ? "full" : string(round(_hp))) + ", kills " + string(_e.kills)
+            + ((_e.stance_override != "") ? (", " + _e.stance_override) : ""));
     }
     var _h = actor_player_hero();
-    if (_h != undefined) con_print("capacity " + string(legion_used()) + " / " + string(floor(actor_get_stat(_h, "legion_capacity")))
-        + ", active " + string(legion_active_count()) + " / " + string(floor(actor_get_stat(_h, "active_minions"))));
+    if (_h != undefined) con_print("capacity " + string(legion_used()) + " / " + string(legion_capacity_max(_h))
+        + ", active " + string(legion_active_count()) + " / " + string(legion_active_limit(_h)));
+    var _S = global.__legion.set;
+    con_print("stance " + _S.stance + ", " + _S.formation + ", distance " + string(_S.follow) + (_S.hold ? ", holding" : ""));
+}
+
+/// Entry ids for "<id|all>" in the given state.
+function necro_dev__ids(_arg, _state) {
+    var _out = [];
+    var _E = legion_entries();
+    if (_arg == "all") {
+        for (var _i = 0; _i < array_length(_E); _i++) if (_E[_i].state == _state) array_push(_out, _E[_i][$ "id"]);
+    } else if (_arg != "" && string_digits(_arg) == _arg) array_push(_out, real(_arg));
+    else con_error("expected an id or all");
+    return _out;
+}
+
+function necro_dev__cmd_store(_a) {
+    var _ids = necro_dev__ids(_a.id, "active");
+    for (var _i = 0; _i < array_length(_ids); _i++) {
+        var _why = legion_store(_ids[_i]);
+        if (_why == "") con_ok("stored " + string(_ids[_i])); else con_warn(string(_ids[_i]) + ": " + _why);
+    }
+}
+
+function necro_dev__cmd_summon(_a) {
+    var _ids = necro_dev__ids(_a.id, "stored");
+    for (var _i = 0; _i < array_length(_ids); _i++) {
+        var _why = legion_summon(_ids[_i]);
+        if (_why == "") con_ok("summoning " + string(_ids[_i])); else con_warn(string(_ids[_i]) + ": " + _why);
+    }
+}
+
+function necro_dev__cmd_kill(_a) {
+    var _e = legion_entry(_a.id);
+    if (_e == undefined) { con_error("no entry " + string(_a.id)); return; }
+    var _act = (_e.state == "active") ? actor_get(_e.aid) : undefined;
+    if (_act != undefined) actor_kill(_act);
+    else legion__queue_death(_a.id, "console", "");
+    legion_resolve();
+    con_ok("killed " + string(_a.id));
+}
+
+function necro_dev__cmd_bonus(_a) {
+    if (!legion_bonus_set("dev", _a.key, _a.n)) { con_error("keys: " + util_str_join(legion_bonus_keys(), ", ")); return; }
+    con_ok(_a.key + " total " + string(legion_bonus(_a.key)));
+}
+
+function necro_dev__cmd_stance(_a) {
+    var _v = (_a.name == "none") ? "" : _a.name;
+    if (legion_command("stance", _v, _a.id)) con_ok("stance " + _a.name);
+    else con_error("stances: " + util_str_join(legion_stances(), ", ") + " (none clears an override)");
+}
+
+function necro_dev__cmd_hall(_a) {
+    var _H = legion_hall();
+    for (var _i = 0; _i < array_length(_H); _i++) {
+        var _r = _H[_i];
+        con_print(_r.name + " level " + string(_r.level) + ", kills " + string(_r.kills) + ", " + _r.cause + ", " + _r.date + ", " + _r.map_id);
+    }
+    con_print(string(array_length(_H)) + " fallen");
+}
+
+function necro_dev__cmd_debug(_a) {
+    global.__legion.debug = !global.__legion.debug;
+    con_ok("legion debug " + (global.__legion.debug ? "on" : "off"));
+}
+
+function necro_dev__cmd_add(_a) {
+    var _why = legion_add_species(_a.species, _a.level);
+    if (_why == "") con_ok("added " + _a.species + " (capacity used " + string(legion_used()) + ")");
+    else con_warn("refused: " + _why);
+}
+
+function necro_dev__cmd_raise(_a) {
+    var _h = actor_player_hero();
+    if (_h == undefined) { con_error("no hero"); return; }
+    var _uid = combat_corpse_find(_h.map_id, _h.pos_x, _h.pos_y, 200, _h.pos_x, _h.pos_y);
+    if (_uid < 0) { con_warn("no corpse nearby"); return; }
+    var _why = legion_raise_free(_h, _uid);
+    if (_why == "raised") con_ok("raised"); else con_warn("refused: " + _why);
 }
 
 function necro_dev__overlay(_lines, _cols) {

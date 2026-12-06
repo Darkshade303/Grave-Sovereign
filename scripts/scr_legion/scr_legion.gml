@@ -1,8 +1,9 @@
-// scr_legion (IDE folder Magic) — Step 24: Soul Essence (prefix soul_), the Raise Dead / Soul Harvest rules, the
-// minimal legion store (prefix legion_; Step 25 adds behaviour) and the follower brain `minion` (a profile of the
-// Step 21 AI). Save modules `souls`, `legion`. Docs: docs/systems/corpses_souls.md.
+// scr_legion (IDE folder Magic) — Soul Essence (prefix soul_), the Raise Dead rules and the legion store (prefix
+// legion_): entries, capacity, bonuses, upkeep, save modules `souls` / `legion`, HUD. Store / summon / death /
+// commands: scr_legion_flow; the minion brain: scr_legion_ai. Docs: docs/systems/legion.md, corpses_souls.md.
 
 #macro LEGION_OWNER "legion"
+#macro LEGION_THREATS 16
 
 /// @function legion_register_brains()
 /// @description Before actor_init.
@@ -24,19 +25,43 @@ function legion_init() {
             lv_base: data_get(_r, "level_pct", 60), lv_step: data_get(_r, "level_pct_per_spell_level", 4),
             q_floor: data_get(_r, "quality_floor", 0.6), protect: data_get(_r, "spawn_protect_s", 0.6),
             tier_cost: data_get(_l, "tier_cost", [1, 2, 3, 5, 8, 12, 18, 26, 38, 55]), soul_tier: data_get(_r, "souls_from_tier", 4),
-            follow_min: data_get(_l, "follow_min_px", 48), follow_max: data_get(_l, "follow_max_px", 96),
-            assist: data_get(_l, "assist_px", 160), teleport: data_get(_l, "teleport_px", 400), stuck_s: data_get(_l, "stuck_s", 3)
+            limit_max: data_get(_l, "limit_max", 12), hall_cap: data_get(_l, "hall_cap", 500),
+            summon_s: data_get(_l, "summon_s", 1), summon_px: data_get(_l, "summon_px", 28),
+            stored_heal: data_get(_l, "stored_heal_pct", 0.02), regen: data_get(_l, "active_regen_pct", 0.005),
+            regen_delay: data_get(_l, "regen_delay_s", 5), portal_px: data_get(_l, "portal_px", 400),
+            aggr_px: data_get(_l, "aggressive_px", 220), aggr_leash: data_get(_l, "aggressive_leash_px", 360),
+            def_px: data_get(_l, "defensive_px", 120), def_leash: data_get(_l, "defensive_leash_px", 240),
+            sup_px: data_get(_l, "support_px", 96), avoid_px: data_get(_l, "passive_avoid_px", 80),
+            protect_hp: data_get(_l, "protect_hero_hp", 0.3), threat_s: data_get(_l, "threat_s", 4),
+            follow: data_get(_l, "follow_px", [48, 96, 160]), recall_px: data_get(_l, "recall_px", 600),
+            recall_cd: data_get(_l, "recall_cooldown_s", 8), repath_move: data_get(_l, "repath_move_px", 32),
+            stuck_s: data_get(_l, "stuck_s", 2), stuck_px: data_get(_l, "stuck_px", 4), nopath_s: data_get(_l, "nopath_s", 3),
+            far_px: data_get(_l, "teleport_px", 480), tp_lock: data_get(_l, "teleport_lock_s", 5)
         },
-        souls: 0, entries: [], next_id: 1, rng: undefined, t: 0, hero_target: -1, need: 0, free: 0,
+        souls: 0, entries: [], next_id: 1, t: 0, need: 0, free: 0,
+        hall: [], set: legion__settings_default(), bonus: {}, cap_seen: -1, lim_seen: -1,
+        hero_target: -1, focus: -1, recall_cd: 0, time: 0,
+        summon_id: -1, summon_t: 0, summon_q: [],
+        dead_q: [], hero_died: false, debug: false, last_min: -1,
+        th_aid: array_create(LEGION_THREATS, -1), th_t: array_create(LEGION_THREATS, -999), th_i: 0,
+        q: array_create(64, undefined),
         ev_soul: { total: 0, delta: 0 }, ev_raise: { caster: -1, map_id: "", pos_x: 0, pos_y: 0, def_id: "", humanoid: false, quality: 0 },
-        run: undefined, nc: undefined
+        nc: undefined
     };
     evt_on("actor_died", LEGION_OWNER, legion__on_died);
     evt_on("actor_damaged", LEGION_OWNER, legion__on_damaged);
+    evt_on("actor_killed", LEGION_OWNER, legion__on_killed);
+    evt_on("map_leaving", LEGION_OWNER, legion__on_map_leaving);
+    evt_on("map_entered", LEGION_OWNER, legion__on_map_entered);
     save_register("souls", 1, soul__save, soul__load, undefined, 142, ["stats"]);
-    save_register("legion", 1, legion__save, legion__load, undefined, 143, ["actors", "stats", "souls"]);
+    save_register("legion", 2, legion__save, legion__load, legion__migrate, 143, ["actors", "stats", "souls"]);
     hud_provider_set("minions", legion__prov_minions);
+    render_register(RenderPass.WORLD_UI, LEGION_OWNER, legion__draw_world, 450);
     render_register(RenderPass.GUI, LEGION_OWNER, legion__draw_gui, 445);
+}
+
+function legion__settings_default() {
+    return { stance: "defensive", follow: 1, formation: "loose", hold: false };
 }
 
 /// @function legion_shutdown()
@@ -132,6 +157,89 @@ function legion_active_count() {
 /// @returns {Array<Struct>} Read only
 function legion_entries() { return global.__legion.entries; }
 
+/// @function legion_entry(entry_id)
+/// @returns {Struct|Undefined}
+function legion_entry(_id) {
+    var _i = legion__index(_id);
+    return (_i < 0) ? undefined : global.__legion.entries[_i];
+}
+
+function legion__index(_id) {
+    var _E = global.__legion.entries;
+    for (var _i = 0; _i < array_length(_E); _i++) if (_E[_i][$ "id"] == _id) return _i;
+    return -1;
+}
+
+function legion__index_of_actor(_aid) {
+    var _E = global.__legion.entries;
+    for (var _i = 0; _i < array_length(_E); _i++) if (_E[_i].state == "active" && _E[_i].aid == _aid) return _i;
+    return -1;
+}
+
+// =====================================================================================
+// Bonus registry and limits
+// =====================================================================================
+
+/// @function legion_bonus_keys()
+/// @returns {Array<String>}
+function legion_bonus_keys() {
+    static _k = ["capacity", "active_limit", "level_cap", "minion_hp_pct", "minion_dmg_pct", "xp_share_pct", "bond_gain_pct"];
+    return _k;
+}
+
+/// @function legion_bonus_set(source_id, key, value)
+/// @description Sets what one source (skill node, gear slot...) gives; calling again replaces it, 0 removes it.
+///              *_pct values are fractions (0.1 = +10 %). Not saved: owners set their bonuses again after a load.
+/// @returns {Bool} False for an unknown key
+function legion_bonus_set(_src, _key, _v) {
+    if (array_get_index(legion_bonus_keys(), _key) < 0) return false;
+    var _B = global.__legion.bonus;
+    var _k = _B[$ _key];
+    if (_k == undefined) { _k = {}; _B[$ _key] = _k; }
+    if (_v == 0) { if (variable_struct_exists(_k, _src)) variable_struct_remove(_k, _src); }
+    else _k[$ _src] = _v;
+    legion__limits_check();
+    return true;
+}
+
+/// @function legion_bonus(key)
+/// @returns {Real} Sum over all sources
+function legion_bonus(_key) {
+    var _k = global.__legion.bonus[$ _key];
+    if (_k == undefined) return 0;
+    var _n = variable_struct_get_names(_k), _sum = 0;
+    for (var _i = 0; _i < array_length(_n); _i++) _sum += _k[$ _n[_i]];
+    return _sum;
+}
+
+/// @function legion_limit_calc(stat_value, bonus, max)
+/// @returns {Real} Pure: the active limit
+function legion_limit_calc(_stat, _bonus, _max) { return clamp(floor(_stat) + floor(_bonus), 1, _max); }
+
+/// @function legion_capacity_max(hero)
+/// @returns {Real} The Step 18 stat (6 + Command / 2 + perks) plus bonuses
+function legion_capacity_max(_h) {
+    return max(0, floor(actor_get_stat(_h, "legion_capacity")) + floor(legion_bonus("capacity")));
+}
+
+/// @function legion_active_limit(hero)
+/// @returns {Real}
+function legion_active_limit(_h) {
+    return legion_limit_calc(actor_get_stat(_h, "active_minions"), legion_bonus("active_limit"), global.__legion.cfg.limit_max);
+}
+
+function legion__limits_check() {
+    var _G = global.__legion;
+    var _h = actor_player_hero();
+    if (_h == undefined) return;
+    var _c = legion_capacity_max(_h), _l = legion_active_limit(_h);
+    if (_c == _G.cap_seen && _l == _G.lim_seen) return;
+    _G.cap_seen = _c;
+    _G.lim_seen = _l;
+    evt_emit("legion_capacity_changed", { capacity: _c, used: legion_used(), active_limit: _l });
+}
+
+
 function legion__tier_of(_c, _row) {
     return (_c.tier > 0) ? _c.tier : _row.raise.tier;
 }
@@ -152,21 +260,29 @@ function legion_species_check(_a, _uid) {
 }
 
 /// @function legion_raise_check(caster, corpse_id)
-/// @description Refusals in order after "known / corpse in range": species, requires, capacity, active limit, souls.
-///              Remembers the numbers for spell_reason_text. Mana is checked by the caller.
+/// @description Refusals in order after "known / corpse in range": species, requires, capacity, souls. A full active
+///              limit is not a refusal: the new minion is stored. Remembers the numbers for spell_reason_text.
 /// @returns {String}
 function legion_raise_check(_a, _uid) {
-    var _why = legion_species_check(_a, _uid);
+    var _why = legion__room_check(_a, _uid);
     if (_why != "") return _why;
     var _G = global.__legion;
     var _c = corpse_info(_uid);
     var _row = corpse_species_row(_c.def);
-    var _tier = legion__tier_of(_c, _row);
-    var _free = floor(actor_get_stat(_a, "legion_capacity")) - legion_used();
-    if (legion_tier_cost(_tier) > _free) { _G.need = legion_tier_cost(_tier); _G.free = max(0, _free); return "capacity"; }
-    if (legion_active_count() >= floor(actor_get_stat(_a, "active_minions"))) return "active";     // TODO(step-25): store instead
-    var _souls = legion__soul_cost(_tier, _row);
+    var _souls = legion__soul_cost(legion__tier_of(_c, _row), _row);
     if (_souls > _G.souls) { _G.need = _souls; return "need_souls"; }
+    return "";
+}
+
+/// Species + capacity (also the free dev raise).
+function legion__room_check(_a, _uid) {
+    var _why = legion_species_check(_a, _uid);
+    if (_why != "") return _why;
+    var _G = global.__legion;
+    var _c = corpse_info(_uid);
+    var _cost = legion_tier_cost(legion__tier_of(_c, corpse_species_row(_c.def)));
+    var _free = legion_capacity_max(_a) - legion_used();
+    if (_cost > _free) { _G.need = _cost; _G.free = max(0, _free); return "capacity"; }
     return "";
 }
 
@@ -181,44 +297,96 @@ function legion__soul_cost(_tier, _row) {
 function legion_reason_args() { return [global.__legion.need, global.__legion.free]; }
 
 /// @function legion_raise(caster, corpse_id, spell_level)
-/// @description The end of the Raise Dead channel: failure roll (stream `raise`), or entry + minion; the corpse goes.
+/// @description The end of the Raise Dead channel: failure roll (stream `raise`), or an entry; the corpse goes. The
+///              minion is active if under the limit, else stored.
 /// @returns {String} "raised", "failed" or a refusal code (nothing spent)
 function legion_raise(_a, _uid, _sl) {
     var _G = global.__legion;
     var _why = legion_raise_check(_a, _uid);
     if (_why != "") return _why;
     var _c = corpse_info(_uid);
-    var _row = corpse_species_row(_c.def);
     evt_emit("raise_started", _G.ev_raise);
     if (rng_real01(global.rng.raise) < legion_fail_chance(_sl, actor_get_stat(_a, "raise_fail_reduction"))) {
         corpse_add_decay(_uid, _G.cfg.fail_decay);
         evt_emit("raise_failed", _G.ev_raise);
         return "failed";
     }
-    var _tier = legion__tier_of(_c, _row);
-    soul_spend(legion__soul_cost(_tier, _row));
-    var _q = clamp(1 - _c.decay + actor_get_stat(_a, "raise_quality_bonus"), 0, 1);
-    var _lv = legion_raise_level(_c.level, _sl, stats_level(_a));
-    var _e = legion_add_entry(_row.id, _row.raise.undead_def, _tier, _lv, _q,
-        { kind: "corpse", species: _row.id, corpse_level: _c.level, quality: _q, time: clock_total(), map_id: _c.map });
-    corpse_set_flag(_uid, CORPSE_F_RAISED);
-    combat_corpse_remove(_uid, "raised");
-    var _m = legion__spawn(_e, _c.x, _c.y, true);
-    var _p = _G.ev_raise;
-    _p.caster = _a.aid; _p.map_id = _c.map; _p.pos_x = _c.x; _p.pos_y = _c.y; _p.def_id = _c.def;
-    _p.humanoid = (_c.flags & CORPSE_F_HUMANOID) != 0; _p.quality = _q;
-    evt_emit("raise_succeeded", _p);
-    evt_emit("raise_performed", _p);           // TODO(step-52): witness check
+    var _row = corpse_species_row(_c.def);
+    var _souls = legion__soul_cost(legion__tier_of(_c, _row), _row);
+    soul_spend(_souls);
+    legion__create_from_corpse(_a, _uid, _sl, _souls);
     return "raised";
 }
 
-/// @function legion_add_entry(species, undead_def, tier, level, quality, origin)
-/// @returns {Struct} LegionEntry (final field set; Step 25 adds behaviour)
-function legion_add_entry(_species, _undead, _tier, _lv, _q, _origin) {
+/// @function legion_raise_free(caster, corpse_id)
+/// @description Console `raise`: no cost and no failure roll; species and capacity rules still apply.
+/// @returns {String} "raised" or a refusal code
+function legion_raise_free(_a, _uid) {
+    var _why = legion__room_check(_a, _uid);
+    if (_why != "") return _why;
+    legion__create_from_corpse(_a, _uid, 10, 0);
+    return "raised";
+}
+
+function legion__create_from_corpse(_a, _uid, _sl, _souls) {
+    var _G = global.__legion;
+    var _c = corpse_info(_uid);
+    var _row = corpse_species_row(_c.def);
+    var _tier = legion__tier_of(_c, _row);
+    var _q = clamp(1 - _c.decay + actor_get_stat(_a, "raise_quality_bonus"), 0, 1);
+    var _lv = legion_raise_level(_c.level, _sl, stats_level(_a));
+    var _e = legion__place_new(_a, _row.id, _row.raise.undead_def, _tier, _lv, _q,
+        { kind: "corpse", species: _row.id, corpse_level: _c.level, quality: _q, time: clock_total(), map_id: _c.map },
+        _c.x, _c.y);
+    _e.souls_invested = _souls;
+    var _p = _G.ev_raise;
+    _p.caster = _a.aid; _p.map_id = _c.map; _p.pos_x = _c.x; _p.pos_y = _c.y; _p.def_id = _c.def;
+    _p.humanoid = (_c.flags & CORPSE_F_HUMANOID) != 0; _p.quality = _q;
+    corpse_set_flag(_uid, CORPSE_F_RAISED);
+    combat_corpse_remove(_uid, "raised");
+    evt_emit("raise_succeeded", _p);
+    evt_emit("raise_performed", _p);           // TODO(step-52): witness check
+}
+
+/// A new minion: active (rising at x, y) while the limit has room, else straight into storage.
+function legion__place_new(_h, _species, _undead, _tier, _lv, _q, _origin, _x, _y) {
+    var _room = (legion_active_count() < legion_active_limit(_h));
+    var _e = legion_add_entry(_species, _undead, _tier, _lv, _q, _origin, _room ? "active" : "stored");
+    if (_room) {
+        legion__slots();
+        legion__spawn(_e, _x, _y, true);
+    } else {
+        combat_fx_spawn_named("death_puff", _x, _y, 0, _h.map_id);
+        hud_feed(T("legion.msg.raised_stored", [_e.name]), "accent");
+    }
+    return _e;
+}
+
+/// @function legion_add_species(species, [level])
+/// @description Console `legion_add`: the species' undead_def through the normal flow, without a corpse.
+/// @returns {String} "" or dead | norise | capacity
+function legion_add_species(_species, _lv = 1) {
+    var _h = actor_player_hero();
+    if (_h == undefined) return "dead";
+    var _row = corpse_species_row(_species);
+    if (_row == undefined || _row.raise.undead_def == undefined || actor_def(_row.raise.undead_def) == undefined) return "norise";
+    var _cost = legion_tier_cost(_row.raise.tier);
+    var _free = legion_capacity_max(_h) - legion_used();
+    if (_cost > _free) { global.__legion.need = _cost; global.__legion.free = max(0, _free); return "capacity"; }
+    legion__place_new(_h, _row.id, _row.raise.undead_def, _row.raise.tier, clamp(floor(_lv), 1, 100), 1,
+        { kind: "dev", species: _row.id, time: clock_total(), map_id: _h.map_id },
+        _h.pos_x + ((global.__legion.next_id mod 3) - 1) * 18, _h.pos_y + 22);
+    return "";
+}
+
+/// @function legion_add_entry(species, undead_def, tier, level, quality, origin, [state])
+/// @returns {Struct} LegionEntry
+function legion_add_entry(_species, _undead, _tier, _lv, _q, _origin, _state = "active") {
     var _G = global.__legion;
     var _D = actor_def(_undead);
-    var _e = { species: _species, undead_def: _undead, name: (_D != undefined) ? T(_D.name_key) : _species, level: _lv, xp: 0, hp: -1,
-               traits: [], kills: 0, bond: 0, evo_stage: 0, state: "active", origin: _origin, tier: _tier, quality: _q, aid: -1 };
+    var _e = { species: _species, undead_def: _undead, name: (_D != undefined) ? T(_D.name_key) : _species, level: _lv, xp: 0,
+               hp: -1, hp_max: 0, traits: [], kills: 0, bond: 0, evo_stage: 0, state: _state, origin: _origin, tier: _tier,
+               quality: _q, aid: -1, stance_override: "", souls_invested: 0, broken: false, slot: 0, calm: 0, mult: 0 };
     _e[$ "id"] = _G.next_id;
     _G.next_id += 1;
     array_push(_G.entries, _e);
@@ -243,135 +411,143 @@ function legion__spawn(_e, _x, _y, _rise) {
     return _a;
 }
 
-/// Faction, brain, level, quality multipliers, saved hp.
+/// Faction, brain, level, multipliers, saved hp.
 function legion__apply(_a, _e, _hero) {
-    var _G = global.__legion;
-    var _D = _a.def;
     _a.faction = _hero.faction;
     if (_a.ai != undefined) _a.ai.brain = legion_brain;
     if (_a.cb != undefined) _a.cb.owner_id = _hero.aid;
     stats_set_level_flat(_a, _e.level);
-    var _qm = _G.cfg.q_floor + (1 - _G.cfg.q_floor) * _e.quality;
-    var _hp = actor_creature_stat(1, _D.growth_hp, _e.level, _D.level) * _qm * actor_get_stat(_hero, "minion_hp_mult");
-    stats_mod_add(_a, "hp_max", "mul", _hp, "legion");
-    stats_heal_full(_a);
-    if (_e.hp > 0) actor_set_hp(_a, min(_e.hp, actor_get_hp_max(_a)));
+    stats_mod_add(_a, "hp_regen", "mul", 0, "legion:regen");        // regeneration is the legion's own rule
     var _m = ai_component(_a);
     _m.never = false;
-    _m.dmg = actor_creature_stat(_D.damage, _D.growth_dmg, _e.level, _D.level) * _qm * actor_get_stat(_hero, "minion_dmg_mult");
-    _m.rise_t = 0;
-    _m.stuck_t = 0;
-    if (_a.cb != undefined) _a.cb.base_ovr = _m.dmg;
+    legion__mind_reset(_a, _m);
+    legion__scale(_a, _e, _hero);
+    stats_heal_full(_a);
+    if (_e.hp > 0) actor_set_hp(_a, min(_e.hp, actor_get_hp_max(_a)));
+    _e.hp = actor_get_hp(_a);
+    _e.hp_max = actor_get_hp_max(_a);
 }
 
-// =====================================================================================
-// Follower brain (profile of the Step 21 AI). TODO(step-25): commands.
-// =====================================================================================
-
-/// The hero's current fight: the last thing the hero hit, else a hostile near the hero or this minion that fights us.
-function legion__pick_target(_a, _m, _h) {
-    var _G = global.__legion;
-    var _t = actor_get(_G.hero_target);
-    if (ai__valid_target(_a, _t) && point_distance(_h.pos_x, _h.pos_y, _t.pos_x, _t.pos_y) <= _G.cfg.assist) return _t;
-    var _q = global.__ai.q;
-    var _n = actor_query_radius(_a.map_id, _h.pos_x, _h.pos_y, _G.cfg.assist, _q, ACTOR_KIND_ALL, _a.aid, true);
-    var _best = undefined, _bd = infinity;
-    for (var _i = 0; _i < _n; _i++) {
-        var _o = _q[_i];
-        if (!ai__valid_target(_a, _o)) continue;
-        var _om = ai_component(_o);
-        if (_om == undefined || !ai_is_engaged(_om)) continue;
-        var _foe = actor_get(_om.target);
-        if (_foe == undefined || (_foe != _h && _foe.kind != ActorKind.MINION)) continue;
-        var _d = point_distance(_a.pos_x, _a.pos_y, _o.pos_x, _o.pos_y);
-        if (_d < _bd) { _bd = _d; _best = _o; }
-    }
-    return _best;
+/// Quality x the hero's Command multiplier x bonuses.
+function legion__mult(_e, _hero, _stat, _bonus) {
+    var _qf = global.__legion.cfg.q_floor;
+    return (_qf + (1 - _qf) * _e.quality) * actor_get_stat(_hero, _stat) * (1 + legion_bonus(_bonus));
 }
 
-/// @function legion_brain(actor, steps)
-function legion_brain(_a, _steps) {
-    var _G = global.__legion;
+/// One number that changes when either multiplier does.
+function legion__mark(_e, _hero) {
+    return legion__mult(_e, _hero, "minion_hp_mult", "minion_hp_pct") * 1000 + legion__mult(_e, _hero, "minion_dmg_mult", "minion_dmg_pct");
+}
+
+function legion__scale(_a, _e, _hero) {
+    var _D = _a.def;
+    var _hm = legion__mult(_e, _hero, "minion_hp_mult", "minion_hp_pct");
+    var _dm = legion__mult(_e, _hero, "minion_dmg_mult", "minion_dmg_pct");
+    stats_mod_add(_a, "hp_max", "mul", actor_creature_stat(1, _D.growth_hp, _e.level, _D.level) * _hm, "legion");
     var _m = ai_component(_a);
-    var _h = actor_player_hero();
-    if (_G == undefined || _m == undefined || _h == undefined || _a.map_id != _h.map_id) return;
-    var _dt = _steps * DT;
-    _a.vel_x = 0; _a.vel_y = 0;
-    if (_m.rise_t > 0) {
-        _m.rise_t -= _dt;
-        if (_m.rise_t <= 0) ai__clip_off(_a);
-        return;
-    }
-    _m.t += _dt; _m.repath_t += _dt; _m.travel_t -= _dt;
-    for (var _i = 0; _i < AI_ATK_CAP; _i++) if (_m.cd[_i] > 0) _m.cd[_i] -= _dt;
-    if (_a.cb.stagger_t > 0 || (_a.flags & ACTOR_F_STUNNED) != 0) return;
-    var _sp = _a.move_speed * actor_get_move_mult(_a);
-    var _dh = point_distance(_a.pos_x, _a.pos_y, _h.pos_x, _h.pos_y);
-    _m.stuck_t = (_a.ai.stall > 0.1) ? _m.stuck_t + _dt : 0;
-    if (_dh > _G.cfg.teleport || _m.stuck_t >= _G.cfg.stuck_s) {
-        actor_set_pos(_a, _h.pos_x - 12, _h.pos_y + 8);
-        ai__set(_a, _m, AiState.IDLE);
-        ai__path_drop(_m);
-        _m.stuck_t = 0; _a.ai.stall = 0;
-        return;
-    }
-    if (_m.state == AiState.ATTACK) { ai__steer(_a, _m, _dt); return; }
-    _m.think_acc += _steps;
-    var _think = (_m.think_acc >= global.__ai.cfg.think_frames);
-    if (_think) {
-        _m.think_acc = 0;
-        var _p = legion__pick_target(_a, _m, _h);
-        _m.target = (_p == undefined) ? -1 : _p.aid;
-    }
-    var _t = actor_get(_m.target);
-    if (ai__valid_target(_a, _t)) {
-        var _d = point_distance(_a.pos_x, _a.pos_y, _t.pos_x, _t.pos_y);
-        if (_think) { ai__ray(_a, _m, _t); ai__try_attack(_a, _m, _t, _d, 1); }
-        if (_m.state == AiState.ATTACK) return;
-        if (_d > _a.radius + _t.radius + 4) ai__travel(_a, _m, _t.pos_x, _t.pos_y, _sp);
-        else _a.facing = combat_face_of(point_direction(_a.pos_x, _a.pos_y, _t.pos_x, _t.pos_y));
-        return;
-    }
-    if (_dh > _G.cfg.follow_max) _m.chasing_hero = true;
-    else if (_dh <= _G.cfg.follow_min) _m.chasing_hero = false;
-    if (_m[$ "chasing_hero"] ?? false) ai__travel(_a, _m, _h.pos_x, _h.pos_y, max(_sp, _h.move_speed));
+    _m.dmg = actor_creature_stat(_D.damage, _D.growth_dmg, _e.level, _D.level) * _dm;
+    if (_a.cb != undefined) _a.cb.base_ovr = _m.dmg;
+    _e.mult = legion__mark(_e, _hero);
 }
 
 // =====================================================================================
-// Upkeep, events, save, HUD
+// Upkeep
 // =====================================================================================
 
 /// @function legion_update(tick)
-/// @description obj_game Step: once a second, saves minion hp and brings active entries to the hero's map (also
-///              after a load).
+/// @description obj_game Step: command input, the summon channel, and once a second the upkeep.
 function legion_update(_tick) {
     var _G = global.__legion;
     if (_G == undefined || !_tick) return;
+    _G.time += DT;
+    if (_G.recall_cd > 0) _G.recall_cd -= DT;
+    var _h = actor_player_hero();
+    if (_h == undefined) return;
+    if (_h.alive) {
+        legion__input(_h);
+        legion__summon_step(_h, DT);
+    }
     _G.t += 1;
     if (_G.t < 60) return;
     _G.t = 0;
-    var _h = actor_player_hero();
-    if (_h == undefined || !_h.alive) return;
+    legion__upkeep(_h);
+}
+
+/// Once a second: healing, hp sync, multiplier changes, and the actors of active entries (also after a load).
+function legion__upkeep(_h) {
+    var _G = global.__legion;
+    var _C = _G.cfg;
+    var _now = clock_total();
+    var _mins = (_G.last_min < 0) ? 0 : max(0, _now - _G.last_min);
+    _G.last_min = _now;
+    legion__limits_check();
+    legion__slots();
     for (var _i = 0; _i < array_length(_G.entries); _i++) {
         var _e = _G.entries[_i];
-        if (_e.state != "active") continue;
+        if (_e.state == "stored") {
+            if (!_e.broken && _e.hp >= 0 && _e.hp_max > 0) _e.hp = legion_stored_heal(_e.hp, _e.hp_max, _mins, _C.stored_heal);
+            continue;
+        }
+        if (_e.state != "active" || !_h.alive) continue;
         var _a = actor_get(_e.aid);
-        if (_a != undefined && _a.def_id == _e.undead_def && _a.map_id == _h.map_id) { if (_a.alive) _e.hp = actor_get_hp(_a); continue; }
+        if (_a != undefined && _a.def_id == _e.undead_def && _a.map_id == _h.map_id) {
+            if (!_a.alive) continue;
+            // a minion left far behind drops out of the detailed tick, so the brain cannot bring itself back
+            if (!_G.set.hold && point_distance(_a.pos_x, _a.pos_y, _h.pos_x, _h.pos_y) > _C.far_px) {
+                var _m = ai_component(_a);
+                if (_m != undefined && _m.tp_lock <= 0) legion__teleport(_a, _m, _h);
+            }
+            if (abs(legion__mark(_e, _h) - _e.mult) > 0.0001) {
+                var _frac = actor_get_hp(_a) / max(1, actor_get_hp_max(_a));
+                legion__scale(_a, _e, _h);
+                actor_set_hp(_a, max(1, actor_get_hp_max(_a) * _frac));
+            }
+            _e.calm += 1;
+            if (_e.calm > _C.regen_delay) stats_heal(_a, actor_get_hp_max(_a) * _C.regen);
+            _e.hp = actor_get_hp(_a);
+            _e.hp_max = actor_get_hp_max(_a);
+            continue;
+        }
         if (_a != undefined && _a.def_id == _e.undead_def) actor_destroy(_a);
         legion__spawn(_e, _h.pos_x + ((_i mod 3) - 1) * 14, _h.pos_y + 14, false);
     }
 }
 
-/// A minion that dies: the entry is dead and its capacity free. TODO(step-25): Hall of the Fallen.
-function legion__on_died(_p) {
-    var _E = global.__legion.entries;
-    for (var _i = 0; _i < array_length(_E); _i++) {
-        if (_E[_i].state == "active" && _E[_i].aid == _p.aid) { _E[_i].state = "dead"; _E[_i].hp = 0; _E[_i].aid = -1; }
-    }
+/// @function legion_stored_heal(hp, hp_max, game_minutes, pct_per_minute)
+/// @returns {Real} Pure
+function legion_stored_heal(_hp, _max, _mins, _pct) { return min(_max, _hp + _max * _pct * _mins); }
+
+/// Formation slot of every active minion: its rank by id (entries are kept in id order).
+function legion__slots() {
+    var _E = global.__legion.entries, _n = 0;
+    for (var _i = 0; _i < array_length(_E); _i++) if (_E[_i].state == "active") { _E[_i].slot = _n; _n += 1; }
 }
 
+// =====================================================================================
+// Events, save, HUD
+// =====================================================================================
+
 function legion__on_damaged(_p) {
-    if (_p.attacker_id == actor_player_aid()) global.__legion.hero_target = _p.target_id;
+    var _G = global.__legion;
+    var _hero = actor_player_aid();
+    if (_p.attacker_id == _hero) { _G.hero_target = _p.target_id; return; }
+    var _i = legion__index_of_actor(_p.target_id);
+    if (_i >= 0) _G.entries[_i].calm = 0;
+    if ((_i >= 0 || _p.target_id == _hero) && _p.attacker_id >= 0) legion__threat_add(_p.attacker_id);
+}
+
+/// Small ring of "who hurt us lately".
+function legion__threat_add(_aid) {
+    var _G = global.__legion;
+    for (var _i = 0; _i < LEGION_THREATS; _i++) if (_G.th_aid[_i] == _aid) { _G.th_t[_i] = _G.time; return; }
+    _G.th_aid[_G.th_i] = _aid;
+    _G.th_t[_G.th_i] = _G.time;
+    _G.th_i = (_G.th_i + 1) mod LEGION_THREATS;
+}
+
+function legion__on_killed(_p) {
+    var _i = legion__index_of_actor(_p.credit.actor_id);
+    if (_i >= 0) global.__legion.entries[_i].kills += 1;
 }
 
 function soul__save() { return { format: 1, souls: global.__legion.souls }; }
@@ -386,22 +562,57 @@ function legion__save() {
     for (var _i = 0; _i < array_length(_G.entries); _i++) {
         var _e = util_deep_copy(_G.entries[_i]);
         var _a = actor_get(_G.entries[_i].aid);
-        if (_a != undefined && _a.alive && _e.state == "active") _e.hp = actor_get_hp(_a);
+        if (_a != undefined && _a.alive && _e.state == "active") { _e.hp = actor_get_hp(_a); _e.hp_max = actor_get_hp_max(_a); }
         _e.aid = -1;
         array_push(_out, _e);
     }
-    return { format: 1, next: _G.next_id, entries: _out };
+    return { format: 2, next: _G.next_id, entries: _out, hall: util_deep_copy(_G.hall), settings: util_struct_copy(_G.set) };
+}
+
+/// v1 (Step 24) -> v2: legion__load fills the new fields with defaults and drops dead entries.
+function legion__migrate(_d, _from, _bufs) {
+    if (is_struct(_d) && _from < 2) _d.format = 2;
+    return _d;
 }
 
 function legion__load(_d, _bufs) {
     var _G = global.__legion;
     _G.entries = [];
     _G.next_id = 1;
-    _G.hero_target = -1;
-    _G.t = 0;
+    _G.hall = [];
+    _G.set = legion__settings_default();
+    _G.hero_target = -1; _G.focus = -1; _G.recall_cd = 0; _G.t = 0; _G.last_min = -1;
+    _G.summon_id = -1; _G.summon_t = 0; _G.summon_q = []; _G.dead_q = []; _G.hero_died = false;
+    _G.cap_seen = -1; _G.lim_seen = -1;
     if (!is_struct(_d)) return;
-    _G.entries = _d[$ "entries"] ?? [];
-    _G.next_id = _d[$ "next"] ?? (array_length(_G.entries) + 1);
+    var _in = _d[$ "entries"] ?? [];
+    var _max = 0;
+    for (var _i = 0; _i < array_length(_in); _i++) {
+        var _e = _in[_i];
+        if (!is_struct(_e) || (_e[$ "state"] ?? "dead") == "dead") continue;
+        _e.hp_max = _e[$ "hp_max"] ?? 0;
+        _e.stance_override = _e[$ "stance_override"] ?? "";
+        _e.souls_invested = _e[$ "souls_invested"] ?? 0;
+        _e.quality = _e[$ "quality"] ?? 1;
+        _e.slot = 0; _e.calm = 0; _e.mult = 0; _e.aid = -1;
+        _e.broken = (actor_def(_e.undead_def) == undefined);
+        if (_e.broken) {
+            _e.state = "stored";
+            log_warn("legion", "entry " + string(_e[$ "id"]) + ": unknown undead_def '" + string(_e.undead_def) + "' - stored as broken");
+        }
+        _max = max(_max, _e[$ "id"]);
+        array_push(_G.entries, _e);
+    }
+    _G.next_id = max(_d[$ "next"] ?? 1, _max + 1);
+    _G.hall = _d[$ "hall"] ?? [];
+    var _s = _d[$ "settings"];
+    if (is_struct(_s)) {
+        _G.set.stance = _s[$ "stance"] ?? _G.set.stance;
+        _G.set.follow = clamp(_s[$ "follow"] ?? 1, 0, 2);
+        _G.set.formation = _s[$ "formation"] ?? _G.set.formation;
+        _G.set.hold = _s[$ "hold"] ?? false;
+    }
+    legion__slots();
 }
 
 function legion__prov_minions(_V) {
