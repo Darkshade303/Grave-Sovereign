@@ -18,7 +18,8 @@ function selftest_register_inv() {
 
 /// Swaps in a fresh state and a dummy hero (so a `selftest` run mid-game never touches the real hero or items).
 function selftest__inv_begin() {
-    var _k = { S: global.__inv.S, next: global.idgen.next_id, hero: selftest__stats_actor() };
+    var _k = { S: global.__inv.S, next: global.idgen.next_id, hero: selftest__stats_actor(), loot: global.__loot.S };
+    global.__loot.S = loot__state_new();
     global.__inv.S = inv__state_new();
     global.__inv.test_hero = _k.hero;
     return _k;
@@ -27,9 +28,8 @@ function selftest__inv_begin() {
 function selftest__inv_end(_k) {
     global.__inv.test_hero = undefined;
     global.__inv.S = _k.S;
-    actor_interact_unregister_owner(INV_OWNER);          // the save test clears them: give the real drops theirs back
-    var _gr = _k.S.ground;
-    for (var _i = 0; _i < array_length(_gr); _i++) if (_gr[_i].map_id != "") inv__ground_register(_gr[_i]);
+    loot_clear();
+    global.__loot.S = _k.loot;
     global.__inv.dirty = true;
     global.__inv.ver += 1;
     global.idgen.next_id = _k.next;
@@ -123,7 +123,7 @@ function selftest_inv_overflow() {
     var _s = item_create("bandage", 1);
     assert_eq(inv_give(_s), 1, "one unit parked");
     assert_eq(inv_ground_count(), 1, "on the ground");
-    assert_eq(global.__inv.S.ground[0].stack.def_id, "bandage", "the bandage");
+    assert_eq(loot_world_items()[0].stack.def_id, "bandage", "the bandage");
     assert_eq(array_length(inv_check()), 0, "invcheck");
     selftest__inv_end(_k);
     return true;

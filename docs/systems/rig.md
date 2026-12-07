@@ -108,3 +108,6 @@ Structure (every layer × clip × direction × frame key, timeline animation len
 - The outline under the feet is cut at the frame's bottom row (one row below the frame is allowed by the check and lost at runtime).
 - A mirrored anchor may sit at x = 8 (one past the right edge of the left frame).
 - The old scratch script `clipsB.py` (scratch dir, not in the repo) is out of date; `humanoid_clips.json` is canonical.
+
+## Gear layers (Step 33 B)
+`tools/art/rig/gear.py` adds 62 layers (set `gear_layers`) rendered on a padded frame and cropped to 16×24; long weapons and wide shields lose a few pixels at the frame edge in some swings. New part field `max_span` (draw a line only while its ends are close). `gen_hero.py` budget is now 180 s. Rules: `docs/systems/gear.md`.

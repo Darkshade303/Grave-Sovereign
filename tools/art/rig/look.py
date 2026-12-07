@@ -6,7 +6,8 @@ and checks composite through the same rules as the runtime, so what the previews
   1. slots in the direction's order; inside a slot, layers by `sub`;
   2. a z slot whose frame flag is `behind` is drawn just before `body`, `front` after every other slot;
   3. a slot listed in any visible layer's `hides` is skipped (the hood hides hair);
-  4. tint layers are multiplied by their slot colour (white = the colour at full strength).
+  4. tint layers are multiplied by their own colour when the look has one under the layer id (gear), else by their
+     slot colour (white = the colour at full strength).
 """
 from __future__ import annotations
 
@@ -48,8 +49,11 @@ def rig_file_doc(rig: Rig, clips: dict[str, Clip], layers: LayerSet, renderer: R
                            "tags": list(c.tags)}
     lay = {}
     for l in sorted(layers.layers, key=lambda l: l.id):
-        lay[l.id] = {"set": f"{layers.set_prefix}_{l.id}", "slot": l.slot, "sub": l.sub, "tint": l.tint,
+        lay[l.id] = {"set": l.doc.get("set", f"{layers.set_prefix}_{l.id}"), "slot": l.slot, "sub": l.sub, "tint": l.tint,
                      "clips": list(l.clips), "hides": list(l.hides), "native_left": l.native_left}
+        for k in ("hides_hair", "two_handed"):
+            if k in l.doc:
+                lay[l.id][k] = l.doc[k]
     return {
         "schema": ART_RIG_SCHEMA, "version": 1, "rig": rig.id, "category": rig.category,
         "frame": [rig.w, rig.h], "origin": [rig.ox, rig.oy], "directions": dirs, "mirror": dict(rig.mirror),
@@ -102,7 +106,7 @@ def compose(renderer: Renderer, rig_doc: dict, look: list[str], tints: dict[str,
             cv = renderer.render(lid, clip, rig.mirror[direction], f).canvas
             rgba = cv.to_rgba(pal)[:, ::-1]
         if info["tint"] != "none":
-            col = tints.get(info["tint"], (255, 255, 255))
+            col = tints.get(lid, tints.get(info["tint"], (255, 255, 255)))   # a per-layer colour wins (gear)
             rgba = rgba.copy()
             for c in range(3):
                 rgba[:, :, c] = (rgba[:, :, c].astype(np.uint32) * col[c] // 255).astype(np.uint8)

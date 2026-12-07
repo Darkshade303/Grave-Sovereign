@@ -163,7 +163,7 @@ function ui_character__build(_S) {
     // portrait: the hero's current look, idle, facing down
     if (_h != undefined && _h.anim != undefined && _h.anim.layered && _h.def != undefined) {
         var _rig = _h.def.rig;
-        _M.look = anim_look_create(_rig, _h.anim.layers, _h.anim.tints);
+        _M.look = _h.anim.look;                      // worn gear included (Step 33)
         _M.player = anim_player_create(_M.look);
         anim_player_play(_M.player, anim_clip(_rig, "idle"));
         anim_player_set_dir(_M.player, max(0, anim_dir(_rig, "down")));

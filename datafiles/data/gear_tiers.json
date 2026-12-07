@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "rows": [
+    {"id": "t01", "tier": 1, "material": "rag", "ref_ilvl": 5, "cloth_word": "Ragged", "leather_word": "Scrap Leather", "metal_word": "Rusty", "armor_classes": ["cloth", "leather"]},
+    {"id": "t02", "tier": 2, "material": "leather", "ref_ilvl": 15, "cloth_word": "Linen", "leather_word": "Leather", "metal_word": "Leather-bound", "armor_classes": ["cloth", "leather"]},
+    {"id": "t03", "tier": 3, "material": "iron", "ref_ilvl": 25, "cloth_word": "Woollen", "leather_word": "Hardened", "metal_word": "Iron", "armor_classes": ["cloth", "leather", "mail"]},
+    {"id": "t04", "tier": 4, "material": "steel", "ref_ilvl": 35, "cloth_word": "Silk", "leather_word": "Studded", "metal_word": "Steel", "armor_classes": ["cloth", "leather", "mail", "plate"]},
+    {"id": "t05", "tier": 5, "material": "bone", "ref_ilvl": 45, "cloth_word": "Bonestitched", "leather_word": "Bonehide", "metal_word": "Gravebone", "armor_classes": ["cloth", "leather", "mail", "plate"]},
+    {"id": "t06", "tier": 6, "material": "darksteel", "ref_ilvl": 55, "cloth_word": "Duskweave", "leather_word": "Duskhide", "metal_word": "Dark Steel", "armor_classes": ["cloth", "leather", "mail", "plate"]},
+    {"id": "t07", "tier": 7, "material": "silver", "ref_ilvl": 65, "cloth_word": "Silverthread", "leather_word": "Pale Hide", "metal_word": "Silver", "armor_classes": ["cloth", "leather", "mail", "plate"]},
+    {"id": "t08", "tier": 8, "material": "mythril", "ref_ilvl": 75, "cloth_word": "Moonweave", "leather_word": "Drakehide", "metal_word": "Mythril", "armor_classes": ["cloth", "leather", "mail", "plate"]},
+    {"id": "t09", "tier": 9, "material": "ashiron", "ref_ilvl": 85, "cloth_word": "Ashweave", "leather_word": "Cinderhide", "metal_word": "Ash-iron", "armor_classes": ["cloth", "leather", "mail", "plate"]},
+    {"id": "t10", "tier": 10, "material": "voidglass", "ref_ilvl": 95, "cloth_word": "Voidweave", "leather_word": "Voidhide", "metal_word": "Voidglass", "armor_classes": ["cloth", "leather", "mail", "plate"]}
+  ]
+}

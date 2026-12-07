@@ -948,7 +948,7 @@ function bld__emit_struct(_event, _I) {
 /// @function bld_door_action(uid, door, action)
 /// @description action: "open" | "close" | "toggle" | "lock" | "unlock". Collision changes at the start of the
 ///              animation (doorway_closed / doorway_open object, no re-bake); `door_changed` {uid, door, state}.
-///              Locked doors need their key_id: TODO(step-31) inventory check (opening a locked door is refused).
+///              Locked doors refuse "open"; the interaction handler checks the key and unlocks first (Step 32).
 /// @returns {String} "" on success, else the reason
 function bld_door_action(_uid, _d, _action) {
     var _G = global.__bld;
@@ -964,7 +964,7 @@ function bld_door_action(_uid, _d, _action) {
     if (_action == "toggle") _action = (_S.st == BLD_DOOR_OPEN) ? "close" : "open";
     switch (_action) {
         case "open":
-            if (_S.st == BLD_DOOR_LOCKED) { _why = "locked (needs key '" + _D.key_id + "')"; break; }   // TODO(step-31): key check
+            if (_S.st == BLD_DOOR_LOCKED) { _why = "locked (needs key '" + _D.key_id + "')"; break; }
             if (_S.st == BLD_DOOR_OPEN) { _why = "already open"; break; }
             _S.st = BLD_DOOR_OPEN;
             map_set_object(_G.R.M, _wx, _wy, _G.id_open, false, false);
@@ -984,7 +984,7 @@ function bld_door_action(_uid, _d, _action) {
             break;
         case "unlock":
             if (_S.st != BLD_DOOR_LOCKED) { _why = "not locked"; break; }
-            _S.st = BLD_DOOR_CLOSED;          // TODO(step-31): only with the key (dev command bypasses)
+            _S.st = BLD_DOOR_CLOSED;
             break;
         default:
             _why = "unknown door action '" + string(_action) + "'";
@@ -1395,4 +1395,11 @@ function bld__load_module(_d, _bufs) {
 /// @description obj_game Create, right after save_init (loads after world_delta, order 30).
 function bld_register_save() {
     save_register("structures", 1, bld__save_module, bld__load_module, undefined, 110, ["world_delta"]);
+}
+
+/// @function bld_door_key(uid, door)
+/// @returns {String} The key item id a locked door needs ("" = none)
+function bld_door_key(_uid, _d) {
+    var _I = bld_instance(_uid);
+    return (_I == undefined || _d < 0 || _d >= array_length(_I.C.doors)) ? "" : _I.C.doors[_d].key_id;
 }

@@ -29,13 +29,19 @@ function item_round_stat(_stat, _v) {
     return round(_v / _step) * _step;
 }
 
-/// @function item_affix_value(effect, u, ilvl)
-/// @param {Struct} _e Affix effect {stat, base_min, base_max, per_ilvl}
+/// @function item_affix_value(effect, u, ilvl, points)
+/// @description Step 33: the magnitude comes from the budget, points x part x (1 +/- affix_spread) / stat cost.
+/// @param {Struct} _e Affix effect {stat, op, part, sign}
 /// @param {Real} _u Uniform draw 0..1
 /// @param {Real} _ilvl Item level
-/// @returns {Real} lerp(base_min, base_max, u) + per_ilvl * (ilvl - 1), rounded (before quality)
-function item_affix_value(_e, _u, _ilvl) {
-    return item_round_stat(_e.stat, lerp(_e.base_min, _e.base_max, _u) + _e.per_ilvl * (_ilvl - 1));
+/// @param {Real} _points Budget for the whole affix (item_affix_points)
+/// @returns {Real} Rounded to the stat's precision, never zero (before quality)
+function item_affix_value(_e, _u, _ilvl, _points) {
+    var _cost = gear_stat_cost(_e.stat, _ilvl);
+    if (_cost <= 0) return 0;
+    var _spread = data_get(gear_cfg(), "affix_spread", 0.15);
+    var _v = _points * _e.part * lerp(1 - _spread, 1 + _spread, _u) / _cost;
+    return data_get(_e, "sign", 1) * item_round_min(_e.stat, _v);
 }
 
 /// @function item_affix_fits(affix, def, ilvl, rarity_order)
@@ -91,7 +97,8 @@ function item_roll_affixes(_def, _ilvl, _rarity, _stream = undefined) {
         if (_a == undefined) break;
         _used[$ _a.group] = true;
         var _rolls = [];
-        for (var _e = 0; _e < array_length(_a.effects); _e++) array_push(_rolls, item_affix_value(_a.effects[_e], rng_real01(_r), _ilvl));
+        var _points = item_affix_points(_def, _ilvl, _rarity);
+        for (var _e = 0; _e < array_length(_a.effects); _e++) array_push(_rolls, item_affix_value(_a.effects[_e], rng_real01(_r), _ilvl, _points));
         array_push(_out, { id: _a[$ "id"], rolls: _rolls });
         _prefix = !_prefix;
     }

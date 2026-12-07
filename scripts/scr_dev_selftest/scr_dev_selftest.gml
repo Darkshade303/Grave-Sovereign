@@ -125,6 +125,8 @@ function selftest_run(_filter = "", _quiet = false) {
     _res.ms = (get_timer() - _t_all) / 1000;
     _res.failed = array_length(_res.failed_names);
     if (_quiet) return _res;
+    hud_feed_clear();   // notices raised by the tests' pretend hero must not show in the game
+    ui_toast_clear();
 
     var _summary = "SELFTEST: " + string(_res.passed) + " passed, " + string(_res.failed) + " failed ("
         + string_format(_res.ms / 1000, 1, 2) + " s)" + (_filter != "" ? (" [" + _filter + "]") : "")

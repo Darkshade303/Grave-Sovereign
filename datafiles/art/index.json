@@ -46,6 +46,17 @@
   },
   {
    "group": "hero",
+   "manifest": "art/gear_layers_manifest.json",
+   "mib": 17.0,
+   "pages": [
+    "art/gear_layers_atlas_0.png",
+    "art/gear_layers_atlas_1.png"
+   ],
+   "preload": true,
+   "set": "gear_layers"
+  },
+  {
+   "group": "hero",
    "manifest": "art/hero_body_manifest.json",
    "mib": 0.5,
    "pages": [
@@ -203,6 +214,16 @@
    ],
    "preload": true,
    "set": "item_icons"
+  },
+  {
+   "group": "loot",
+   "manifest": "art/loot_manifest.json",
+   "mib": 0.0625,
+   "pages": [
+    "art/loot_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "loot"
   },
   {
    "group": "monsters_start",

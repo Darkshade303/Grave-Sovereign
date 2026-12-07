@@ -1,0 +1,42 @@
+{
+  "notes": "Source of the generated gear catalogue (python tools/items/gen_gear.py). split = share of the item budget per stat.",
+  "weapons": [
+    {"template": "stave", "name": "Stave", "kind": "staff", "hands": 2, "speed": 1.0, "reach": 28, "damage_type": "physical", "attack": "hero_staff_1", "icon": "staff", "tiers": [1, 10], "flavor": "Walks with you. Argues for you."},
+    {"template": "scepter", "name": "Wand", "kind": "wand", "hands": 1, "speed": 1.2, "reach": 120, "damage_type": "necrotic", "attack": "hero_shot", "icon": "wand", "tiers": [1, 10], "flavor": "Points at what should stop living."},
+    {"template": "dagger", "name": "Dagger", "kind": "dagger", "hands": 1, "speed": 1.5, "reach": 20, "damage_type": "physical", "attack": "hero_staff_1", "icon": "dagger", "tiers": [1, 10], "flavor": "Short, plain and honest about its purpose."},
+    {"template": "scythe", "name": "Scythe", "kind": "scythe", "hands": 2, "speed": 0.7, "reach": 34, "damage_type": "physical", "attack": "hero_staff_1", "icon": "scythe", "tiers": [1, 10], "flavor": "Made for wheat. Not fussy."},
+    {"template": "sword", "name": "Sword", "kind": "sword", "hands": 1, "speed": 1.1, "reach": 26, "damage_type": "physical", "attack": "hero_staff_1", "icon": "sword", "tiers": [1, 6], "flavor": "The Empire's favourite argument."},
+    {"template": "mace", "name": "Mace", "kind": "mace", "hands": 1, "speed": 0.8, "reach": 24, "damage_type": "physical", "attack": "hero_staff_1", "icon": "mace", "tiers": [1, 6], "flavor": "Needs no sharpening."},
+    {"template": "bow", "name": "Bow", "kind": "bow", "hands": 2, "speed": 1.0, "reach": 180, "damage_type": "physical", "attack": "hero_shot", "icon": "bow", "tiers": [1, 6], "flavor": "For people who prefer distance."}
+  ],
+  "foci": [
+    {"template": "grimoire", "name": "Grimoire", "tiers": [1, 10], "split": {"spell_dmg_mult": 0.6, "mana_max": 0.4}, "flavor": "The pages turn themselves, mostly forward."}
+  ],
+  "shields": [
+    {"template": "shield", "name": "Shield", "tiers": [1, 6], "split": {"armor": 0.85, "hp_max": 0.15}, "flavor": "A door you can carry."}
+  ],
+  "armor": {
+    "cloth": {"split": {"armor": 0.35, "mana_max": 0.65}, "pieces": {"head": ["hood", "Hood"], "chest": ["robe", "Robe"], "legs": ["breeches", "Breeches"], "boots": ["slippers", "Slippers"], "gloves": ["wraps", "Wraps"]}, "flavor": "Light, quiet and very dark."},
+    "leather": {"split": {"armor": 0.55, "stamina_max": 0.25, "hp_max": 0.2}, "pieces": {"head": ["cap", "Cap"], "chest": ["jerkin", "Jerkin"], "legs": ["leggings", "Leggings"], "boots": ["boots", "Boots"], "gloves": ["gloves", "Gloves"]}, "flavor": "It was an animal's first."},
+    "mail": {"split": {"armor": 0.75, "hp_max": 0.25}, "pieces": {"head": ["coif", "Coif"], "chest": ["hauberk", "Hauberk"], "legs": ["chausses", "Chausses"], "boots": ["treads", "Treads"], "gloves": ["mittens", "Mittens"]}, "flavor": "Ten thousand small rings, one loud walk."},
+    "plate": {"split": {"armor": 0.9, "hp_max": 0.1}, "pieces": {"head": ["helm", "Helm"], "chest": ["cuirass", "Cuirass"], "legs": ["greaves", "Greaves"], "boots": ["sabatons", "Sabatons"], "gloves": ["gauntlets", "Gauntlets"]}, "flavor": "Heavy as a sermon."}
+  },
+  "cloak": {"template": "shroud", "name": "Shroud", "class": "cloth", "split": {"armor": 0.35, "mana_max": 0.65}, "flavor": "Keeps the rain off the living and the dead."},
+  "accessories": [
+    {"template": "amulet", "name": "Amulet", "type": "accessory", "slot": "amulet", "split": {"intellect": 0.5, "command": 0.5}, "flavor": "Cold against the throat."},
+    {"template": "ring", "name": "Ring", "type": "accessory", "slot": "ring", "split": {"hp_max": 0.5, "mana_max": 0.5}, "flavor": "Slid off a finger that no longer minded."},
+    {"template": "vessel", "name": "Soul Vessel", "type": "soul_vessel", "slot": "soul_vessel", "split": {"mana_max": 0.2}, "flavor": "Something inside taps back."},
+    {"template": "pack", "name": "Pack", "type": "bag", "slot": "bag", "split": {}, "flavor": "Room for one more bone."}
+  ],
+  "icons": {
+    "weapon_material": ["wood", "wood", "iron", "steel", "bone", "darksteel", "silver", "mythril", "ashiron", "voidglass"],
+    "cloth": ["linen", "linen", "linen", "black", "black", "black", "purple", "mythril", "ashiron", "voidglass"],
+    "leather": ["leather", "leather", "tan", "tan", "tan", "ichor", "ichor", "mythril", "ashiron", "voidglass"],
+    "mail": ["iron", "iron", "iron", "steel", "steel", "darksteel", "darksteel", "mythril", "ashiron", "voidglass"],
+    "plate": ["iron", "iron", "iron", "iron", "iron", "darksteel", "silver", "mythril", "ashiron", "voidglass"],
+    "gem": ["onyx", "topaz", "ruby", "sapphire", "emerald", "amethyst", "sapphire", "emerald", "ruby", "amethyst"],
+    "vessel": ["chip", "chip", "shard", "shard", "stone", "stone", "prism", "prism", "heart", "heart"],
+    "bag": ["pouch", "pouch", "satchel", "satchel", "backpack", "backpack", "backpack", "gravesack", "gravesack", "gravesack"]
+  },
+  "visual": {"notes": "How worn gear looks (Step 33 B). Colours are palette colours; style = rig layer suffix; lists are tier 1..10.", "primary": ["#8c826b", "#93683d", "#807a89", "#b0abb5", "#e6dfcb", "#565061", "#c9e0ec", "#8bbcd6", "#993030", "#9f6fcc"], "weapon": ["#8c826b", "#93683d", "#807a89", "#b0abb5", "#e6dfcb", "#643897", "#c9e0ec", "#8bbcd6", "#c65a43", "#9f6fcc"], "secondary": ["#6b4a2d", "#bb8f55", "#93683d", "#538cb3", "#37a457", "#993030", "#dcb744", "#fbeea0", "#ee9530", "#9aee89"], "accent": ["#93683d", "#6b4a2d", "#565061", "#807a89", "#bab095", "#36313f", "#b0abb5", "#538cb3", "#565061", "#643897"], "chest": ["light", "light", "light", "medium", "medium", "medium", "medium", "ornate", "ornate", "ornate"], "head": {"cloth": ["hood_up", "hood_up", "hood_up", "hood_up", "skull_mask", "hood_up", "circlet", "circlet", "mage_hat", "mage_hat"], "leather": ["cap", "cap", "cap", "cap", "cap", "cap", "cap", "cap", "cap", "cap"], "mail": ["helm", "helm", "helm", "helm", "helm", "helm", "helm", "helm", "helm", "helm"], "plate": ["helm", "helm", "helm", "helm", "helm", "helm", "great_helm", "great_helm", "great_helm", "great_helm"]}, "cloak": ["tattered", "tattered", "travel", "travel", "travel", "mantle", "mantle", "mantle", "regal", "regal"], "weapons": {"stave": ["staff_wood", "staff_wood", "staff_wood", "staff_wood", "bone_staff", "staff_skull", "staff_skull", "staff_crystal", "staff_crystal", "staff_crystal"], "scepter": ["wand_plain", "wand_plain", "wand_plain", "wand_plain", "wand_plain", "wand_skull", "wand_skull", "wand_skull", "wand_skull", "wand_skull"], "dagger": ["dagger_straight", "dagger_straight", "dagger_straight", "dagger_curved", "dagger_curved", "dagger_curved", "dagger_curved", "dagger_spike", "dagger_spike", "dagger_spike"], "scythe": ["scythe_plain", "scythe_plain", "scythe_plain", "scythe_plain", "scythe_plain", "scythe_wicked", "scythe_wicked", "scythe_wicked", "scythe_wicked", "scythe_wicked"], "sword": ["sword_short", "sword_short", "sword_long", "sword_long", "sword_broad", "sword_broad", "sword_broad", "sword_broad", "sword_broad", "sword_broad"], "mace": ["mace_knob", "mace_knob", "mace_knob", "mace_flanged", "mace_flanged", "mace_flanged", "mace_flanged", "mace_flanged", "mace_flanged", "mace_flanged"], "bow": ["bow_short", "bow_short", "bow_short", "bow_recurve", "bow_recurve", "bow_recurve", "bow_recurve", "bow_recurve", "bow_recurve", "bow_recurve"], "grimoire": ["book_plain", "book_plain", "book_plain", "book_bound", "book_bound", "book_bound", "book_bound", "book_skull", "book_skull", "book_skull"], "shield": ["shield_round", "shield_round", "shield_round", "shield_kite", "shield_kite", "shield_kite", "shield_kite", "shield_kite", "shield_kite", "shield_kite"]}}
+}

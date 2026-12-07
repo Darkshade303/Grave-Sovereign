@@ -37,6 +37,7 @@ ART = ROOT / "datafiles" / "art"
 APPEARANCE = ROOT / "datafiles" / "data" / "appearance.json"
 TOOL_LAYERS = ["main_hand_fishing_rod", "main_hand_pick", "outfit_shackles"]
 LAYER_FILES = {"humanoid": "hero"}   # rig id -> layer definition file used by the bounds check
+SHARED_SET = "gear_layers"
 SEAM_FACTOR = 1.5          # the loop's last -> first step may be at most this much bigger than its largest step
 PAD = 6                    # bounds check: render on a frame this much bigger on every side
 
@@ -57,14 +58,17 @@ def load_bundle(rig_rel: str) -> dict:
     """Rig file + per-layer manifests and frame images (RGBA arrays, mirror frames resolved)."""
     rig = _read(ROOT / "datafiles" / rig_rel)
     layers = {}
+    seen: dict[str, dict] = {}
     for lid, info in rig.get("layers", {}).items():
         mpath = ART / f"{info['set']}_manifest.json"
         if not mpath.exists():
             layers[lid] = None
             continue
-        man = _read(mpath)
-        pages = [np.asarray(Image.open(ROOT / "datafiles" / p["file"]).convert("RGBA")) for p in man["pages"]]
-        layers[lid] = {"manifest": man, "pages": pages}
+        if info["set"] not in seen:
+            man = _read(mpath)
+            pages = [np.asarray(Image.open(ROOT / "datafiles" / p["file"]).convert("RGBA")) for p in man["pages"]]
+            seen[info["set"]] = {"manifest": man, "pages": pages}
+        layers[lid] = dict(seen[info["set"]])
     return {"rig": rig, "layers": layers}
 
 
@@ -135,12 +139,14 @@ def check_rig(bundle: dict, pal: Palette, rep: Report, look: list[str] | None = 
     tint_rgb = pal.tint_set()
     pal_rgb = pal.rgb_set()
     sets_seen = set()
+    frame_cache: dict[str, dict] = {}
     nframes = 0
+    meta_cache: dict[str, dict] = {}
     frames_by_layer: dict[str, dict[str, np.ndarray]] = {}
     for lid in sorted(rig["layers"]):
         info = rig["layers"][lid]
         where = f"{name} layer {lid}"
-        if info["set"] in sets_seen:
+        if info["set"] in sets_seen and info["set"] != SHARED_SET:
             rep.error(where, f"set name '{info['set']}' used twice")
         sets_seen.add(info["set"])
         bl = bundle["layers"].get(lid)
@@ -149,14 +155,20 @@ def check_rig(bundle: dict, pal: Palette, rep: Report, look: list[str] | None = 
             continue
         man = bl["manifest"]
         slot = man.get("rig") or {}
+        if "layers" in slot:                     # Step 33: one set holding every gear layer
+            slot = dict(slot["layers"].get(lid, {}), layer=lid)
         for k in ("slot", "sub", "tint", "clips", "hides", "native_left"):
             if slot.get(k) != info.get(k):
                 rep.error(where, f"manifest rig.{k} {slot.get(k)!r} differs from the rig file {info.get(k)!r}")
         if slot.get("layer") != lid:
             rep.error(where, f"manifest rig.layer is {slot.get('layer')!r}")
-        fr = _frames(bl)
+        if info["set"] not in frame_cache:
+            frame_cache[info["set"]] = _frames(bl)
+        fr = frame_cache[info["set"]]
         frames_by_layer[lid] = fr
-        meta = {f["key"]: f for f in man["frames"]}
+        if info["set"] not in meta_cache:
+            meta_cache[info["set"]] = {f["key"]: f for f in man["frames"]}
+        meta = meta_cache[info["set"]]
         is_tint = info["tint"] != "none"
         allowed = tint_rgb if is_tint else pal_rgb
         orgb = _outline_rgb(pal, is_tint)

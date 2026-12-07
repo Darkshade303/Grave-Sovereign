@@ -7,10 +7,12 @@ from palette import Palette
 from .parts import box, disc, dots, empty, flat, paint, poly, ramp, stroke, texture
 
 CLASSES = ("cloth", "leather", "mail", "plate")
-COLOURWAYS = {"cloth": ("linen", "black", "purple"), "leather": ("leather", "tan", "ichor"),
-              "mail": ("iron", "steel", "darksteel"), "plate": ("iron", "silver", "darksteel")}
+NEW = ("mythril", "ashiron", "voidglass")           # Step 33: tiers 8-10
+COLOURWAYS = {"cloth": ("linen", "black", "purple") + NEW, "leather": ("leather", "tan", "ichor") + NEW,
+              "mail": ("iron", "steel", "darksteel") + NEW, "plate": ("iron", "silver", "darksteel") + NEW}
 TRIM = {"linen": "brown", "black": "purple", "purple": "gold", "leather": "linen", "tan": "leather", "ichor": "bone",
-        "iron": "leather", "steel": "blue", "darksteel": "void", "silver": "gold"}
+        "iron": "leather", "steel": "blue", "darksteel": "void", "silver": "gold", "mythril": "gold",
+        "ashiron": "fire", "voidglass": "necro"}
 GEMS = {"ruby": "red", "sapphire": "ghost", "emerald": "necro", "amethyst": "void", "topaz": "gold", "onyx": "black"}
 
 

@@ -159,9 +159,15 @@ death_dev_init();
 // Step 30: item definitions, affixes, rarities (after data_text_init, stats_init, asset_init) and the item console.
 item_init();
 item_dev_init();
+gear_dev_init();         // Step 33: gearbudget, sets, proc test
 // Step 31: backpack, equipment, stashes, item use, save module `inv` (after item_init, spell / legion / tree init).
 inv_init();
 inv_dev_init();
+// Step 32: loot tables, world items, chests / breakables (after inv, combat, corpse init).
+loot_tables_init();
+loot_init();
+loot_containers_init();
+loot_dev_init();
 ui_menu_init();
 ui_demo_init();
 ui_character_init();     // Step 18: Character screen (C)
@@ -200,6 +206,8 @@ if (DEBUG) {
     selftest_register_death();   // Step 29: rules, Taint, Disguise, Remains, shrines, death penalty
     selftest_register_items();   // Step 30
     selftest_register_inv();     // Step 31: containers, equipment, use, save, screen
+    selftest_register_loot();    // Step 32: conditions, weights, pity, tables, cull, chest, save
+    selftest_register_gear();    // Step 33: budget, coverage, scaling, sets, procs
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

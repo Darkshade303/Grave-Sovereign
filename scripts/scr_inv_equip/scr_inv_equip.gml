@@ -250,28 +250,68 @@ function equip__slot_mods(_s) {
     return _out;
 }
 
-/// Replaces every equip: modifier on the actor with those of a 13-slot loadout.
-function equip__apply(_h, _loadout) {
-    stats_mod_remove_prefix(_h, "equip:");
+/// Adds one modifier into a merged list (one entry per stat and op).
+function equip__merge(_list, _e) {
+    for (var _j = 0; _j < array_length(_list); _j++) {
+        var _o = _list[_j];
+        if (_o.stat != _e.stat || _o.op != _e.op) continue;
+        if (_e.op == "mul") _o.value *= _e.value; else _o.value += _e.value;
+        return;
+    }
+    array_push(_list, { stat: _e.stat, op: _e.op, value: _e.value });
+}
+
+/// The modifiers of a whole 13-slot loadout: item stats plus unique and set effects (Step 33), one per (stat, op) so
+/// full relic gear stays far below stats.max_mods.
+function equip__loadout_mods(_loadout, _collected) {
+    var _out = [];
     for (var _ix = 0; _ix < EQUIP_N; _ix++) {
         var _m = equip__slot_mods(_loadout[_ix]);
-        for (var _k = 0; _k < array_length(_m); _k++) stats_mod_add(_h, _m[_k].stat, _m[_k].op, _m[_k].value, "equip:" + equip_slot_id(_ix));
+        for (var _k = 0; _k < array_length(_m); _k++) equip__merge(_out, _m[_k]);
     }
+    for (var _s = 0; _s < array_length(_collected.stats); _s++) equip__merge(_out, _collected.stats[_s]);
+    return _out;
+}
+
+/// Replaces every equip: modifier on the actor with those of a 13-slot loadout. Returns gear_collect of the loadout.
+function equip__apply(_h, _loadout) {
+    stats_mod_remove_prefix(_h, "equip:");
+    var _c = gear_collect(_loadout);
+    var _m = equip__loadout_mods(_loadout, _c);
+    for (var _k = 0; _k < array_length(_m); _k++) stats_mod_add(_h, _m[_k].stat, _m[_k].op, _m[_k].value, "equip:gear");
+    return _c;
 }
 
 /// @function equip_mod_count()
 /// @returns {Real} Modifiers the worn gear should have on the hero
 function equip_mod_count() {
-    var _n = 0;
-    for (var _ix = 0; _ix < EQUIP_N; _ix++) _n += array_length(equip__slot_mods(equip_get(_ix)));
-    return _n;
+    var _load = global.__inv.S.equip;
+    return array_length(equip__loadout_mods(_load, gear_collect(_load)));
+}
+
+/// @function equip_weapon_for(actor)
+/// @description The hero's resolved main-hand weapon (cached until the inventory changes); undefined for everyone else,
+///              an empty hand or a broken weapon.
+/// @returns {Struct|Undefined}
+function equip_weapon_for(_a) {
+    static _ver = -1;
+    static _stack = undefined;
+    static _w = undefined;
+    if (!variable_global_exists("__inv") || global.__inv.S == undefined || _a == undefined || _a != equip_hero()) return undefined;
+    var _s = global.__inv.S.equip[EQUIP_MAIN];
+    if (_s == undefined || item_is_broken(_s)) return undefined;
+    if (_s != _stack || _ver != global.__inv.ver) {
+        _stack = _s;
+        _ver = global.__inv.ver;
+        _w = item_resolved_weapon(_s);
+    }
+    return _w;
 }
 
 /// Soul Vessel capacity of a stack (0 for none / broken).
 function equip__vessel_capacity(_s) {
     if (_s == undefined || item_is_broken(_s)) return 0;
-    var _d = item_def(_s.def_id);
-    return (_d == undefined) ? 0 : data_get(_d, "legion_capacity", 0);
+    return item_legion_capacity(_s);
 }
 
 /// @function equip_recompute()
@@ -281,7 +321,9 @@ function equip_recompute() {
     if (_I.test_hero == undefined) legion_bonus_set("equip:soul_vessel", "capacity", equip__vessel_capacity(equip_get(EQUIP_VESSEL)));
     var _h = equip_hero();
     if (_h == undefined) { _I.dirty = true; return; }
-    equip__apply(_h, _I.S.equip);
+    var _c = equip__apply(_h, _I.S.equip);
+    if (_I.test_hero == undefined) gear_procs_set(_c.procs);
+    gear_visual_apply(_h, _I.S.equip);          // Step 33 B: every gear change passes through here
     _I.dirty = false;
     _I.synced_aid = _h.aid;
 }
@@ -292,7 +334,10 @@ function inv_update(_sim) {
     var _I = global.__inv;
     var _h = actor_player_hero();
     if (_h != undefined && (_I.dirty || _h.aid != _I.synced_aid)) equip_recompute();
+    // a rebuilt hero (load, respawn into the same record) starts in its base look
+    if (_h != undefined && _h.anim != undefined && !_h.anim.dressed) gear_visual_apply(_h, _I.S.equip);
     if (!_sim) return;
+    gear_update();
     var _cd = _I.S.cd;
     static _names = [];
     static _seen = undefined;

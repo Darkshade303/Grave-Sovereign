@@ -586,6 +586,45 @@ def _legs(cv: Canvas, xs: list[int], y0: int, y1: int, c: int) -> None:
         cv.px[y0:y1, x] = c
 
 
+def _haystack(cv: Canvas, pal: Palette, rng) -> None:
+    """A domed heap seen from the front: pointed tuft, straw strands, a tying rope, loose straw on the ground."""
+    W, H = cv.w, cv.h
+    hay = R(pal, ["brown_1", "gold_0", "gold_1", "gold_2", "gold_3"])
+    cx, top, base = W / 2 - 0.5, 3, H - 3        # the canvas is only about 20 px high
+    inside = np.zeros((H, W), dtype=bool)
+    for y in range(top, base + 1):
+        t = (y - top) / (base - top)
+        half = 3.0 + 10.0 * min(1.0, 1.0 - (1.0 - min(1.0, t / 0.75)) ** 2) ** 0.65 - (1.0 if y == base else 0.0)
+        for x in range(W):
+            u = (x - cx) / half
+            if abs(u) > 1.0:
+                continue
+            inside[y, x] = True
+            light = -0.60 * u - 0.75 * (t - 0.45)
+            cv.px[y, x] = hay[3 if light > 0.28 else 2 if light > -0.18 else 1 if light > -0.60 else 0]
+    step = {int(c): i for i, c in enumerate(hay)}
+    for _ in range(46):                          # strands fall away from the tip
+        y, x = int(rng.integers(top + 2, base - 2)), int(rng.integers(3, W - 3))
+        slope = (x - cx) / 16.0
+        delta = 1 if rng.random() < 0.55 else -1
+        for i in range(int(rng.integers(3, 6))):
+            px, py = int(round(x + slope * i)), y + i
+            if 0 <= px < W and py < H and inside[py, px]:
+                cv.px[py, px] = hay[min(4, max(0, step.get(int(cv.px[py, px]), 2) + delta))]
+    band = top + (base - top) * 2 // 5
+    for x in range(W):                           # rope: dips in the middle, so the heap reads as round
+        y = band + int(round(2.0 * (1.0 - min(1.0, ((x - cx) / 12.0) ** 2))))
+        if inside[y, x]:
+            cv.px[y, x] = pal.idx("brown_2") if x < cx else pal.idx("brown_1")
+            cv.px[y + 1, x] = hay[0]
+    for x, y, c in ((15, top - 1, 3), (16, top - 2, 2), (14, top - 2, 3), (17, top - 1, 1), (13, top - 1, 4)):
+        cv.set(x, y, hay[c])
+    for x in range(3, W - 3, 3):                 # ragged hem
+        cv.set(x, base + 1, hay[1 if x < cx else 0])
+    for x, y, c in ((1, H - 2, 3), (2, H - 2, 2), (3, H - 3, 3), (W - 2, H - 1, 2), (W - 3, H - 1, 1), (W - 4, H - 2, 2)):
+        cv.set(x, y, hay[c])
+
+
 def draw_prop(d: dict, pal: Palette, rng) -> Canvas:
     """Furniture / outdoor props on a (fw*16) x size_h canvas, base point = bottom centre. Raw (no outline)."""
     fw, fh = d["footprint"]
@@ -802,11 +841,7 @@ def draw_prop(d: dict, pal: Palette, rng) -> Canvas:
         cv.px[H - 30:H - 26, 5:11] = gold[3]
         cv.px[H - 29:H - 27, 6:10] = gold[3]
     elif k == "haystack":
-        mk = ellipse_mask(W, H, W / 2, H - 9, 13, 9)
-        n = value_noise(W, H, 3, rng, tileable=False)
-        hay = R(pal, ["brown_1", "gold_0", "gold_1", "gold_2"])
-        cv.px[mk] = np.where(n > 0.6, hay[3], np.where(n > 0.35, hay[2], hay[1]))[mk]
-        cv.px[mk & (np.arange(W)[None, :] > W / 2 + 6)] = hay[1]
+        _haystack(cv, pal, rng)
     elif k == "grave_plot":
         mk = ellipse_mask(W, H, W / 2, H - 4, 6, 3.5)
         cv.px[mk] = pal.idx("brown_1")

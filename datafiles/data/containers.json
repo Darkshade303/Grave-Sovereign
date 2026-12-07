@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "rows": [
+    {"id": "start_chest", "def": "chest_t1", "map_id": "overworld", "tile_x": 266, "tile_y": 1738, "level": 1},
+    {"id": "start_barrel", "def": "barrel", "map_id": "overworld", "tile_x": 264, "tile_y": 1743, "level": 1},
+    {"id": "start_crate", "def": "crate", "map_id": "overworld", "tile_x": 265, "tile_y": 1743, "level": 1},
+    {"id": "start_urn", "def": "urn", "map_id": "overworld", "tile_x": 256, "tile_y": 1737, "level": 1}
+  ]
+}

@@ -16,7 +16,7 @@ function item_dev_init() {
         [{ name: "def_id", type: "string" }, { name: "count", type: "int", optional: true, def: 1 },
          { name: "rarity", type: "string", optional: true, def: "" }, { name: "ilvl", type: "int", optional: true, def: 0 }]);
     con_register("iteminfo", "iteminfo <def_id>: definition and tooltip lines", item_dev__cmd_info, [{ name: "def_id", type: "string" }]);
-    con_register("itemlist", "itemlist [type|tag]: item ids (all, or one type / tag)", item_dev__cmd_list,
+    con_register("itemlist", "itemlist [type|tag|unique]: item ids (all, or one type / tag / the uniques)", item_dev__cmd_list,
         [{ name: "filter", type: "string", optional: true, def: "" }]);
     con_register("itemroll", "itemroll <def_id> <ilvl> <rarity> <n> [seed]: roll n items from a private stream", item_dev__cmd_roll,
         [{ name: "def_id", type: "string" }, { name: "ilvl", type: "int" }, { name: "rarity", type: "string" },
@@ -85,7 +85,8 @@ function item_dev__cmd_list(_a) {
     var _row_txt = "", _n = 0;
     for (var _i = 0; _i < array_length(_ids); _i++) {
         var _d = data_row("items", _ids[_i]);
-        if (_f != "" && _d.type != _f && !array_contains(data_get(_d, "tags", []), _f)) continue;
+        if (_f == "unique") { if (!data_get(_d, "unique", false)) continue; }
+        else if (_f != "" && _d.type != _f && !array_contains(data_get(_d, "tags", []), _f)) continue;
         _n += 1;
         _row_txt += _ids[_i] + "  ";
         if (string_length(_row_txt) > 70) { con_print(_row_txt); _row_txt = ""; }

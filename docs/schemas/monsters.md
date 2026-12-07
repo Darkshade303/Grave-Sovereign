@@ -21,7 +21,7 @@ One row per species. Every row registers actor defs `<id>` plus `elite_<id>`, `m
 | `radius`, `hit_radius`, `shadow` | number | as in `actor_defs.md` |
 | `resists`, `immune` | object, array | as `actor_defs.combat` |
 | `attacks` | [string] | ids in `attacks.json` (consumed by Step 21) |
-| `drops` | object | `{gold: [min, max]}` placeholder (Step 32) |
+| `loot_table` | string | id in `loot_tables.json` (`mon_<id>`) |
 | `spawn_hints`, `spawn_weight` | [string], number | optional; world zone `families` this species fills (docs/systems/spawning.md) |
 | `drops.item` | id | optional placeholder item, text `item.<id>` |
 | `ichor` | string | ooze \| bone \| ichor |

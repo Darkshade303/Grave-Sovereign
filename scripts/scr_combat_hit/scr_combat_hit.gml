@@ -25,7 +25,7 @@ function combat_hit_init(_C) {
     }
     _C.p_free_n = _n; _C.p_live_n = 0; _C.p_fired = 0; _C.p_peak = 0; _C.p_drawer = rq_drawer_register("combat_projectile", combat__draw_projectile);
     _C.p_us = 0; _C.p_dropped = 0;
-    _C.hero = { buf: 0, chain: 0, idle: 99, last_ang: 270 };
+    _C.hero = { buf: 0, chain: 0, idle: 99, last_ang: 270, shot_cd: 0 };
     // debug shapes ring
     _C.sh_n = 16; _C.sh_i = 0;
     _C.sh_kind = array_create(16, -1); _C.sh_x = array_create(16, 0); _C.sh_y = array_create(16, 0); _C.sh_ang = array_create(16, 0);
@@ -108,6 +108,8 @@ function combat_attack_start(_a, _id, _ang, _rate = 1) {
     if (_A.shape == CombatShape.PROJECTILE) return combat_fire_projectile(_a, _id, _ang);
     if (_C.stats_gen != stats_registry().gen) combat__stats_indices();
     _B.sw = _A; _B.sw_fired = false; _B.sw_t = 0; _B.sw_ang = _ang; _B.sw_hn = 0;
+    var _wp = _A.hero_weapon ? equip_weapon_for(_a) : undefined;     // Step 33: weapon reach
+    _B.sw_range = (_wp != undefined && _A.shape == CombatShape.ARC) ? _wp.reach : -1;
     _B.sw_face = combat_face_of(_ang);
     _a.facing = _B.sw_face;
     _a.aim_angle = _ang;
@@ -200,12 +202,13 @@ function combat_swing_fire(_a) {
     combat_snapshot(_S, _a, _A, _B.base_ovr);
     _S.ang = _B.sw_ang;
     var _ox = _a.pos_x, _oy = _a.pos_y;
-    var _reach = (_A.shape == CombatShape.CIRCLE) ? (_A.radius + abs(_A.offset)) : _A.range;
+    var _range = (_B.sw_range > 0) ? _B.sw_range : _A.range;
+    var _reach = (_A.shape == CombatShape.CIRCLE) ? (_A.radius + abs(_A.offset)) : _range;
     var _q = _C.q_out;
     var _n = actor_query_radius(_a.map_id, _ox, _oy, _reach + _C.max_hit_r, _q, ACTOR_KIND_ALL, _a.aid, true);
     _C.queries += 1;
     var _M = (_a.map_id == actor_current_map_id()) ? world_maps_map() : undefined;
-    var _pa = (_A.shape == CombatShape.ARC) ? _A.range : ((_A.shape == CombatShape.RECT) ? _A.range : _A.radius);
+    var _pa = (_A.shape == CombatShape.ARC) ? _range : ((_A.shape == CombatShape.RECT) ? _range : _A.radius);
     var _pb = (_A.shape == CombatShape.ARC) ? _A.angle : ((_A.shape == CombatShape.RECT) ? _A.width : _A.offset);
     var _hits = 0;
     for (var _i = 0; _i < _n && _hits < _A.max_targets; _i++) {
@@ -230,6 +233,8 @@ function combat_swing_fire(_a) {
         combat_fx_spawn(_V, _ox + lengthdir_x(_V.ahead, _B.sw_ang), _oy + lengthdir_y(_V.ahead, _B.sw_ang), _B.sw_ang, _a.map_id);
     }
     combat__shape_record(_A.shape, _ox, _oy, _B.sw_ang, _pa, _pb);
+    if (_a.kind == ActorKind.PLAYER || _a.kind == ActorKind.MINION)
+        loot_break_swing(_a.map_id, _A.shape, _ox, _oy, _B.sw_ang, _pa, _pb, data_bal("loot.break_hit", 6));
     return _hits;
 }
 
@@ -311,6 +316,7 @@ function combat_hero_pre(_a, _I) {
     var _C = global.__combat;
     var _H = _C.hero;
     if (_H.buf > 0) _H.buf = max(0, _H.buf - DT);
+    if (_H.shot_cd > 0) _H.shot_cd -= DT;
     if (input_pressed("primary")) { _H.buf = _C.cfg.buffer_s; input_consume("primary"); }
     if (_a.cb == undefined || _a.state != ActorState.ATTACK) return 1;
     if (_a.cb.sw != undefined && !_a.cb.sw_fired) _I.dodge = false;
@@ -335,12 +341,26 @@ function combat_hero_post(_a, _Ctl) {
     if (_H.buf > 0 && !_blocked && _a.alive && _a.hitstop <= 0
         && _a.state != ActorState.ATTACK && _a.state != ActorState.DODGE && _a.state != ActorState.HURT) {
         var _n = array_length(_C.cfg.combo);
-        if (_n > 0) {
+        var _wp = equip_weapon_for(_a);
+        var _shot = (_wp != undefined) ? _C.attacks[$ _wp.attack_ref] : undefined;
+        if (_shot != undefined && _shot.shape == CombatShape.PROJECTILE) {          // wand / bow: one shot per press
+            if (_H.shot_cd <= 0) {
+                var _sang = (_Ctl.aim_src == PcAim.STICK) ? combat_aim_assist(_a, _Ctl.aim, _wp.reach) : _Ctl.aim;
+                _a.facing = combat_face_of(_sang);
+                _a.aim_angle = _sang;
+                if (combat_fire_projectile(_a, _wp.attack_ref, _sang)) {
+                    var _rate = _wp.speed * ((_C.ix_atk_speed >= 0) ? max(0.1, stats_val(_a, _C.ix_atk_speed)) : 1);
+                    _H.shot_cd = data_bal("gear.shot_interval_s", 0.5) / max(0.1, _rate);
+                    _H.buf = 0;
+                    _H.last_ang = _sang;
+                }
+            }
+        } else if (_n > 0) {
             var _id = _C.cfg.combo[_H.chain mod _n];
             var _A = _C.attacks[$ _id];
             var _ang = _Ctl.aim;
             if (_A != undefined && _Ctl.aim_src == PcAim.STICK) _ang = combat_aim_assist(_a, _ang, _A.range);
-            if (combat_attack_start(_a, _id, _ang)) {
+            if (combat_attack_start(_a, _id, _ang, (_wp != undefined) ? _wp.speed : 1)) {
                 _H.chain = (_H.chain + 1) mod _n;
                 _H.buf = 0;
                 _H.idle = 0;
@@ -422,7 +442,8 @@ function combat_fire_projectile(_a, _id, _ang) {
     _C.p_owner[_i] = _a.aid;
     _C.p_hn[_i] = 0;
     _C.p_pierce[_i] = _P.pierce;
-    _C.p_life[_i] = _P.life;
+    var _wp = _A.hero_weapon ? equip_weapon_for(_a) : undefined;     // Step 33: a wand / bow flies its reach
+    _C.p_life[_i] = (_wp != undefined) ? _wp.reach / max(1, _P.speed) : _P.life;
     _C.p_cast[_i] = undefined;
     var _S = _C.p_snap[_i];
     combat_snapshot(_S, _a, _A, (_a.cb != undefined) ? _a.cb.base_ovr : -1);
@@ -520,6 +541,8 @@ function combat_projectiles_update(_map_id, _M) {
                 _gone = true;
                 break;
             }
+            if ((_S.kind == CombatCredit.PLAYER || _S.kind == CombatCredit.MINION)
+                && loot_break_point(_map_id, _px, _py, _P.radius, data_bal("loot.break_hit", 6))) { _gone = true; break; }
             for (var _k = 0; _k < _n; _k++) {
                 var _t = _q[_k];
                 if (_t.pending || !_t.alive || _t.aid == _S.att) continue;

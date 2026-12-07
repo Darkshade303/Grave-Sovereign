@@ -170,7 +170,7 @@ function world_remains_retrieve() {
     _p[$ "id"] = _rec.id; _p.gold = _g;
     evt_emit("remains_retrieved", _p);
     if (!_R.quiet) {
-        hud_feed(T("hud.loot_gold", [_g]));
+        hud_feed(T("ui.hud.loot_gold", [_g]));
         ui_toast(T("death.toast_recovered", [_g]), "good");
     }
     return _g;

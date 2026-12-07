@@ -86,7 +86,7 @@ function selftest_items_maths() {
     var _helm = item_create("iron_helm", 1, { quality: "masterwork" });
     var _fx = item_stat_effects(_helm);
     assert_eq(_fx[0].stat, "armor", "armour first");
-    assert_eq(_fx[0].value, 24, "18 x 1.35");
+    assert_near(_fx[0].value, item_round_min("armor", item_def("iron_helm").armor.armor * 1.35), 0.0001, "base x 1.35");
     global.idgen.next_id = _next;
     return true;
 }
@@ -113,8 +113,8 @@ function selftest_items_affixes() {
         }
     }
     assert_eq(array_length(item_create("bandage", 1, { rarity: "relic", stream: _r }).affixes), 0, "non-gear never rolls");
-    var _e = { stat: "hp_max", base_min: 10, base_max: 20, per_ilvl: 1 };
-    assert_eq(item_affix_value(_e, 0.5, 11), 25, "lerp + per_ilvl x (ilvl - 1)");
+    var _e = { stat: "hp_max", op: "add", part: 1, sign: 1 };
+    assert_eq(item_affix_value(_e, 0.5, 11, 30), 30, "30 points at 1 per hp");
     global.idgen.next_id = _next;
     return true;
 }

@@ -227,6 +227,7 @@ function actor__validate_def(_row, _errs) {
     if (!is_struct(_row[$ "anim_map"])) array_push(_errs, data_err("anim_map", "missing object {state: clip}"));
     else if (!is_string(_row.anim_map[$ "idle"])) array_push(_errs, data_err("anim_map.idle", "idle is required (fallback of every state)"));
     if (!is_string(_row[$ "brain"])) array_push(_errs, data_err("brain", "missing string (\"none\" for no brain)"));
+    if (_row[$ "equipment"] != undefined && !is_array(_row.equipment)) array_push(_errs, data_err("equipment", "must be a list of item ids"));
     return _errs;
 }
 
@@ -299,6 +300,7 @@ function actor__def_compile(_row) {
         clip: array_create(ActorState.COUNT, -1), clip_name: array_create(ActorState.COUNT, ""),
         corpse: -1, corpse_key: "", combat_row: _row[$ "combat"], creature: "", variant: "", damage: 0,   // Step 20
         ai_row: _row[$ "ai"], attacks: _row[$ "attacks"] ?? [],             // Step 21
+        equipment: _row[$ "equipment"] ?? [],                              // Step 33: item ids this actor wears
         growth_hp: 0, growth_dmg: 0, xp_mult: 1,                           // Step 21 B (creatures)
         dirs: array_create(4, 0), sheet: array_create(ActorState.COUNT * 4, -1), sheet_flip: array_create(ActorState.COUNT * 4, false)
     };
@@ -758,13 +760,14 @@ function actor__reinit(_a, _D, _aid, _map_id, _px, _py, _o) {
 /// Builds the look (layered) or sheet player for a (re)initialised actor.
 function actor__anim_reinit(_a, _D, _look) {
     if (_a.anim == undefined) {
-        _a.anim = { layered: false, look: undefined, P: undefined, S: undefined, layers: [], tints: {}, cur: -1, cur_ix: -1, flip: false, ovr: false,
+        _a.anim = { layered: false, look: undefined, P: undefined, S: undefined, layers: [], tints: {}, cur: -1, cur_ix: -1, flip: false, ovr: false, dressed: false,
                     // draw cache (actor__draw_one): anim_draw_parts output + its key
                     dc: array_create(ANIM_PART_STRIDE * 8, 0), dc_n: 0, dc_gen: -1, dc_rev: -1, dc_ci: -1, dc_di: -1, dc_fr: -1 };
     }
     var _N = _a.anim;
     _N.dc_gen = -1;                                     // new look: the cached parts are stale
     _N.layered = _D.layered;
+    _N.dressed = false;                                 // Step 33: layers / tints stay the base look, gear goes on top
     _N.cur = -1;
     _N.cur_ix = -1;
     _N.ovr = false;
@@ -793,6 +796,7 @@ function actor__anim_reinit(_a, _D, _look) {
         _N.P.rate = 1;
         anim_player_play(_N.P, _D.clip[ActorState.IDLE], true);
         anim_player_set_dir(_N.P, _D.dirs[_a.facing]);
+        if (array_length(_D.equipment) > 0) gear_visual_apply(_a, gear_visual_loadout(_D.equipment));
     } else {
         _N.look = undefined;
         _N.layers = [];

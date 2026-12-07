@@ -2,7 +2,7 @@
 
 One item language for inventory, loot, gear, crafting, shops and quests. No inventory, equipping, drops or prices yet.
 
-Scripts (IDE folder Items): `scr_items_defs`, `scr_items_affix`, `scr_items_stack`, `scr_items_dev`, `scr_items_selftests`. Data: `items.json` (140), `affixes.json` (20 + 20), `rarities.json` (6), balance `items`. Schemas: `docs/schemas/items.md`, `affixes.md`.
+Scripts (IDE folder Items): `scr_items_defs`, `scr_items_affix`, `scr_items_stack`, `scr_items_dev`, `scr_items_selftests`. Data: `items.json` (hand-made, 151) + generated `items_gear.json` (299), `affixes.json` (24 + 24; Step 33 magnitudes, see gear.md), `rarities.json` (6), balance `items`. Schemas: `docs/schemas/items.md`, `affixes.md`.
 
 ## ItemStack
 `def_id, count, ilvl, rarity, quality, dur, affixes[] {id, rolls[]}, uid (0 = none), meta {}, missing (raw data of an unknown item)`.
@@ -38,7 +38,7 @@ Merge rule: same def, rarity and item level; no uid, no affixes, full durability
 ## Differences from the step prompt
 - Atlas files follow the project convention (`item_icons_atlas_0.png` + `item_icons_manifest.json`).
 - Art keys have three parts (`icons/item/...`) because the asset runtime requires it.
-- Six element damage stats `dmg_<type>_mult` were added (stat group `gear`, not on the Character screen) so "damage per type" affixes have a target. Combat does not read them yet (`TODO(step-33)`).
+- Six element damage stats `dmg_<type>_mult` were added (stat group `gear`, not on the Character screen) so "damage per type" affixes have a target. Combat reads them since Step 33.
 - The old monster drop ids `slime_goo` and `old_bone` are now `slime_gel` and `bone_fragment` (aliases).
 
 ## Cost

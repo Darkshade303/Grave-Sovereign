@@ -16,5 +16,6 @@ REGISTRY = [
     "spell_icons",
     "skill_tree",
     "death",
+    "loot",
     "item_icons",
 ]

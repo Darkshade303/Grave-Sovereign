@@ -12,7 +12,8 @@ function item_init() {
     global.__item = { gen: -1, alias: {} };
     data_register_type("rarities", "data/rarities.json", item__validate_rarity);
     data_register_type("affixes", "data/affixes.json", item__validate_affix);
-    data_register_type("items", "data/items.json", item__validate_item);
+    data_register_type("items", ["data/items.json", "data/items_gear.json"], item__validate_item);     // Step 33: generated gear
+    gear_effects_init();
 }
 
 function item__validate_rarity(_row, _errs) {
@@ -35,8 +36,8 @@ function item__validate_affix(_row, _errs) {
     if (!data_check(_row, "effects", "array", true, _errs)) return;
     for (var _i = 0; _i < array_length(_row.effects); _i++) {
         var _e = _row.effects[_i];
-        if (!is_struct(_e) || !is_string(_e[$ "stat"]) || !is_numeric(_e[$ "base_min"]) || !is_numeric(_e[$ "base_max"]) || !is_numeric(_e[$ "per_ilvl"])) {
-            array_push(_errs, data_err("effects", "effect " + string(_i) + " needs stat, base_min, base_max, per_ilvl"));
+        if (!is_struct(_e) || !is_string(_e[$ "stat"]) || !is_numeric(_e[$ "part"])) {
+            array_push(_errs, data_err("effects", "effect " + string(_i) + " needs stat and part"));
         }
     }
 }
@@ -54,6 +55,8 @@ function item__validate_item(_row, _errs) {
     data_check(_row, "use", "struct", false, _errs);
     data_check(_row, "stats", "array", false, _errs);
     data_check(_row, "aliases", "array", false, _errs);
+    data_check(_row, "effects", "array", false, _errs);
+    data_check(_row, "visual", "struct", false, _errs);           // Step 33 B (scr_gear_visuals)
 }
 
 /// Rebuilds the alias map after any data (re)load.

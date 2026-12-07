@@ -1,0 +1,6 @@
+{
+  "loot": {
+    "verb": { "pickup": "Pick up {name}", "open": "Open" },
+    "msg": { "nothing": "Nothing to take.", "locked": "Locked: needs {name}" }
+  }
+}

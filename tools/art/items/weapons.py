@@ -6,9 +6,11 @@ from palette import Palette
 
 from .parts import box, disc, dots, flat, paint, poly, ramp, stroke
 
-WEAPON_MATERIALS = ("wood", "bone", "iron", "steel", "silver", "darksteel")
+WEAPON_MATERIALS = ("wood", "bone", "iron", "steel", "silver", "darksteel",
+                    "mythril", "ashiron", "voidglass")
 TIERS = ("wood", "iron", "steel")
-ACCENT = {"wood": "necro", "bone": "necro", "iron": "red", "steel": "blue", "silver": "gold", "darksteel": "void"}
+ACCENT = {"wood": "necro", "bone": "necro", "iron": "red", "steel": "blue", "silver": "gold", "darksteel": "void",
+          "mythril": "ghost", "ashiron": "fire", "voidglass": "necro"}
 
 
 def _haft(m: str) -> str:
@@ -94,7 +96,16 @@ def grimoire(cv: Canvas, pal: Palette, m: str) -> None:
     dots(cv, [(8, 3), (16, 3), (12, 1)], a[2])
 
 
-WEAPONS = {"staff": staff, "dagger": dagger, "sword": sword, "mace": mace, "bow": bow, "wand": wand, "scythe": scythe,
+def shield(cv: Canvas, pal: Palette, m: str) -> None:
+    """Heater shield with a rim and a boss (Step 33)."""
+    r, a = ramp(pal, m), ramp(pal, ACCENT[m])
+    paint(cv, poly((3, 3), (12, 1), (21, 3), (20, 13), (12, 22), (4, 13)), r)
+    flat(cv, stroke([(6, 6), (12, 4), (18, 6)]), r[3])
+    paint(cv, stroke([(12, 5), (12, 18)]), a, False)
+    paint(cv, disc(12, 10, 3), a)
+
+
+WEAPONS = {"shield": shield, "staff": staff, "dagger": dagger, "sword": sword, "mace": mace, "bow": bow, "wand": wand, "scythe": scythe,
            "grimoire": grimoire}
 
 

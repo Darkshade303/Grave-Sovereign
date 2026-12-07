@@ -8,7 +8,7 @@ Usage (PowerShell, any folder):
 Definitions (data, not code): tools/art/rig/defs/humanoid.json (skeleton, anchors, slot order),
 humanoid_clips.json (clips), hero_layers.json (layers). Contract: docs/systems/rig.md.
 Previews: tools/out/previews/hero/ (contact sheets, GIF per clip x direction, appearance grid, mirror check,
-silhouettes). Budget: the whole run (build + checks) must stay under 60 s; the summary line prints the time.
+silhouettes). Budget: the whole run (build + checks) must stay under 180 s; the summary line prints the time.
 Summary line: `gen_hero: S sets, F files, checks E errors, T s` (exit 1 on any error or a determinism mismatch).
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE))
 import build  # noqa: E402
 from rig import checks  # noqa: E402
 
-BUDGET_S = 60.0
+BUDGET_S = 180.0                       # Step 33 B: the gear layers are part of this build
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     errs = 0 if a.no_checks else checks.run()
     dt = time.perf_counter() - t0
-    over = dt > BUDGET_S
+    over = dt > BUDGET_S * (2 if a.determinism else 1)
     if over:
         print(f"ERROR gen_hero took {dt:.1f} s (budget {BUDGET_S:.0f} s)")
     sets = sum(1 for k in first if k.endswith("_manifest.json"))

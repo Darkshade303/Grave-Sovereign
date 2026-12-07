@@ -1,5 +1,5 @@
 /// scr_inv_containers (IDE folder Items) — Step 31 containers (prefix inv_): backpack, stashes, container operations,
-/// sorting, the temporary ground-drop stub and the save module `inv`. Equipment, item use and durability: scr_inv_equip.
+/// sorting, ground drops (through scr_loot_world) and the save module `inv`. Equipment, item use and durability: scr_inv_equip.
 /// Every operation that changes a container bumps `ver` and emits one `inv_changed` {container, slots} per container.
 /// Docs: docs/systems/inventory.md.
 
@@ -22,7 +22,7 @@ function inv__state_new() {
         bag: new Container("backpack", "backpack", data_bal("inventory.base_slots", 20)),
         equip: array_create(EQUIP_N, undefined),
         stashes: {},
-        ground: [],                 // [{map_id, px, py, stack, iid}]  TODO(step-32): real world items
+        ground: [],                 // [{map_id, px, py, stack, iid}]  load-only: old ground stubs, see loot__fixup
         cd: {},                     // item cooldown group -> seconds left
         wear_dealt: 0, wear_taken: 0
     };
@@ -32,12 +32,9 @@ function inv__state_new() {
 /// @description Boot, after item_init, spell_init, legion_init, tree_init, actor_interact_init, asset_init, save_init.
 function inv_init() {
     global.__inv = {
-        S: undefined, ver: 1, fx: {}, test_hero: undefined, synced_aid: -1, dirty: true,
-        drawer: rq_drawer_register("inv_ground", inv__draw_ground)
+        S: undefined, ver: 1, fx: {}, test_hero: undefined, synced_aid: -1, dirty: true
     };
     global.__inv.S = inv__state_new();
-    actor_interact_handler_register("inv_pickup", inv__do_pickup, inv__query_pickup);
-    render_register(RenderPass.ENTITIES, INV_OWNER, inv__submit_ground, 24);
     save_register("inv", 1, inv__save, inv__load, inv__migrate, 155, ["stats", "spellbook"]);
     save_register_fixup("inv", inv__fixup);
     equip_init();
@@ -371,30 +368,32 @@ function inv__resize(_cap) {
     return _moved;
 }
 
-// ---- ground-drop stub (TODO(step-32): real world items) ---------------------------------------------------------
-
-function inv__ground_register(_g) {
-    var _v = actor_interact_verb("pickup", "inv.verb.pickup", "inv_pickup", 0, 0, "");
-    _g.iid = actor_interact_register(InteractKind.GENERIC, _g.map_id, _g.px, _g.py, [_v], { owner: INV_OWNER, data: _g });
-}
+// ---- ground drops (Step 32: world items in scr_loot_world) ------------------------------------------------------
 
 /// @function inv_ground_add(stack)
-/// @description Parks a stack at the hero's feet. Without a hero (selftests) it is stored at 0,0 and not interactable.
-/// @returns {Struct} The ground record
+/// @description Drops a stack at the hero's feet as a world item. The given stack is emptied.
+/// @returns {Struct} The world item
 function inv_ground_add(_stack) {
     var _h = equip_hero();
-    var _g = { map_id: (_h != undefined) ? _h.map_id : "", px: (_h != undefined) ? _h.pos_x : 0, py: (_h != undefined) ? _h.pos_y : 0,
-               stack: item_clone(_stack), iid: -1 };
+    var _w = loot_world_add(item_clone(_stack), (_h != undefined) ? _h.map_id : "",
+        (_h != undefined) ? _h.pos_x : 0, (_h != undefined) ? _h.pos_y : 0, true);
     _stack.count = 0;
-    array_push(global.__inv.S.ground, _g);
-    if (_h != undefined && global.__inv.test_hero == undefined) inv__ground_register(_g);
     global.__inv.ver += 1;
-    return _g;
+    return _w;
 }
 
 /// @function inv_ground_count()
 /// @returns {Real}
-function inv_ground_count() { return array_length(global.__inv.S.ground); }
+function inv_ground_count() { return loot_world_count(); }
+
+/// @function inv_ground_legacy_take()
+/// @description Ground records of a Step 31 save (and slot overflow on load), handed over to the loot module once.
+/// @returns {Array<Struct>}
+function inv_ground_legacy_take() {
+    var _g = global.__inv.S.ground;
+    global.__inv.S.ground = [];
+    return _g;
+}
 
 /// @function inv_drop(container, i, [n])
 /// @returns {String} "", "empty" or "locked"
@@ -413,47 +412,6 @@ function inv__emit_dropped(_s) {
     var _h = equip_hero();
     evt_emit("item_dropped", { def_id: _s.def_id, count: _s.count, map_id: (_h != undefined) ? _h.map_id : "",
         pos_x: (_h != undefined) ? _h.pos_x : 0, pos_y: (_h != undefined) ? _h.pos_y : 0 });
-}
-
-function inv__query_pickup(_I, _V, _out) {
-    // nothing to veto: a full backpack answers when used
-}
-
-function inv__do_pickup(_I, _V, _a) {
-    var _g = _I.data;
-    var _name = item_name(_g.stack);
-    var _before = _g.stack.count;
-    var _left = inv_add(global.__inv.S.bag, _g.stack);
-    if (_left >= _before) return T("inv.msg.full");
-    var _took = _before - _left;
-    if (_left <= 0) {
-        var _ix = array_get_index(global.__inv.S.ground, _g);
-        if (_ix >= 0) array_delete(global.__inv.S.ground, _ix, 1);
-        actor_interact_unregister(_I.iid);
-        global.__inv.ver += 1;
-    }
-    return T("inv.msg.picked", { name: _name, n: _took });
-}
-
-function inv__submit_ground() {
-    var _g = global.__inv.S.ground;
-    var _n = array_length(_g);
-    if (_n == 0) return;
-    var _map = actor_current_map_id();
-    for (var _i = 0; _i < _n; _i++) {
-        var _r = _g[_i];
-        if (_r.map_id != _map) continue;
-        if (_r.px < cam_view_x() - 32 || _r.px > cam_view_x() + VIEW_W + 32 || _r.py < cam_view_y() - 32 || _r.py > cam_view_y() + VIEW_H + 32) continue;
-        rq_submit(render_rq(), _r.py, 0, global.__inv.drawer, _i);
-    }
-}
-
-function inv__draw_ground(_i) {
-    var _g = global.__inv.S.ground;
-    if (_i >= array_length(_g)) return;
-    var _r = _g[_i];
-    var _h = inv_icon(_r.stack);
-    asset_draw(_h, _r.px - 6, _r.py - 10, false, c_white, 1, 0.5);
 }
 
 /// @function inv_icon(stack)
@@ -539,16 +497,10 @@ function inv__save() {
         var _c = _S.stashes[$ _n[_k]];
         _st[$ _n[_k]] = { cap: _c.capacity, items: inv__pack(_c.slots) };
     }
-    var _gr = [];
-    for (var _g = 0; _g < array_length(_S.ground); _g++) {
-        var _r = _S.ground[_g];
-        array_push(_gr, { map: _r.map_id, x: _r.px, y: _r.py, s: item_serialize(_r.stack) });
-    }
-    return { equip: _eq, bag: inv__pack(_S.bag.slots), stashes: _st, ground: _gr };
+    return { equip: _eq, bag: inv__pack(_S.bag.slots), stashes: _st };
 }
 
 function inv__load(_d, _bufs) {
-    actor_interact_unregister_owner(INV_OWNER);
     global.__inv.S = inv__state_new();
     global.__inv.dirty = true;
     global.__inv.ver += 1;
@@ -587,10 +539,9 @@ function inv__migrate(_d, _from, _bufs) {
     return _d;
 }
 
-/// After every module loaded: ground prompts again, equipment modifiers recomputed from state.
+/// After every module loaded: equipment modifiers recomputed from state.
 function inv__fixup() {
-    var _gr = global.__inv.S.ground;
-    for (var _i = 0; _i < array_length(_gr); _i++) if (_gr[_i].iid < 0 && _gr[_i].map_id != "") inv__ground_register(_gr[_i]);
+    global.__gearfx.cd = {};          // Step 33: proc cooldowns are not saved
     global.__inv.dirty = true;
     equip_recompute();
 }

@@ -1,6 +1,6 @@
 {
   "inv": {
-    "title": { "equipment": "Equipment", "backpack": "Backpack", "stash": "Stash", "hotbar": "Hotbar: drag consumables here" },
+    "title": { "equipment": "Equipment", "backpack": "Backpack", "stash": "Stash", "chest": "Chest", "corpse": "Corpse", "hotbar": "Hotbar: drag consumables here" },
     "tab": { "0": "All", "1": "Gear", "2": "Consumables", "3": "Materials", "4": "Quest" },
     "slot": {
       "main_hand": "Main hand", "off_hand": "Off hand", "head": "Head", "chest": "Chest", "legs": "Legs", "boots": "Boots",

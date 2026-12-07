@@ -228,7 +228,7 @@ function data__row_error(_res, _rel, _id, _field, _msg) {
 /// @description Registers a content type and loads it now. validator(row, errs) may push data_err structs into
 ///              errs and/or return an array of them.
 /// @param {String} _name Type name, plural snake_case (e.g. "items")
-/// @param {String} _file File under datafiles/, e.g. "data/items.json"
+/// @param {String|Array<String>} _file File(s) under datafiles/, e.g. "data/items.json"; several load as one type (Step 33)
 /// @param {Function} _validator Optional
 /// @returns {Real} Rows loaded
 function data_register_type(_name, _file, _validator = undefined) {
@@ -260,13 +260,25 @@ function data_reload(_name) {
         log_warn("data", "data_reload: unknown type '" + string(_name) + "'");
         return -1;
     }
-    var _res = data_load_rows(_t.file, _t.validator);
+    var _files = is_array(_t.file) ? _t.file : [_t.file];
+    var _res = data_load_rows(_files[0], _t.validator);
+    for (var _f = 1; _f < array_length(_files); _f++) {
+        var _more = data_load_rows(_files[_f], _t.validator);
+        for (var _i = 0; _i < array_length(_more.ids); _i++) {
+            var _id = _more.ids[_i];
+            if (variable_struct_exists(_res.by_id, _id)) { data__row_error(_res, _files[_f], _id, "id", "duplicate id across files (first one kept)"); continue; }
+            _res.by_id[$ _id] = _more.by_id[$ _id];
+            array_push(_res.ids, _id);
+        }
+        for (var _e = 0; _e < array_length(_more.errors); _e++) array_push(_res.errors, _more.errors[_e]);
+        _res.ok = _res.ok && _more.ok;
+    }
     global.__data.generation += 1;
     _t.by_id = _res.by_id;
     _t.ids = _res.ids;
     _t.error_count = array_length(_res.errors);
     _t.loaded = _res.ok;
-    log_info("data", _name + ": " + string(array_length(_t.ids)) + " rows from " + _t.file
+    log_info("data", _name + ": " + string(array_length(_t.ids)) + " rows from " + string(_t.file)
         + (_t.error_count > 0 ? (" (" + string(_t.error_count) + " errors)") : ""));
     return array_length(_t.ids);
 }

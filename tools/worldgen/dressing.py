@@ -448,6 +448,75 @@ def scatter_nature(W, D: dict) -> None:
     W.stats["scatter_props"] = placed
 
 
+# ------------------------------------------------------------------------------------------- haystacks
+
+HAYSTACK_HOMES = ("barn", "peasant_house", "peasant_hut")
+
+
+def tidy_haystacks(W, baker: Baker) -> None:
+    """Moves every settlement haystack next to a house or barn (place_buildings drops it anywhere in the radius).
+    Runs after all other dressing and draws no random numbers, so nothing else in the world changes."""
+    def size(sid: str, mirror: bool) -> tuple[int, int]:
+        g = baker.grid(sid, mirror)
+        return g.w, g.h
+
+    road = _dilate(W.road, 1)
+    moved = stayed = 0
+    homes_used: set[tuple[int, int]] = set()
+    for rec in W.structures:
+        if rec["id"] != "haystack" or not rec["source"].startswith("settlement:"):
+            continue
+        homes = [o for o in W.structures if o["source"] == rec["source"] and o["id"] in HAYSTACK_HOMES]
+        old_x, old_y, mirror = rec["x"], rec["y"], rec["mirror"]
+        w, h = size("haystack", mirror)
+        was = W.object[old_y:old_y + h, old_x:old_x + w].copy()
+        W.object[old_y:old_y + h, old_x:old_x + w] = 0
+        taken = np.zeros_like(road)                         # every other structure plus one tile around it
+        for o in W.structures:
+            if o is rec:
+                continue
+            ow, oh = size(o["id"], o["mirror"])
+            taken[max(0, o["y"] - 1):o["y"] + oh + 1, max(0, o["x"] - 1):o["x"] + ow + 1] = True
+            for dx, dy, fac in baker.doors(o["id"], o["mirror"]):      # keep doorsteps clear
+                ox, oy = SD.DIRS[fac]
+                for step in (1, 2):
+                    ax, ay = o["x"] + dx + ox * step, o["y"] + dy + oy * step
+                    taken[ay, max(0, ax - 1):ax + 2] = True
+        t = W.terrain
+        ok = ~W.T.solid[t] & (W.T.water_depth[t] == 0) & (W.object == 0) & ~road & ~taken
+        best = None
+        for home in homes:
+            hw, hh = size(home["id"], home["mirror"])
+            hx, hy = home["x"], home["y"]
+            penalty = 4 if (hx, hy) in homes_used else 0    # spread haystacks over different houses
+            penalty += 0 if home["id"] == "barn" else 1
+            for gap in (1, 2, 3):
+                for x, y in ([(hx - w - gap, hy + k) for k in range(hh - 1, -1, -1)]        # left side
+                             + [(hx + hw + gap, hy + k) for k in range(hh - 1, -1, -1)]     # right side
+                             + [(hx + k, hy - h - gap) for k in range(hw - w + 1)]):        # behind
+                    if not (1 <= x and x + w < W.size and 1 <= y and y + h < W.size):
+                        continue
+                    if not ok[y:y + h, x:x + w].all():
+                        continue
+                    key = (gap * 3 + penalty, (x - old_x) ** 2 + (y - old_y) ** 2, y, x)
+                    if best is None or key < best[0]:
+                        best = (key, x, y, (hx, hy))
+        if best is None:
+            W.object[old_y:old_y + h, old_x:old_x + w] = was
+            stayed += 1
+            continue
+        _key, x, y, home_at = best
+        homes_used.add(home_at)
+        for (cx, cy), e in SD.stamp_plan(baker.rows["haystack"], x, y, mirror, W.prop_meta).items():
+            if e["furniture"]:
+                W.object[y + cy, x + cx] = baker._pid(e["furniture"], "haystack")
+        rec["x"], rec["y"] = int(x), int(y)
+        moved += 1
+    W.stats["haystacks_moved"] = moved
+    if stayed:
+        W.warnings.append(f"{stayed} haystack(s) found no spot next to a house")
+
+
 # ------------------------------------------------------------------------------------------- stage entry
 
 def run(W) -> dict:
@@ -460,4 +529,5 @@ def run(W) -> dict:
     build_walls(W, D)
     place_portals(W, D, baker)
     scatter_nature(W, D)
+    tidy_haystacks(W, baker)
     return D

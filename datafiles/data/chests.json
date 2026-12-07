@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "rows": [
+    {"id": "chest_t1", "tier": 1, "table": "chest_t1", "lock": {"type": "none"}, "sprite": "prop/loot_chest_t1"},
+    {"id": "chest_t2", "tier": 2, "table": "chest_t2", "lock": {"type": "none"}, "sprite": "prop/loot_chest_t2"},
+    {"id": "chest_t3", "tier": 3, "table": "chest_t3", "lock": {"type": "none"}, "sprite": "prop/loot_chest_t3"},
+    {"id": "chest_t4", "tier": 4, "table": "chest_t4", "lock": {"type": "none"}, "sprite": "prop/loot_chest_t4"},
+    {"id": "barrel", "kind": "breakable", "table": "break_wood", "hp": 10, "sprite": "prop/loot_barrel"},
+    {"id": "crate", "kind": "breakable", "table": "break_wood", "hp": 12, "sprite": "prop/loot_crate"},
+    {"id": "urn", "kind": "breakable", "table": "break_urn", "hp": 6, "sprite": "prop/loot_urn"}
+  ]
+}

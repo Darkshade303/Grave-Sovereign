@@ -50,7 +50,7 @@ function actor_interact_init(_cfg) {
         sig: -1, dirty: true, lines: array_create(IA_MAX_VERBS, ""), line_cols: array_create(IA_MAX_VERBS, c_white), line_n: 0,
         key_label: "", key_dev: -1,
         msg: "", msg_t: 0, msg_x: 0, msg_y: 0,
-        vs: { label_key: "", reason_key: "", reason_arg: 0, available: true },     // verb state scratch
+        vs: { label_key: "", label_text: "", reason_key: "", reason_arg: 0, available: true },     // verb state scratch
         payload: { interactable_id: 0, verb_id: "", actor_id: 0 },
         // door adapter
         door_ids: ds_map_create(), door_list: [], door_map: "", door_u: array_create(64, 0), door_d: array_create(64, 0), door_tile: [0, 0],
@@ -434,6 +434,7 @@ function actor_interact__verb_state(_I, _V) {
     var _G = global.__interact;
     var _vs = _G.vs;
     _vs.label_key = _V.label_key;
+    _vs.label_text = _V[$ "label_text"] ?? "";
     _vs.reason_key = _V.reason_key;
     _vs.reason_arg = 0;
     var _H = _G.handlers[$ _V.handler];
@@ -546,7 +547,7 @@ function actor_interact__prompt_update(_I) {
         actor_interact__verb_state(_I, _I.verbs[_k]);
         var _vs = _G.vs;
         var _txt = (_k == _G.verb_ix) ? (_G.key_label + ": ") : "    ";
-        _txt += T(_vs.label_key);
+        _txt += (_vs.label_text != "") ? _vs.label_text : T(_vs.label_key);
         if (!_vs.available) _txt += " (" + T(_vs.reason_key, [_vs.reason_arg]) + ")";
         _G.lines[_n] = _txt;
         _G.line_cols[_n] = !_vs.available ? c_gray : ((_k == _G.verb_ix) ? c_white : c_ltgray);
@@ -653,11 +654,15 @@ function actor_interact__doors_scan(_a) {
 function actor_interact__door_query(_I, _V, _out) {
     var _st = bld_door_state(_I.data.uid, _I.data.door);
     if (_st == BLD_DOOR_OPEN) _out.label_key = "interact.verb.close";
-    else if (_st == BLD_DOOR_LOCKED) _out.reason_key = "interact.reason.locked";     // TODO(step-32): key check opens it
     else if (_st < 0) _out.reason_key = "interact.reason.ruined";
 }
 
 function actor_interact__door_do(_I, _V, _a) {
+    if (bld_door_state(_I.data.uid, _I.data.door) == BLD_DOOR_LOCKED) {
+        var _key = bld_door_key(_I.data.uid, _I.data.door);
+        if (!loot_key_try(_key)) return loot_locked_text(_key);
+        bld_door_action(_I.data.uid, _I.data.door, "unlock");
+    }
     var _why = bld_door_action(_I.data.uid, _I.data.door, "toggle");
     return (_why == "") ? "" : T("interact.msg.door_failed", [_why]);
 }

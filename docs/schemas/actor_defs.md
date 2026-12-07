@@ -34,6 +34,7 @@ One row per kind of actor (hero, NPC types, monsters, animals, minions). Adding 
 | `brain` | string | yes | `none` or a registered brain (`dummy_wander`; Step 19 `combat_striker`, `combat_shooter`; real AI Step 21) |
 | `transient` | bool | no | never saved (effects, temporary summons) |
 | `combat` | object | no | Step 19: `armor`, `resists` {type: n}, `immune` [types], `tags` [status immunity tags, e.g. undead, fearless], `poise` (default balance `combat.poise.default`, hero `.hero`), `super_armor`, `training` (never dies, restores), `ichor` (ooze \| bone \| ichor hit puff), `attack` (attacks.json id for dummy brains), `aggro_px` |
+| `equipment` | [item id] | no | Step 33: items a layered actor wears (drawn only; no stats) |
 | `note` | string | no | free text |
 
 Unknown fields: WARN (typo). Step 19 rows: `training_dummy`, `dummy_armored`, `dummy_striker`, `dummy_shooter`; anim_map state `attack` allowed (combat plays attack clips itself). Current rows: `hero` (player, layered, group `hero`), `dummy_humanoid` (npc, random look, wanders), `dummy_static` (monster, sheet `fx/test_orb/bounce`, group `test`, no death clip).

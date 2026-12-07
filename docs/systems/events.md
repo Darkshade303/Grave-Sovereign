@@ -101,3 +101,6 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 
 ## Step 31 (inventory)
 `inv_changed` {container, slots}, `equip_changed` {slot, old_def, new_def}, `item_used` {def_id, ok}, `item_dropped` {def_id, count, map_id, pos_x, pos_y}; consumes `actor_damaged` (durability). Details: inventory.md.
+
+## Step 33 (gear)
+`proc_triggered` {item, effect} (reused payload); consumes `actor_damaged`, `actor_killed`, `spell_cast_started`, `raise_succeeded`. Details: gear.md.

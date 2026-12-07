@@ -1,0 +1,341 @@
+{
+ "animations": [],
+ "frames": [
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/loot_beam/common",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 8,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/loot_beam/epic",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 8,
+   "x": 10,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/loot_beam/legendary",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 8,
+   "x": 19,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/loot_beam/rare",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 8,
+   "x": 28,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/loot_beam/relic",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 8,
+   "x": 37,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "fx/loot_beam/uncommon",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 8,
+   "x": 46,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/loot_glow/common",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 55,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/loot_glow/epic",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 72,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/loot_glow/legendary",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 89,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/loot_glow/rare",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 106,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/loot_glow/relic",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 50
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/loot_glow/uncommon",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 50
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/loot_gold/0",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 50
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/loot_gold/1",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 50
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "fx/loot_gold/2",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 50
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/loot_barrel/break",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 50
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/loot_barrel/closed",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 50
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/loot_chest_t1/closed",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 67
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/loot_chest_t1/open",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 67
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/loot_chest_t2/closed",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 67
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/loot_chest_t2/open",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 67
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/loot_chest_t3/closed",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 67
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/loot_chest_t3/open",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 67
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/loot_chest_t4/closed",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 67
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/loot_chest_t4/open",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 84
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/loot_crate/break",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 84
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/loot_crate/closed",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 84
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/loot_urn/break",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 84
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/loot_urn/closed",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 84
+  }
+ ],
+ "group": "loot",
+ "pages": [
+  {
+   "file": "art/loot_atlas_0.png",
+   "h": 128,
+   "w": 128
+  }
+ ],
+ "preload": true,
+ "schema": "art_manifest",
+ "seed": 1009,
+ "set": "loot",
+ "set_version": 1,
+ "tiles": {},
+ "tint_slots": [],
+ "variant_groups": {},
+ "version": 1
+}

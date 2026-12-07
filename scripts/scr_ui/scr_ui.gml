@@ -1086,6 +1086,12 @@ function ui_toast(_text, _token = "text", _life = -1) {
     array_push(_U.toasts, { run: ui_text_build(_text, _sz, 220), t: 0, life: (_life > 0) ? _life : ui_style_get("toast", "life_s", 3), col: ui_theme_colour(_token) });
 }
 
+/// @function ui_toast_clear()
+/// @description Removes every toast (the selftest runner calls it).
+function ui_toast_clear() {
+    global.__ui.toasts = [];
+}
+
 /// @function ui_toast_set_bottom(px)
 /// @description Part B: distance of the lowest toast from the GUI bottom (the HUD lifts toasts above the hotbar).
 function ui_toast_set_bottom(_px) {

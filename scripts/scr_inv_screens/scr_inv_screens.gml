@@ -138,18 +138,18 @@ function ui_inv__build(_S) {
     // ---------------- stash
     if (_M.stash != undefined) {
         var _R = ui_box(_P, UiLayout.VSTACK, "", 4, 0);
-        ui_label(_R, T("inv.title.stash"), FontSize.BODY, "title");
+        ui_label(_R, T("inv.title." + _M.stash.kind), FontSize.BODY, "title");
         var _ssc = ui_scroll(_R, 0, 2);
         ui_set_size(_ssc, INV_UI_STASH_COLS * 30 + 9, INV_UI_GRID_H + 4);
         var _sg = ui_grid(_ssc, INV_UI_STASH_COLS, 2);
         for (var _s = 0; _s < _M.stash.capacity; _s++) array_push(_M.stash_w, ui_inv__slot(_sg, "stash", _s));
         ui_label(_R, T("inv.hint.quick"), FontSize.BODY, "muted", INV_UI_STASH_COLS * 30);
     }
-    // hero preview (base look: visible equipment is Step 33)
+    // hero preview: the drawn look, worn gear included (ui_inv__refresh follows later changes)
     var _hero = equip_hero();
     if (_hero != undefined && _hero.anim != undefined && _hero.anim.layered && _hero.def != undefined) {
         var _rig = _hero.def.rig;
-        _M.look = anim_look_create(_rig, _hero.anim.layers, _hero.anim.tints);
+        _M.look = _hero.anim.look;
         _M.player = anim_player_create(_M.look);
         anim_player_play(_M.player, anim_clip(_rig, "idle"));
         anim_player_set_dir(_M.player, max(0, anim_dir(_rig, "down")));
@@ -231,6 +231,11 @@ function ui_inv__fill(_M, _w, _s) {
 
 function ui_inv__refresh(_S) {
     var _M = _S.data;
+    var _who = equip_hero();
+    if (_who != undefined && _who[$ "anim"] != undefined && _who.anim.layered && _M[$ "player"] != undefined) {
+        _M.look = _who.anim.look;                    // Step 33: gear changes build a new look
+        _M.player.look = _M.look;
+    }
     _M.seen = inv_version();
     _M.stat_for = undefined;
     _M.stat_ver = -1;

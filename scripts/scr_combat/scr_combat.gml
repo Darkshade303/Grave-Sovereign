@@ -60,7 +60,7 @@ function combat_init(_cfg) {
         },
         type_names: ["physical", "fire", "frost", "shock", "poison", "necrotic", "holy"],
         type_ix: {}, type_col: array_create(COMBAT_TYPES, c_white), col_heal: c_lime, col_immune: c_gray,
-        resist_ix: array_create(COMBAT_TYPES, -1), ix_armor: -1, ix_crit: -1, ix_crit_mult: -1, ix_phys: -1, ix_spell: -1,
+        resist_ix: array_create(COMBAT_TYPES, -1), dmg_ix: array_create(COMBAT_TYPES, -1), ix_armor: -1, ix_crit: -1, ix_crit_mult: -1, ix_phys: -1, ix_spell: -1,
         ix_sr: -1, ix_kbr: -1, ix_atk_speed: -1, stats_gen: -1,
         attacks: {}, statuses: {}, st_ids: [], st_list: [], projs: {}, vfx: {}, vfx_status: {}, cdefs: {}, max_hit_r: 8,
         god: false, debug: false, dps_on: false, hero_dead: false,
@@ -318,7 +318,10 @@ function combat__stats_indices() {
     _C.ix_armor = stats_index("armor"); _C.ix_crit = stats_index("crit_chance"); _C.ix_crit_mult = stats_index("crit_mult");
     _C.ix_phys = stats_index("phys_dmg_mult"); _C.ix_spell = stats_index("spell_dmg_mult"); _C.ix_sr = stats_index("status_resist");
     _C.ix_kbr = stats_index("knockback_resist"); _C.ix_atk_speed = stats_index("attack_speed_mult");
-    for (var _t = 0; _t < COMBAT_TYPES; _t++) _C.resist_ix[_t] = stats_index("resist_" + _C.type_names[_t]);
+    for (var _t = 0; _t < COMBAT_TYPES; _t++) {
+        _C.resist_ix[_t] = stats_index("resist_" + _C.type_names[_t]);
+        _C.dmg_ix[_t] = (_t == 0) ? -1 : stats_index("dmg_" + _C.type_names[_t] + "_mult");     // physical uses phys_dmg_mult
+    }
     _C.stats_gen = stats_registry().gen;
 }
 
@@ -365,7 +368,7 @@ function combat__cb_new() {
         // poise / stagger / stun diminishing
         poise: 20, poise_max: 20, poise_t: 99, stagger_t: 0, dr_n: 0, dr_t: 99,
         // swing in progress
-        sw: undefined, sw_fired: false, sw_t: 0, sw_ang: 0, sw_face: 0, sw_hit_t: 0, sw_end_t: 0, sw_timed: false,
+        sw: undefined, sw_range: -1, sw_fired: false, sw_t: 0, sw_ang: 0, sw_face: 0, sw_hit_t: 0, sw_end_t: 0, sw_timed: false,
         sw_hit: array_create(COMBAT_HIT_MAX, -1), sw_hn: 0,
         // kill credit
         last_kind: CombatCredit.NONE, last_aid: -1, last_owner: -1, last_src: "",
@@ -471,9 +474,22 @@ function combat_credit_from_name(_s) {
     return CombatCredit.NONE;
 }
 
+/// @function combat_hero_base(hero)
+/// @description Damage base of a primary hit. Unarmed: weapon_base x (1 + per_level x (level - 1)) (Step 19). With a
+///              main-hand weapon (Step 33): unarmed / weapon speed + the middle of the weapon's resolved damage, so a
+///              fast weapon hits softer and every weapon beats bare hands.
+/// @returns {Real}
+function combat_hero_base(_a) {
+    var _c = global.__combat.cfg;
+    var _b = _c.weapon_base * (1 + _c.weapon_per_level * (stats_level(_a) - 1));
+    var _w = equip_weapon_for(_a);
+    if (_w != undefined) _b = _b / _w.speed + (_w.damage_min + _w.damage_max) * 0.5;
+    return _b;
+}
+
 /// @function combat_snapshot(S, attacker, attack, [base_override], [type_override])
 /// @description Fills a snapshot from the attacker (undefined = environment) and an attack: credit, damage base x mult
-///              (hero weapon base by level until gear exists, TODO(step-33)), scale stat, crit chance / multiplier,
+///              (hero primary: combat_hero_base and the weapon's damage type), scale stat, crit chance / multiplier,
 ///              the attacker's weakness, knockback / poise / hit-stop / statuses / faction. Taken at the hit-frame
 ///              (melee) or at launch (projectiles): later stat changes do not alter a shot in flight.
 /// @returns {Struct}
@@ -487,12 +503,20 @@ function combat_snapshot(_S, _att, _A, _base = -1, _type = -1) {
     _S.src = _A.id;
     _S.type = (_type >= 0) ? _type : _A.type;
     var _b = (_base >= 0) ? _base : _A.base;
-    if (_A.hero_weapon && _att != undefined) _b = _C.cfg.weapon_base * (1 + _C.cfg.weapon_per_level * (stats_level(_att) - 1));   // TODO(step-33): gear
+    var _scale_kind = _A.scale;
+    if (_A.hero_weapon && _att != undefined) {
+        if (_base < 0) _b = combat_hero_base(_att);
+        var _w = equip_weapon_for(_att);
+        if (_w != undefined) {
+            if (_type < 0) _S.type = max(0, combat_type_index(_w.damage_type));
+            if (_S.type != 0) _scale_kind = "spell";
+        }
+    }
     _S.base = _b * _A.mult;
     _S.scale = 1;
     if (_att != undefined) {
-        if (_A.scale == "physical" && _C.ix_phys >= 0) _S.scale = stats_val(_att, _C.ix_phys);
-        else if (_A.scale == "spell" && _C.ix_spell >= 0) _S.scale = stats_val(_att, _C.ix_spell);
+        if (_scale_kind == "physical" && _C.ix_phys >= 0) _S.scale = stats_val(_att, _C.ix_phys);
+        else if (_scale_kind == "spell" && _C.ix_spell >= 0) _S.scale = stats_val(_att, _C.ix_spell);
     }
     _S.crit_ok = _A.crit;
     _S.crit_ch = (_att != undefined && _C.ix_crit >= 0) ? stats_val(_att, _C.ix_crit) : 0;
@@ -559,6 +583,10 @@ function combat_resolve(_S, _t, _R) {
                              : ((_C.resist_ix[_S.type] >= 0) ? stats_val(_t, _C.resist_ix[_S.type]) : 0) + _I.resist[_S.type]);
     _R.mit = combat_mitigation(_x);
     _R.raw = _S.base * _S.scale * _var * _cm * (1 + _vuln) * (1 - _weak) * _R.mit;
+    if (_S.hero && !_S.dot && _C.dmg_ix[_S.type] >= 0) {           // Step 33: the hero's "+x% fire damage" stats
+        var _att = actor_get(_S.att);
+        if (_att != undefined) _R.raw *= stats_val(_att, _C.dmg_ix[_S.type]);
+    }
     _R.amount = max(1, floor(_R.raw + 0.5));
     return _R;
 }
@@ -715,8 +743,12 @@ function combat__die(_t) {
     evt_emit("actor_killed", _p);
 }
 
-/// Loot hook (no-op until Step 32). TODO(step-32): loot tables.
+/// Loot hook (Step 32): the one roll of a kill; the corpse record added just before holds corpse-delivery loot.
 function combat__loot_hook(_t) {
+    var _C = global.__combat;
+    var _uid = _C.c_next_uid - 1;
+    var _i = combat_corpse_index(_uid);
+    loot_on_death(_t, (_i >= 0 && _C.c_victim[_i] == _t.aid) ? _uid : -1);
 }
 
 /// Kill XP to the killer (replaces the Step 18 temporary listener): kinds of balance progression.kill_xp_kinds that
@@ -816,7 +848,7 @@ function combat__corpse_add(_t, _lv) {
     var _B = _t.cb;
     var _N = _t.anim;
     var _layers = undefined, _tints = undefined;
-    if (_N != undefined && _N.layered) { _layers = util_deep_copy(_N.layers); _tints = util_struct_copy(_N.tints); }
+    if (_N != undefined && _N.layered && _N.look != undefined) { _layers = util_deep_copy(_N.look.ids); _tints = util_struct_copy(_N.look.tints); }   // as drawn, gear included
     corpse__make_room(_t.map_id, _t.pos_x, _t.pos_y);
     var _uid = _C.c_next_uid;
     combat__corpse_put(_t.def_id, _lv, _t.pos_x, _t.pos_y, _t.map_id, clock_total(), _B.last_kind, _B.last_aid, _t.aid, _layers, _tints, _t.facing);

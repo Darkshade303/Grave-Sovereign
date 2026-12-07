@@ -191,6 +191,13 @@ Per-direction overrides: facing `up`, the main-hand and off-hand draw **before**
 - **One set per layer** (`hero_<layer>`); the `body` layer is the timeline (animations, events, anchors).
 - **Quality gate:** `python tools/art/gen_hero.py` (deterministic, < 60 s) + `tools/art/rig/checks.py` (bounds, feet jitter ≤ 1 px, distinct consecutive frames, loop seams, outline, grey levels). Previews: `tools/out/previews/hero/`.
 
+## 8b. Worn gear (Step 33)
+- Gear layers are tint-grey rig layers defined in `tools/art/rig/gear.py`, shipped as one set `gear_layers` and listed in `rig_humanoid.json`.
+- Tint slots are now `skin`, `hair`, `dye_a` (primary), `dye_b` (secondary), `dye_c` (accent). A look may also hold a colour under a layer id, which wins over the slot: every worn item has its own colour.
+- **Legs, boots and gloves have no garment layers:** they recolour `outfit_gear_legs` (`dye_b`: belt, shins), `outfit_gear_hands` and `outfit_gear_feet` (`dye_c`) over any outfit.
+- Colour follows the tier material (`tools/items/gear_tables.json` `visual`); rarity colours the chest trim.
+- Headgear declares `hides_hair`: `none` (circlet), `partial` (drawn over the hair), `full` (hair not drawn).
+
 ## 9. Groups and memory
 - Every set declares `group` (default its name) and `preload` (default `true`). Page memory = w×h×4 (a 2048² page = 16 MiB).
 - **Preload** (loaded at boot): UI, font, terrain, nature, structure kits, dungeon tilesets, hero, icons, VFX.

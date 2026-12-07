@@ -1,7 +1,7 @@
 {
   "schema": "ui_theme",
   "version": 1,
-  "colours": {
+  "colours": { "rar_uncommon": "#37a457", "rar_rare": "#8bbcd6", "rar_epic": "#9f6fcc", "rar_legendary": "#dcb744", "rar_relic": "#ee9530",
     "text": "#e6dfcb",
     "muted": "#8c826b",
     "accent": "#dcb744",

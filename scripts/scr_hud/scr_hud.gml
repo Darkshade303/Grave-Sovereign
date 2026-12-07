@@ -293,6 +293,14 @@ function hud_feed(_text, _tok = "text") {
     hud_feed_push(_H.F, _text, _tok, _H.cfg.f_max, true);
 }
 
+/// @function hud_feed_clear()
+/// @description Removes every notification line (the selftest runner calls it: tests push real notices).
+function hud_feed_clear() {
+    if (!variable_global_exists("__hud") || global.__hud == undefined) return;
+    var _F = global.__hud.F;
+    while (_F.n > 0) hud__feed_remove(_F, _F.n - 1);
+}
+
 /// @function hud_flash_bar(which)
 /// @description Flashes a bar frame (only "stamina" for now: refused roll / sprint).
 function hud_flash_bar(_which) {

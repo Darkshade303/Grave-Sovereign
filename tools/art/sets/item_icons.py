@@ -50,8 +50,8 @@ def check_items_doc(doc: dict) -> list[str]:
         if not any(a["key"] == f"ui/rarity/{r}_shine" for a in doc.get("animations", [])):
             errs.append(f"ui/rarity/{r}_shine: animation missing")
     n = sum(1 for k in frames if k.startswith("icons/item/"))
-    if not 225 <= n <= 275:
-        errs.append(f"{n} item icons (target 250 +-10 %)")
+    if not 324 <= n <= 396:
+        errs.append(f"{n} item icons (target 360 +-10 %, Step 33 added three materials)")
     return errs
 
 

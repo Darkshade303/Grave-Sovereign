@@ -14,6 +14,8 @@ N = 24
 MATERIALS: dict[str, object] = {
     "wood": "wood", "bone": "bone", "iron": "stone", "steel": ["shade_3", "shade_4", "cool_4", "cool_6"],
     "silver": ["shade_4", "shade_5", "cool_5", "cool_6"], "darksteel": ["shade_1", "shade_2", "shade_3", "void_3"],
+    "mythril": ["cool_1", "cool_3", "cool_4", "cool_6"], "ashiron": ["red_0", "shade_3", "red_2", "fire_3"],
+    "voidglass": ["void_0", "void_2", "void_3", "cool_6"],
     "copper": ["fire_0", "rust", "fire_2", "fire_3"], "gold": "holy_gold", "coal": "cloth_black", "brass": "cloth_ochre",
     "linen": "cloth_linen", "black": "cloth_black", "purple": "cloth_purple", "red": "cloth_red", "blue": "cloth_blue",
     "green": "cloth_green", "brown": "cloth_brown", "leather": "leather", "tan": ["brown_2", "brown_3", "brown_4", "sand_0"],

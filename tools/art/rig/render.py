@@ -1,12 +1,12 @@
 """render.py — layer definitions -> per-frame Canvas for every clip x direction x frame (Step 14).
 
 Layer file (defs/<name>_layers.json, schema art_layer_defs): {rig, set_prefix, group, preload, layers [...]}
-Layer: id, slot, sub (order inside the slot), tint (skin|hair|dye_a|dye_b|none), clips ("*" | [..] | {"except":
+Layer: id, slot, sub (order inside the slot), tint (skin|hair|dye_a|dye_b|dye_c|none), clips ("*" | [..] | {"except":
 [..]}), outline (true), clip_to (layer id: drawn only inside that layer's interior, no outline), hides [slots],
 native_left (false), parts [...].
 Part: name, shape (ellipse|capsule|poly|rect|line|template), ramp (palette ramp; tint layers use the grey ramp),
 shade (pillow|cyl|vcyl|flat), tone (d|m|l|h|o for flat/detail), z (number or {dir: n}), dirs [..], when / unless
-(pose flags), edge (shadow contour on the earlier parts it overlaps), detail (drawn after shading, clipped to the
+(pose flags), max_span (a line is drawn only while its ends are at most this far apart), edge (shadow contour on the earlier parts it overlaps), detail (drawn after shading, clipped to the
 layer, no outline), by_dir {dir: {field overrides}}.
 Geometry (joint-local, rotated by the joint's world angle): ellipse {joint, c, r}; rect {joint, xy, wh};
 capsule {a, b, r | [ra, rb]}; poly {pts}; line {a, b}; template {joint, rows, at [ax, ay], off [dx, dy], rotate}.
@@ -25,7 +25,7 @@ from canvas import Canvas
 from palette import Palette
 from rig.model import DEFS_DIR, Clip, Pose, Rig, RigError, load_json, solve, swap_lr
 
-TINT_SLOTS = ("skin", "hair", "dye_a", "dye_b")
+TINT_SLOTS = ("skin", "hair", "dye_a", "dye_b", "dye_c")
 TINT_RAMP = [1, 2, 3, 4]               # tint-grey indices: dark, mid, light, highlight; 0 = outline
 SHAPES = ("ellipse", "capsule", "poly", "rect", "line", "template")
 
@@ -77,8 +77,10 @@ def _clip_list(spec, all_clips: list[str], where: str) -> list[str]:
     return sorted(spec)
 
 
-def load_layers(name: str, rig: Rig, clips: dict[str, Clip], pal: Palette, defs_dir: Path = DEFS_DIR) -> LayerSet:
-    doc = load_json(defs_dir / f"{name}_layers.json")
+def load_layers(name: str, rig: Rig, clips: dict[str, Clip], pal: Palette, defs_dir: Path = DEFS_DIR,
+                doc: dict | None = None) -> LayerSet:
+    """doc: a layer document built in code (Step 33 gear) instead of defs/<name>_layers.json."""
+    doc = load_json(defs_dir / f"{name}_layers.json") if doc is None else doc
     if doc.get("schema") != "art_layer_defs":
         raise RigError(f"{name}_layers.json: schema must be 'art_layer_defs'")
     if doc.get("rig") != rig.id:
@@ -205,6 +207,11 @@ class Renderer:
             z = q.get("z", 0)
             if isinstance(z, dict):
                 z = z.get(direction, z.get(pdir, z.get("all", 0)))
+            if "max_span" in q:
+                ax, ay = self._pt(pose, q["a"], False)
+                bx, by = self._pt(pose, q["b"], False)
+                if (ax - bx) ** 2 + (ay - by) ** 2 > float(q["max_span"]) ** 2:
+                    continue
             out.append((float(z), i, q))
         out.sort(key=lambda t: (t[0], t[1]))
         return [q for _, _, q in out]
@@ -308,7 +315,8 @@ class Renderer:
             inner = self.render(layer.clip_to, clip, direction, f).mask
             cv.px[~inner] = 255
             mask &= inner
-            stray = R.orphans(mask)                    # a band cut down to one pixel by the clip
+        if layer.clip_to is not None or layer.doc.get("despeckle"):
+            stray = R.orphans(mask)                    # a band cut down to one pixel by the clip or a rotation
             cv.px[stray] = 255
             mask &= ~stray
         for part in details:

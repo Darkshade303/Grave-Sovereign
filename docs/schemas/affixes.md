@@ -12,8 +12,6 @@
 | `weight` | pick weight |
 | `rarity_min` | lowest rarity that can roll it |
 | `tags` | optional |
-| `effects` | `[{stat, op: add or mul, base_min, base_max, per_ilvl}]` |
+| `effects` | `[{stat, op: add or mul, part (share of the affix budget), sign: 1 or -1}]` |
 
-Value = `lerp(base_min, base_max, u) + per_ilvl * (ilvl - 1)`, rounded to the stat's step (whole stats 1, rates 0.1, fractions 0.01). The stored roll is before quality; quality multiplies it when the effect is read.
-
-Magnitudes are a first pass: `TODO(step-33)` rebalances them by stat budget.
+Value (Step 33) = `points x part x (1 +/- gear.affix_spread) / stat cost`, where `points` = the slot's Common budget x (R - 1) / affixes of the rarity. Rounded to the stat's step, never zero. The stored roll is before quality. Every `stat` needs a price in balance `gear.stat_cost` or `gear.ratio_cost`. See [gear.md](gear.md).

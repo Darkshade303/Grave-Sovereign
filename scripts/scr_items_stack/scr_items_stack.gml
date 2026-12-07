@@ -153,7 +153,7 @@ function item_is_broken(_s) {
 
 /// @function item_stat_effects(stack)
 /// @description The stat modifiers of the item (def stats, then affixes), quality applied. Armour value and resists are
-///              included as `armor` / `resist_<type>`. Step 31 feeds these to the stats system.
+///              included as `armor` / `resist_<type>`. Base numbers scale with the item level (Step 33, item_scale).
 /// @param {Struct} _s ItemStack
 /// @returns {Array<Struct>} [{stat, op, value, source: "base"|"affix"}]
 function item_stat_effects(_s) {
@@ -163,19 +163,19 @@ function item_stat_effects(_s) {
     var _q = item_quality_mult(_s.quality, "stat");
     var _ar = _def[$ "armor"];
     if (is_struct(_ar)) {
-        array_push(_out, { stat: "armor", op: "add", value: item_round_stat("armor", _ar.armor * _q), source: "base" });
+        array_push(_out, { stat: "armor", op: "add", value: item_round_min("armor", _ar.armor * item_scale(_def, _s.ilvl) * _q), source: "base" });
         var _res = data_get(_ar, "resists", {});
         var _names = variable_struct_get_names(_res);
         array_sort(_names, true);
         for (var _r = 0; _r < array_length(_names); _r++) {
             var _sid = "resist_" + _names[_r];
-            array_push(_out, { stat: _sid, op: "add", value: item_round_stat(_sid, _res[$ _names[_r]] * _q), source: "base" });
+            array_push(_out, { stat: _sid, op: "add", value: item_round_min(_sid, _res[$ _names[_r]] * item_scale(_def, _s.ilvl) * _q), source: "base" });
         }
     }
     var _stats = data_get(_def, "stats", []);
     for (var _i = 0; _i < array_length(_stats); _i++) {
         var _st = _stats[_i];
-        array_push(_out, { stat: _st.stat, op: _st.op, value: item_round_stat(_st.stat, _st.value * _q), source: "base" });
+        array_push(_out, { stat: _st.stat, op: _st.op, value: item_round_min(_st.stat, _st.value * item_scale(_def, _s.ilvl, _st.stat) * _q), source: "base" });
     }
     for (var _a = 0; _a < array_length(_s.affixes); _a++) {
         var _inst = _s.affixes[_a];
@@ -241,9 +241,9 @@ function item_describe(_s) {
     item__line(_out, "kind", T("itemtip.kind", { rarity: T("rarity." + _s.rarity), type: T("itemtype." + _def.type) }));
     if (_s.quality != "normal") item__line(_out, "quality", T("quality." + _s.quality));
     var _q = item_quality_mult(_s.quality, "stat");
-    var _w = _def[$ "weapon"];
-    if (is_struct(_w)) {
-        item__line(_out, "damage", T("itemtip.damage", { min: round(_w.damage_min * _q), max: round(_w.damage_max * _q),
+    var _w = item_resolved_weapon(_s);
+    if (_w != undefined && _w.damage_max > 0) {
+        item__line(_out, "damage", T("gearfx.weapon", { min: max(1, round(_w.damage_min)), max: max(1, round(_w.damage_max)),
             type: T("dmgtype." + _w.damage_type), speed: string_format(_w.speed, 1, 1) }));
     }
     var _fx = item_stat_effects(_s);
@@ -262,7 +262,8 @@ function item_describe(_s) {
             item__line(_out, "use", T("itemtip." + _e.type, _args));
         }
     }
-    if (_def[$ "legion_capacity"] != undefined) item__line(_out, "capacity", T("itemtip.capacity", { n: _def.legion_capacity }));
+    if (_def[$ "legion_capacity"] != undefined) item__line(_out, "capacity", T("itemtip.capacity", { n: item_legion_capacity(_s) }));
+    gear_describe(_s, _def, _out);
     if (_def[$ "bag_slots"] != undefined) item__line(_out, "capacity", T("itemtip.bag", { n: _def.bag_slots }));
     if (_def.dur_max > 0) {
         item__line(_out, "durability", item_is_broken(_s) ? T("itemtip.broken") : T("itemtip.durability", { n: round(_s.dur), max: _def.dur_max }));
@@ -343,7 +344,7 @@ function item_deserialize(_o) {
             var _src = is_array(_in[$ "r"]) ? _in.r : [];
             var _rolls = [];
             for (var _e = 0; _e < array_length(_row.effects); _e++) {
-                var _v = (_e < array_length(_src) && is_numeric(_src[_e])) ? _src[_e] : item_affix_value(_row.effects[_e], 0, _s.ilvl);
+                var _v = (_e < array_length(_src) && is_numeric(_src[_e])) ? _src[_e] : item_affix_value(_row.effects[_e], 0.5, _s.ilvl, item_affix_points(_def, _s.ilvl, _s.rarity));
                 array_push(_rolls, _v);
             }
             array_push(_s.affixes, { id: _aid, rolls: _rolls });

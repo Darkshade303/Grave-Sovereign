@@ -273,7 +273,7 @@ function corpse__sync_targets() {
             actor_interact_verb("raise", "corpse.verb.raise", "corpse_raise"),
             actor_interact_verb("harvest", "corpse.verb.harvest", "corpse_harvest"),
             actor_interact_verb("inspect", "corpse.verb.inspect", "corpse_inspect"),
-            actor_interact_verb("loot", "corpse.verb.loot", "corpse_loot")
+            actor_interact_verb("loot", "corpse.verb.loot", "corpse_loot", 0.4)
         ];
         var _no = legion_species_check(_h, _uid);          // slimes etc: Raise is greyed out with the reason
         if (_no == "norise" || _no == "requires") _verbs[0].reason_key = "spell.msg." + _no;
@@ -288,7 +288,7 @@ function corpse__cast(_spell, _I, _a) {
 
 function corpse__do_raise(_I, _V, _a) { return corpse__cast("raise_dead", _I, _a); }
 function corpse__do_harvest(_I, _V, _a) { return corpse__cast("soul_harvest", _I, _a); }
-function corpse__do_loot(_I, _V, _a) { return T("corpse.msg.loot"); }          // TODO(step-32): loot tables
+function corpse__do_loot(_I, _V, _a) { return loot_corpse_open(_I.data); }
 
 function corpse__do_inspect(_I, _V, _a) {
     var _c = corpse_info(_I.data);

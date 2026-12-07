@@ -170,6 +170,8 @@ spawn_update(state == GameState.PLAYING && !ui_sim_paused);     // Step 21 B: zo
 stats_update(_act_tick ? DT : 0);     // Step 18: stats clock (modifier expiry) + rebuild after `reload data`
 spell_update(_act_tick);              // Step 22: cooldowns, casts, channels, zones
 corpse_update(_act_tick);             // Step 24: decay, corpse targets
+loot_update(_act_tick);               // Step 32: world items, pickup, corpse loot
+loot_containers_update(_act_tick);
 legion_update(_act_tick);
 inv_update(_act_tick);                // Step 31: equipment follows the hero, item cooldowns
 combat_update(_act_tick);             // Step 19: projectiles, effects, numbers, DPS (profiled as "combat")

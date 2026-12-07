@@ -10,7 +10,8 @@
 //   2. a z slot (main_hand, off_hand) whose frame flag is 1 (behind) is drawn just before the body slot, 2 (front)
 //      after every other layer;
 //   3. a slot listed in the `hides` of a visible layer is skipped (the hood hides hair);
-//   4. tint layers are drawn with their slot colour (asset_draw colour = multiply; white = full colour).
+//   4. tint layers are drawn with their own colour when the look's tints name the layer id (worn gear, Step 33), else
+//      with their slot colour (asset_draw colour = multiply; white = full colour).
 // The timeline is the rig file's clip table (frames, fps, loop, hold, hit-frames, events with extra fields such as
 // `foot`); the art checks prove it equals the body layer's manifest animations.
 // Hot path: anim_draw / anim_player_update / anim_player_draw take explicit look / player structs (no hidden
@@ -414,7 +415,7 @@ function anim_look_has_layer(_L, _lid) {
 }
 
 /// @function anim_look_set_tint(look, slot, colour)
-/// @description Sets one tint slot colour ("skin", "hair", "dye_a", "dye_b"). No allocation after the first call
+/// @description Sets one tint slot colour ("skin", "hair", "dye_a", "dye_b", "dye_c"). No allocation after the first call
 ///              for a slot.
 function anim_look_set_tint(_L, _slot, _col) {
     _L.tints[$ _slot] = _col;
@@ -423,7 +424,7 @@ function anim_look_set_tint(_L, _slot, _col) {
     if (_R == undefined) return;
     for (var _e = 0; _e < array_length(_L.ids); _e++) {
         var _li = _L.li[_e];
-        if (_li >= 0 && _R.l_tint[_li] == _slot) _L.col[_e] = _col;
+        if (_li >= 0 && _R.l_tint[_li] == _slot && _L.tints[$ _L.ids[_e]] == undefined) _L.col[_e] = _col;
     }
 }
 
@@ -445,7 +446,7 @@ function anim__look_compile(_L, _R) {
             continue;
         }
         var _t = _R.l_tint[_li];
-        if (_t != "") _L.col[_e] = data_get(_L.tints, _t, c_white);
+        if (_t != "") _L.col[_e] = _L.tints[$ _L.ids[_e]] ?? data_get(_L.tints, _t, c_white);
     }
     // sorted lists per direction: key = ((slot position * 1000 + sub) * 1000 + rig layer index) * 100 + entry
     _L.list = array_create(_R.ndirs, undefined);

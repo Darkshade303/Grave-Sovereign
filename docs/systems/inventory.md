@@ -17,7 +17,7 @@ Data: balance `inventory`, `text/en_inv.json`, input `inventory`, `inv_menu` (X)
 
 ## Rules
 - Requirements use level and **invested** attributes only.
-- Modifiers are rebuilt from state (`equip:<slot>`, one per stat and op) after every change, load and hero spawn. Broken gear gives nothing. `stats.max_mods` raised 64 -> 128 for this.
+- Modifiers are rebuilt from state (`equip:gear`, one per stat and op over all slots, set bonuses and uniques included since Step 33) after every change, load and hero spawn. Broken gear gives nothing. `stats.max_mods` raised 64 -> 128 for this.
 - Soul Vessel: `legion_bonus_set("equip:soul_vessel", "capacity", n)`. Tree system `soul_vessel` is registered.
 - Use consumes one unit only when an effect did something. Cooldown: the item's `use.cooldown` (potions in the data: 8 s); `potion_cooldown_s` (1.0) only for a potion without one.
 - Wear: main hand -1 per `weapon_hits_per_wear` (5) hits dealt (spells count); every worn armour piece -1 per `armor_hits_per_wear` (3) hits taken. Damage over time never wears.
@@ -43,4 +43,4 @@ Screen <= 1.0 ms per frame with 60 slots (**not measured**). Slot contents, text
 `inv.stacking`, `inv.sort`, `inv.capacity`, `inv.overflow_ground`, `inv.equip_stats`, `inv.requirements`, `inv.two_hand_rings`, `inv.use`, `inv.save_roundtrip`, `inv.hotbar_item`, `inv.screen`.
 
 ## Debt
-TODO(step-32) real world items and chests; TODO(step-33) weapon damage / speed / reach in combat, visible gear; TODO(step-34) `learn_recipe`, `toggle_light`, repair; TODO(step-35) prices in tooltips; TODO(step-42) Hollow Crypt stash.
+TODO(step-32) real world items and chests; TODO(step-33 part B) visible gear; TODO(step-34) `learn_recipe`, `toggle_light`, repair; TODO(step-35) prices in tooltips; TODO(step-42) Hollow Crypt stash.

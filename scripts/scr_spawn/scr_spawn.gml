@@ -457,35 +457,10 @@ function spawn__on_killed(_p) {
         var _ix = array_get_index(_S.members, _m);
         if (_ix >= 0) spawn__member_remove(_ix);
     }
-    spawn__loot(_p);
-}
-
-/// Loot placeholder (TODO(step-32) loot tables): crowns by level plus one item, hero kills (own or minion) only.
-function spawn__loot(_p) {
-    var _S = global.__spawn;
-    var _D = actor_def(_p.def_id);
-    var _hero = actor_player_aid();
-    if (_D == undefined || _D.creature == "" || _D.kind != ActorKind.MONSTER) return;
-    var _cr = _p.credit;
-    if (!((_cr.kind == "player" && _cr.actor_id == _hero) || (_cr.kind == "minion" && _cr.owner_id == _hero))) return;
-    var _row = data_row("monsters", _D.creature);
-    var _drops = (_row != undefined) ? _row[$ "drops"] : undefined;
-    if (_drops == undefined) return;
-    var _g = _drops[$ "gold"] ?? [0, 0];
-    var _gold = floor(rng_int(global.rng.loot, _g[0], _g[1]) * (1 + _S.cfg.gold_per_level * _p.level) + 0.5);
-    if (_gold > 0) {
-        _S.gold += _gold;
-        hud_feed(T("hud.loot_gold", [_gold]));
-    }
-    var _item = _drops[$ "item"];
-    if (is_string(_item)) {
-        _S.items[$ _item] = (_S.items[$ _item] ?? 0) + 1;
-        hud_feed(item_def_name(_item));
-    }
 }
 
 /// @function spawn_purse()
-/// @returns {Struct} {gold, items} (read only). TODO(step-32), TODO(step-35): import into inventory / economy.
+/// @returns {Struct} {gold, items} (read only). items = Step 21 leftovers in old saves. TODO(step-35): economy.
 function spawn_purse() {
     return { gold: global.__spawn.gold, items: global.__spawn.items };
 }

@@ -5,13 +5,19 @@ Data (never one-off code): tools/art/rig/defs/humanoid.json (skeleton, anchors, 
 missing PNG only affects its own layer. Keys `humanoid/<layer>/<clip>_<dir>_<n>`; `left` frames are mirror frames of
 `right` unless the layer is native_left. The `body` layer is the timeline: only it carries animations (events,
 hit-frames) and anchors. Also writes datafiles/art/rig_humanoid.json (schema art_rig, listed in index.json `rigs`).
+Step 33 B: the gear layers (rig/gear.py) are rendered by the same rig into ONE extra set, `gear_layers`, and listed
+in the same rig file. Their previews are tools/out/gear_visual_matrix.png and tools/out/previews/gear/.
 Previews: tools/out/previews/hero/ (rig/previews.py). Entry point for humans: python tools\\art\\gen_hero.py
 """
 from __future__ import annotations
 
+import numpy as np
+
 from atlas import Anim, Frame
+from canvas import Canvas
 from palette import Palette, load_palette
 from rig.look import anim_key, frame_key, rig_file_doc
+from rig.gear import gear_layers
 from rig.model import load_clips, load_rig
 from rig.render import LayerSet, Renderer, load_layers
 
@@ -20,6 +26,10 @@ RIG_ID = "humanoid"
 LAYER_FILE = "hero"
 TIMELINE = "body"
 RIG_FILE = f"art/rig_{RIG_ID}.json"
+GEAR_SET = "gear_layers"
+GEAR_META = {"name": GEAR_SET, "group": "hero", "preload": True, "version": 1,
+             "tint_slots": ["dye_a", "dye_b", "dye_c"]}
+PAD = 8                                # gear renders on a bigger frame, then crops: clipped pixels are counted
 
 _cache: dict = {}
 
@@ -29,7 +39,14 @@ def _load(pal: Palette):
         rig = load_rig(RIG_ID)
         clips = load_clips(rig)
         layers = load_layers(LAYER_FILE, rig, clips, pal)
-        _cache["r"] = (rig, clips, layers, Renderer(rig, clips, layers, pal))
+        gear = load_layers("gear", rig, clips, pal, doc={"schema": "art_layer_defs", "rig": rig.id,
+                           "set_prefix": "gear", "group": "hero",
+                           "layers": [dict(d, set=GEAR_SET) for d in gear_layers()]})
+        both = LayerSet(rig.id, layers.set_prefix, layers.group, layers.preload, layers.version,
+                        layers.layers + gear.layers)
+        _cache["r"] = (rig, clips, layers, Renderer(rig, clips, both, pal))
+        _cache["both"] = both
+        _cache["gear"] = gear
     return _cache["r"]
 
 
@@ -42,7 +59,7 @@ def _meta(layers: LayerSet, lid: str) -> dict:
 def _sets() -> list[dict]:
     pal = load_palette()
     _, _, layers, _ = _load(pal)
-    return [_meta(layers, l.id) for l in sorted(layers.layers, key=lambda l: l.id)]
+    return [_meta(layers, l.id) for l in sorted(layers.layers, key=lambda l: l.id)] + [GEAR_META]
 
 
 SETS = _sets()
@@ -81,17 +98,73 @@ def build_sets(seed: int, pal: Palette, seed_fn) -> list[dict]:
                     "native_left": l.native_left, "outline": l.outline and l.clip_to is None,
                     "clip_to": l.clip_to, "timeline": l.id == TIMELINE}
         out.append({"set": _meta(layers, l.id), "frames": frames, "anims": anims, "extra": {"rig": rig_slot}})
+    out.append(_build_gear(rig, clips, pal))
     return out
+
+
+def clipped_gear() -> dict[str, int]:
+    """Layer id -> the most pixels any one frame loses to the 16x24 frame (filled by build_sets)."""
+    return dict(_cache.get("clipped", {}))
+
+
+def _build_gear(rig, clips, pal: Palette) -> dict:
+    from dataclasses import replace
+    big = replace(rig, w=rig.w + 2 * PAD, h=rig.h + 2 * PAD, ox=rig.ox + PAD, oy=rig.oy + PAD)
+    gear = _cache["gear"]
+    R = Renderer(big, clips, gear, pal)
+    frames: list[Frame] = []
+    layers_doc = {}
+    clipped = {}
+    for l in sorted(gear.layers, key=lambda l: l.id):
+        for cname in l.clips:
+            c = clips[cname]
+            for d in rig.all_directions:
+                for f in range(c.frames):
+                    key = frame_key(rig.category, l.id, cname, d, f)
+                    if d not in rig.directions:
+                        frames.append(Frame(key, None, 0, 0, mirror_of=frame_key(rig.category, l.id, cname, rig.mirror[d], f)))
+                        continue
+                    cv = R.render(l.id, cname, d, f).canvas
+                    cut = cv.px[PAD:PAD + rig.h, PAD:PAD + rig.w].copy()
+                    # the one row under the frame only holds the outline under the feet
+                    lost = int((cv.px != 255).sum() - (cut != 255).sum() - (cv.px[PAD + rig.h, :] != 255).sum())
+                    if lost > clipped.get(l.id, 0):
+                        clipped[l.id] = lost
+                    out_cv = Canvas.new(rig.w, rig.h, tint=cv.tint)
+                    out_cv.px[:] = cut
+                    _despeckle(out_cv)
+                    frames.append(Frame(key, out_cv, rig.ox, rig.oy, {}, l.tint if l.tint != "none" else None))
+        layers_doc[l.id] = {"slot": l.slot, "sub": l.sub, "tint": l.tint, "clips": list(l.clips),
+                            "hides": list(l.hides), "native_left": False, "outline": l.outline and l.clip_to is None}
+    _cache["clipped"] = clipped
+    extra = {"rig": {"kind": "humanoid_layers", "version": 1, "rig": rig.id, "rig_file": RIG_FILE, "layers": layers_doc}}
+    return {"set": GEAR_META, "frames": frames, "anims": [], "extra": extra}
+
+
+def _despeckle(cv) -> None:
+    """Cropping can leave an outline pixel whose fill was cut off, or a single pixel with no neighbour (the checks
+    forbid both). Outline = index 0 in tint and palette canvases."""
+    fill = np.pad((cv.px != 255) & (cv.px != 0), 1)
+    h, w = cv.px.shape
+    touch = fill[0:h, 1:w + 1] | fill[2:h + 2, 1:w + 1] | fill[1:h + 1, 0:w] | fill[1:h + 1, 2:w + 2]
+    cv.px[(cv.px == 0) & ~touch] = 255
+    m = cv.px != 255
+    p = np.pad(m, 1)
+    n = sum(p[1 + dy:1 + dy + m.shape[0], 1 + dx:1 + dx + m.shape[1]].astype(np.int32)
+            for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dx or dy)
+    cv.px[m & (n == 0)] = 255
 
 
 def extra_files(built, pal: Palette) -> dict[str, bytes]:
     """datafiles/art/rig_humanoid.json (written with the sets)."""
     from atlas import json_bytes
     rig, clips, layers, R = _load(pal)
-    return {RIG_FILE: json_bytes(rig_file_doc(rig, clips, layers, R, TIMELINE))}
+    return {RIG_FILE: json_bytes(rig_file_doc(rig, clips, _cache["both"], R, TIMELINE))}
 
 
 def previews(built, pal: Palette, out) -> None:
     from rig.previews import hero_previews
     rig, clips, layers, R = _load(pal)
     hero_previews(rig, clips, layers, R, pal, out / "previews" / "hero")
+    from rig.gear_previews import gear_previews
+    gear_previews(rig, clips, _cache["both"], R, pal, out)

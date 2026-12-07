@@ -181,8 +181,8 @@
  "generator_version": 1,
  "hashes": {
   "blueprint_sha256": "743f73c7d8deede4cd54cd0f62761c23b59049ae2d86ceeb7af1f51406edf1ce",
-  "overworld_bin_sha1": "76268c965b8d5f27e28a660a56eea4ded731fd63",
-  "overworld_bin_sha256": "43a3d8aa5b3cd62fdc59cb9323b74a26b1f5d8af0f6b7cf6840317d0d6576e8d"
+  "overworld_bin_sha1": "d089f13a9ff3babfb6957ea61a4d9b2b1c2df559",
+  "overworld_bin_sha256": "a4abdfcd34b3d96364409063c2ed4ac32347f8b2c6ba7753f0132ba2cda8e6f3"
  },
  "lakes": [
   {
@@ -397,7 +397,7 @@
   }
  ],
  "nav_graph": {
-  "bin_sha1": "d494af9173a8a6e1b119627600292da767fa8995",
+  "bin_sha1": "465bd07002b44d1d377a0753f28627eab64c6ed6",
   "bytes": 282728,
   "chunks": 4096,
   "comps": 4642,
@@ -41589,16 +41589,16 @@
    "id": "haystack",
    "mirror": false,
    "source": "settlement:mournvale",
-   "x": 389,
-   "y": 1635
+   "x": 390,
+   "y": 1628
   },
   {
    "baked": true,
    "id": "haystack",
    "mirror": false,
    "source": "settlement:mournvale",
-   "x": 395,
-   "y": 1601
+   "x": 389,
+   "y": 1605
   },
   {
    "baked": true,
@@ -43765,8 +43765,8 @@
    "id": "haystack",
    "mirror": false,
    "source": "settlement:village_greymoor_marches_1",
-   "x": 101,
-   "y": 1596
+   "x": 80,
+   "y": 1573
   },
   {
    "baked": true,
@@ -43805,7 +43805,7 @@
    "id": "haystack",
    "mirror": true,
    "source": "settlement:village_greymoor_marches_1",
-   "x": 94,
+   "x": 93,
    "y": 1545
   },
   {
@@ -43838,7 +43838,7 @@
    "mirror": false,
    "source": "settlement:village_thornwood_1",
    "x": 558,
-   "y": 1557
+   "y": 1569
   },
   {
    "baked": true,
@@ -43869,8 +43869,8 @@
    "id": "haystack",
    "mirror": false,
    "source": "settlement:village_thornwood_1",
-   "x": 601,
-   "y": 1569
+   "x": 604,
+   "y": 1563
   },
   {
    "baked": true,
@@ -43942,7 +43942,7 @@
    "mirror": true,
    "source": "settlement:village_brookfen_1",
    "x": 1000,
-   "y": 1781
+   "y": 1771
   },
   {
    "baked": true,
@@ -44053,8 +44053,8 @@
    "id": "haystack",
    "mirror": false,
    "source": "settlement:village_aurelian_heartlands_1",
-   "x": 1214,
-   "y": 1264
+   "x": 1194,
+   "y": 1234
   },
   {
    "baked": true,
@@ -44069,8 +44069,8 @@
    "id": "haystack",
    "mirror": false,
    "source": "settlement:village_aurelian_heartlands_1",
-   "x": 1219,
-   "y": 1258
+   "x": 1218,
+   "y": 1254
   },
   {
    "baked": true,
@@ -44085,8 +44085,8 @@
    "id": "haystack",
    "mirror": false,
    "source": "settlement:village_aurelian_heartlands_2",
-   "x": 1117,
-   "y": 940
+   "x": 1118,
+   "y": 959
   },
   {
    "baked": true,
@@ -44133,8 +44133,8 @@
    "id": "haystack",
    "mirror": true,
    "source": "settlement:village_aurelian_heartlands_2",
-   "x": 1082,
-   "y": 949
+   "x": 1098,
+   "y": 973
   },
   {
    "baked": true,
@@ -44157,8 +44157,8 @@
    "id": "haystack",
    "mirror": true,
    "source": "settlement:village_stonemark_foothills_1",
-   "x": 575,
-   "y": 928
+   "x": 596,
+   "y": 918
   },
   {
    "baked": true,
@@ -44189,8 +44189,8 @@
    "id": "haystack",
    "mirror": true,
    "source": "settlement:village_stonemark_foothills_1",
-   "x": 592,
-   "y": 918
+   "x": 608,
+   "y": 940
   },
   {
    "baked": true,
@@ -44269,8 +44269,8 @@
    "id": "haystack",
    "mirror": false,
    "source": "settlement:village_ironvein_mountains_1",
-   "x": 1196,
-   "y": 794
+   "x": 1182,
+   "y": 799
   },
   {
    "baked": true,
@@ -44349,8 +44349,8 @@
    "id": "haystack",
    "mirror": false,
    "source": "settlement:village_gloamwood_1",
-   "x": 115,
-   "y": 793
+   "x": 141,
+   "y": 774
   },
   {
    "baked": true,
@@ -44413,8 +44413,8 @@
    "id": "haystack",
    "mirror": false,
    "source": "settlement:village_bonefields_1",
-   "x": 1832,
-   "y": 1443
+   "x": 1848,
+   "y": 1465
   },
   {
    "baked": true,
@@ -44493,7 +44493,7 @@
    "id": "haystack",
    "mirror": false,
    "source": "settlement:hamlet_greymoor_marches_2",
-   "x": 324,
+   "x": 321,
    "y": 1502
   },
   {
@@ -44509,8 +44509,8 @@
    "id": "haystack",
    "mirror": false,
    "source": "settlement:hamlet_greymoor_marches_2",
-   "x": 302,
-   "y": 1512
+   "x": 312,
+   "y": 1503
   },
   {
    "baked": true,
@@ -44549,16 +44549,16 @@
    "id": "haystack",
    "mirror": true,
    "source": "settlement:hamlet_brookfen_1",
-   "x": 1142,
-   "y": 1615
+   "x": 1135,
+   "y": 1628
   },
   {
    "baked": true,
    "id": "haystack",
    "mirror": true,
    "source": "settlement:hamlet_hollow_forest_1",
-   "x": 69,
-   "y": 1109
+   "x": 73,
+   "y": 1098
   },
   {
    "baked": true,
@@ -44606,7 +44606,7 @@
    "mirror": false,
    "source": "settlement:hamlet_frostmarch_1",
    "x": 226,
-   "y": 480
+   "y": 483
   },
   {
    "baked": true,
@@ -44621,7 +44621,7 @@
    "id": "haystack",
    "mirror": true,
    "source": "settlement:hamlet_drowned_coast_1",
-   "x": 1773,
+   "x": 1778,
    "y": 804
   },
   {
@@ -44637,8 +44637,8 @@
    "id": "haystack",
    "mirror": false,
    "source": "settlement:hamlet_drowned_coast_1",
-   "x": 1781,
-   "y": 785
+   "x": 1775,
+   "y": 791
   },
   {
    "baked": true,
@@ -44685,8 +44685,8 @@
    "id": "haystack",
    "mirror": true,
    "source": "settlement:hamlet_void_reach_1",
-   "x": 1824,
-   "y": 315
+   "x": 1827,
+   "y": 322
   },
   {
    "baked": true,

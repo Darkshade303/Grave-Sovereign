@@ -43,6 +43,9 @@ class Report:
         self.lines.append(f"WARN  {file} :: {rid} :: {fld} :: {msg}")
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "items"))
+import budget as gear_budget  # noqa: E402  (Step 33)
+
 def type_name(v: Any) -> str:
     if isinstance(v, bool):
         return "bool"
@@ -573,7 +576,7 @@ def _balance_combat(rel: str, doc: dict, rep: Report) -> None:
 
 
 # Step 18: subtrees with data-defined keys (one entry per stat / attribute), validated by _balance_stats.
-BALANCE_DYNAMIC = ("stats.defs.", "stats.per_point.", "combat.colours.", "monsters.")
+BALANCE_DYNAMIC = ("stats.defs.", "stats.per_point.", "combat.colours.", "monsters.", "gear.")
 COMBAT_TYPES = ("physical", "fire", "frost", "shock", "poison", "necrotic", "holy")
 STATS_ATTRS = ("might", "vigor", "agility", "intellect", "willpower", "command")
 STATS_GROUPS = ("resources", "offence", "defence", "magic", "legion", "gear")
@@ -1418,6 +1421,7 @@ ACTOR_FIELDS: dict[str, FieldRule] = {
     "radius": ("number", True), "hit_radius": ("number", True), "shadow": ("number", False), "pushable": ("bool", False),
     "anim_map": ("object", True), "brain": ("string", True), "transient": ("bool", False), "note": ("string", False),
     "combat": ("object", False),                  # Step 19 (docs/schemas/actor_defs.md)
+    "equipment": ("array", False),                # Step 33: item ids a humanoid wears
 }
 COMBAT_DEF_FIELDS = {"armor": "number", "resists": "object", "immune": "array", "tags": "array", "poise": "number",
                      "super_armor": "bool", "training": "bool", "ichor": "string", "attack": "string", "aggro_px": "number"}
@@ -1963,7 +1967,7 @@ CREATURE_FIELDS: dict[str, FieldRule] = {
         ("level_min", "number"), ("level_max", "number"), ("size", "string"), ("faction", "string"), ("biomes", "array"),
         ("art_group", "string"), ("art", "object"), ("base_stats", "object"), ("growth", "object"), ("radius", "number"),
         ("hit_radius", "number"), ("shadow", "number"), ("resists", "object"), ("immune", "array"), ("attacks", "array"),
-        ("drops", "object"), ("ichor", "string"), ("ai", "object"), ("raise", "object"))}
+        ("loot_table", "string"), ("ichor", "string"), ("ai", "object"), ("raise", "object"))}
 # optional (Step 25 part B: evolved minion forms reuse another species' art)
 CREATURE_FIELDS.update({"minion_only": ("bool", False), "art_from": ("string", False), "tint": ("string", False),
                         "scale": ("number", False), "spawn_hints": ("array", False), "spawn_weight": ("number", False)})
@@ -2566,10 +2570,13 @@ def schema_affixes(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) ->
                 rep.error(rel, rid, f + ".stat", f"unknown stat '{e.get('stat')}'")
             if e.get("op") not in ("add", "mul"):
                 rep.error(rel, rid, f + ".op", "must be add or mul")
-            if not all(type_name(e.get(k)) == "number" for k in ("base_min", "base_max", "per_ilvl")):
-                rep.error(rel, rid, f, "base_min, base_max and per_ilvl must be numbers")
-            elif e["base_min"] > e["base_max"]:
-                rep.error(rel, rid, f + ".base_min", "above base_max")
+            if not _num_in(e.get("part"), 0.01, 1):
+                rep.error(rel, rid, f + ".part", "must be a number 0.01..1 (share of the affix budget)")
+            if e.get("sign", 1) not in (1, -1):
+                rep.error(rel, rid, f + ".sign", "must be 1 or -1")
+            g = gear_budget.cfg()
+            if gear_budget.stat_cost(g, e.get("stat"), 50) <= 0:
+                rep.error(rel, rid, f + ".stat", "has no price in balance.json gear.stat_cost / ratio_cost")
         if f"affix.{rid}" not in text:
             rep.error(rel, rid, "id", f"missing text key affix.{rid}")
 
@@ -2694,25 +2701,209 @@ def schema_items(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> N
 
     fields = {f: (t, r) for f, t, r in (
         ("id", "string", True), ("type", "string", True), ("subtype", "string", True), ("slot", "string", False),
-        ("ilvl", "number", True), ("rarity", "string", True), ("icon", "string", True), ("unique", "bool", False),
+        ("ilvl", "number", True), ("rarity", "string", True), ("icon", "string", True), ("unique", "bool", False), ("visual", "object", False),
         ("aliases", "array", False), ("req", "object", False), ("stats", "array", False), ("tags", "array", False),
         ("stack_max", "number", True), ("value", "number", True), ("dur_max", "number", True), ("use", "object", False),
         ("weapon", "object", False), ("armor", "object", False), ("teaches", "object", False),
-        ("legion_capacity", "number", False), ("bag_slots", "number", False))}
+        ("legion_capacity", "number", False), ("bag_slots", "number", False), ("tier", "number", False),
+        ("ref_ilvl", "number", False), ("effects", "array", False))}
     got = check_rows(rel, doc, rep, fields, row_check)
     ids[rel] = got
-    unused = len([k for k in frames if k.startswith("icons/item/") and k not in used_icons])
-    print(f"INFO  {rel}: {len(got)} items, {unused} item icons have no definition yet")
-    known = got | set(seen_alias)
+    if Path(rel).name == "items.json":
+        every = got | set(seen_alias) | {r.get("id") for r in _rows("items_gear")}
+        _check_loot(every, rep)
+        _check_gear(rep)
+
+
+def _rows(name: str) -> list:
+    try:
+        return json.loads((DATA / f"{name}.json").read_text(encoding="utf-8-sig")).get("rows", [])
+    except (OSError, ValueError):
+        return []
+
+
+def _check_loot(items: set, rep: Report) -> None:
+    """Step 32: loot_tables.json / chests.json references, nesting depth (<= 4) and cycles."""
+    tables = {t.get("id"): t for t in _rows("loot_tables") + _rows("loot_tables_gear")}
+    rel = "data/loot_tables.json"
+    for tid, t in tables.items():
+        for i, e in enumerate(t.get("entries", []) + t.get("guaranteed", [])):
+            kinds = [k for k in ("item", "table", "gold", "nothing") if k in e]
+            if len(kinds) != 1:
+                rep.error(rel, tid, f"entries[{i}]", "exactly one of item / table / gold / nothing")
+            if "item" in e and e["item"] not in items:
+                rep.error(rel, tid, f"entries[{i}].item", f"no item '{e['item']}'")
+            if "table" in e and e["table"] not in tables:
+                rep.error(rel, tid, f"entries[{i}].table", f"no table '{e['table']}'")
+
+    def walk(tid: str, seen: tuple) -> None:
+        if tid in seen or len(seen) >= 4:
+            rep.error(rel, seen[0], "entries", "cycle or nesting deeper than 4: " + " > ".join(seen + (tid,)))
+            return
+        for e in tables.get(tid, {}).get("entries", []):
+            if "table" in e:
+                walk(e["table"], seen + (tid,))
+
+    for tid in tables:
+        walk(tid, ())
     for name in ("monsters", "animals"):
+        for r in _rows(name):
+            if r.get("loot_table") not in tables:
+                rep.error(f"data/{name}.json", str(r.get("id")), "loot_table", f"no table '{r.get('loot_table')}'")
+    for c in _rows("chests"):
+        if c.get("table") not in tables:
+            rep.error("data/chests.json", str(c.get("id")), "table", f"no table '{c.get('table')}'")
+
+
+PROC_TRIGGERS = ("on_hit", "on_kill", "on_cast", "on_hurt", "on_raise")
+PROC_ACTIONS = {"apply_status": "status", "restore_mana": "pct", "heal": "pct", "grant_souls": "amount",
+                "cast_spell": "spell", "damage_area": "radius"}
+
+
+def _check_effects(rel: str, rid: str, effects: Any, rep: Report) -> None:
+    """Step 33: the effect vocabulary of uniques and set bonuses."""
+    stats = _item_stat_ids()
+    for i, e in enumerate(effects if isinstance(effects, list) else []):
+        f = f"effects[{i}]"
+        kind = e.get("type") if isinstance(e, dict) else None
+        if kind == "stat":
+            if e.get("stat") not in stats or e.get("op") not in ("add", "mul") or type_name(e.get("value")) != "number":
+                rep.error(rel, rid, f, "stat effect needs a known stat, op add|mul and a number value")
+        elif kind == "proc":
+            if e.get("trigger") not in PROC_TRIGGERS:
+                rep.error(rel, rid, f + ".trigger", f"unknown trigger '{e.get('trigger')}'")
+            action = e.get("action")
+            if action not in PROC_ACTIONS:
+                rep.error(rel, rid, f + ".action", f"unknown action '{action}'")
+                continue
+            if PROC_ACTIONS[action] not in e:
+                rep.error(rel, rid, f, f"{action} needs '{PROC_ACTIONS[action]}'")
+            if not _num_in(e.get("chance"), 0.001, 1) or not _num_in(e.get("icd_s"), 0, 600):
+                rep.error(rel, rid, f, "chance 0.001..1 and icd_s 0..600 required")
+            if action in ("damage_area", "cast_spell") and not _num_in(e.get("icd_s"), 1, 600):
+                rep.error(rel, rid, f + ".icd_s", f"{action} needs a cooldown of at least 1 s")
+            if action == "apply_status" and e.get("status") not in _ids_of("statuses.json"):
+                rep.error(rel, rid, f + ".status", f"unknown status '{e.get('status')}'")
+            if action == "cast_spell" and e.get("spell") not in _ids_of("spells.json"):
+                rep.error(rel, rid, f + ".spell", f"unknown spell '{e.get('spell')}'")
+        else:
+            rep.error(rel, rid, f + ".type", f"unknown effect type '{kind}'")
+
+
+GEAR_DRAWN_SLOTS = ("main_hand", "off_hand", "head", "chest", "legs", "boots", "gloves", "cloak")
+
+
+def gear_visual_problems() -> list[tuple[str, str, str, str]]:
+    """Step 33 B: (file, item id, field, message) for every drawn-slot item without an icon or a usable visual, and
+    for NPC equipment naming unknown items. tools/art/gear_visual_report.py prints the coverage from the same list."""
+    sys.path.insert(0, str(ROOT / "tools" / "art"))
+    from palette import load_palette
+    pal = load_palette()
+    colours = {"#%02x%02x%02x" % tuple(int(v) for v in c) for c in pal.rgb}
+    rigs, _, _ = _art_index()
+    layers = (rigs.get("humanoid") or {}).get("layers", {})
+    icons = set()
+    man = ROOT / "datafiles" / "art" / "item_icons_manifest.json"
+    if man.exists():
+        icons = {f["key"] for f in json.loads(man.read_text(encoding="utf-8-sig"))["frames"]}
+    out = []
+    known = set()
+    for rel, name in (("data/items.json", "items"), ("data/items_gear.json", "items_gear")):
+        for r in _rows(name):
+            rid, slot = r.get("id"), r.get("slot")
+            known.add(rid)
+            if not slot:
+                continue
+            if icons and f"icons/item/{r.get('icon')}" not in icons:
+                out.append((rel, rid, "icon", f"no icon '{r.get('icon')}'"))
+            if slot not in GEAR_DRAWN_SLOTS:
+                continue
+            v = r.get("visual")
+            if not isinstance(v, dict):
+                out.append((rel, rid, "visual", "worn items need a visual block"))
+                continue
+            lid = f"{v.get('layer')}_{v.get('style')}"
+            if lid not in layers:
+                out.append((rel, rid, "visual", f"no rig layer '{lid}'"))
+            if slot == "chest" and lid + "_trim" not in layers:
+                out.append((rel, rid, "visual", f"no rig layer '{lid}_trim'"))
+            for k in ("tint_primary", "tint_secondary", "tint_accent"):
+                if str(v.get(k)).lower() not in colours:
+                    out.append((rel, rid, f"visual.{k}", f"{v.get(k)!r} is not a palette colour"))
+    for a in _rows("actor_defs"):
+        for i in a.get("equipment", []):
+            if i not in known:
+                out.append(("data/actor_defs.json", a.get("id"), "equipment", f"no item '{i}'"))
+    return out
+
+
+def _check_gear(rep: Report) -> None:
+    """Step 33: budgets, tier / slot coverage, uniques, sets and affix pools."""
+    for rel, rid, field, msg in gear_visual_problems():
+        rep.error(rel, rid, field, msg)
+    g = gear_budget.cfg()
+    text = _text_keys()
+    hand, made = _rows("items"), _rows("items_gear")
+    rows = hand + made
+    ids: set[str] = set()
+    for r in rows:
+        rid = r.get("id")
+        rel = "data/items.json" if r in hand else "data/items_gear.json"
+        if rid in ids:
+            rep.error(rel, rid, "id", "defined twice (items.json and items_gear.json)")
+        ids.add(rid)
         try:
-            rows = json.loads((DATA / f"{name}.json").read_text(encoding="utf-8-sig")).get("rows", [])
-        except (OSError, ValueError):
-            continue
-        for r in rows:
-            drop = r.get("drops", {}).get("item") if isinstance(r.get("drops"), dict) else None
-            if drop and drop not in known:
-                rep.error(f"data/{name}.json", str(r.get("id")), "drops.item", f"no item '{drop}' in items.json")
+            why = gear_budget.check_item(g, r)
+        except (KeyError, TypeError, ZeroDivisionError) as ex:
+            why = f"cannot price the item: {ex!r}"
+        if why:
+            rep.error(rel, rid, "budget", why)
+        if "effects" in r:
+            _check_effects(rel, rid, r["effects"], rep)
+        if r.get("unique") and r.get("effects") is not None:
+            if sorted(e.get("type") for e in r["effects"]) != ["proc", "stat"]:
+                rep.error(rel, rid, "effects", "a unique needs one stat and one proc effect")
+    slots = [s for s in ITEM_SLOTS]
+    have = {(r.get("tier"), r.get("slot")) for r in made}
+    for tier in range(1, 11):
+        for slot in slots:
+            if (tier, slot) not in have:
+                rep.error("data/items_gear.json", f"t{tier}", "slot", f"tier has no '{slot}' item")
+    uniques = [r for r in hand if r.get("unique") and r.get("effects")]
+    if len(uniques) < 20:
+        rep.error("data/items.json", "-", "unique", f"only {len(uniques)} uniques (need 20)")
+    for slot in slots:
+        if not any(u.get("slot") == slot for u in uniques):
+            rep.error("data/items.json", "-", "unique", f"no unique for slot '{slot}'")
+    sets = _rows("item_sets")
+    rel = "data/item_sets.json"
+    if len(sets) < 8:
+        rep.error(rel, "-", "rows", "need at least 8 sets")
+    owner: dict[str, str] = {}
+    for s in sets:
+        sid = s.get("id")
+        if f"set.{sid}" not in text:
+            rep.error(rel, sid, "id", f"missing text key set.{sid}")
+        for p in s.get("pieces", []):
+            if p not in ids:
+                rep.error(rel, sid, "pieces", f"no item '{p}'")
+            if p in owner:
+                rep.error(rel, sid, "pieces", f"'{p}' is already in set {owner[p]}")
+            owner[p] = sid
+        for b in s.get("bonuses", []):
+            if not _num_in(b.get("count"), 2, len(s.get("pieces", []))):
+                rep.error(rel, sid, "bonuses", "count must be 2..number of pieces")
+            _check_effects(rel, sid, b.get("effects"), rep)
+    affixes = _rows("affixes")
+    probe = {r.get("slot"): r.get("type") for r in made}
+    probe_extra = [("off_hand", "armor")]
+    for slot, typ in list(probe.items()) + probe_extra:
+        for kind in ("prefix", "suffix"):
+            for il in range(1, 101):
+                if not any(a["kind"] == kind and a["ilvl_min"] <= il <= a["ilvl_max"] and a["rarity_min"] in ("common", "uncommon")
+                           and (slot in a.get("slots", []) or typ in a.get("types", [])) for a in affixes):
+                    rep.error("data/affixes.json", slot, kind, f"no {kind} for {typ} in {slot} at ilvl {il}")
+                    break
 
 
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
@@ -2787,6 +2978,8 @@ def schema_for(rel: str) -> str | None:
         return "legion"
     if p.name == "skill_tree.json":
         return "skill_tree"
+    if p.name == "items_gear.json":
+        return "items"
     if p.name in ("items.json", "affixes.json", "rarities.json"):
         return p.stem
     if p.name in ("attacks.json", "statuses.json", "projectiles.json", "vfx.json"):

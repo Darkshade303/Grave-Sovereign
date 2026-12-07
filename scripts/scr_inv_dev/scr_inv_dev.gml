@@ -28,7 +28,7 @@ function inv_dev__cmd_clear(_a) {
     for (var _i = 0; _i < _S.bag.capacity; _i++) _S.bag.slots[_i] = undefined;
     for (var _e = 0; _e < EQUIP_N; _e++) _S.equip[_e] = undefined;
     actor_interact_unregister_owner(INV_OWNER);
-    _S.ground = [];
+    loot_clear();
     inv__resize(equip_capacity_for(undefined));
     inv__changed(_S.bag, []);
     equip_recompute();
