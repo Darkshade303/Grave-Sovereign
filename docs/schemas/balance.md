@@ -195,3 +195,6 @@ The crit multiplier is the `crit_mult` stat (`stats.defs.crit_mult.base` 1.5).
 | `tree.respec_free_until` / `tree.respec_souls_div` | number | 10 / 5 | >= 0 / >= 1 | `tree_init`, `tree_respec_price` | Step 26: skill respec is free up to this hero level; above it costs ceil(level / div) Souls per refunded point (same numbers as `progression.*`, which they default to) |
 | `tree.max_rank` / `tree.overlap_cells` | number | 5 / 0.8 | 1-5 / 0-2 | `tree__build`, validator | highest `max_rank` of a node; nodes of a branch closer than this many cells overlap |
 | `tree.known_systems` | [string] | 30 names | — | `tree_system_register`, validator | system names a planned node may wait for (docs/schemas/skill_tree.md) |
+
+## `economy` (Step 35)
+`ilvl_exponent` 1.1, `sell_ratio` 0.30, `max_buy_share` 0.6, `min_price` 2 (cheapest buy price; keep >= 2), `repair_ratio` 0.30, `region_index` {region: multiplier}, `prosperity` [tier 1..5], `reputation` {per_point, min, max, refuse_below}, `haggle_min` / `haggle_max`, `budget` {base, per_tier, regen}, `buyback_slots` 12, `log_ring` 500, `log_days` 60.

@@ -56,3 +56,4 @@ Slot lists read only the prefix + header (`save_read_header`, `buffer_load_parti
 | Format / SAVE_VERSION | Step | Change |
 |---|---|---|
 | 1 / 1 | 06 | created |
+| 1 / 2 | 35 | global migration: `spawn.gold` moves to the new module `econ` |

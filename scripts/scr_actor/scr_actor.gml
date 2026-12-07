@@ -301,6 +301,7 @@ function actor__def_compile(_row) {
         corpse: -1, corpse_key: "", combat_row: _row[$ "combat"], creature: "", variant: "", damage: 0,   // Step 20
         ai_row: _row[$ "ai"], attacks: _row[$ "attacks"] ?? [],             // Step 21
         equipment: _row[$ "equipment"] ?? [],                              // Step 33: item ids this actor wears
+        shop: _row[$ "shop"] ?? "",                                       // Step 35: shopkeeper
         growth_hp: 0, growth_dmg: 0, xp_mult: 1,                           // Step 21 B (creatures)
         dirs: array_create(4, 0), sheet: array_create(ActorState.COUNT * 4, -1), sheet_flip: array_create(ActorState.COUNT * 4, false)
     };

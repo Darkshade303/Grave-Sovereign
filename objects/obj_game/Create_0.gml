@@ -119,8 +119,9 @@ combat_init(data_bal("combat", {}));
 combat_dev_init();
 ai_init(data_bal("ai", {}));   // Step 21: after combat_init (listens to noise_made / actor_killed)
 ai_dev_init();
-spawn_init(data_bal("spawn", {}));   // Step 21 B: zones, culling, purse, save module `spawn`
+spawn_init(data_bal("spawn", {}));   // Step 21 B: zones, culling, save module `spawn`
 spawn_dev_init();
+econ_init();          // Step 35: crowns, haggle, save module `econ` (before hud_init)
 
 // ---------- Player controller + interaction (Step 16) ----------
 // After actor_init (the `hero` def, the stats hook), save_init (module `player`, after `actors`), bld_init (doors) and
@@ -173,6 +174,9 @@ stats_skill_init();
 craft_init();
 craft_world_init();
 craft_dev_init();
+// Step 35: shops and the trade log (after item, loot tables, inv, interaction, econ init; modules `shops`, `trade_log`).
+shop_init();
+shop_dev_init();
 ui_menu_init();
 ui_demo_init();
 ui_character_init();     // Step 18: Character screen (C)
@@ -214,6 +218,7 @@ if (DEBUG) {
     selftest_register_loot();    // Step 32: conditions, weights, pity, tables, cull, chest, save
     selftest_register_gear();    // Step 33: budget, coverage, scaling, sets, procs
     selftest_register_craft();   // Step 34: substitution, quality, skill XP, queue, cancel, repair / salvage
+    selftest_register_shop();    // Step 35: prices, arbitrage, budget, restock, junk, save, migration
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

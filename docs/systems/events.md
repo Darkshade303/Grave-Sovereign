@@ -107,3 +107,6 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 
 ## Step 34 (crafting)
 `item_crafted` {recipe, outputs, quality, actor}, `recipe_learned` {recipe}, `skill_level_up` {skill, level, hero, actor_id}, `item_salvaged` {def_id, outputs}, `item_repaired` {def_id, units, dur}. Details: crafting.md.
+
+## Step 35 (shops)
+`currency_changed` {delta, total, reason}, `shop_opened` {shop}, `shop_restocked` {shop, index}, `shop_transaction` {seq, day, shop, town, region, def, qty, unit_price, side}. Details: shops.md.

@@ -17,7 +17,7 @@
 #macro TIME_SCALE   1           // game minutes per real second (1 => 24 real min = 1 game day). Step 12 owns the live value.
 
 // ---------- Save ----------
-#macro SAVE_VERSION 1           // save CONTENT version (header save_version); container layout = SAVE_FORMAT (scr_save). Step 06 owns migrations
+#macro SAVE_VERSION 2           // save CONTENT version (header save_version); container layout = SAVE_FORMAT (scr_save). Step 06 owns migrations
 
 // ---------- Build ----------
 #macro DEBUG        ((GM_build_type == "run") || debug_mode)   // true when run from the IDE, false in an exported exe

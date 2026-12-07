@@ -137,7 +137,7 @@ function loot_notify(_stack, _n) {
 }
 
 function loot__gold(_amount) {
-    spawn_purse_gold_add(_amount);
+    econ_add(_amount, "loot");
     if (!global.__loot.quiet) hud_feed(T("ui.hud.loot_gold", [_amount]));
 }
 

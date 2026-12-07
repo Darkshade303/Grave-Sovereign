@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "shop": {
+    "name": {
+      "shop_test": "Test Trader",
+      "shop_test_smith": "Test Smithy"
+    },
+    "verb": {
+      "trade": "Trade"
+    },
+    "mode": {
+      "buy": "Buy",
+      "sell": "Sell",
+      "buyback": "Buyback"
+    },
+    "head": {
+      "stock": "Shop stock",
+      "buyback": "Sold by you",
+      "bag": "Your backpack"
+    },
+    "ui": {
+      "close": "Close",
+      "max": "Max",
+      "pick": "Choose an item to buy or sell.",
+      "unit": "{price} crowns each",
+      "total": "Total {total}",
+      "after": "you will have {n}",
+      "crowns": "Your crowns: {n}",
+      "budget": "Shop: {n} / {max}",
+      "qty": "x {n}",
+      "junk": "Sell junk",
+      "repair": "Repair",
+      "storage": "Storage",
+      "buy": "Buy",
+      "sell": "Sell",
+      "buyback": "Buy back",
+      "short": "The shop is short: it pays {n} of {full}.",
+      "junk_none": "No junk to sell.",
+      "junk_ask": "Sell {n} items for {total} crowns?",
+      "junk_left": "The shop cannot take {n} more.",
+      "yes": "Sell",
+      "no": "Keep",
+      "repair_title": "Repairs",
+      "repair_row": "{name}  {dur}/{max}  -  {cost} crowns",
+      "repair_none": "Nothing needs repair.",
+      "repaired": "Repaired: {name}",
+      "sold": "Sold for {n} crowns.",
+      "short_paid": "The shop is out of crowns: it paid {n}."
+    },
+    "tip": {
+      "buy": "Buy: {n} crowns",
+      "sell": "Sell: {n} crowns",
+      "nosell": "The shop will not buy this.",
+      "base": "Base {n}",
+      "rarity": "Rarity x{n}",
+      "condition": "Condition x{n}",
+      "region": "Region x{n}",
+      "prosperity": "Town x{n}",
+      "reputation": "Reputation x{n}",
+      "haggle": "Haggling x{n}",
+      "hint": "Hold Alt: price breakdown"
+    },
+    "reason": {
+      "rep": "The shopkeeper will not trade with you.",
+      "stock": "Sold out.",
+      "crowns": "Not enough crowns.",
+      "space": "Your backpack is full.",
+      "gone": "That is no longer there.",
+      "locked": "Unlock the item first.",
+      "worthless": "This cannot be sold.",
+      "refused": "This shop does not buy that.",
+      "budget": "The shop has no crowns left.",
+      "service": "Not offered here.",
+      "not_damaged": "Not damaged."
+    }
+  }
+}

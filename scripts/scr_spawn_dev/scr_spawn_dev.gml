@@ -10,7 +10,7 @@ function spawn_dev_init() {
     con_register("zone fill", "zone fill <id>: drop its respawn timers, fill now (out of sight)", spawn_dev__cmd_fill, _id);
     con_register("zone clear", "zone clear <id>: remove its monsters (respawn timers start)", spawn_dev__cmd_clear, _id);
     con_register("zone respawn", "zone respawn <id>: make its timers due", spawn_dev__cmd_respawn, _id);
-    con_register("loot", "the purse: crowns and items", spawn_dev__cmd_loot);
+    con_register("loot", "carried crowns (alias of crowns show)", spawn_dev__cmd_loot);
     con_register("debug zones", "debug zones [on|off]: zone shapes, fill, safe zones", spawn_dev__cmd_debug,
         [{ name: "on", type: "bool", optional: true }]);
     render_register(RenderPass.WORLD_UI, SPDEV_OWNER, spawn_dev__draw);
@@ -73,11 +73,11 @@ function spawn_dev__cmd_respawn(_a) {
 }
 
 function spawn_dev__cmd_loot(_a) {
-    var _P = spawn_purse();
-    con_print("crowns " + string(_P.gold));
-    var _k = variable_struct_get_names(_P.items);
+    var _items = spawn_leftovers();
+    con_print("crowns " + string(econ_gold()));
+    var _k = variable_struct_get_names(_items);
     array_sort(_k, true);
-    for (var _i = 0; _i < array_length(_k); _i++) con_print(item_def_name(_k[_i]) + " x" + string(_P.items[$ _k[_i]]));
+    for (var _i = 0; _i < array_length(_k); _i++) con_print(item_def_name(_k[_i]) + " x" + string(_items[$ _k[_i]]));
 }
 
 function spawn_dev__cmd_debug(_a) {

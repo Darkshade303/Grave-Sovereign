@@ -459,6 +459,7 @@ function save__register_builtin_migrations() {
         if (!is_string(_h[$ "terrain_id"])) _h.terrain_id = "none";
         if (!is_string(_h[$ "mode"])) _h.mode = "normal";
     });
+    save_register_migration(1, econ__migrate_v1);       // Step 35: the crowns move from `spawn` to `econ`
 }
 
 // =====================================================================================

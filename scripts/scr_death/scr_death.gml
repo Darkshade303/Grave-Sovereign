@@ -4,7 +4,7 @@
 //     input is already off (actor_player_update skips a dead hero); monsters drop their aggro (ai_release_target); the
 //     negative statuses ended with the body; Step 25 stored the legion (verified here, never duplicated);
 //   * the death count (every mode), a Soul Fracture (modes with fractures_max > 0) and, if the mode says so, the end of
-//     the run are recorded by data_rules; the carried crowns are split: floor(carried x pct) leave the purse and become
+//     the run are recorded by data_rules; the carried crowns are split: floor(carried x pct) leave the purse (econ_) and become
 //     the Remains (world_remains_create) at the place you fell, or at the last grounded walkable position (sampled every
 //     balance death.sample_s) when the fall was instant / out of bounds;
 //   * the death screen (scr_ui_death) names the region, the respawn shrine and the Remains; buttons: Respawn, Load last
@@ -164,12 +164,12 @@ function actor_death__begin(_h) {
     var _rec = data_rules_record_death();
     _D.deaths_seen += 1;
     // the carried crowns
-    var _gold = spawn_purse().gold;
+    var _gold = econ_gold();
     var _pen = actor_death_penalty_of(_gold, data_rules_get("death_penalty"));
     var _remains_id = -1;
     if (world_remains_active()) world_remains_clear("forfeit");             // dying again forfeits the old Remains
     if (_pen.held > 0) {
-        spawn_purse_gold_add(-_pen.held);
+        econ_spend(_pen.held, "death");
         var _R = world_remains_create(_map, _x, _y, _pen.held, _pen.days);
         if (_R != undefined) _remains_id = _R.id;
     }

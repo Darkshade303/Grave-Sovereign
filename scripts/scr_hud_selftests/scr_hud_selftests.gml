@@ -76,9 +76,9 @@ function selftest_hud_layout_sizes() {
     for (var _k = 0; _k < array_length(_sizes); _k++) {
         var _gw = _sizes[_k][0], _gh = _sizes[_k][1];
         hud_layout(_gw, _gh, _L);
-        var _rects = [_L.vitals, _L.buffs, _L.taint, _L.minions, _L.hotbar, _L.xp, _L.minimap, _L.clock, _L.quest,
+        var _rects = [_L.vitals, _L.buffs, _L.taint, _L.minions, _L.hotbar, _L.xp, _L.minimap, _L.clock, _L.quest, _L.crowns,
                       _L.target, _L.banner, _L.feed, _L.save];
-        var _names = ["vitals", "buffs", "taint", "minions", "hotbar", "xp", "minimap", "clock", "quest", "target",
+        var _names = ["vitals", "buffs", "taint", "minions", "hotbar", "xp", "minimap", "clock", "quest", "crowns", "target",
                       "banner", "feed", "save"];
         var _at = " at " + string(_gw) + "x" + string(_gh);
         for (var _i = 0; _i < array_length(_rects); _i++) {

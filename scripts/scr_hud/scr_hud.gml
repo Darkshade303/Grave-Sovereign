@@ -46,6 +46,8 @@ function hud_init() {
         key_runs: array_create(HUD_HOT_N, undefined), key_dev: -1, cast_key: "", cast_run: undefined,
         clock_min: -1, clock_run: undefined, date_key: -1, date_run: undefined, wx_icons: [], map_run: undefined,
         flash_st: 0,
+        // Step 35: crowns row under the clock; flash = seconds left of the gain / spend highlight
+        gold_val: -1, gold_run: undefined, gold_delta_run: undefined, gold_flash: 0, gold_up: true, h_coin: -1,
         h_taint: -1, h_dis_lit: -1, h_dis_dim: -1, h_fr_ok: -1, h_fr_cr: -1,      // Step 29: icons of the art set `death`
         nc_rm: undefined, rm_word: undefined, rm_far_run: undefined,
         mn_txt: array_create(12, ""), mn_run: array_create(12, undefined), mn_part: array_create(8, 0),    // minion frame text runs
@@ -77,6 +79,7 @@ function hud_init() {
     hud_provider_set("taint", hud__prov_taint);         // replaced by stats_taint_init (Step 29)
     hud_provider_set("death", hud__prov_death);         // replaced by actor_death_init (Step 29): fractures + the Remains arrow
     evt_on("region_changed", HUD_OWNER, hud__on_region);
+    evt_on("currency_changed", HUD_OWNER, hud__on_currency);    // Step 35
     evt_on("save_started", HUD_OWNER, hud__on_save_started);
     evt_on("save_finished", HUD_OWNER, hud__on_save_finished);
     evt_on("save_failed", HUD_OWNER, hud__on_save_failed);
@@ -173,7 +176,7 @@ function hud_cd_seconds(_cd) {
 /// @returns {Struct} Rect fields [x, y, w, h] for every HUD area (filled by hud_layout)
 function hud_layout_create() {
     return { vitals: [0, 0, 0, 0], buffs: [0, 0, 0, 0], taint: [0, 0, 0, 0], fractures: [0, 0, 0, 0], minions: [0, 0, 0, 0], hotbar: [0, 0, 0, 0],
-             xp: [0, 0, 0, 0], minimap: [0, 0, 0, 0], clock: [0, 0, 0, 0], quest: [0, 0, 0, 0], target: [0, 0, 0, 0],
+             xp: [0, 0, 0, 0], minimap: [0, 0, 0, 0], clock: [0, 0, 0, 0], crowns: [0, 0, 0, 0], quest: [0, 0, 0, 0], target: [0, 0, 0, 0],
              banner: [0, 0, 0, 0], feed: [0, 0, 0, 0], save: [0, 0, 0, 0], slot: 28, gap: 2, names: [] };
 }
 
@@ -198,7 +201,8 @@ function hud_layout(_gw, _gh, _L, _c = undefined) {
     var _mm = _c.minimap;
     hud__rect(_L.minimap, _gw - _m - _mm, _m, _mm, _mm);
     hud__rect(_L.clock, _L.minimap[0], _m + _mm + 2, _mm, 24);
-    hud__rect(_L.quest, _gw - _m - 140, _L.clock[1] + _L.clock[3] + 6, 140, 80);     // TODO(step-39): quest tracker
+    hud__rect(_L.crowns, _L.minimap[0], _L.clock[1] + _L.clock[3] + 2, _mm, 13);       // Step 35
+    hud__rect(_L.quest, _gw - _m - 140, _L.crowns[1] + _L.crowns[3] + 4, 140, 80);     // TODO(step-39): quest tracker
     var _tw = 150;
     hud__rect(_L.target, floor((_gw - _tw) / 2), _m, _tw, 30);
     var _bw = min(260, _gw - 2 * (_L.vitals[0] + _L.vitals[2] + 24));
@@ -348,6 +352,7 @@ function hud_update(_state, _dt_in = -1) {
         hud_feed_tick(_H.F, _dt, _H.cfg.f_life);
         if (_H.bn.t >= 0) { _H.bn.t += _dt; if (_H.bn.t > _H.cfg.b_in + _H.cfg.b_hold + _H.cfg.b_out) _H.bn.t = -1; }
         if (_H.flash_st > 0) _H.flash_st -= _dt;
+        if (_H.gold_flash > 0) _H.gold_flash -= _dt;
         if (_H.ring_t >= 0) { _H.ring_t += _dt; if (_H.ring_t > _H.ring_life) _H.ring_t = -1; }
     }
     // values
@@ -377,6 +382,8 @@ function hud_update(_state, _dt_in = -1) {
         _H.date_key = _dk;
         _H.date_run = ui_text_build(T("ui.hud.date", [T("ui.hud.season." + clock_season_name()), clock_day()]), FontSize.SMALL, 0);
     }
+    var _gold = econ_gold();
+    if (_gold != _H.gold_val) { _H.gold_val = _gold; _H.gold_run = ui_text_build(string(_gold), FontSize.BODY, 0); }
     // target frame source
     var _tg = _H.tg;
     if (_V.tg_aid != _tg.name_aid) {
@@ -403,6 +410,8 @@ function hud__runs_build() {
     _H.tg.name_aid = -2;
     _H.h_taint = asset_frame("status/icon/taint"); _H.h_dis_lit = asset_frame("status/icon/disguise_lit"); _H.h_dis_dim = asset_frame("status/icon/disguise_dim");
     _H.h_fr_ok = asset_frame("status/icon/fracture_whole"); _H.h_fr_cr = asset_frame("status/icon/fracture_cracked");
+    _H.h_coin = ui_icon("coin");
+    _H.gold_val = -1;
     _H.rm_word = ui_text_build(T("remains.name"), FontSize.BODY, 0);
     _H.rm_far_run = ui_text_build(T("death.arrow_far"), FontSize.BODY, 0);
     _H.wx_icons = array_create(WeatherState.COUNT, -1);
@@ -567,6 +576,13 @@ function hud__draw_level_ring() {
     draw_set_colour(_cc);
 }
 
+function hud__on_currency(_p) {
+    var _H = global.__hud;
+    _H.gold_flash = 1.2;
+    _H.gold_up = (_p.delta > 0);
+    _H.gold_delta_run = ui_text_build(((_p.delta > 0) ? "+" : "") + string(_p.delta), FontSize.BODY, 0);
+}
+
 function hud__on_region(_p) {
     var _H = global.__hud;
     if (_H == undefined || !is_string(_p[$ "name_key"]) || _p.name_key == "") return;
@@ -663,6 +679,16 @@ function hud_draw() {
     var _wi = weather_state_id();
     if (_wi >= 0 && _wi < array_length(_H.wx_icons) && _H.wx_icons[_wi] >= 0) asset_draw(_H.wx_icons[_wi], _ck[0] + _ck[2] - 12, _ck[1], false, c_white, 1, 1);
     if (_H.date_run != undefined) ui_text_draw_run(_H.date_run, _ck[0], _ck[1] + 13, _mu, 1, 0, 0, UiFx.SHADOW, _sh);
+    // --- crowns (under the clock): green after a gain, red after spending, with the amount beside it (Step 35)
+    var _cr = _L.crowns;
+    if (_H.h_coin >= 0) asset_draw(_H.h_coin, _cr[0], _cr[1], false, c_white, 1, 1);
+    if (_H.gold_run != undefined) {
+        var _gc = (_H.gold_flash > 0) ? ui_theme_colour(_H.gold_up ? "good" : "bad") : _tx;
+        ui_text_draw_run(_H.gold_run, _cr[0] + 15, _cr[1], _gc, 1, 0, 0, UiFx.SHADOW, _sh);
+        if (_H.gold_flash > 0 && _H.gold_delta_run != undefined) {
+            ui_text_draw_run(_H.gold_delta_run, _cr[0] - _H.gold_delta_run.w - 4, _cr[1], _gc, clamp(_H.gold_flash * 2, 0, 1), 0, 0, UiFx.SHADOW, _sh);
+        }
+    }
     // --- target frame (top-centre)
     hud__draw_target(_H, _V, _L);
     // --- region banner

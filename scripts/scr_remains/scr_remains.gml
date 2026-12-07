@@ -2,7 +2,7 @@
 // crowns at the place you fell: {id, map_id, pos {x, y}, gold, created_at, expires_at (game minutes)}. Held gold =
 // floor(carried x pct) (balance death.penalty.<setting>.pct: light 25 % / normal 50 % / harsh 75 %), no gold = no Remains.
 // One Remains at a time: dying again forfeits the old one. Retrieve by hold-to-interact (balance death.remains_hold_s,
-// 1.5 s) through the purse (TODO(step-35): the currency API). A light beam marks the spot (drawn additively with a
+// 1.5 s) through the currency API (econ_). A light beam marks the spot (drawn additively with a
 // dithered sprite), the HUD shows an edge arrow with the distance (world_remains_arrow). Expiry uses game time, is
 // applied lazily on load and works across maps. Save module `remains` (order 150). Events: remains_created,
 // remains_retrieved, remains_expired (reason expired | forfeit). Docs: docs/systems/death_and_rules.md.
@@ -156,14 +156,14 @@ function world_remains_clear(_reason = "reset") {
 }
 
 /// @function world_remains_retrieve()
-/// @description The hero recovers the Remains: the crowns go back into the purse, `remains_retrieved` {gold}.
+/// @description The hero recovers the Remains: the crowns go back to the hero, `remains_retrieved` {gold}.
 /// @returns {Real} Crowns recovered (0 = none)
 function world_remains_retrieve() {
     var _R = global.__remains;
     var _rec = _R.rec;
     if (_rec == undefined) return 0;
     var _g = _rec.gold;
-    spawn_purse_gold_add(_g);                             // TODO(step-35): currency API
+    econ_add(_g, "remains");
     world_remains__drop("retrieved");
     _R.retrieved += 1;
     var _p = evt_scratch();

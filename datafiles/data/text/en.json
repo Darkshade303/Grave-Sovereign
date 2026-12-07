@@ -445,6 +445,7 @@
   "actor": {
     "hero": "Necromancer",
     "dummy_humanoid": "Wandering dummy",
+    "test_shopkeeper": "Test shopkeeper",
     "dummy_static": "Training orb",
     "dummy_monster_1": "Grave rat (test, Lv 1)",
     "dummy_monster_5": "Ghoul (test, Lv 5)",

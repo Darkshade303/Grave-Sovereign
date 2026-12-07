@@ -197,7 +197,7 @@ function ui_inv_tooltip(_s, _compare) {
             case "req": if (_lv_req) _t = ui_inv__tag("bad", _t); break;
             case "durability": if (item_is_broken(_s)) _t = ui_inv__tag("bad", _t); break;
         }
-        _out += ((_i > 0) ? "\n" : "") + _t;        // TODO(step-35): the value line becomes buy / sell prices
+        _out += ((_i > 0) ? "\n" : "") + _t;        // the shop screen adds buy / sell prices below
     }
     if (_compare && equip_target_slot(_s) >= 0) {
         var _slot = equip_compare_slot(_s);

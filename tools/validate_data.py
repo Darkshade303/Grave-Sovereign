@@ -550,6 +550,26 @@ def schema_balance(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) ->
     _balance_time_weather(rel, flat, rep)
     _balance_stats(rel, doc, rep)
     _balance_combat(rel, doc, rep)
+    _balance_economy(rel, flat, rep)
+
+
+def _balance_economy(rel: str, flat: dict, rep: Report) -> None:
+    """Step 35: price-formula numbers; the buy share must stay below the sell price (no arbitrage)."""
+    for key, lo, hi in (("ilvl_exponent", 0, 3), ("sell_ratio", 0.01, 1), ("max_buy_share", 0.01, 0.99),
+                        ("repair_ratio", 0, 2), ("min_price", 2, 10), ("haggle_min", 0.5, 1), ("haggle_max", 1, 1.5),
+                        ("reputation.per_point", 0, 0.01), ("reputation.min", 0.5, 1), ("reputation.max", 1, 1.5),
+                        ("reputation.refuse_below", -100, 0), ("budget.base", 0, 1000000),
+                        ("budget.per_tier", 0, 1000000), ("budget.regen", 0, 1), ("buyback_slots", 1, 42),
+                        ("log_ring", 1, 5000), ("log_days", 1, 400)):
+        v = flat.get(f"economy.{key}")
+        if not (isinstance(v, (int, float)) and not isinstance(v, bool) and lo <= v <= hi):
+            rep.error(rel, "-", f"economy.{key}", f"must be a number {lo}..{hi}")
+    p = flat.get("economy.prosperity")
+    if not (isinstance(p, list) and len(p) == 5 and all(isinstance(x, (int, float)) and 0.5 <= x <= 1.5 for x in p)):
+        rep.error(rel, "-", "economy.prosperity", "must be five multipliers (town tier 1..5)")
+    for path, v in flat.items():
+        if path.startswith("economy.region_index.") and not (isinstance(v, (int, float)) and 0.25 <= v <= 4):
+            rep.error(rel, "-", path, "must be a number 0.25..4")
 
 
 def _balance_combat(rel: str, doc: dict, rep: Report) -> None:
@@ -576,7 +596,7 @@ def _balance_combat(rel: str, doc: dict, rep: Report) -> None:
 
 
 # Step 18: subtrees with data-defined keys (one entry per stat / attribute), validated by _balance_stats.
-BALANCE_DYNAMIC = ("stats.defs.", "stats.per_point.", "combat.colours.", "monsters.", "gear.", "skills.", "craft.")
+BALANCE_DYNAMIC = ("stats.defs.", "stats.per_point.", "combat.colours.", "monsters.", "gear.", "skills.", "craft.", "economy.")
 COMBAT_TYPES = ("physical", "fire", "frost", "shock", "poison", "necrotic", "holy")
 STATS_ATTRS = ("might", "vigor", "agility", "intellect", "willpower", "command")
 STATS_GROUPS = ("resources", "offence", "defence", "magic", "legion", "gear")
@@ -1448,6 +1468,7 @@ ACTOR_FIELDS: dict[str, FieldRule] = {
     "anim_map": ("object", True), "brain": ("string", True), "transient": ("bool", False), "note": ("string", False),
     "combat": ("object", False),                  # Step 19 (docs/schemas/actor_defs.md)
     "equipment": ("array", False),                # Step 33: item ids a humanoid wears
+    "shop": ("string", False),                    # Step 35: shopkeeper (shops.json id)
 }
 COMBAT_DEF_FIELDS = {"armor": "number", "resists": "object", "immune": "array", "tags": "array", "poise": "number",
                      "super_armor": "bool", "training": "bool", "ichor": "string", "attack": "string", "aggro_px": "number"}
@@ -1550,6 +1571,8 @@ def schema_actor_defs(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]])
         sh = row.get("shadow", 0)
         if type_name(sh) != "number" or not 0 <= sh <= 96:
             rep2.error(rel2, rid, "shadow", "must be 0..96 px")
+        if "shop" in row and row["shop"] not in _ids_of("shops.json"):
+            rep2.error(rel2, rid, "shop", f"no shop '{row['shop']}'")
         if row.get("brain") not in ACTOR_BRAINS:
             rep2.error(rel2, rid, "brain", f"must be one of {', '.join(ACTOR_BRAINS)}")
         cb = row.get("combat")
@@ -3031,7 +3054,75 @@ def schema_recipes(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) ->
         "xp": ("number", True), "tags": ("array", False), "unlock": ("object", True)}, row_check)
 
 
+def schema_shops(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """Step 35: docs/schemas/shops.md."""
+    item_rows = _all_item_rows()
+    items = {r.get("id") for r in item_rows}
+    types = {r.get("type") for r in item_rows}
+    tags = {t for r in item_rows for t in r.get("tags", [])}
+    tables = _ids_of("loot_tables.json") | _ids_of("loot_tables_gear.json")
+    text = _text_keys()
+
+    def num(v: Any, lo: float, hi: float) -> bool:
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and lo <= v <= hi
+
+    def row_check(rel2: str, rid: str, row: dict, rep2: Report) -> None:
+        if row.get("name") not in text:
+            rep2.error(rel2, rid, "name", f"'{row.get('name')}' is not a text key")
+        if row.get("type") not in ("general", "blacksmith", "alchemist", "frontier_trader"):
+            rep2.error(rel2, rid, "type", "must be general, blacksmith, alchemist or frontier_trader")
+        if not num(row.get("town_tier"), 1, 5):
+            rep2.error(rel2, rid, "town_tier", "must be 1..5")
+        if not num(row.get("restock_days", 3), 1, 100):
+            rep2.error(rel2, rid, "restock_days", "must be 1..100")
+        if not num(row.get("restock_fraction", 0.5), 0.01, 1):
+            rep2.error(rel2, rid, "restock_fraction", "must be 0.01..1")
+        stock = row.get("stock") if isinstance(row.get("stock"), list) else []
+        if len(stock) > 40:
+            rep2.error(rel2, rid, "stock", "at most 40 entries (the screen shows 42 lines)")
+        for i, e in enumerate(stock):
+            f = f"stock[{i}]"
+            if not isinstance(e, dict) or ("item" in e) == ("table" in e):
+                rep2.error(rel2, rid, f, "needs exactly one of item / table")
+                continue
+            if "item" in e and e["item"] not in items:
+                rep2.error(rel2, rid, f, f"unknown item '{e['item']}'")
+            if "table" in e and e["table"] not in tables:
+                rep2.error(rel2, rid, f, f"unknown loot table '{e['table']}'")
+            if not (num(e.get("min", 1), 0, 999) and num(e.get("max", 1), e.get("min", 1), 999)):
+                rep2.error(rel2, rid, f, "needs 0 <= min <= max <= 999")
+        rares = row.get("rares")
+        if isinstance(rares, dict):
+            if not num(rares.get("slots"), 0, 2):
+                rep2.error(rel2, rid, "rares.slots", "must be 0..2")
+            if rares.get("pool") not in tables:
+                rep2.error(rel2, rid, "rares.pool", f"unknown loot table '{rares.get('pool')}'")
+            if not num(rares.get("reroll_days", 7), 1, 400):
+                rep2.error(rel2, rid, "rares.reroll_days", "must be 1..400")
+        buys = row.get("buys") if isinstance(row.get("buys"), dict) else {}
+        for t in buys.get("types", []):
+            if t not in types:
+                rep2.error(rel2, rid, "buys.types", f"no item has type '{t}'")
+        for t in buys.get("tags", []):
+            if t not in tags:
+                rep2.error(rel2, rid, "buys.tags", f"no item has tag '{t}'")
+        for f in ("ratio", "others_ratio"):
+            if not num(buys.get(f, 1), 0, 1.5):
+                rep2.error(rel2, rid, f"buys.{f}", "must be 0..1.5")
+        for s2 in row.get("services", []):
+            if s2 not in ("repair", "storage", "identify", "black_market"):
+                rep2.error(rel2, rid, "services", f"unknown service '{s2}'")
+
+    ids[rel] = check_rows(rel, doc, rep, {
+        "id": ("string", True), "name": ("string", True), "type": ("string", True), "town_tier": ("number", True),
+        "town": ("string", False), "region": ("string", False), "level": ("number", False), "stock": ("array", True),
+        "picks": ("number", False), "restock_days": ("number", False), "restock_fraction": ("number", False),
+        "rares": ("object", False), "gold_budget": ("object", False), "buys": ("object", False),
+        "services": ("array", False), "black_market": ("bool", False)}, row_check)
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
+    "shops": schema_shops,
     "recipes": schema_recipes,
     "station_places": schema_station_places,
     "stations": schema_stations,
@@ -3072,6 +3163,8 @@ CROSS_REFS: list[tuple[str, str, str]] = [
 
 def schema_for(rel: str) -> str | None:
     p = Path(rel)
+    if p.name == "shops.json":
+        return "shops"
     if p.name == "station_places.json":
         return "station_places"
     if p.name == "recipes.json":

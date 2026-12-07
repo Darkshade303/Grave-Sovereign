@@ -3,7 +3,7 @@
 //   die                            the hero dies through the normal path (death sequence, penalty, Remains)
 //   shrine add | activate [id] | list      dev shrine in front of the hero / activate the nearest (or the id) / list
 //   remains | remains expire       show the Remains / let them crumble now
-//   gold [n]                       show / set the carried crowns (the purse)
+//   gold [n]                       show / set the carried crowns (alias of crowns)
 //   rules | rules set <key> <value>   show the rules / change one (dev: also difficulty, ironman, counters)
 //   taint [n]                      show / set the Taint (0-100)
 //   disguise on|off [strength]     a dev Disguise source
@@ -91,8 +91,8 @@ function death_dev__cmd_remains_expire(_a) {
 }
 
 function death_dev__cmd_gold(_a) {
-    if (_a.n >= 0) spawn_purse_gold_add(_a.n - spawn_purse().gold);
-    con_ok("carried crowns: " + string(spawn_purse().gold));
+    if (_a.n >= 0) econ_set(_a.n);
+    con_ok("carried crowns: " + string(econ_gold()));
 }
 
 function death_dev__cmd_rules(_a) {
@@ -163,7 +163,7 @@ function selftest_death_penalty() {
 /// Runs a body with the Remains module in a private, quiet state and the purse saved / restored.
 function selftest__remains_begin() {
     var _R = global.__remains;
-    var _st = { rec: _R.rec, iid: _R.iid, next_id: _R.next_id, quiet: _R.quiet, gold: spawn_purse().gold,
+    var _st = { rec: _R.rec, iid: _R.iid, next_id: _R.next_id, quiet: _R.quiet, gold: econ_gold(),
                 created: _R.created, retrieved: _R.retrieved, expired: _R.expired, forfeited: _R.forfeited };
     if (_R.iid >= 0) { actor_interact_unregister(_R.iid); }
     _R.rec = undefined; _R.iid = -1; _R.quiet = true;
@@ -176,7 +176,7 @@ function selftest__remains_end(_st) {
     _R.rec = _st.rec; _R.next_id = _st.next_id; _R.quiet = _st.quiet; _R.iid = -1;
     _R.created = _st.created; _R.retrieved = _st.retrieved; _R.expired = _st.expired; _R.forfeited = _st.forfeited;
     if (_R.rec != undefined) world_remains__register();
-    spawn_purse_gold_add(_st.gold - spawn_purse().gold);
+    econ_set(_st.gold);
 }
 
 /// @function selftest_death_remains()
@@ -186,13 +186,13 @@ function selftest__remains_end(_st) {
 function selftest_death_remains() {
     var _st = selftest__remains_begin();
     try {
-        spawn_purse_gold_add(1000 - spawn_purse().gold);
-        var _pen = actor_death_penalty_of(spawn_purse().gold, "normal");
-        spawn_purse_gold_add(-_pen.held);
+        econ_set(1000);
+        var _pen = actor_death_penalty_of(econ_gold(), "normal");
+        econ_spend(_pen.held, "death");
         var _r = world_remains_create("@selftest", 100, 120, _pen.held, _pen.days);
         assert_true(_r != undefined, "created");
         assert_eq(_r.gold, 500, "holds 500");
-        assert_eq(spawn_purse().gold, 500, "the hero kept 500");
+        assert_eq(econ_gold(), 500, "the hero kept 500");
         assert_eq(_r.expires_at - _r.created_at, 3 * CLOCK_DAY, "3 game days");
         assert_eq(world_remains_minutes_left(), 3 * CLOCK_DAY, "time left");
         assert_true(global.__remains.iid >= 0, "an interactable exists");
@@ -218,7 +218,7 @@ function selftest_death_remains() {
         // retrieval gives the crowns back
         world_remains_create("@selftest", 10, 10, 500, 3);
         assert_eq(world_remains_retrieve(), 500, "recovered 500");
-        assert_eq(spawn_purse().gold, 1000, "500 kept + 500 recovered");
+        assert_eq(econ_gold(), 1000, "500 kept + 500 recovered");
         assert_true(!world_remains_active(), "gone after retrieval");
     } finally { selftest__remains_end(_st); }
     return true;

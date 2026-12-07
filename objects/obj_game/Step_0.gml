@@ -180,6 +180,7 @@ legion_resolve();                     // Step 25: this frame's minion deaths, th
 actor_death_update();                 // Step 29: the hero's death sequence (after the legion stored its minions)
 world_shrine_update();                // Step 29: shrine registry, Rest
 craft_world_update();                 // Step 34: station interactables, torch light
+shop_update();                        // Step 35: shopkeeper prompts
 world_remains_update();               // Step 29: Remains expiry (game time)
 stats_taint_update();                 // Step 29: Taint decay (game minutes), Disguise expiry
 actor_dev_update();

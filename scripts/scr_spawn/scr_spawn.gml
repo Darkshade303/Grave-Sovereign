@@ -1,5 +1,5 @@
 // scr_spawn (IDE folder AI) — Step 21 part B: spawn zones from world_meta, filling and respawn, temporary culling to
-// records, zone counters, the loot placeholder (purse) and the `spawn` save module. Docs: docs/systems/spawning.md.
+// records, zone counters and the `spawn` save module. Docs: docs/systems/spawning.md.
 
 #macro SPAWN_OWNER   "spawn"
 #macro SPAWN_SLICE   32          // zones / members / records looked at per frame
@@ -24,7 +24,7 @@ function spawn_init(_c) {
         ready: false, zones: [], zone_ix: {}, safe: [], species: [],
         now: 0, active: [], scan_i: 0, cull_i: 0, rec_i: 0, next_pid: 1,
         members: [], member_by: {}, records: [], packs: {},
-        gold: 0, items: {},
+        items: {},               // Step 21 leftovers in old saves (crowns moved to econ_, Step 35)
         attempts: 0, rejected: {}, spawned: 0, culled_total: 0, us: 0,
         ev_kill: { zone_id: "", def_id: "" }, pending: undefined, debug: false
     };
@@ -459,20 +459,10 @@ function spawn__on_killed(_p) {
     }
 }
 
-/// @function spawn_purse()
-/// @returns {Struct} {gold, items} (read only). items = Step 21 leftovers in old saves. TODO(step-35): economy.
-function spawn_purse() {
-    return { gold: global.__spawn.gold, items: global.__spawn.items };
-}
-
-/// @function spawn_purse_gold_add(amount)
-/// @description Step 29: crowns into / out of the purse (negative = take; never below 0). TODO(step-35): the currency
-///              API of the economy replaces these two functions.
-/// @returns {Real} The purse after the change
-function spawn_purse_gold_add(_n) {
-    var _S = global.__spawn;
-    _S.gold = max(0, _S.gold + floor(_n));
-    return _S.gold;
+/// @function spawn_leftovers()
+/// @returns {Struct} Items collected before the inventory existed (old saves; read only)
+function spawn_leftovers() {
+    return global.__spawn.items;
 }
 
 /// @function spawn_fast_forward(seconds)
@@ -505,7 +495,7 @@ function spawn__save() {
         array_push(_mem, { aid: _m.aid, zone: _m.zone, pid: _m.pid, hx: _m.hx, hy: _m.hy, elite: _m.elite });
     }
     return { format: 1, zones: _zones, members: _mem, records: util_deep_copy(_S.records), next_pid: _S.next_pid,
-             gold: _S.gold, items: util_struct_copy(_S.items) };
+             items: util_struct_copy(_S.items) };
 }
 
 /// Clears the runtime state; undefined = new game. The data is applied by the fix-up (after the actors exist).
@@ -514,7 +504,7 @@ function spawn__load(_d, _bufs) {
     for (var _i = 0; _i < array_length(_S.active); _i++) spawn__art_drop(_S.active[_i]);
     _S.ready = false; _S.zones = []; _S.zone_ix = {}; _S.active = []; _S.scan_i = 0; _S.cull_i = 0; _S.rec_i = 0;
     _S.members = []; _S.member_by = {}; _S.records = []; _S.packs = {}; _S.next_pid = 1; _S.now = 0;
-    _S.gold = 0; _S.items = {};
+    _S.items = {};
     _S.pending = is_struct(_d) ? _d : undefined;
 }
 
@@ -523,7 +513,6 @@ function spawn__fixup() {
     var _d = _S.pending;
     _S.pending = undefined;
     if (_d == undefined) return;
-    _S.gold = _d[$ "gold"] ?? 0;
     _S.items = util_struct_copy(_d[$ "items"] ?? {});
     _S.next_pid = _d[$ "next_pid"] ?? 1;
     if (!spawn__build(_S)) { log_warn("spawn", "load: no world - zone state dropped"); return; }
