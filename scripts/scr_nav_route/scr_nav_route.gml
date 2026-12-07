@@ -36,7 +36,7 @@ function nav_route_init() {
             hops: [], hop_i: 0, cur_map: "",
             wp_x: array_create(NAV_ROUTE_WP, 0), wp_y: array_create(NAV_ROUTE_WP, 0), wp_n: 0, wp_i: 0,
             leg: -1, leg_j: -1, leg_final: false, fails: 0, wait: 0, px: -1, py: -1,
-            coarse_us: 0, coarse_nodes: 0, frame0: 0
+            coarse_us: 0, coarse_nodes: 0, frame0: 0, coarse_only: false
         };
     }
     global.__navr = _R;
@@ -180,7 +180,9 @@ function nav__route_of(_rh) {
 /// @function nav_route_start(sx, sy, goal_map, gx, gy, [opts])
 /// @description A route from tile (sx, sy) of the CURRENT map to tile (gx, gy) of map `goal_map` ("" = the current
 ///              map). opts: owner (string), priority (legs, default 1), size_class / radius (as nav_submit), near
-///              (goal reached within 1 tile). Cross-map routes are planned over portals at once (fails if no portal
+///              (goal reached within 1 tile), coarse_only (Step 36 route preview: only the chunk-graph search runs, no
+///              local legs; the route ends DONE with its waypoints, FAILED if unreachable), map (the map (sx, sy) is on,
+///              coarse_only only; default the current one). Cross-map routes are planned over portals at once (fails if no portal
 ///              chain exists). Then poll nav_route_update(rh, px, py) and follow nav_route_leg(rh).
 /// @returns {Real} Route handle, or -1 (pool full / no map)
 function nav_route_start(_sx, _sy, _goal_map, _gx, _gy, _opts = undefined) {
@@ -188,6 +190,8 @@ function nav_route_start(_sx, _sy, _goal_map, _gx, _gy, _opts = undefined) {
     var _o = is_struct(_opts) ? _opts : {};
     var _cur = world_maps_current_id();
     if (_cur == "" || map_active() == undefined) return -1;
+    var _preview = (_o[$ "coarse_only"] ?? false) == true;
+    if (_preview && is_string(_o[$ "map"])) _cur = _o[$ "map"];
     var _r = undefined;
     for (var _i = 0; _i < NAV_ROUTE_CAP; _i++) if (_R.r[_i].state == NavRoute.FREE) { _r = _R.r[_i]; break; }
     if (_r == undefined) { log_once("nav_route_full", LogLevel.WARN, "nav", "route pool full (" + string(NAV_ROUTE_CAP) + ") - route refused"); return -1; }
@@ -199,6 +203,7 @@ function nav_route_start(_sx, _sy, _goal_map, _gx, _gy, _opts = undefined) {
     _r.cls = clamp(floor(_cls), 0, 2);
     _r.rad = (_rad == undefined) ? nav_class_radius(_r.cls) : _rad;
     _r.near = (_o[$ "near"] ?? false) == true;
+    _r.coarse_only = _preview;
     _r.goal_map = (_goal_map == "" || _goal_map == undefined) ? _cur : string(_goal_map);
     _r.gx = floor(_gx); _r.gy = floor(_gy);
     _r.cur_map = _cur;
@@ -268,10 +273,11 @@ function nav__route_plan(_r) {
     var _g = nav__route_map_goal(_r);
     _r.wp_n = 0; _r.wp_i = 0; _r.leg_j = -1;
     var _far = max(abs(_g[0] - _r.px), abs(_g[1] - _r.py)) > nav_cfg().leg_tiles;
-    if (_far && _r.cur_map == WMAPS_OVERWORLD && nav_graph_ready()) {
+    if ((_far || _r.coarse_only) && _r.cur_map == WMAPS_OVERWORLD && nav_graph_ready()) {
         _r.state = NavRoute.COARSE_WAIT;
         return;
     }
+    if (_r.coarse_only) { nav__route_fail(_r, "no chunk graph for a preview"); return; }
     _r.wp_x[0] = _g[0]; _r.wp_y[0] = _g[1]; _r.wp_n = 1;
     _r.state = NavRoute.LEG;
     nav__route_next_leg(_r);
@@ -674,8 +680,9 @@ function nav__coarse_finish(_R, _r) {
     _r.wp_y[_n] = _g[1];
     _r.wp_n = _n + 1;
     _r.wp_i = 0;
-    _r.state = NavRoute.LEG;
     _r.leg = -1;
+    if (_r.coarse_only) { _r.state = NavRoute.DONE; return; }
+    _r.state = NavRoute.LEG;
     nav__route_next_leg(_r);
 }
 

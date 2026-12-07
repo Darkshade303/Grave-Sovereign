@@ -8,6 +8,10 @@ if (!is_duplicate) {
     if (state == GameState.UI_DEMO) ui_demo_stop();
     shop_shutdown();            // Step 35
     actor_death_shutdown();     // Step 29: death flow passes + listeners (before hud / ui / world)
+    ui_worldmap_shutdown();     // Step 36: map picture sprite
+    hud_minimap_shutdown();     // Step 36: minimap surfaces + buffer
+    world_disc_shutdown();      // Step 36: block masks
+    world_travel_shutdown();    // Step 36
     world_shrine_shutdown();    // Step 29
     world_remains_shutdown();   // Step 29
     stats_taint_shutdown();     // Step 29

@@ -668,6 +668,22 @@ function map_terrain_name(_id) {
     return (_id >= 0 && _id < _D.t_count) ? _D.t_name[_id] : ("#" + string(_id));
 }
 
+/// @function map_terrain_colour(id)
+/// @description Step 36 (minimap): the average colour of a terrain's art in the current season. Draw events only (the
+///              first call after a season change renders the table).
+/// @returns {Constant.Colour} Magenta for an unknown id
+function map_terrain_colour(_id) {
+    var _D = global.__mapdefs;
+    if (_D.avg_epoch != _D.epoch) map__defs_avg_colours(_D);
+    return (_id >= 0 && _id < _D.t_count) ? _D.t_avg[_id] : c_fuchsia;
+}
+
+/// @function map_colour_epoch()
+/// @returns {Real} Changes when map_terrain_colour changes (season, art reload)
+function map_colour_epoch() {
+    return global.__mapdefs.epoch;
+}
+
 /// @function map_terrain_count()
 /// @returns {Real}
 function map_terrain_count() {

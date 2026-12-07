@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "worldmap": {
+    "title": "World Map",
+    "title_travel": "Fast Travel",
+    "close": "Close",
+    "recenter": "Recentre",
+    "legend": "Legend",
+    "region": "{0} · Lv {1}-{2}",
+    "filter": {
+      "towns": "Towns",
+      "shrines": "Shrines",
+      "pois": "Places",
+      "quests": "Quests",
+      "pins": "Pins",
+      "danger": "Danger",
+      "on": "[x] {0}",
+      "off": "[ ] {0}"
+    },
+    "legend_you": "You",
+    "legend_town": "Town",
+    "legend_shrine": "Grave Shrine (awake)",
+    "legend_shrine_off": "Grave Shrine (asleep)",
+    "legend_dungeon": "Dungeon",
+    "legend_cave": "Cave",
+    "legend_camp": "Outlaw camp",
+    "legend_ruin": "Ruin",
+    "poi": {
+      "cave": "Cave",
+      "dungeon": "Dungeon",
+      "camp": "Outlaw camp",
+      "ruin": "Ruin",
+      "start": "Gallows Hill"
+    },
+    "hint_kbm": "Drag / arrows: pan · Wheel: zoom · Click: route · Right-click or P: pin",
+    "hint_pad": "Stick: pan · LT/RT: zoom · A: route · X: pin · LB/RB: buttons",
+    "pin": "Pin",
+    "pin_full": "No pins left ({0})",
+    "pin_colour": "Pin colour",
+    "target": "{0}",
+    "spot": "Marked spot",
+    "route": "{0} tiles · about {1}",
+    "route_wait": "Finding a route...",
+    "route_none": "No known route",
+    "eta_s": "{0} s",
+    "eta_m": "{0} min",
+    "toast_region": "Discovered: {0}",
+    "toast_poi": "Found: {0}"
+  },
+  "travel": {
+    "pay_gold": "Pay {0} crowns",
+    "pay_souls": "Pay {0} souls",
+    "free": "Travel (free)",
+    "time": "Takes {0} game minutes",
+    "travelling": "Travelling…",
+    "arrived": "Arrived at {0}",
+    "reason": {
+      "locked": "You cannot travel right now.",
+      "combat": "You cannot travel while in combat.",
+      "not_at_shrine": "Stand beside an awakened Grave Shrine to travel.",
+      "unknown": "You have not awakened that shrine.",
+      "same": "You are already at this shrine.",
+      "gold": "Not enough crowns.",
+      "souls": "Not enough souls.",
+      "poor": "You cannot pay for the journey.",
+      "wanted": "The roads are watched. You are wanted.",
+      "busy": "Not now."
+    },
+    "lock": {
+      "prologue": "Your fate is not yet your own.",
+      "test": "Travel is locked (test)."
+    }
+  }
+}

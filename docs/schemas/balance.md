@@ -198,3 +198,18 @@ The crit multiplier is the `crit_mult` stat (`stats.defs.crit_mult.base` 1.5).
 
 ## `economy` (Step 35)
 `ilvl_exponent` 1.1, `sell_ratio` 0.30, `max_buy_share` 0.6, `min_price` 2 (cheapest buy price; keep >= 2), `repair_ratio` 0.30, `region_index` {region: multiplier}, `prosperity` [tier 1..5], `reputation` {per_point, min, max, refuse_below}, `haggle_min` / `haggle_max`, `budget` {base, per_tier, regen}, `buyback_slots` 12, `log_ring` 500, `log_days` 60.
+
+## `minimap`, `worldmap`, `fast_travel` (Step 36; docs/systems/worldmap.md)
+| Key | Default | Meaning |
+|---|---|---|
+| `minimap.zoom_levels` / `default_zoom` | [0.5, 1, 2] / 1 | px per tile; index of the start level |
+| `minimap.enemy_radius_tiles` / `query_s` | 18 / 0.25 | enemy dots: radius, seconds between queries |
+| `minimap.cache_chunks` | 64 | chunk textures kept |
+| `worldmap.reveal_radius` / `shrine_reveal_radius` / `reveal_s` | 16 / 48 / 0.25 | tiles, tiles, seconds |
+| `worldmap.pins_max` | 20 | custom pins |
+| `worldmap.walk_tiles_per_s` | 5 | route time when there is no hero speed |
+| `worldmap.threat_diffs` | [-5, -1, 2, 5, 10, 15] | grey up to [0]; green, white, yellow, orange, red below the next; skull from [5] |
+| `fast_travel.from_anywhere` / `shrine_range_tiles` | false / 6 | |
+| `fast_travel.free_under_tiles` / `gold_per_tile` / `gold_min` | 60 / 0.2 / 5 | crowns price |
+| `fast_travel.tiles_per_soul` / `soul_min` | 100 / 1 | souls price |
+| `fast_travel.minutes_per_tile` / `combat_s` | 0.1 / 10 | journey time; "in combat" window |

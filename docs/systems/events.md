@@ -50,6 +50,9 @@ Owner: Step 02 (`scr_core_events`). **Every step that emits or posts an event ad
 | `zone_changed` | `scr_world_stream` (11), 4 Hz tracker | `kind` ("settlement" \| "spawn" \| "resource" \| "none"), `id` ("" for none), `name_key`, `level_min`, `level_max`, `first_visit` (false for none) | HUD (Step 17), town entry autosave (Step 16), spawners (Step 21) |
 | `map_leaving` | `scr_world_maps` (11), `map_enter` start (fade out begins) | `from`, `to`, `entrance` | systems that must stop or save per-map state (actors Step 15+, audio) |
 | `map_entered` | `scr_world_maps` (11), end of the fade in | `map_id`, `from`, `entrance`, `indoor` (bool), `kind` | weather / light / music (Step 12/35), HUD (Step 17) |
+| `region_discovered` | `scr_world_discovery` (36), first revealed block of a region | `id` | chronicle (Step 49/60), quests (Step 39) |
+| `poi_discovered` | `scr_world_discovery` (36), a settlement / shrine / POI becomes known | `id`, `kind` ("town" \| "shrine" \| "cave" \| "dungeon" \| "camp" \| "ruin" \| "start") | quests (Step 39), chronicle |
+| `fast_travel_started` / `fast_travel_done` | `scr_world_fasttravel` (36), journey begins / hero has arrived | `from`, `to` (shrine ids; `from` "" with `from_anywhere` or a forced dev trip) | sim catch-up (Step 45), quests, audio |
 | `clock_hour_changed` | `scr_clock` (12), every full game hour (in order, also inside warps / jumps) | `hour`, `day`, `season` (name), `season_index`, `year`, `weekday`, `total_minutes` (`evt_scratch`) | NPC schedules (Step 46), shops (Step 29), sim (Step 45) |
 | `clock_day_changed` | `scr_clock` (12), 00:00, after `clock_hour_changed` | same | respawns (Step 21), economy (Step 47), chronicle |
 | `clock_season_changed` | `scr_clock` (12), 00:00 of day 1 of a season, after `clock_day_changed` | same | weather / tile art (Step 12 polls the clock), crops, quests |

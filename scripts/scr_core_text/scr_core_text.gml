@@ -28,6 +28,8 @@ function data_text_init(_lang = "en") {
     if (file_exists(data_path("data/text/" + _lang + "_craft.json"))) array_push(_files, "data/text/" + _lang + "_craft.json");
     // Step 35: shops and trading (<lang>_shop.json)
     if (file_exists(data_path("data/text/" + _lang + "_shop.json"))) array_push(_files, "data/text/" + _lang + "_shop.json");
+    // Step 36: world map and fast travel (<lang>_map.json)
+    if (file_exists(data_path("data/text/" + _lang + "_map.json"))) array_push(_files, "data/text/" + _lang + "_map.json");
     // character creator (<lang>_creator.json)
     if (file_exists(data_path("data/text/" + _lang + "_creator.json"))) array_push(_files, "data/text/" + _lang + "_creator.json");
     return data_text_load_files(_files);

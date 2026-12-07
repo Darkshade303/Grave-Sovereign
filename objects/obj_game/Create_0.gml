@@ -155,6 +155,10 @@ data_rules_init();
 stats_taint_init();
 world_remains_init();
 world_shrine_init();
+// Step 36: travel locks, discovery (module `worldmap`, after `maps` and `shrines`) and the minimap. After world_shrine_init.
+world_travel_init();
+world_disc_init();
+hud_minimap_init();
 actor_death_init();
 death_dev_init();
 // Step 30: item definitions, affixes, rarities (after data_text_init, stats_init, asset_init) and the item console.
@@ -184,6 +188,8 @@ ui_legion_init();        // Step 25 part B: Legion screen (L)
 ui_tree_init();          // Step 26: skill tree screen (K)
 ui_book_init();          // Step 27: Skill Book screen (B)
 ui_inv_init();           // Step 31: Inventory + Equipment screen (I)
+ui_worldmap_init();      // Step 36: world map screen (M)
+worldmap_dev_init();     // Step 36: console
 spell_book_dev_init();   // Step 27: console
 dev_overlay_init();
 selftest_init();
@@ -219,6 +225,7 @@ if (DEBUG) {
     selftest_register_gear();    // Step 33: budget, coverage, scaling, sets, procs
     selftest_register_craft();   // Step 34: substitution, quality, skill XP, queue, cancel, repair / salvage
     selftest_register_shop();    // Step 35: prices, arbitrage, budget, restock, junk, save, migration
+    selftest_register_worldmap();  // Step 36: discovery, threat colours, travel rules, save
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

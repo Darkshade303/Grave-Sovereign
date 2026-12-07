@@ -168,6 +168,17 @@ function world_maps_portals_of(_id) {
     return _out;
 }
 
+/// @function world_maps_overworld_pos()
+/// @description Step 36: where the hero is on the overworld, in px: the focus there, else the spot the current small map
+///              was entered from. Allocates: call when a screen opens, not per frame.
+/// @returns {Struct} {x, y}
+function world_maps_overworld_pos() {
+    var _W = global.__wmaps;
+    if (_W.cur == WMAPS_OVERWORLD) return { x: _W.fx, y: _W.fy };
+    var _r = (_W.ret != undefined) ? _W.ret : world_maps__start_pos();
+    return { x: _r.x, y: _r.y };
+}
+
 /// @function world_maps_location_key()
 /// @returns {String} Text key of where the focus is (region on the overworld, the map's name key elsewhere)
 function world_maps_location_key() {

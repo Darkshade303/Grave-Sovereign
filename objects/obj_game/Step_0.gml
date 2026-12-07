@@ -125,6 +125,7 @@ switch (state) {
         }
         if (!ui_text_input_active() && input_pressed("inventory")) ui_inv_toggle();         // Step 31
         if (!ui_text_input_active() && input_pressed("recipe_book")) ui_craft_toggle();    // Step 34
+        if (!ui_text_input_active() && input_pressed("map")) ui_worldmap_toggle();         // Step 36
         tree_update();                                                                      // Step 26: effects follow the hero (re)spawning
         if (!ui_sim_paused && input_pressed("pause")) { state_change(GameState.PAUSED); break; }   // Step 17 part B: pushes the pause menu
         // Step 16: hero (spawn, world follow, input -> controller -> velocity / facing / roll, interaction), F1 help.
@@ -179,6 +180,8 @@ combat_update(_act_tick);             // Step 19: projectiles, effects, numbers,
 legion_resolve();                     // Step 25: this frame's minion deaths, then the hero-death auto-store
 actor_death_update();                 // Step 29: the hero's death sequence (after the legion stored its minions)
 world_shrine_update();                // Step 29: shrine registry, Rest
+world_travel_update();                // Step 36: the fast-travel journey
+if (state == GameState.PLAYING && !ui_sim_paused) world_disc_update(DT);     // Step 36: reveal around the hero
 craft_world_update();                 // Step 34: station interactables, torch light
 shop_update();                        // Step 35: shopkeeper prompts
 world_remains_update();               // Step 29: Remains expiry (game time)

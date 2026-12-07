@@ -52,7 +52,7 @@ Nothing runs per frame beyond: the death update (a state test; a 1 Hz position s
 
 ## 11. Known gaps / debt
 - Grey wash instead of a true desaturation (needs a shader: `TODO(step-78/79)`); shrines have no collision and no light source yet; the shrine art is drawn at runtime because the world bin is not regenerated; hostile detection for Rest uses the Active / Near tiers only (`TODO(step-45)`).
-- Learning Intensity / World Aggression have no consumer yet (Steps 60 / 45+); Hard-mode combat modifiers `TODO(step-80)`; Hardcore memorial and Ironman enforcement `TODO(step-82)`; map screen / fast travel `TODO(step-36)`.
+- Learning Intensity / World Aggression have no consumer yet (Steps 60 / 45+); Hard-mode combat modifiers `TODO(step-80)`; Hardcore memorial and Ironman enforcement `TODO(step-82)`; the map screen and fast travel arrived with Step 36 (docs/systems/worldmap.md).
 - The purse is the Step 21 placeholder (`TODO(step-35)`); the Step 29 balance numbers for spell taint are a first table, not tuned.
 
 ## 12. Acceptance / fun check

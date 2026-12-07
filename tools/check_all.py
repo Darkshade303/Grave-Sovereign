@@ -73,6 +73,8 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
     ("navgraph-selftest", lambda: [str(TOOLS / "worldgen" / "navgraph.py"), "--selftest"], False,
      lambda: (TOOLS / "worldgen" / "navgraph.py").exists()),
     # Step 18: XP curve anchors (balance.json progression) + save fixture copies in sync
+    ("map-art", lambda: [str(TOOLS / "worldgen" / "make_map_art.py"), "--check"], False,
+     lambda: (TOOLS / "worldgen" / "make_map_art.py").exists()),
     ("xp-curve", lambda: [str(TOOLS / "xp_curve.py"), "--check", "--fixture"], False,
      lambda: (TOOLS / "xp_curve.py").exists()),
 ]

@@ -2,7 +2,7 @@
 /// Reads a provider table every frame into one preallocated value struct V; dummy providers now, real ones from
 /// Steps 18 (vitals max / xp / level), 19 (buffs, target), 22 (hotbar cooldowns), 25 (minions), 29 (taint).
 /// Layout (hud_layout, pure, logical GUI px): top-left name + HP/Mana/Stamina + buff row; bottom-centre hotbar + XP
-/// bar + level; left minion frames; top-right minimap frame (content Step 36) + clock / date / weather; top-centre
+/// bar + level; left minion frames; top-right minimap (scr_hud_minimap) + clock / date / weather; top-centre
 /// target frame and region banner; bottom-left notification feed; bottom-right saving indicator; reserved quest
 /// tracker (TODO(step-39)); interaction prompt (scr_interact, drawn in this pass). Budget: update + draw ≤ 0.8 ms,
 /// zero per-frame allocation (strings / runs rebuilt on change only). Tunables: ui_theme.json `hud`.
@@ -44,7 +44,7 @@ function hud_init() {
         name_txt: undefined, name_run: undefined,
         nc_cd: array_create(HUD_HOT_N, undefined), nc_slv: array_create(HUD_HOT_N, undefined), nc_stack: array_create(HUD_BUFF_MAX, undefined),
         key_runs: array_create(HUD_HOT_N, undefined), key_dev: -1, cast_key: "", cast_run: undefined,
-        clock_min: -1, clock_run: undefined, date_key: -1, date_run: undefined, wx_icons: [], map_run: undefined,
+        clock_min: -1, clock_run: undefined, date_key: -1, date_run: undefined, wx_icons: [],
         flash_st: 0,
         // Step 35: crowns row under the clock; flash = seconds left of the gain / spend highlight
         gold_val: -1, gold_run: undefined, gold_delta_run: undefined, gold_flash: 0, gold_up: true, h_coin: -1,
@@ -354,6 +354,7 @@ function hud_update(_state, _dt_in = -1) {
         if (_H.flash_st > 0) _H.flash_st -= _dt;
         if (_H.gold_flash > 0) _H.gold_flash -= _dt;
         if (_H.ring_t >= 0) { _H.ring_t += _dt; if (_H.ring_t > _H.ring_life) _H.ring_t = -1; }
+        hud_minimap_update(_dt);                                  // Step 36: zoom keys, enemy dots
     }
     // values
     var _V = _H.V;
@@ -401,7 +402,6 @@ function hud__runs_build() {
     _H.sv.run_saving = ui_text_build(T("ui.hud.saving"), FontSize.SMALL, 0);
     _H.sv.run_saved = ui_text_build(T("ui.hud.saved"), FontSize.SMALL, 0);
     _H.sv.run_failed = ui_text_build(T("ui.hud.save_failed"), FontSize.SMALL, 0);
-    _H.map_run = ui_text_build(T("ui.hud.minimap"), FontSize.SMALL, 0);
     _H.clock_min = -1;
     _H.date_key = -1;
     _H.lv_val = -1;
@@ -672,8 +672,7 @@ function hud_draw() {
     }
     // --- minimap frame + clock / date / weather (top-right)
     var _mm = _L.minimap;
-    ui_nine_draw("panel_stone", "base", _mm[0], _mm[1], _mm[2], _mm[3], 0.9);       // TODO(step-36): minimap content
-    if (_H.map_run != undefined) ui_text_draw_run(_H.map_run, _mm[0], _mm[1] + floor(_mm[3] / 2) - 4, _mu, 1, 0.5, _mm[2]);
+    hud_minimap_draw(_mm[0], _mm[1], _mm[2], _mm[3]);                                 // Step 36
     var _ck = _L.clock;
     if (_H.clock_run != undefined) ui_text_draw_run(_H.clock_run, _ck[0], _ck[1], _tx, 1, 0, 0, UiFx.SHADOW, _sh);
     var _wi = weather_state_id();

@@ -569,5 +569,10 @@
     "buyback_slots": 12,
     "log_ring": 500,
     "log_days": 60
-  }
+  },
+  "minimap": { "zoom_levels": [0.5, 1, 2], "default_zoom": 1, "enemy_radius_tiles": 18, "query_s": 0.25, "cache_chunks": 64 },
+  "worldmap": { "reveal_radius": 16, "shrine_reveal_radius": 48, "reveal_s": 0.25, "pins_max": 20, "walk_tiles_per_s": 5,
+    "threat_diffs": [-5, -1, 2, 5, 10, 15] },
+  "fast_travel": { "from_anywhere": false, "shrine_range_tiles": 6, "free_under_tiles": 60, "gold_per_tile": 0.2, "gold_min": 5,
+    "tiles_per_soul": 100, "soul_min": 1, "minutes_per_tile": 0.1, "combat_s": 10 }
 }

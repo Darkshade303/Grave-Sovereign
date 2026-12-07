@@ -2,7 +2,7 @@
 // (kind grave_shrine, one or more per region) become a runtime registry {id, name, map_id, pos, region, activated}; the
 // art (prop `grave_shrine`, activated glow overlay) is drawn y-sorted by this module. Each shrine is an interactable with the
 // verbs Activate (hold 1 s; also sets the respawn point; later "Attune"), Rest, Save (not listed in Ironman) and Fast travel
-// (greyed, TODO(step-36)). Rest (until dawn or +1 / +4 / +8 h): refused with an awake hostile within 320 px; it fades out,
+// (opens the world map, Step 36). Rest (until dawn or +1 / +4 / +8 h): refused with an awake hostile within 320 px; it fades out,
 // advances the clock through a Step 12 warp (events in order, <= 8 ms per frame), fully heals the hero and the legion,
 // clears negative statuses, fast-forwards the spawn timers, emits `shrine_rested` {hours} and autosaves.
 // Activate and Rest fire the autosave trigger of Step 06. The activated list {id, name, map_id, pos, region} is exposed
@@ -29,7 +29,7 @@ function world_shrine_init() {
     actor_interact_handler_register("shrine_activate", world_shrine__do_activate, world_shrine__q_activate);
     actor_interact_handler_register("shrine_rest", world_shrine__do_rest, world_shrine__q_rest);
     actor_interact_handler_register("shrine_save", world_shrine__do_save, world_shrine__q_save);
-    actor_interact_handler_register("shrine_travel", world_shrine__do_travel);
+    actor_interact_handler_register("shrine_travel", world_shrine__do_travel, world_shrine__q_travel);
     save_register("shrines", 1, world_shrine__save, world_shrine__load, world_shrine__migrate, 150);
     render_register(RenderPass.ENTITIES, SHRINE_OWNER, world_shrine__submit, 22);
     render_register(RenderPass.GUI, SHRINE_OWNER, world_shrine__draw_gui, 860);
@@ -103,7 +103,7 @@ function world_shrine__register_all() {
         var _vs = [actor_interact_verb("activate", "shrine.verb.activate", "shrine_activate", _S.hold),
                    actor_interact_verb("rest", "shrine.verb.rest", "shrine_rest")];
         if (!_iron) array_push(_vs, actor_interact_verb("save", "shrine.verb.save", "shrine_save"));
-        array_push(_vs, actor_interact_verb("travel", "shrine.verb.travel", "shrine_travel", 0, 0, "shrine.reason.travel"));   // TODO(step-36)
+        array_push(_vs, actor_interact_verb("travel", "shrine.verb.travel", "shrine_travel"));
         _S.iid[$ _s.id] = actor_interact_register(InteractKind.SHRINE, _s.map_id, _s.x, _s.y, _vs,
             { range_px: _S.range, priority: 2, owner: SHRINE_OWNER, data: _s.id });
     }
@@ -290,8 +290,17 @@ function world_shrine__do_save(_I, _V, _a) {
     return T("shrine.msg.save_refused", [save_can_save()]);
 }
 
+function world_shrine__q_travel(_I, _V, _out) {
+    var _s = world_shrine_get(_I.data);
+    if (_s == undefined) return;
+    if (!_s.activated) _out.reason_key = "shrine.reason.inactive";
+}
+
+/// Step 36: the world map in travel mode (the map shows why a journey is refused).
 function world_shrine__do_travel(_I, _V, _a) {
-    return "";                                             // TODO(step-36): the fast-travel map
+    var _s = world_shrine_get(_I.data);
+    if (_s != undefined && _s.activated) ui_push(ui_worldmap_screen(_s.id));
+    return "";
 }
 
 /// @function world_shrine_rest_minutes(option)

@@ -551,6 +551,32 @@ def schema_balance(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) ->
     _balance_stats(rel, doc, rep)
     _balance_combat(rel, doc, rep)
     _balance_economy(rel, flat, rep)
+    _balance_worldmap(rel, flat, rep)
+
+
+def _balance_worldmap(rel: str, flat: dict, rep: Report) -> None:
+    """Step 36: minimap, discovery and fast-travel numbers."""
+    def num(path: str, lo: float, hi: float) -> None:
+        v = flat.get(path)
+        if not (isinstance(v, (int, float)) and not isinstance(v, bool) and lo <= v <= hi):
+            rep.error(rel, "-", path, f"must be a number {lo}..{hi}")
+    for k, lo, hi in (("default_zoom", 0, 2), ("enemy_radius_tiles", 1, 64), ("query_s", 0.05, 5), ("cache_chunks", 9, 256)):
+        num(f"minimap.{k}", lo, hi)
+    for k, lo, hi in (("reveal_radius", 6, 96), ("shrine_reveal_radius", 6, 256), ("reveal_s", 0.05, 5), ("pins_max", 0, 64),
+                      ("walk_tiles_per_s", 0.1, 100)):
+        num(f"worldmap.{k}", lo, hi)
+    for k, lo, hi in (("shrine_range_tiles", 1, 64), ("free_under_tiles", 0, 4096), ("gold_per_tile", 0, 100),
+                      ("gold_min", 0, 100000), ("tiles_per_soul", 1, 100000), ("soul_min", 0, 100000),
+                      ("minutes_per_tile", 0, 10), ("combat_s", 0, 600)):
+        num(f"fast_travel.{k}", lo, hi)
+    z = flat.get("minimap.zoom_levels")
+    if not (isinstance(z, list) and 1 <= len(z) <= 6 and all(isinstance(x, (int, float)) and 0.25 <= x <= 8 for x in z) and z == sorted(z)):
+        rep.error(rel, "-", "minimap.zoom_levels", "must be 1..6 ascending numbers 0.25..8")
+    t = flat.get("worldmap.threat_diffs")
+    if not (isinstance(t, list) and len(t) == 6 and all(isinstance(x, int) for x in t) and t == sorted(t)):
+        rep.error(rel, "-", "worldmap.threat_diffs", "must be six ascending integers (green, white, yellow, orange, red, skull)")
+    if not isinstance(flat.get("fast_travel.from_anywhere"), bool):
+        rep.error(rel, "-", "fast_travel.from_anywhere", "must be true or false")
 
 
 def _balance_economy(rel: str, flat: dict, rep: Report) -> None:
@@ -596,7 +622,7 @@ def _balance_combat(rel: str, doc: dict, rep: Report) -> None:
 
 
 # Step 18: subtrees with data-defined keys (one entry per stat / attribute), validated by _balance_stats.
-BALANCE_DYNAMIC = ("stats.defs.", "stats.per_point.", "combat.colours.", "monsters.", "gear.", "skills.", "craft.", "economy.")
+BALANCE_DYNAMIC = ("minimap.", "worldmap.", "fast_travel.", "stats.defs.", "stats.per_point.", "combat.colours.", "monsters.", "gear.", "skills.", "craft.", "economy.")
 COMBAT_TYPES = ("physical", "fire", "frost", "shock", "poison", "necrotic", "holy")
 STATS_ATTRS = ("might", "vigor", "agility", "intellect", "willpower", "command")
 STATS_GROUPS = ("resources", "offence", "defence", "magic", "legion", "gear")

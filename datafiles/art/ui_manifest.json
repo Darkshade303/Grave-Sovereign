@@ -75,8 +75,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 107,
-   "y": 123
+   "x": 224,
+   "y": 136
   },
   {
    "flip": false,
@@ -86,8 +86,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 109,
-   "y": 123
+   "x": 226,
+   "y": 136
   },
   {
    "flip": false,
@@ -97,8 +97,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 111,
-   "y": 123
+   "x": 228,
+   "y": 136
   },
   {
    "flip": false,
@@ -108,8 +108,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 113,
-   "y": 123
+   "x": 230,
+   "y": 136
   },
   {
    "flip": false,
@@ -119,8 +119,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 115,
-   "y": 123
+   "x": 232,
+   "y": 136
   },
   {
    "flip": false,
@@ -130,8 +130,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 117,
-   "y": 123
+   "x": 234,
+   "y": 136
   },
   {
    "flip": false,
@@ -141,8 +141,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 119,
-   "y": 123
+   "x": 236,
+   "y": 136
   },
   {
    "flip": false,
@@ -152,8 +152,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 121,
-   "y": 123
+   "x": 238,
+   "y": 136
   },
   {
    "flip": false,
@@ -163,8 +163,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 141,
-   "y": 123
+   "x": 10,
+   "y": 149
   },
   {
    "flip": false,
@@ -174,8 +174,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 143,
-   "y": 123
+   "x": 12,
+   "y": 149
   },
   {
    "flip": false,
@@ -185,8 +185,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 145,
-   "y": 123
+   "x": 14,
+   "y": 149
   },
   {
    "flip": false,
@@ -196,8 +196,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 147,
-   "y": 123
+   "x": 16,
+   "y": 149
   },
   {
    "flip": false,
@@ -207,8 +207,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 149,
-   "y": 123
+   "x": 18,
+   "y": 149
   },
   {
    "flip": false,
@@ -218,8 +218,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 151,
-   "y": 123
+   "x": 20,
+   "y": 149
   },
   {
    "flip": false,
@@ -229,8 +229,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 153,
-   "y": 123
+   "x": 22,
+   "y": 149
   },
   {
    "flip": false,
@@ -240,8 +240,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 155,
-   "y": 123
+   "x": 24,
+   "y": 149
   },
   {
    "flip": false,
@@ -251,8 +251,8 @@
    "oy": 0,
    "page": 0,
    "w": 12,
-   "x": 94,
-   "y": 123
+   "x": 211,
+   "y": 136
   },
   {
    "flip": false,
@@ -262,8 +262,8 @@
    "oy": 0,
    "page": 0,
    "w": 8,
-   "x": 123,
-   "y": 123
+   "x": 240,
+   "y": 136
   },
   {
    "flip": false,
@@ -339,8 +339,8 @@
    "oy": 5,
    "page": 0,
    "w": 11,
-   "x": 74,
-   "y": 123
+   "x": 191,
+   "y": 136
   },
   {
    "flip": false,
@@ -361,8 +361,8 @@
    "oy": 5,
    "page": 0,
    "w": 7,
-   "x": 86,
-   "y": 123
+   "x": 203,
+   "y": 136
   },
   {
    "flip": false,
@@ -372,8 +372,8 @@
    "oy": 0,
    "page": 0,
    "w": 8,
-   "x": 132,
-   "y": 123
+   "x": 1,
+   "y": 149
   },
   {
    "flip": false,
@@ -763,7 +763,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/minus",
+   "key": "ui/icon/map_arrow_down",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -774,7 +774,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/plus",
+   "key": "ui/icon/map_arrow_left",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -785,7 +785,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/question",
+   "key": "ui/icon/map_arrow_right",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -796,7 +796,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/recall",
+   "key": "ui/icon/map_arrow_up",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -807,7 +807,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/shield",
+   "key": "ui/icon/map_camp",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -818,7 +818,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/skull",
+   "key": "ui/icon/map_cave",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -829,7 +829,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/soul",
+   "key": "ui/icon/map_corner",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -840,7 +840,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/stamina",
+   "key": "ui/icon/map_dot_enemy",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -851,7 +851,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/stance_aggressive",
+   "key": "ui/icon/map_dot_minion",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -862,7 +862,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/stance_defensive",
+   "key": "ui/icon/map_dungeon",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -873,7 +873,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/stance_passive",
+   "key": "ui/icon/map_pin_0",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -884,7 +884,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/stance_support",
+   "key": "ui/icon/map_pin_1",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -895,7 +895,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/star",
+   "key": "ui/icon/map_pin_2",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -906,7 +906,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/sword",
+   "key": "ui/icon/map_pin_3",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -917,7 +917,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/tab_all",
+   "key": "ui/icon/map_pin_4",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -928,7 +928,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/tab_consumables",
+   "key": "ui/icon/map_pin_5",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -939,7 +939,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/tab_gear",
+   "key": "ui/icon/map_quest_new",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -950,7 +950,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/tab_materials",
+   "key": "ui/icon/map_quest_turnin",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -961,7 +961,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/tab_quest",
+   "key": "ui/icon/map_ruin",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -972,7 +972,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/weather_ash",
+   "key": "ui/icon/map_shrine_off",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -983,7 +983,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/weather_clear",
+   "key": "ui/icon/map_shrine_on",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -994,7 +994,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/weather_cloudy",
+   "key": "ui/icon/map_skull",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1005,7 +1005,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/weather_fog",
+   "key": "ui/icon/map_start",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1016,7 +1016,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/weather_rain",
+   "key": "ui/icon/map_town_1",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1027,7 +1027,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/weather_snow",
+   "key": "ui/icon/map_town_2",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1038,7 +1038,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/weather_storm",
+   "key": "ui/icon/map_town_3",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1049,7 +1049,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/input/focused",
+   "key": "ui/icon/map_town_4",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1060,13 +1060,321 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/input/normal",
+   "key": "ui/icon/map_town_5",
    "ox": 0,
    "oy": 0,
    "page": 0,
    "w": 12,
    "x": 40,
    "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/minus",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 53,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/plus",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 66,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/question",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 79,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/recall",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 92,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/shield",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 105,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/skull",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 118,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/soul",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 131,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/stamina",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 144,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/stance_aggressive",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 157,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/stance_defensive",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 170,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/stance_passive",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 183,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/stance_support",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 196,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/star",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 209,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/sword",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 222,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/tab_all",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 235,
+   "y": 123
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/tab_consumables",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 1,
+   "y": 136
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/tab_gear",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 14,
+   "y": 136
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/tab_materials",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 27,
+   "y": 136
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/tab_quest",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 40,
+   "y": 136
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_ash",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 53,
+   "y": 136
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_clear",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 66,
+   "y": 136
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_cloudy",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 79,
+   "y": 136
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_fog",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 92,
+   "y": 136
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_rain",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 105,
+   "y": 136
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_snow",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 118,
+   "y": 136
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_storm",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 131,
+   "y": 136
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/input/focused",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 144,
+   "y": 136
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/input/normal",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 157,
+   "y": 136
   },
   {
    "flip": false,
@@ -1109,8 +1417,8 @@
    "oy": 0,
    "page": 0,
    "w": 6,
-   "x": 53,
-   "y": 123
+   "x": 170,
+   "y": 136
   },
   {
    "flip": false,
@@ -1120,8 +1428,8 @@
    "oy": 0,
    "page": 0,
    "w": 6,
-   "x": 60,
-   "y": 123
+   "x": 177,
+   "y": 136
   },
   {
    "flip": false,
@@ -1131,8 +1439,8 @@
    "oy": 0,
    "page": 0,
    "w": 6,
-   "x": 67,
-   "y": 123
+   "x": 184,
+   "y": 136
   },
   {
    "flip": false,
@@ -1314,6 +1622,34 @@
    "hourglass": "ui/icon/hourglass",
    "lock": "ui/icon/lock",
    "mana": "ui/icon/mana",
+   "map_arrow_down": "ui/icon/map_arrow_down",
+   "map_arrow_left": "ui/icon/map_arrow_left",
+   "map_arrow_right": "ui/icon/map_arrow_right",
+   "map_arrow_up": "ui/icon/map_arrow_up",
+   "map_camp": "ui/icon/map_camp",
+   "map_cave": "ui/icon/map_cave",
+   "map_corner": "ui/icon/map_corner",
+   "map_dot_enemy": "ui/icon/map_dot_enemy",
+   "map_dot_minion": "ui/icon/map_dot_minion",
+   "map_dungeon": "ui/icon/map_dungeon",
+   "map_pin_0": "ui/icon/map_pin_0",
+   "map_pin_1": "ui/icon/map_pin_1",
+   "map_pin_2": "ui/icon/map_pin_2",
+   "map_pin_3": "ui/icon/map_pin_3",
+   "map_pin_4": "ui/icon/map_pin_4",
+   "map_pin_5": "ui/icon/map_pin_5",
+   "map_quest_new": "ui/icon/map_quest_new",
+   "map_quest_turnin": "ui/icon/map_quest_turnin",
+   "map_ruin": "ui/icon/map_ruin",
+   "map_shrine_off": "ui/icon/map_shrine_off",
+   "map_shrine_on": "ui/icon/map_shrine_on",
+   "map_skull": "ui/icon/map_skull",
+   "map_start": "ui/icon/map_start",
+   "map_town_1": "ui/icon/map_town_1",
+   "map_town_2": "ui/icon/map_town_2",
+   "map_town_3": "ui/icon/map_town_3",
+   "map_town_4": "ui/icon/map_town_4",
+   "map_town_5": "ui/icon/map_town_5",
    "minus": "ui/icon/minus",
    "plus": "ui/icon/plus",
    "question": "ui/icon/question",
