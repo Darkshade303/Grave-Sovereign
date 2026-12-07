@@ -351,7 +351,8 @@
     }
   },
   "inventory": {
-    "base_slots": 20, "max_slots": 60, "stash_default_slots": 40, "potion_cooldown_s": 1.0,
+    "base_slots": 20,
+    "starting_equipment": ["novice_robe", "linen_trousers", "linen_shoes"], "max_slots": 60, "stash_default_slots": 40, "potion_cooldown_s": 1.0,
     "weapon_hits_per_wear": 5, "armor_hits_per_wear": 3
   },
   "loot": {"rarity_weights": {"common": 7000, "uncommon": 2200, "rare": 600, "epic": 170, "legendary": 29, "relic": 1}, "rank_mult": {"normal": 1, "elite": 3, "champion": 6, "boss": 10}, "luck_bonus_per_point": 0.01, "luck_rare_per_point": 0.005, "pity": {"rare": 25, "epic": 120}, "durability_min": 0.7, "gold_per_level": 0.1, "despawn_s": {"common": 120, "uncommon": 240, "rare": 600}, "despawn_dropped_s": 1800, "world_cap": 300, "toss_s": 0.35, "update_px": 400, "pickup_px": 14, "magnet_px": 48, "magnet_speed": 140, "labels_max": 24, "break_hit": 6},
@@ -446,5 +447,111 @@
     "bag_slots_base": 6,
     "bag_slots_per_tier": 4,
     "bag_slots_max": 40
+  },
+  "skills": {
+    "curve": {
+      "base": 12,
+      "exp": 1.4
+    },
+    "max_level": 100,
+    "ids": [
+      "smithing",
+      "alchemy",
+      "enchanting",
+      "leatherwork",
+      "bonecraft",
+      "cooking",
+      "jewelry"
+    ],
+    "overrides": {},
+    "xp_diff": {
+      "flat": 5,
+      "trivial_at": 10,
+      "min": 0.1,
+      "per_harder": 0.1,
+      "max": 1.5
+    }
+  },
+  "craft": {
+    "reach_px": 48,
+    "hostile_px": 600,
+    "campfire_min": 480,
+    "torch_min": 720,
+    "fire_light_px": 64,
+    "torch_light_px": 80,
+    "bulk_max": 99,
+    "quality": {
+      "base": 40,
+      "per_skill": 0.5,
+      "per_tier": 5,
+      "tool_max": 10,
+      "sd": 12,
+      "poor_below": 25,
+      "fine": 60,
+      "superior": 80,
+      "masterwork": 95
+    },
+    "repair": {
+      "unit_frac": 0.25,
+      "skill_div": 200,
+      "units_per_full": 4,
+      "skill": {
+        "metal": "smithing",
+        "leather": "leatherwork",
+        "cloth": "leatherwork",
+        "bone": "bonecraft",
+        "wood": "leatherwork"
+      }
+    },
+    "salvage": {
+      "time_min": 2,
+      "value_cap_frac": 0.5,
+      "essence": "death_essence",
+      "essence_chance": {
+        "rare": 0.25,
+        "epic": 0.5,
+        "legendary": 1,
+        "relic": 1
+      },
+      "tier_ilvl": [
+        1,
+        20,
+        45,
+        70
+      ],
+      "units": {
+        "common": 2,
+        "uncommon": 3,
+        "rare": 4,
+        "epic": 5,
+        "legendary": 6,
+        "relic": 8
+      },
+      "materials": {
+        "metal": [
+          "iron_ore",
+          "iron_ingot",
+          "steel_ingot",
+          "silver_ingot"
+        ],
+        "leather": [
+          "leather_scrap",
+          "cured_leather",
+          "thick_hide"
+        ],
+        "cloth": [
+          "linen_cloth",
+          "wool_cloth",
+          "spider_silk"
+        ],
+        "bone": [
+          "bone_fragment",
+          "long_bone"
+        ],
+        "wood": [
+          "wood"
+        ]
+      }
+    }
   }
 }

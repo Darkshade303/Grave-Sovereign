@@ -1,12 +1,147 @@
 {
  "schema": 1,
  "rig": "humanoid",
- "notes": "Hero appearance choices (Step 14; used by the Step 17 character-creation shell). Every colour is a tint colour derived from an ART_BIBLE ramp: hex = the palette colour at ramp[tone] (tone 0 dark .. 3 highlight); validate_data checks the hex. Tint colours multiply the 5-level grey ramp of the layer sheets (white = the colour at full strength).",
+ "notes": "Character creator choices. Colours are palette ramp[tone] (validate_data checks the hex); tint colours multiply the grey layers. robe_presets are only used for random NPC looks.",
+ "sexes": [
+  {"id": "male", "name_key": "appearance.sex.male"},
+  {"id": "female", "name_key": "appearance.sex.female"}
+ ],
+ "builds": [
+  {"id": "slim", "name_key": "appearance.build.slim"},
+  {"id": "average", "name_key": "appearance.build.average"},
+  {"id": "broad", "name_key": "appearance.build.broad"}
+ ],
  "skins": [
   {"id": "pale", "name_key": "appearance.skin.pale", "ramp": "skin_pale", "tone": 3, "hex": "#f7dcc0"},
   {"id": "fair", "name_key": "appearance.skin.fair", "ramp": "skin_tan", "tone": 3, "hex": "#e8bb93"},
   {"id": "tan", "name_key": "appearance.skin.tan", "ramp": "skin_brown", "tone": 3, "hex": "#cf9467"},
-  {"id": "dark", "name_key": "appearance.skin.dark", "ramp": "skin_deep", "tone": 3, "hex": "#a5694a"}
+  {"id": "dark", "name_key": "appearance.skin.dark", "ramp": "skin_deep", "tone": 3, "hex": "#a5694a"},
+  {"id": "porcelain", "name_key": "appearance.skin.porcelain", "ramp": "skin_pale", "tone": 2, "hex": "#e8bb93"},
+  {"id": "olive", "name_key": "appearance.skin.olive", "ramp": "skin_tan", "tone": 2, "hex": "#cf9467"},
+  {"id": "bronze", "name_key": "appearance.skin.bronze", "ramp": "skin_brown", "tone": 2, "hex": "#a5694a"},
+  {"id": "umber", "name_key": "appearance.skin.umber", "ramp": "skin_deep", "tone": 2, "hex": "#7a4a35"}
+ ],
+ "faces": [
+  {"id": "m_soft", "name_key": "appearance.face.m_soft", "sex": "male", "jaw": "soft", "eyes": "standard", "brows": "soft", "nose": "straight", "detail": "none"},
+  {"id": "m_sharp", "name_key": "appearance.face.m_sharp", "sex": "male", "jaw": "sharp", "eyes": "standard", "brows": "angled", "nose": "straight", "detail": "cheekbones"},
+  {"id": "m_strong", "name_key": "appearance.face.m_strong", "sex": "male", "jaw": "strong", "eyes": "standard", "brows": "thick", "nose": "straight", "detail": "cleft"},
+  {"id": "m_boyish", "name_key": "appearance.face.m_boyish", "sex": "male", "jaw": "round", "eyes": "wide", "brows": "soft", "nose": "button", "detail": "none"},
+  {"id": "m_noble", "name_key": "appearance.face.m_noble", "sex": "male", "jaw": "long", "eyes": "almond", "brows": "arched", "nose": "straight", "detail": "cheekbones"},
+  {"id": "m_gaunt", "name_key": "appearance.face.m_gaunt", "sex": "male", "jaw": "narrow", "eyes": "deep", "brows": "flat", "nose": "long", "detail": "hollow"},
+  {"id": "m_rugged", "name_key": "appearance.face.m_rugged", "sex": "male", "jaw": "square", "eyes": "narrow", "brows": "heavy", "nose": "broad", "detail": "lines"},
+  {"id": "m_weathered", "name_key": "appearance.face.m_weathered", "sex": "male", "jaw": "wide", "eyes": "hooded", "brows": "thick", "nose": "hooked", "detail": "lines"},
+  {"id": "m_round", "name_key": "appearance.face.m_round", "sex": "male", "jaw": "round", "eyes": "round", "brows": "thin", "nose": "button", "detail": "chubby"},
+  {"id": "m_hawk", "name_key": "appearance.face.m_hawk", "sex": "male", "jaw": "point", "eyes": "narrow", "brows": "angled", "nose": "hooked", "detail": "cheekbones"},
+  {"id": "m_brawler", "name_key": "appearance.face.m_brawler", "sex": "male", "jaw": "square", "eyes": "deep", "brows": "heavy", "nose": "flat", "detail": "stern"},
+  {"id": "m_scholar", "name_key": "appearance.face.m_scholar", "sex": "male", "jaw": "narrow", "eyes": "round", "brows": "thin", "nose": "long", "detail": "none"},
+  {"id": "m_elder", "name_key": "appearance.face.m_elder", "sex": "male", "jaw": "long", "eyes": "hooded", "brows": "soft", "nose": "long", "detail": "age"},
+  {"id": "m_stern", "name_key": "appearance.face.m_stern", "sex": "male", "jaw": "strong", "eyes": "narrow", "brows": "flat", "nose": "straight", "detail": "stern"},
+  {"id": "m_chiselled", "name_key": "appearance.face.m_chiselled", "sex": "male", "jaw": "square", "eyes": "almond", "brows": "angled", "nose": "straight", "detail": "hollow"},
+  {"id": "m_fox", "name_key": "appearance.face.m_fox", "sex": "male", "jaw": "point", "eyes": "tilted", "brows": "arched", "nose": "upturned", "detail": "dimples"},
+  {"id": "m_bear", "name_key": "appearance.face.m_bear", "sex": "male", "jaw": "wide", "eyes": "deep", "brows": "heavy", "nose": "broad", "detail": "chubby"},
+  {"id": "m_hollow", "name_key": "appearance.face.m_hollow", "sex": "male", "jaw": "long", "eyes": "deep", "brows": "short", "nose": "aquiline", "detail": "hollow"},
+  {"id": "m_youthful", "name_key": "appearance.face.m_youthful", "sex": "male", "jaw": "heart", "eyes": "wide", "brows": "soft", "nose": "upturned", "detail": "dimples"},
+  {"id": "m_broad", "name_key": "appearance.face.m_broad", "sex": "male", "jaw": "wide", "eyes": "standard", "brows": "thick", "nose": "broad", "detail": "none"},
+  {"id": "m_narrow", "name_key": "appearance.face.m_narrow", "sex": "male", "jaw": "narrow", "eyes": "tilted", "brows": "thin", "nose": "aquiline", "detail": "cheekbones"},
+  {"id": "m_warrior", "name_key": "appearance.face.m_warrior", "sex": "male", "jaw": "strong", "eyes": "hooded", "brows": "angled", "nose": "aquiline", "detail": "cleft"},
+  {"id": "m_serene", "name_key": "appearance.face.m_serene", "sex": "male", "jaw": "soft", "eyes": "almond", "brows": "soft", "nose": "straight", "detail": "laugh"},
+  {"id": "f_soft", "name_key": "appearance.face.f_soft", "sex": "female", "jaw": "soft", "eyes": "standard", "brows": "soft", "nose": "straight", "detail": "none"},
+  {"id": "f_sharp", "name_key": "appearance.face.f_sharp", "sex": "female", "jaw": "sharp", "eyes": "almond", "brows": "angled", "nose": "straight", "detail": "cheekbones"},
+  {"id": "f_strong", "name_key": "appearance.face.f_strong", "sex": "female", "jaw": "strong", "eyes": "standard", "brows": "flat", "nose": "straight", "detail": "none"},
+  {"id": "f_doll", "name_key": "appearance.face.f_doll", "sex": "female", "jaw": "round", "eyes": "wide", "brows": "thin", "nose": "button", "detail": "dimples"},
+  {"id": "f_regal", "name_key": "appearance.face.f_regal", "sex": "female", "jaw": "long", "eyes": "almond", "brows": "arched", "nose": "aquiline", "detail": "cheekbones"},
+  {"id": "f_gaunt", "name_key": "appearance.face.f_gaunt", "sex": "female", "jaw": "narrow", "eyes": "deep", "brows": "flat", "nose": "long", "detail": "hollow"},
+  {"id": "f_heart", "name_key": "appearance.face.f_heart", "sex": "female", "jaw": "heart", "eyes": "wide", "brows": "arched", "nose": "button", "detail": "none"},
+  {"id": "f_oval", "name_key": "appearance.face.f_oval", "sex": "female", "jaw": "soft", "eyes": "almond", "brows": "soft", "nose": "straight", "detail": "none"},
+  {"id": "f_round", "name_key": "appearance.face.f_round", "sex": "female", "jaw": "round", "eyes": "round", "brows": "soft", "nose": "button", "detail": "chubby"},
+  {"id": "f_elfin", "name_key": "appearance.face.f_elfin", "sex": "female", "jaw": "point", "eyes": "tilted", "brows": "thin", "nose": "upturned", "detail": "cheekbones"},
+  {"id": "f_vixen", "name_key": "appearance.face.f_vixen", "sex": "female", "jaw": "sharp", "eyes": "tilted", "brows": "arched", "nose": "upturned", "detail": "none"},
+  {"id": "f_gentle", "name_key": "appearance.face.f_gentle", "sex": "female", "jaw": "heart", "eyes": "round", "brows": "soft", "nose": "button", "detail": "laugh"},
+  {"id": "f_fierce", "name_key": "appearance.face.f_fierce", "sex": "female", "jaw": "square", "eyes": "narrow", "brows": "angled", "nose": "straight", "detail": "stern"},
+  {"id": "f_elder", "name_key": "appearance.face.f_elder", "sex": "female", "jaw": "long", "eyes": "hooded", "brows": "thin", "nose": "long", "detail": "age"},
+  {"id": "f_youthful", "name_key": "appearance.face.f_youthful", "sex": "female", "jaw": "round", "eyes": "wide", "brows": "short", "nose": "upturned", "detail": "dimples"},
+  {"id": "f_noble", "name_key": "appearance.face.f_noble", "sex": "female", "jaw": "narrow", "eyes": "hooded", "brows": "arched", "nose": "straight", "detail": "cheekbones"},
+  {"id": "f_sultry", "name_key": "appearance.face.f_sultry", "sex": "female", "jaw": "soft", "eyes": "hooded", "brows": "arched", "nose": "straight", "detail": "hollow"},
+  {"id": "f_wide", "name_key": "appearance.face.f_wide", "sex": "female", "jaw": "wide", "eyes": "standard", "brows": "flat", "nose": "broad", "detail": "none"},
+  {"id": "f_slender", "name_key": "appearance.face.f_slender", "sex": "female", "jaw": "narrow", "eyes": "almond", "brows": "thin", "nose": "long", "detail": "none"},
+  {"id": "f_huntress", "name_key": "appearance.face.f_huntress", "sex": "female", "jaw": "strong", "eyes": "narrow", "brows": "thick", "nose": "aquiline", "detail": "cheekbones"},
+  {"id": "f_mystic", "name_key": "appearance.face.f_mystic", "sex": "female", "jaw": "point", "eyes": "deep", "brows": "thin", "nose": "straight", "detail": "hollow"},
+  {"id": "f_maiden", "name_key": "appearance.face.f_maiden", "sex": "female", "jaw": "heart", "eyes": "wide", "brows": "soft", "nose": "button", "detail": "chubby"},
+  {"id": "f_matron", "name_key": "appearance.face.f_matron", "sex": "female", "jaw": "wide", "eyes": "hooded", "brows": "soft", "nose": "broad", "detail": "lines"}
+ ],
+ "eye_colours": [
+  {"id": "grey_blue", "name_key": "appearance.eyes.grey_blue", "ramp": "ghost_blue", "tone": 2, "hex": "#8bbcd6"},
+  {"id": "green", "name_key": "appearance.eyes.green", "ramp": "cloth_green", "tone": 3, "hex": "#4f8235"},
+  {"id": "brown", "name_key": "appearance.eyes.brown", "ramp": "wood", "tone": 2, "hex": "#93683d"},
+  {"id": "violet", "name_key": "appearance.eyes.violet", "ramp": "void_purple", "tone": 2, "hex": "#643897"},
+  {"id": "amber", "name_key": "appearance.eyes.amber", "ramp": "holy_gold", "tone": 2, "hex": "#dcb744"},
+  {"id": "red", "name_key": "appearance.eyes.red", "ramp": "cloth_red", "tone": 3, "hex": "#c65a43"},
+  {"id": "necrotic", "name_key": "appearance.eyes.necrotic", "ramp": "necro_green", "tone": 3, "hex": "#9aee89"}
+ ],
+ "mouths": [
+  {"id": "calm", "name_key": "appearance.mouth.calm"},
+  {"id": "smile", "name_key": "appearance.mouth.smile"},
+  {"id": "grim", "name_key": "appearance.mouth.grim"}
+ ],
+ "marks": [
+  {"id": "none", "name_key": "appearance.mark.none"},
+  {"id": "scar", "name_key": "appearance.mark.scar"},
+  {"id": "freckles", "name_key": "appearance.mark.freckles"},
+  {"id": "runes", "name_key": "appearance.mark.runes"}
+ ],
+ "makeups": [
+  {"id": "none", "name_key": "appearance.makeup.none", "sex": "female", "lips": "", "shadow": "", "blush": false, "liner": false},
+  {"id": "rose", "name_key": "appearance.makeup.rose", "sex": "female", "lips": "rose", "shadow": "", "blush": false, "liner": false},
+  {"id": "crimson", "name_key": "appearance.makeup.crimson", "sex": "female", "lips": "crimson", "shadow": "", "blush": false, "liner": false},
+  {"id": "plum", "name_key": "appearance.makeup.plum", "sex": "female", "lips": "plum", "shadow": "", "blush": false, "liner": false},
+  {"id": "black", "name_key": "appearance.makeup.black", "sex": "female", "lips": "black", "shadow": "", "blush": false, "liner": false},
+  {"id": "blush", "name_key": "appearance.makeup.blush", "sex": "female", "lips": "", "shadow": "", "blush": true, "liner": false},
+  {"id": "kohl", "name_key": "appearance.makeup.kohl", "sex": "female", "lips": "", "shadow": "", "blush": false, "liner": true},
+  {"id": "smoky", "name_key": "appearance.makeup.smoky", "sex": "female", "lips": "", "shadow": "smoke", "blush": false, "liner": true},
+  {"id": "violet", "name_key": "appearance.makeup.violet", "sex": "female", "lips": "plum", "shadow": "violet", "blush": false, "liner": false},
+  {"id": "moss", "name_key": "appearance.makeup.moss", "sex": "female", "lips": "", "shadow": "moss", "blush": false, "liner": true},
+  {"id": "gilded", "name_key": "appearance.makeup.gilded", "sex": "female", "lips": "rose", "shadow": "gold", "blush": true, "liner": false},
+  {"id": "court", "name_key": "appearance.makeup.court", "sex": "female", "lips": "crimson", "shadow": "violet", "blush": true, "liner": true},
+  {"id": "grave", "name_key": "appearance.makeup.grave", "sex": "female", "lips": "black", "shadow": "smoke", "blush": false, "liner": true}
+ ],
+ "beautys": [
+  {"id": "none", "name_key": "appearance.beauty.none", "sex": "female"},
+  {"id": "cheek", "name_key": "appearance.beauty.cheek", "sex": "female"},
+  {"id": "lip", "name_key": "appearance.beauty.lip", "sex": "female"},
+  {"id": "eye", "name_key": "appearance.beauty.eye", "sex": "female"},
+  {"id": "chin", "name_key": "appearance.beauty.chin", "sex": "female"},
+  {"id": "pair", "name_key": "appearance.beauty.pair", "sex": "female"},
+  {"id": "gem", "name_key": "appearance.beauty.gem", "sex": "female"}
+ ],
+ "hair_styles": [
+  {"id": "cropped", "name_key": "appearance.hair_style.cropped", "layer": "hair_cropped", "sex": "male"},
+  {"id": "shoulder", "name_key": "appearance.hair_style.shoulder", "layer": "hair_shoulder", "sex": "male"},
+  {"id": "swept", "name_key": "appearance.hair_style.swept", "layer": "hair_swept", "sex": "male"},
+  {"id": "mohawk", "name_key": "appearance.hair_style.mohawk", "layer": "hair_mohawk", "sex": "male"},
+  {"id": "long", "name_key": "appearance.hair_style.long", "layer": "hair_long", "sex": "female"},
+  {"id": "ponytail", "name_key": "appearance.hair_style.ponytail", "layer": "hair_ponytail", "sex": "female"},
+  {"id": "bun", "name_key": "appearance.hair_style.bun", "layer": "hair_bun", "sex": "female"},
+  {"id": "braid", "name_key": "appearance.hair_style.braid", "layer": "hair_braid", "sex": "female"},
+  {"id": "buzz", "name_key": "appearance.hair_style.buzz", "sex": "male", "layer": "hair_buzz", "top": "shaved", "fringe": "none", "sides": 0, "back": 0, "extra": "none", "texture": "straight"},
+  {"id": "spiky", "name_key": "appearance.hair_style.spiky", "sex": "male", "layer": "hair_spiky", "top": "spiky", "fringe": "none", "sides": 1, "back": 0, "extra": "none", "texture": "straight"},
+  {"id": "side_part", "name_key": "appearance.hair_style.side_part", "sex": "male", "layer": "hair_side_part", "top": "round", "fringe": "left", "sides": 1, "back": 0, "extra": "none", "texture": "straight"},
+  {"id": "slick_back", "name_key": "appearance.hair_style.slick_back", "sex": "male", "layer": "hair_slick_back", "top": "high", "fringe": "none", "sides": 1, "back": 1, "extra": "none", "texture": "straight"},
+  {"id": "curtains", "name_key": "appearance.hair_style.curtains", "sex": "male", "layer": "hair_curtains", "top": "round", "fringe": "part", "sides": 2, "back": 1, "extra": "none", "texture": "straight"},
+  {"id": "curly_crop", "name_key": "appearance.hair_style.curly_crop", "sex": "male", "layer": "hair_curly_crop", "top": "high", "fringe": "full", "sides": 1, "back": 1, "extra": "none", "texture": "curly"},
+  {"id": "topknot", "name_key": "appearance.hair_style.topknot", "sex": "male", "layer": "hair_topknot", "top": "flat", "fringe": "none", "sides": 1, "back": 0, "extra": "topknot", "texture": "straight"},
+  {"id": "undercut", "name_key": "appearance.hair_style.undercut", "sex": "male", "layer": "hair_undercut", "top": "high", "fringe": "right", "sides": 0, "back": 0, "extra": "none", "texture": "wavy"},
+  {"id": "locs", "name_key": "appearance.hair_style.locs", "sex": "male", "layer": "hair_locs", "top": "round", "fringe": "none", "sides": 3, "back": 3, "extra": "none", "texture": "locs"},
+  {"id": "wild_mane", "name_key": "appearance.hair_style.wild_mane", "sex": "male", "layer": "hair_wild_mane", "top": "high", "fringe": "part", "sides": 3, "back": 4, "extra": "none", "texture": "wavy"},
+  {"id": "pixie", "name_key": "appearance.hair_style.pixie", "sex": "female", "layer": "hair_pixie", "top": "round", "fringe": "right", "sides": 1, "back": 0, "extra": "none", "texture": "straight"},
+  {"id": "bob", "name_key": "appearance.hair_style.bob", "sex": "female", "layer": "hair_bob", "top": "round", "fringe": "full", "sides": 2, "back": 2, "extra": "none", "texture": "straight"},
+  {"id": "waves", "name_key": "appearance.hair_style.waves", "sex": "female", "layer": "hair_waves", "top": "high", "fringe": "part", "sides": 4, "back": 4, "extra": "none", "texture": "wavy"},
+  {"id": "curls", "name_key": "appearance.hair_style.curls", "sex": "female", "layer": "hair_curls", "top": "high", "fringe": "none", "sides": 3, "back": 3, "extra": "none", "texture": "curly"},
+  {"id": "twin_braids", "name_key": "appearance.hair_style.twin_braids", "sex": "female", "layer": "hair_twin_braids", "top": "round", "fringe": "part", "sides": 1, "back": 0, "extra": "twin_braids", "texture": "straight"},
+  {"id": "twin_tails", "name_key": "appearance.hair_style.twin_tails", "sex": "female", "layer": "hair_twin_tails", "top": "round", "fringe": "full", "sides": 1, "back": 0, "extra": "twin_tails", "texture": "straight"},
+  {"id": "high_tail", "name_key": "appearance.hair_style.high_tail", "sex": "female", "layer": "hair_high_tail", "top": "high", "fringe": "none", "sides": 1, "back": 0, "extra": "high_tail", "texture": "straight"},
+  {"id": "side_tail", "name_key": "appearance.hair_style.side_tail", "sex": "female", "layer": "hair_side_tail", "top": "round", "fringe": "left", "sides": 1, "back": 1, "extra": "side_tail", "texture": "wavy"},
+  {"id": "twin_buns", "name_key": "appearance.hair_style.twin_buns", "sex": "female", "layer": "hair_twin_buns", "top": "round", "fringe": "full", "sides": 1, "back": 0, "extra": "twin_buns", "texture": "straight"},
+  {"id": "fringe_long", "name_key": "appearance.hair_style.fringe_long", "sex": "female", "layer": "hair_fringe_long", "top": "round", "fringe": "full", "sides": 4, "back": 4, "extra": "none", "texture": "straight"}
  ],
  "hair_colours": [
   {"id": "black", "name_key": "appearance.hair_colour.black", "ramp": "cloth_black", "tone": 3, "hex": "#807a89"},
@@ -14,13 +149,23 @@
   {"id": "auburn", "name_key": "appearance.hair_colour.auburn", "ramp": "cloth_red", "tone": 3, "hex": "#c65a43"},
   {"id": "blonde", "name_key": "appearance.hair_colour.blonde", "ramp": "sand", "tone": 2, "hex": "#ead08f"},
   {"id": "ash", "name_key": "appearance.hair_colour.ash", "ramp": "stone", "tone": 3, "hex": "#b0abb5"},
-  {"id": "white", "name_key": "appearance.hair_colour.white", "ramp": "bone", "tone": 3, "hex": "#e6dfcb"}
+  {"id": "white", "name_key": "appearance.hair_colour.white", "ramp": "bone", "tone": 3, "hex": "#e6dfcb"},
+  {"id": "violet", "name_key": "appearance.hair_colour.violet", "ramp": "cloth_purple", "tone": 3, "hex": "#9f6fcc"},
+  {"id": "moss", "name_key": "appearance.hair_colour.moss", "ramp": "cloth_green", "tone": 3, "hex": "#4f8235"}
  ],
- "hair_styles": [
-  {"id": "cropped", "name_key": "appearance.hair_style.cropped", "layer": "hair_cropped"},
-  {"id": "shoulder", "name_key": "appearance.hair_style.shoulder", "layer": "hair_shoulder"},
-  {"id": "ponytail", "name_key": "appearance.hair_style.ponytail", "layer": "hair_ponytail"},
-  {"id": "swept", "name_key": "appearance.hair_style.swept", "layer": "hair_swept"}
+ "beards": [
+  {"id": "none", "name_key": "appearance.beard.none", "layer": "", "sex": "male"},
+  {"id": "stubble", "name_key": "appearance.beard.stubble", "layer": "", "sex": "male"},
+  {"id": "short", "name_key": "appearance.beard.short", "layer": "hair_beard_short", "sex": "male"},
+  {"id": "full", "name_key": "appearance.beard.full", "layer": "hair_beard_full", "sex": "male"}
+ ],
+ "outfits": [
+  {"id": "m_tunic", "name_key": "appearance.outfit.m_tunic", "sex": "male"},
+  {"id": "m_jerkin", "name_key": "appearance.outfit.m_jerkin", "sex": "male"},
+  {"id": "m_robe", "name_key": "appearance.outfit.m_robe", "sex": "male"},
+  {"id": "f_dress", "name_key": "appearance.outfit.f_dress", "sex": "female"},
+  {"id": "f_leathers", "name_key": "appearance.outfit.f_leathers", "sex": "female"},
+  {"id": "f_robe", "name_key": "appearance.outfit.f_robe", "sex": "female"}
  ],
  "dyes": [
   {"id": "grave_black", "name_key": "appearance.dye.grave_black", "ramp": "cloth_black", "tone": 3, "hex": "#807a89"},
@@ -38,11 +183,5 @@
   {"id": "mire", "name_key": "appearance.robe.mire", "dye_a": "moss_green", "dye_b": "ochre"},
   {"id": "frost", "name_key": "appearance.robe.frost", "dye_a": "deep_blue", "dye_b": "bone_linen"}
  ],
- "default": {
-  "skin": "pale",
-  "hair_colour": "ash",
-  "hair_style": "shoulder",
-  "robe": "necromancer",
-  "layers": ["body", "body_smallclothes", "outfit_robe", "outfit_robe_trim", "main_hand_bone_staff", "off_hand_grimoire"]
- }
+ "default": {"sex": "male", "build": "average", "skin": "pale", "eye_colour": "grey_blue", "mouth": "calm", "mark": "none", "hair_colour": "ash", "beard": "none", "outfit_male": "m_tunic", "outfit_female": "f_dress", "dye_a": "grave_black", "dye_b": "void_purple", "robe": "necromancer", "layers": ["body", "body_smallclothes", "outfit_robe", "outfit_robe_trim"], "face_male": "m_soft", "face_female": "f_soft", "hair_style_male": "shoulder", "hair_style_female": "long", "makeup": "none", "beauty": "none"}
 }

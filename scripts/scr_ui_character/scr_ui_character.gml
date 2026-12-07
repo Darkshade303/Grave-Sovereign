@@ -52,7 +52,7 @@ function ui_character_model() {
         cur: array_create(_n, 0), prv: array_create(_n, 0), zero: array_create(STATS_ATTR_N, 0), pinv: array_create(STATS_ATTR_N, 0),
         // change signature (refresh only when one differs)
         s_rc: -1, s_lv: -1, s_xp: -1, s_ap: -1, s_pv: -1, s_gen: -1,
-        look: undefined, player: undefined,
+        look: undefined, player: undefined, face: undefined,
         // widgets
         name_l: undefined, level_l: undefined, title_l: undefined, xp_bar: undefined, xp_l: undefined, pts_l: undefined, spts_l: undefined, tier_l: undefined,
         a_val: array_create(STATS_ATTR_N, undefined), a_minus: array_create(STATS_ATTR_N, undefined), a_plus: array_create(STATS_ATTR_N, undefined),
@@ -79,9 +79,13 @@ function ui_character__build(_S) {
     var _pv = ui_box(_L, UiLayout.NONE, "panel_glass", 0, 0);
     ui_set_size(_pv, 80, 88);
     _pv.data = _M;
+    var _profile = actor_player_profile();
+    var _app = (_profile == undefined) ? undefined : data_load_json("data/appearance.json");
+    _M.face = is_struct(_app) ? ui_portrait_parts(_app, _profile) : undefined;
     _pv.on_draw = function(_w, _x, _y) {
         var _m = _w.data;
-        if (_m.player != undefined) anim_player_draw(_m.player, _w.wx + _w.ww / 2, _w.wy + _w.wh - 8, 1, UI_CHAR_SCALE);
+        if (_m.face != undefined) ui_portrait_draw(_m.face, _w.wx + (_w.ww - 64) div 2, _w.wy + (_w.wh - 72) div 2, 1);
+        else if (_m.player != undefined) anim_player_draw(_m.player, _w.wx + _w.ww / 2, _w.wy + _w.wh - 8, 1, UI_CHAR_SCALE);
     };
     var _nm = actor_player_name();
     _M.name_l = ui_label(_L, (_nm == "") ? T("actor.hero") : _nm, FontSize.BODY, "text");

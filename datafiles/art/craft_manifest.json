@@ -1,0 +1,486 @@
+{
+ "animations": [
+  {
+   "events": [],
+   "fps": 8,
+   "frames": [
+    "fx/craft_work/alchemy_table_0",
+    "fx/craft_work/alchemy_table_1",
+    "fx/craft_work/alchemy_table_2",
+    "fx/craft_work/alchemy_table_3"
+   ],
+   "hit_frames": [],
+   "key": "fx/craft_work/alchemy_table",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 8,
+   "frames": [
+    "fx/craft_work/anvil_forge_0",
+    "fx/craft_work/anvil_forge_1",
+    "fx/craft_work/anvil_forge_2",
+    "fx/craft_work/anvil_forge_3"
+   ],
+   "hit_frames": [],
+   "key": "fx/craft_work/anvil_forge",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 8,
+   "frames": [
+    "fx/craft_work/bone_loom_0",
+    "fx/craft_work/bone_loom_1",
+    "fx/craft_work/bone_loom_2",
+    "fx/craft_work/bone_loom_3"
+   ],
+   "hit_frames": [],
+   "key": "fx/craft_work/bone_loom",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 8,
+   "frames": [
+    "fx/craft_work/cooking_fire_0",
+    "fx/craft_work/cooking_fire_1",
+    "fx/craft_work/cooking_fire_2",
+    "fx/craft_work/cooking_fire_3"
+   ],
+   "hit_frames": [],
+   "key": "fx/craft_work/cooking_fire",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 8,
+   "frames": [
+    "fx/craft_work/enchanting_altar_0",
+    "fx/craft_work/enchanting_altar_1",
+    "fx/craft_work/enchanting_altar_2",
+    "fx/craft_work/enchanting_altar_3"
+   ],
+   "hit_frames": [],
+   "key": "fx/craft_work/enchanting_altar",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 8,
+   "frames": [
+    "fx/craft_work/workbench_0",
+    "fx/craft_work/workbench_1",
+    "fx/craft_work/workbench_2",
+    "fx/craft_work/workbench_3"
+   ],
+   "hit_frames": [],
+   "key": "fx/craft_work/workbench",
+   "loop": true
+  }
+ ],
+ "frames": [
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/alchemy_table_0",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/alchemy_table_1",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 20,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/alchemy_table_2",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 39,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/alchemy_table_3",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 58,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/anvil_forge_0",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 77,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/anvil_forge_1",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 96,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/anvil_forge_2",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 115,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/anvil_forge_3",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 134,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/bone_loom_0",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 153,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/bone_loom_1",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 172,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/bone_loom_2",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 191,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/bone_loom_3",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 210,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/cooking_fire_0",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 229,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/cooking_fire_1",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 1,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/cooking_fire_2",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 20,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/cooking_fire_3",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 39,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/enchanting_altar_0",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 58,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/enchanting_altar_1",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 77,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/enchanting_altar_2",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 96,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/enchanting_altar_3",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 115,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/workbench_0",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 134,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/workbench_1",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 153,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/workbench_2",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 172,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "fx/craft_work/workbench_3",
+   "ox": 9,
+   "oy": 28,
+   "page": 0,
+   "w": 18,
+   "x": 191,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 22,
+   "key": "prop/craft_bone_loom/base",
+   "ox": 8,
+   "oy": 22,
+   "page": 0,
+   "w": 16,
+   "x": 210,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/craft_campfire/base",
+   "ox": 8,
+   "oy": 12,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 16,
+   "key": "prop/craft_workbench/base",
+   "ox": 9,
+   "oy": 16,
+   "page": 0,
+   "w": 18,
+   "x": 227,
+   "y": 30
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "status/craft_cat/armor",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 18,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "status/craft_cat/bone",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 31,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "status/craft_cat/food",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 44,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "status/craft_cat/magic",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 57,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "status/craft_cat/medicine",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 70,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "status/craft_cat/potion",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 83,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "status/craft_cat/tool",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 96,
+   "y": 59
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "status/craft_cat/weapon",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 109,
+   "y": 59
+  }
+ ],
+ "group": "craft",
+ "pages": [
+  {
+   "file": "art/craft_atlas_0.png",
+   "h": 128,
+   "w": 256
+  }
+ ],
+ "preload": true,
+ "schema": "art_manifest",
+ "seed": 1009,
+ "set": "craft",
+ "set_version": 1,
+ "tiles": {},
+ "tint_slots": [],
+ "variant_groups": {},
+ "version": 1
+}

@@ -76,7 +76,7 @@ function dev_animtest_start() {
     for (var _i = 0; _i < array_length(_dl); _i++) array_push(_layers, _dl[_i]);
     _T.skin_i = dev_animtest__index_of(data_get(_app, "skins", []), data_get(_d, "skin", ""));
     _T.hair_i = dev_animtest__index_of(data_get(_app, "hair_colours", []), data_get(_d, "hair_colour", ""));
-    _T.style_i = dev_animtest__index_of(data_get(_app, "hair_styles", []), data_get(_d, "hair_style", ""));
+    _T.style_i = dev_animtest__index_of(data_get(_app, "hair_styles", []), data_get(_d, "hair_style_male", ""));
     _T.robe_i = dev_animtest__index_of(data_get(_app, "robe_presets", []), data_get(_d, "robe", ""));
     var _style = dev_animtest__row(_app, "hair_styles", _T.style_i);
     if (_style != undefined) array_push(_layers, data_get(_style, "layer", ""));

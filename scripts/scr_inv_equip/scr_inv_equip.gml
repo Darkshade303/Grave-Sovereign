@@ -223,6 +223,16 @@ function equip_dev_bag(_total) {
     return (_moved > 0) ? "compacted" : "";
 }
 
+/// @function equip_destroy(ix)
+/// @description Removes a worn item for good (Step 34: a burnt-out torch).
+function equip_destroy(_ix) {
+    var _s = equip_get(_ix);
+    if (_s == undefined) return;
+    global.__inv.S.equip[_ix] = undefined;
+    equip_recompute();
+    equip__emit(_ix, _s, undefined);
+}
+
 function equip__emit(_ix, _old, _new) {
     global.__inv.ver += 1;
     evt_emit("equip_changed", { slot: equip_slot_id(_ix), old_def: (_old == undefined) ? "" : _old.def_id, new_def: (_new == undefined) ? "" : _new.def_id });
@@ -399,7 +409,7 @@ function equip_preview(_s) {
 // ---- use --------------------------------------------------------------------------------------------------------
 
 /// @function inv_effect_register(type, fn)
-/// @description fn(hero, effect, potency) -> true when it did something (the item is consumed only then).
+/// @description fn(hero, effect, potency, [stack]) -> true when it did something (the item is consumed only then).
 function inv_effect_register(_type, _fn) { global.__inv.fx[$ _type] = _fn; }
 
 function inv__fx_hp(_h, _e, _q) {
@@ -468,7 +478,7 @@ function inv_use(_c, _i) {
             log_once("inv.fx." + _fx[_k].type, LogLevel.WARN, "inv", "no handler for use effect '" + _fx[_k].type + "' (" + _s.def_id + ")");
             continue;
         }
-        if (_fn(_h, _fx[_k], _q)) _ok = true;
+        if (_fn(_h, _fx[_k], _q, _s)) _ok = true;
     }
     var _def_id = _s.def_id;
     if (_ok) {

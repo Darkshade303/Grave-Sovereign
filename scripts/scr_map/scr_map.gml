@@ -421,6 +421,27 @@ function map_cost(_x, _y) {
 // Derived grids (flags + cost), rebuilt on change
 // =====================================================================================
 
+/// @function map_block_cell(map, x, y)
+/// @description Makes a resident cell solid for a runtime object (crafting stations). Nothing is journalled or saved,
+///              and a chunk that streams in again forgets it, so the owner re-applies it. Undo: map_unblock_cell.
+/// @returns {Bool} True when the cell had to be changed
+function map_block_cell(_M, _x, _y) {
+    if (_x < 0 || _y < 0 || _x >= _M.w || _y >= _M.h) return false;
+    var _b = _M.c_buf[(_y >> 5) * _M.cw + (_x >> 5)];
+    if (_b == -1) return false;
+    var _o = ((_y & 31) << 5) | (_x & 31);
+    if (buffer_peek(_b, MAP_OFF_COST + _o, buffer_u8) == MAP_COST_BLOCKED) return false;
+    buffer_poke(_b, MAP_OFF_COST + _o, buffer_u8, MAP_COST_BLOCKED);
+    buffer_poke(_b, MAP_OFF_FLAGS + _o, buffer_u8, buffer_peek(_b, MAP_OFF_FLAGS + _o, buffer_u8) | MAP_F_SOLID_O);
+    return true;
+}
+
+/// @function map_unblock_cell(map, x, y)
+/// @description Recomputes a cell from its terrain and objects (removes a map_block_cell).
+function map_unblock_cell(_M, _x, _y) {
+    map__derive_cell(_M, _x, _y);
+}
+
 /// Recomputes flags + cost of one cell from its terrain and every object footprint covering it.
 function map__derive_cell(_M, _x, _y) {
     if (_x < 0 || _y < 0 || _x >= _M.pw || _y >= _M.ph) return;

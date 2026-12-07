@@ -71,15 +71,15 @@ function item_stack_max(_s) {
 function item__plain(_s) {
     var _def = item_def(_s.def_id);
     if (_def == undefined || _s.missing != undefined) return false;
-    return _def.stack_max > 1 && _s.uid == 0 && array_length(_s.affixes) == 0 && _s.quality == "normal" && _s.dur >= _def.dur_max;
+    return _def.stack_max > 1 && _s.uid == 0 && array_length(_s.affixes) == 0 && _s.dur >= _def.dur_max;
 }
 
 /// @function item_can_merge(a, b)
 /// @param {Struct} _a ItemStack
 /// @param {Struct} _b ItemStack
-/// @returns {Bool} Same def, rarity and item level, and neither has a uid, affixes, damage or a non-normal quality
+/// @returns {Bool} Same def, rarity, item level and quality (Step 34), and neither has a uid, affixes or damage
 function item_can_merge(_a, _b) {
-    return _a != _b && _a.def_id == _b.def_id && _a.rarity == _b.rarity && _a.ilvl == _b.ilvl && item__plain(_a) && item__plain(_b);
+    return _a != _b && _a.def_id == _b.def_id && _a.rarity == _b.rarity && _a.ilvl == _b.ilvl && _a.quality == _b.quality && item__plain(_a) && item__plain(_b);
 }
 
 /// @function item_merge(dst, src)

@@ -24,9 +24,10 @@ Gear (weapon, armor, accessory, soul_vessel, bag) and uniques get a `uid` from `
 | `item_serialize(s)`, `item_deserialize(o)` | save format below |
 | `item_stream`, `item_roll_affixes(def, ilvl, rarity, [stream])`, `item_roll_quality`, `item_affix_value`, `item_affix_fits`, `item_stat_step`, `item_round_stat` | rolling |
 
-Merge rule: same def, rarity and item level; no uid, no affixes, full durability, normal quality.
+Merge rule: same def, rarity, item level and quality (Step 34); no uid, no affixes, full durability.
 
 ## Save format (version 1)
+<!-- Step 34: torches keep `meta.lit`, `meta.since`, `meta.burn`. -->
 `{v, d, n, l, r, q, dur, u?, a?: [{i, r[]}], m?}`. Unknown def: kept raw as a "missing" stack (`[def_id]`, logged once, written back unchanged). Aliases remap; count / ilvl / durability clamp; unknown affixes are dropped with a log line. No save module yet (Steps 31 / 32).
 
 ## Console (DEBUG)

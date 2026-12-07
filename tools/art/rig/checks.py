@@ -118,7 +118,7 @@ def _thick_outline(a: np.ndarray, rgb: tuple[int, int, int]) -> int:
 def preview_look() -> list[str]:
     app = _read(APPEARANCE)
     d = app["default"]
-    hair = next(h["layer"] for h in app["hair_styles"] if h["id"] == d["hair_style"])
+    hair = next(h["layer"] for h in app["hair_styles"] if h["id"] == d["hair_style_male"])
     return list(d["layers"]) + [hair] + TOOL_LAYERS
 
 

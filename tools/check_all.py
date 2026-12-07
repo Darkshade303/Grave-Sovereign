@@ -54,6 +54,8 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
     ("art-vfx", lambda: _art_tool("gen_vfx_spells.py") + ["--check"], False, lambda: bool(_art_tool("gen_vfx_spells.py"))),
     ("art-icons", lambda: _art_tool("gen_spell_icons.py") + ["--check"], False, lambda: bool(_art_tool("gen_spell_icons.py"))),
     ("art-tree", lambda: _art_tool("gen_skill_tree.py") + ["--check"], False, lambda: bool(_art_tool("gen_skill_tree.py"))),
+    ("art-craft", lambda: _art_tool("gen_craft.py") + ["--check"], False, lambda: bool(_art_tool("gen_craft.py"))),
+    ("art-portrait", lambda: _art_tool("gen_portrait.py") + ["--check"], False, lambda: bool(_art_tool("gen_portrait.py"))),
     # Step 33 B: every worn item has an icon and a visual layer
     ("gear-visuals", lambda: _art_tool("gear_visual_report.py"), False, lambda: bool(_art_tool("gear_visual_report.py"))),
     # Step 33: the generated gear catalogue matches tools/items/gear_tables.json

@@ -8,7 +8,7 @@ Usage (PowerShell, any folder):
 Definitions (data, not code): tools/art/rig/defs/humanoid.json (skeleton, anchors, slot order),
 humanoid_clips.json (clips), hero_layers.json (layers). Contract: docs/systems/rig.md.
 Previews: tools/out/previews/hero/ (contact sheets, GIF per clip x direction, appearance grid, mirror check,
-silhouettes). Budget: the whole run (build + checks) must stay under 180 s; the summary line prints the time.
+silhouettes). Budget: the whole run (build + checks) must stay under 360 s; the summary line prints the time.
 Summary line: `gen_hero: S sets, F files, checks E errors, T s` (exit 1 on any error or a determinism mismatch).
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE))
 import build  # noqa: E402
 from rig import checks  # noqa: E402
 
-BUDGET_S = 180.0                       # Step 33 B: the gear layers are part of this build
+BUDGET_S = 360.0                       # the gear and character-creator layers are part of this build
 
 
 def main(argv: list[str] | None = None) -> int:

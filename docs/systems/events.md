@@ -104,3 +104,6 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 
 ## Step 33 (gear)
 `proc_triggered` {item, effect} (reused payload); consumes `actor_damaged`, `actor_killed`, `spell_cast_started`, `raise_succeeded`. Details: gear.md.
+
+## Step 34 (crafting)
+`item_crafted` {recipe, outputs, quality, actor}, `recipe_learned` {recipe}, `skill_level_up` {skill, level, hero, actor_id}, `item_salvaged` {def_id, outputs}, `item_repaired` {def_id, units, dur}. Details: crafting.md.

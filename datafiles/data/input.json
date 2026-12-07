@@ -68,6 +68,7 @@
     { "id": "hotbar_loadout_3", "type": "button", "contexts": ["gameplay"], "kbm": ["key:f8"], "pad": [] },
     { "id": "legion", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:l"], "pad": ["pad:lb+pad:back"] },
     { "id": "map", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:m"], "pad": [] },
+    { "id": "recipe_book", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:n"], "pad": [] },
     { "id": "journal", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:j"], "pad": [] },
     { "id": "pause", "type": "button", "contexts": ["gameplay"], "kbm": ["key:escape"], "pad": ["pad:start"] },
     { "id": "console", "type": "button", "contexts": ["gameplay", "ui", "dialogue", "console", "cutscene"],

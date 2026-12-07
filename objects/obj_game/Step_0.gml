@@ -124,6 +124,7 @@ switch (state) {
             for (var _lo = 0; _lo < SPELL_LOADOUTS; _lo++) if (input_pressed("hotbar_loadout_" + string(_lo + 1))) ui_book_loadout_load(_lo);
         }
         if (!ui_text_input_active() && input_pressed("inventory")) ui_inv_toggle();         // Step 31
+        if (!ui_text_input_active() && input_pressed("recipe_book")) ui_craft_toggle();    // Step 34
         tree_update();                                                                      // Step 26: effects follow the hero (re)spawning
         if (!ui_sim_paused && input_pressed("pause")) { state_change(GameState.PAUSED); break; }   // Step 17 part B: pushes the pause menu
         // Step 16: hero (spawn, world follow, input -> controller -> velocity / facing / roll, interaction), F1 help.
@@ -178,6 +179,7 @@ combat_update(_act_tick);             // Step 19: projectiles, effects, numbers,
 legion_resolve();                     // Step 25: this frame's minion deaths, then the hero-death auto-store
 actor_death_update();                 // Step 29: the hero's death sequence (after the legion stored its minions)
 world_shrine_update();                // Step 29: shrine registry, Rest
+craft_world_update();                 // Step 34: station interactables, torch light
 world_remains_update();               // Step 29: Remains expiry (game time)
 stats_taint_update();                 // Step 29: Taint decay (game minutes), Disguise expiry
 actor_dev_update();

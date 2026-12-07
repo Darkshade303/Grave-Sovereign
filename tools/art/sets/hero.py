@@ -17,6 +17,7 @@ from atlas import Anim, Frame
 from canvas import Canvas
 from palette import Palette, load_palette
 from rig.look import anim_key, frame_key, rig_file_doc
+from rig.creator import creator_layers
 from rig.gear import gear_layers
 from rig.model import load_clips, load_rig
 from rig.render import LayerSet, Renderer, load_layers
@@ -28,7 +29,7 @@ TIMELINE = "body"
 RIG_FILE = f"art/rig_{RIG_ID}.json"
 GEAR_SET = "gear_layers"
 GEAR_META = {"name": GEAR_SET, "group": "hero", "preload": True, "version": 1,
-             "tint_slots": ["dye_a", "dye_b", "dye_c"]}
+             "tint_slots": ["hair", "dye_a", "dye_b", "dye_c"]}
 PAD = 8                                # gear renders on a bigger frame, then crops: clipped pixels are counted
 
 _cache: dict = {}
@@ -41,7 +42,7 @@ def _load(pal: Palette):
         layers = load_layers(LAYER_FILE, rig, clips, pal)
         gear = load_layers("gear", rig, clips, pal, doc={"schema": "art_layer_defs", "rig": rig.id,
                            "set_prefix": "gear", "group": "hero",
-                           "layers": [dict(d, set=GEAR_SET) for d in gear_layers()]})
+                           "layers": [dict(d, set=GEAR_SET) for d in gear_layers() + creator_layers()]})
         both = LayerSet(rig.id, layers.set_prefix, layers.group, layers.preload, layers.version,
                         layers.layers + gear.layers)
         _cache["r"] = (rig, clips, layers, Renderer(rig, clips, both, pal))

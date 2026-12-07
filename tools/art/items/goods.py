@@ -360,6 +360,43 @@ def trophy(cv: Canvas, pal: Palette, kind: str) -> None:
         flat(cv, stroke([(12, 4), (12, 20)]), r[3])
 
 
+def supply(cv: Canvas, pal: Palette, kind: str) -> None:
+    """Step 34 crafting supplies: wood, fat, vial, campfire kit, bone charm."""
+    wood = ramp(pal, "wood")
+    if kind == "wood":
+        for y in (6, 13):
+            paint(cv, box(3, y, 15, 6), wood)
+            paint(cv, disc(18, y + 2.5, 3, 3), ramp(pal, "tan"))
+            dots(cv, [(18, y + 2)], pal.idx("brown_2"))
+    elif kind == "fat":
+        r = ramp(pal, "linen")           # a pale slab with two pink streaks of meat and a rind
+        paint(cv, poly((3, 10), (16, 6), (21, 10), (21, 17), (8, 21), (3, 17)), r)
+        paint(cv, poly((3, 10), (16, 6), (21, 10), (8, 14)), [r[1], r[2], r[3], r[3]])
+        for y in (16, 19):
+            flat(cv, stroke([(9, y), (20, y - 4)]), pal.idx("red_2"))
+        flat(cv, stroke([(3, 10), (8, 14), (21, 10)]), pal.idx("brown_2"))
+    elif kind == "vial":
+        r = ramp(pal, "frost")
+        paint(cv, box(10, 7, 5, 4), r)
+        paint(cv, poly((9, 10), (16, 10), (18, 14), (18, 19), (15, 22), (10, 22), (7, 19), (7, 14)), r)
+        flat(cv, stroke([(9, 14), (9, 19)]), r[3])
+        paint(cv, box(9, 4, 7, 4), wood)
+    elif kind == "campfire":
+        for x, y in ((5, 19), (9, 21), (15, 21), (19, 19)):
+            paint(cv, disc(x, y, 2.8, 2.2), ramp(pal, "grey"))
+        paint(cv, stroke([(4, 13), (19, 19)], 3), wood)
+        paint(cv, stroke([(20, 13), (5, 19)], 3), wood)
+        paint(cv, poly((12, 2), (16, 9), (15, 13), (9, 13), (8, 8), (11, 9)), ramp(pal, "gold"))
+    else:                       # bone charm on a cord
+        flat(cv, stroke([(5, 2), (12, 9), (19, 2)]), pal.idx("brown_2"))
+        r = ramp(pal, "bone")
+        paint(cv, disc(12, 14, 6, 6), r)
+        flat(cv, box(8, 12, 3, 3) | box(14, 12, 3, 3), pal.idx("outline"))
+        flat(cv, box(12, 16, 1, 2), pal.idx("outline"))
+        paint(cv, poly((9, 19), (11, 23), (12, 19)), r)
+        paint(cv, poly((13, 19), (14, 23), (16, 19)), r)
+
+
 # template -> (function, variants). Frame name = <template>_<variant>.
 GOODS = {
     "potion_small": (potion_small, tuple(POTION_COLOURS)), "potion_medium": (potion_medium, tuple(POTION_COLOURS)),
@@ -367,6 +404,7 @@ GOODS = {
     "food": (food, ("bread", "cheese", "apple", "meat_raw", "meat_cooked", "fish_raw", "fish_cooked", "stew", "mushroom",
                     "turnip", "carrot", "egg")),
     "bandage": (bandage, ("linen", "salve")),
+    "supply": (supply, ("wood", "fat", "vial", "campfire", "charm")),
     "ore": (ore, ("iron", "copper", "silver", "gold", "darksteel", "coal")),
     "ingot": (ingot, ("iron", "copper", "silver", "gold", "steel", "darksteel")),
     "hide": (hide, ("scrap", "plain", "thick", "scaled")), "bone": (bone, ("fragment", "long", "skull", "rib")),

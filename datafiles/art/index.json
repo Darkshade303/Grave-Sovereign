@@ -15,6 +15,16 @@
    "set": "combat"
   },
   {
+   "group": "craft",
+   "manifest": "art/craft_manifest.json",
+   "mib": 0.125,
+   "pages": [
+    "art/craft_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "craft"
+  },
+  {
    "group": "death",
    "manifest": "art/death_manifest.json",
    "mib": 0.125,
@@ -47,10 +57,11 @@
   {
    "group": "hero",
    "manifest": "art/gear_layers_manifest.json",
-   "mib": 17.0,
+   "mib": 40.0,
    "pages": [
     "art/gear_layers_atlas_0.png",
-    "art/gear_layers_atlas_1.png"
+    "art/gear_layers_atlas_1.png",
+    "art/gear_layers_atlas_2.png"
    ],
    "preload": true,
    "set": "gear_layers"
@@ -304,6 +315,16 @@
    ],
    "preload": true,
    "set": "nature_winter"
+  },
+  {
+   "group": "portrait",
+   "manifest": "art/portrait_manifest.json",
+   "mib": 8.0,
+   "pages": [
+    "art/portrait_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "portrait"
   },
   {
    "group": "props_outdoor",

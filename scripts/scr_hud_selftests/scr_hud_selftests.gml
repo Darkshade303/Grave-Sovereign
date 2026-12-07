@@ -192,19 +192,57 @@ function selftest_ui_charcreate_name() {
 
 function selftest_ui_charcreate_model() {
     var _M = ui_charcreate_model();
-    assert_eq(array_length(_M.skins), 4, "4 skins");
-    assert_eq(array_length(_M.hair_styles), 4, "4 hair styles");
-    assert_eq(array_length(_M.hair_colours), 6, "6 hair colours");
-    assert_true(array_length(_M.robes) >= 1, "robe presets");
+    assert_eq(array_length(ui_charcreate_list(_M, "sex")), 2, "male and female");
+    assert_eq(array_length(ui_charcreate_list(_M, "build")), 3, "3 builds");
+    assert_eq(array_length(ui_charcreate_list(_M, "hair_style")), 14, "14 male hair styles");
+    assert_eq(array_length(ui_charcreate_list(_M, "face")), 23, "23 male faces");
+    assert_eq(array_length(ui_charcreate_list(_M, "makeup")), 0, "no make-up for a male character");
+    assert_eq(array_length(ui_charcreate_list(_M, "outfit")), 3, "3 outfits per sex");
     var _L = ui_charcreate_look(_M);
-    assert_eq(array_length(_L.layers), array_length(_M.base_layers) + 1, "base layers + one hair layer");
+    assert_true(array_get_index(_L.layers, "outfit_start_m_tunic_average") >= 0, "default outfit");
     assert_true(array_get_index(_L.layers, "hair_shoulder") >= 0, "default hair style");
+    assert_eq(_L.profile.makeup, "none", "male profile has no make-up");
     assert_eq(_L.tints.skin, asset_tint_colour("#f7dcc0"), "default skin tint");
-    _M.style_i += 1;
-    _M.skin_i -= 1;                     // wraps to the last skin
-    var _L2 = ui_charcreate_look(_M);
-    assert_true(array_get_index(_L2.layers, "hair_ponytail") >= 0, "next hair style");
-    assert_eq(_L2.tints.skin, asset_tint_colour("#a5694a"), "skin index wraps");
+    _M.ix.beard = 3;
+    assert_true(array_get_index(ui_charcreate_look(_M).layers, "hair_beard_full") >= 0, "beard layer");
+    _M.ix.sex = 1;
+    var _F = ui_charcreate_look(_M);
+    assert_true(array_get_index(_F.layers, "outfit_start_f_dress_average") >= 0, "female outfit");
+    assert_eq(_F.profile.beard, "none", "no beard on a female character");
+    assert_eq(array_length(ui_charcreate_list(_M, "beard")), 0, "beards are not offered");
+    assert_eq(array_length(ui_charcreate_list(_M, "hair_style")), 14, "14 female hair styles");
+    assert_eq(array_length(ui_charcreate_list(_M, "face")), 23, "23 female faces");
+    assert_true(array_length(ui_charcreate_list(_M, "makeup")) > 1 && array_length(ui_charcreate_list(_M, "beauty")) > 1, "make-up and beauty marks");
+    var _male_hair = ui_charcreate_list(ui_charcreate_model(), "hair_style");
+    var _female_hair = ui_charcreate_list(_M, "hair_style");
+    for (var _a = 0; _a < array_length(_male_hair); _a++) {
+        for (var _b = 0; _b < array_length(_female_hair); _b++) assert_true(_male_hair[_a].id != _female_hair[_b].id, "hair belongs to one sex");
+    }
+    // every combination of the choices that pick art has its layers and portrait frames
+    var _layers = anim_rig_layers("humanoid");
+    var _keys = ui_charcreate_keys();
+    var _bad = "";
+    for (var _s = 0; _s < 2; _s++) {
+        _M.ix.sex = _s;
+        for (var _k = 0; _k < array_length(_keys); _k++) {
+            if (_keys[_k] == "sex") continue;
+            var _keep = _M.ix[$ _keys[_k]];
+            var _n = array_length(ui_charcreate_list(_M, _keys[_k]));
+            for (var _i = 0; _i < _n; _i++) {
+                _M.ix[$ _keys[_k]] = _i;
+                var _look = ui_charcreate_look(_M);
+                for (var _l = 0; _l < array_length(_look.layers); _l++) {
+                    if (array_get_index(_layers, _look.layers[_l]) < 0) _bad += _look.layers[_l] + " ";
+                }
+                var _parts = ui_portrait_parts(_M.app, _look.profile);
+                for (var _p = 0; _p < array_length(_parts); _p++) {
+                    if (asset_frame_status(_parts[_p].h) == 2) _bad += asset_frame_key(_parts[_p].h) + " ";
+                }
+            }
+            _M.ix[$ _keys[_k]] = _keep;
+        }
+    }
+    assert_eq(_bad, "", "missing creator art");
     return true;
 }
 

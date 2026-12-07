@@ -14,6 +14,7 @@ function selftest_register_inv() {
     selftest_register("inv.save_roundtrip", selftest_inv_save);
     selftest_register("inv.hotbar_item", selftest_inv_hotbar);
     selftest_register("inv.screen", selftest_inv_screen);
+    selftest_register("inv.starter_gear", selftest_inv_starter);
 }
 
 /// Swaps in a fresh state and a dummy hero (so a `selftest` run mid-game never touches the real hero or items).
@@ -287,6 +288,24 @@ function selftest_inv_screen() {
     assert_true(ui_focus_get(_S) == _M.bag_w[1], "keyboard focus moves along the grid");
     ui_pop(_S);
     ui_flush();
+    selftest__inv_end(_k);
+    return true;
+}
+
+/// @function selftest_inv_starter()
+/// @returns {Bool}
+function selftest_inv_starter() {
+    var _k = selftest__inv_begin();
+    inv__on_new_game(undefined);
+    var _chest = equip_get(equip_slot_index("chest"));
+    assert_true(_chest != undefined && _chest.def_id == "novice_robe", "robe worn");
+    assert_true(equip_get(equip_slot_index("legs")) != undefined && equip_get(equip_slot_index("boots")) != undefined, "trousers and shoes");
+    assert_true(equip_get(EQUIP_MAIN) == undefined, "no weapon");
+    var _base = ["body", "outfit_robe", "outfit_robe_trim", "main_hand_bone_staff", "off_hand_grimoire"];
+    var _look = gear_visual_compose(gear_visual_bare_hands(_base), {}, global.__inv.S.equip);
+    assert_true(array_get_index(_look.layers, "main_hand_bone_staff") < 0, "empty hands");
+    assert_true(array_get_index(_look.layers, "outfit_robe") >= 0, "the chosen robe stays");
+    assert_eq(array_length(_base), 5, "base untouched");
     selftest__inv_end(_k);
     return true;
 }

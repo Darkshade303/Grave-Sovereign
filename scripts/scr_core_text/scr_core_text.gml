@@ -24,6 +24,10 @@ function data_text_init(_lang = "en") {
     if (file_exists(data_path("data/text/" + _lang + "_inv.json"))) array_push(_files, "data/text/" + _lang + "_inv.json");
     // Step 33: generated gear names (tools/items/gen_gear.py writes <lang>_gear.json)
     if (file_exists(data_path("data/text/" + _lang + "_gear.json"))) array_push(_files, "data/text/" + _lang + "_gear.json");
+    // Step 34: crafting (<lang>_craft.json)
+    if (file_exists(data_path("data/text/" + _lang + "_craft.json"))) array_push(_files, "data/text/" + _lang + "_craft.json");
+    // character creator (<lang>_creator.json)
+    if (file_exists(data_path("data/text/" + _lang + "_creator.json"))) array_push(_files, "data/text/" + _lang + "_creator.json");
     return data_text_load_files(_files);
 }
 

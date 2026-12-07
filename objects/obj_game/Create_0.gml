@@ -168,6 +168,11 @@ loot_tables_init();
 loot_init();
 loot_containers_init();
 loot_dev_init();
+// Step 34: life skills, recipes, stations and queues (after inv, loot tables, tree init; modules `skills`, `craft`).
+stats_skill_init();
+craft_init();
+craft_world_init();
+craft_dev_init();
 ui_menu_init();
 ui_demo_init();
 ui_character_init();     // Step 18: Character screen (C)
@@ -208,6 +213,7 @@ if (DEBUG) {
     selftest_register_inv();     // Step 31: containers, equipment, use, save, screen
     selftest_register_loot();    // Step 32: conditions, weights, pity, tables, cull, chest, save
     selftest_register_gear();    // Step 33: budget, coverage, scaling, sets, procs
+    selftest_register_craft();   // Step 34: substitution, quality, skill XP, queue, cancel, repair / salvage
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

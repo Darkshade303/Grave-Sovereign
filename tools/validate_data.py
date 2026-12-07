@@ -576,7 +576,7 @@ def _balance_combat(rel: str, doc: dict, rep: Report) -> None:
 
 
 # Step 18: subtrees with data-defined keys (one entry per stat / attribute), validated by _balance_stats.
-BALANCE_DYNAMIC = ("stats.defs.", "stats.per_point.", "combat.colours.", "monsters.", "gear.")
+BALANCE_DYNAMIC = ("stats.defs.", "stats.per_point.", "combat.colours.", "monsters.", "gear.", "skills.", "craft.")
 COMBAT_TYPES = ("physical", "fire", "frost", "shock", "poison", "necrotic", "holy")
 STATS_ATTRS = ("might", "vigor", "agility", "intellect", "willpower", "command")
 STATS_GROUPS = ("resources", "offence", "defence", "magic", "legion", "gear")
@@ -1297,7 +1297,9 @@ def schema_lighting(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -
 
 APPEARANCE_LISTS = {          # list -> (needs ramp/tone/hex, extra field)
     "skins": (True, None), "hair_colours": (True, None), "hair_styles": (False, "layer"), "dyes": (True, None),
-    "robe_presets": (False, None),
+    "robe_presets": (False, None), "sexes": (False, None), "builds": (False, None), "faces": (False, None),
+    "eye_colours": (True, None), "mouths": (False, None), "marks": (False, None), "beards": (False, "layer"),
+    "outfits": (False, None), "makeups": (False, None), "beautys": (False, None),
 }
 HEX_RE = re.compile(r"^#[0-9a-f]{6}$")
 
@@ -1377,7 +1379,7 @@ def schema_appearance(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]])
                     rep.error(rel, rid, "hex", "must be #rrggbb (lowercase)")
                 elif hexes[ramps[ramp][tone]] != hx:
                     rep.error(rel, rid, "hex", f"{hx} is not {ramp}[{tone}] = {hexes[ramps[ramp][tone]]}")
-            if extra == "layer" and layers:
+            if extra == "layer" and layers and not (lst == "beards" and r.get("layer") == ""):
                 lid = r.get("layer")
                 if lid not in layers:
                     rep.error(rel, rid, "layer", f"{json.dumps(lid)} is not a layer of {rig_rel}")
@@ -1390,12 +1392,36 @@ def schema_appearance(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]])
             for f in ("dye_a", "dye_b"):
                 if r.get(f) not in dyes:
                     rep.error(rel, str(r.get("id")), f, f"{json.dumps(r.get(f))} is not a dye id")
+    for r in doc.get("outfits") or []:
+        if not isinstance(r, dict):
+            continue
+        if r.get("sex") not in found.get("sexes", set()):
+            rep.error(rel, str(r.get("id")), "sex", f"{json.dumps(r.get('sex'))} is not a sex id")
+        for b in sorted(found.get("builds", set())):
+            lid = f"outfit_start_{r.get('id')}_{b}"
+            if layers and (lid not in layers or lid + "_trim" not in layers):
+                rep.error(rel, str(r.get("id")), "id", f"no rig layers '{lid}' (+ _trim)")
+    frames = _art_frame_keys()
+    for lst, keys in (("faces", ("head_{}",)), ("hair_styles", ("hair_{}", "back_{}"))):
+        for r in doc.get(lst) or []:
+            if not isinstance(r, dict):
+                continue
+            if r.get("sex") not in found.get("sexes", set()):
+                rep.error(rel, str(r.get("id")), "sex", "faces and hair styles belong to one sex")
+            for k in keys:
+                key = "ui/portrait/" + k.format(r.get("id"))
+                if key not in frames:
+                    rep.error(rel, str(r.get("id")), "id", f"no art frame '{key}' (tools/art/gen_portrait.py)")
     dflt = doc.get("default")
     if not isinstance(dflt, dict):
         rep.error(rel, "default", "-", "must be an object")
     else:
-        for f, lst in (("skin", "skins"), ("hair_colour", "hair_colours"), ("hair_style", "hair_styles"),
-                       ("robe", "robe_presets")):
+        for f, lst in (("skin", "skins"), ("hair_colour", "hair_colours"), ("hair_style_male", "hair_styles"),
+                       ("hair_style_female", "hair_styles"), ("face_male", "faces"), ("face_female", "faces"),
+                       ("makeup", "makeups"), ("beauty", "beautys"),
+                       ("robe", "robe_presets"), ("sex", "sexes"), ("build", "builds"),
+                       ("eye_colour", "eye_colours"), ("mouth", "mouths"), ("mark", "marks"), ("beard", "beards"),
+                       ("outfit_male", "outfits"), ("outfit_female", "outfits"), ("dye_a", "dyes"), ("dye_b", "dyes")):
             if dflt.get(f) not in found.get(lst, set()):
                 rep.error(rel, "default", f, f"{json.dumps(dflt.get(f))} is not an id of {lst}")
         dl = dflt.get("layers")
@@ -2489,7 +2515,8 @@ ARMOR_CLASSES = ("cloth", "leather", "mail", "plate")
 QUALITIES = ("poor", "normal", "fine", "superior", "masterwork")
 RARITY_IDS = ("common", "uncommon", "rare", "epic", "legendary", "relic")
 USE_EFFECTS = {"restore_hp": "amount", "restore_mana": "amount", "restore_stamina": "amount", "apply_status": "status",
-               "add_souls": "amount", "learn_spell": "spell", "learn_recipe": "recipe", "toggle_light": None}
+               "add_souls": "amount", "learn_spell": "spell", "learn_recipe": "recipe", "toggle_light": None,
+               "place_station": "station"}
 
 
 def _num_in(v: Any, lo: float, hi: float) -> bool:
@@ -2695,6 +2722,10 @@ def schema_items(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> N
                         rep.error(rel, rid, f + ".status", f"unknown status '{e.get('status')}'")
                     if need == "spell" and e.get("spell") not in spells:
                         rep.error(rel, rid, f + ".spell", f"unknown spell '{e.get('spell')}'")
+                    if need == "recipe" and e.get("recipe") not in _ids_of("recipes.json"):
+                        rep.error(rel, rid, f + ".recipe", f"unknown recipe '{e.get('recipe')}'")
+                    if need == "station" and e.get("station") not in _ids_of("stations.json"):
+                        rep.error(rel, rid, f + ".station", f"unknown station '{e.get('station')}'")
         for k in (f"item.{rid}.name", f"item.{rid}.flavor"):
             if k not in text:
                 rep.error(rel, rid, "id", f"missing text key {k}")
@@ -2906,7 +2937,104 @@ def _check_gear(rep: Report) -> None:
                     break
 
 
+# ------------------------------------------------------------------------------------------- Step 34: crafting
+def _all_item_rows() -> list:
+    return _rows("items") + _rows("items_gear")
+
+
+def schema_stations(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    text = _text_keys()
+
+    def row_check(rel: str, rid: str, row: dict, rep: Report) -> None:
+        t = row.get("tiers")
+        if not (isinstance(t, list) and len(t) == 3 and all(_num_in(v, 0.1, 10) for v in t)):
+            rep.error(rel, rid, "tiers", "must be three speed multipliers")
+        for f, hi in (("queue", 20), ("tray", 60)):
+            if not _num_in(row.get(f), 1, hi):
+                rep.error(rel, rid, f, f"must be 1..{hi}")
+        if row.get("sprite") not in _art_frame_keys():
+            rep.error(rel, rid, "sprite", f"no art frame '{row.get('sprite')}'")
+        if f"craft.station.{rid}" not in text:
+            rep.error(rel, rid, "id", f"missing text key craft.station.{rid}")
+
+    ids[rel] = check_rows(rel, doc, rep, {"id": ("string", True), "tiers": ("array", True), "queue": ("number", True),
+                                          "tray": ("number", True), "repair": ("bool", True), "sprite": ("string", True),
+                                          "furniture": ("array", True), "width": ("number", True),
+                                          "salvage": ("bool", True)}, row_check)
+
+
+def schema_station_places(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    stations = _ids_of("stations.json")
+
+    def row_check(rel2: str, rid: str, row: dict, rep2: Report) -> None:
+        if row.get("type") not in stations:
+            rep2.error(rel, rid, "type", f"no station '{row.get('type')}'")
+
+    ids[rel] = check_rows(rel, doc, rep, {"id": ("string", True), "type": ("string", True), "tier": ("number", False),
+                                          "map_id": ("string", True), "tile_x": ("number", True),
+                                          "tile_y": ("number", True)}, row_check)
+
+
+def schema_recipes(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    items = {r.get("id") for r in _all_item_rows()}
+    tags = {t for r in _all_item_rows() for t in r.get("tags", [])}
+    stations = _ids_of("stations.json")
+    skills = set(json.loads((DATA / "balance.json").read_text(encoding="utf-8-sig")).get("skills", {}).get("ids", []))
+
+    def stacks(rid: str, row: dict, fld: str, rep: Report, need_one: bool) -> None:
+        lst = row.get(fld)
+        if not isinstance(lst, list) or (need_one and not lst):
+            rep.error(rel, rid, fld, "must be a non-empty array" if need_one else "must be an array")
+            return
+        for i, e in enumerate(lst):
+            f = f"{fld}[{i}]"
+            if not isinstance(e, dict) or not _num_in(e.get("count"), 1, 999):
+                rep.error(rel, rid, f, "needs a count 1..999")
+                continue
+            if fld == "inputs" and "tag" in e:
+                if e["tag"] not in tags:
+                    rep.error(rel, rid, f + ".tag", f"no item carries tag '{e['tag']}'")
+            elif e.get("item") not in items:
+                rep.error(rel, rid, f + ".item", f"no item '{e.get('item')}'")
+            if fld == "byproducts" and not _num_in(e.get("chance"), 0, 1):
+                rep.error(rel, rid, f + ".chance", "must be 0..1")
+
+    def row_check(rel2: str, rid: str, row: dict, rep: Report) -> None:
+        st = row.get("station")
+        if not (isinstance(st, dict) and st.get("type") in stations and _num_in(st.get("min_tier"), 1, 3)):
+            rep.error(rel, rid, "station", "needs a known type and min_tier 1..3")
+        sk = row.get("skill")
+        if sk is not None and not (isinstance(sk, dict) and sk.get("id") in skills and _num_in(sk.get("min_level"), 1, 100)):
+            rep.error(rel, rid, "skill", "must be null or a known skill with min_level 1..100")
+        stacks(rid, row, "inputs", rep, True)
+        stacks(rid, row, "outputs", rep, True)
+        stacks(rid, row, "byproducts", rep, False)
+        if not _num_in(row.get("time_min"), 1, 10000):
+            rep.error(rel, rid, "time_min", "must be 1..10000 game minutes")
+        if not _num_in(row.get("xp"), 0, 100000):
+            rep.error(rel, rid, "xp", "must be a number >= 0")
+        u = row.get("unlock")
+        ut = u.get("type") if isinstance(u, dict) else None
+        if ut not in ("start", "tome", "flag", "skill", "quest"):
+            rep.error(rel, rid, "unlock.type", "must be start, tome, flag, skill or quest")
+        elif ut == "skill" and (u.get("skill") not in skills or not _num_in(u.get("level"), 1, 100)):
+            rep.error(rel, rid, "unlock", "skill unlock needs a known skill and level")
+        elif ut == "flag" and not isinstance(u.get("flag"), str):
+            rep.error(rel, rid, "unlock.flag", "flag unlock needs a flag id")
+        elif ut == "tome" and not any(e.get("type") == "learn_recipe" and e.get("recipe") == rid
+                                      for r in _all_item_rows() for e in (r.get("use") or {}).get("effects", [])):
+            rep.error(rel, rid, "unlock", "no item teaches this tome recipe")
+
+    ids[rel] = check_rows(rel, doc, rep, {
+        "id": ("string", True), "category": ("string", True), "station": ("object", True), "skill": ("object", False), "inputs": ("array", True),
+        "outputs": ("array", True), "byproducts": ("array", True), "time_min": ("number", True),
+        "xp": ("number", True), "tags": ("array", False), "unlock": ("object", True)}, row_check)
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
+    "recipes": schema_recipes,
+    "station_places": schema_station_places,
+    "stations": schema_stations,
     "balance": schema_balance,
     "input": schema_input,
     "text": schema_text,
@@ -2944,6 +3072,12 @@ CROSS_REFS: list[tuple[str, str, str]] = [
 
 def schema_for(rel: str) -> str | None:
     p = Path(rel)
+    if p.name == "station_places.json":
+        return "station_places"
+    if p.name == "recipes.json":
+        return "recipes"
+    if p.name == "stations.json":
+        return "stations"
     if p.name == "balance.json":
         return "balance"
     if p.name == "input.json":

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "rows": [
+    {"id": "mournvale_bench", "type": "workbench", "tier": 1, "map_id": "overworld", "tile_x": 375, "tile_y": 1616},
+    {"id": "mournvale_alchemy", "type": "alchemy_table", "tier": 1, "map_id": "overworld", "tile_x": 378, "tile_y": 1615},
+    {"id": "mournvale_anvil", "type": "anvil_forge", "tier": 1, "map_id": "overworld", "tile_x": 381, "tile_y": 1616},
+    {"id": "mournvale_fire", "type": "cooking_fire", "tier": 1, "map_id": "overworld", "tile_x": 375, "tile_y": 1620},
+    {"id": "mournvale_loom", "type": "bone_loom", "tier": 1, "map_id": "overworld", "tile_x": 381, "tile_y": 1620}
+  ]
+}

@@ -55,7 +55,8 @@ function selftest_items_merge() {
     assert_eq(_c.count, 5, "split part");
     assert_eq(_a.count, 15, "split rest");
     var _fine = item_create("bandage", 3, { quality: "fine" });
-    assert_true(!item_can_merge(_a, _fine), "non-normal quality never merges");
+    assert_true(!item_can_merge(_a, _fine), "different qualities never merge");
+    assert_true(item_can_merge(_fine, item_create("bandage", 1, { quality: "fine" })), "equal qualities merge");
     assert_true(!item_can_merge(_a, item_create("stale_bread", 1)), "different defs never merge");
     var _g = item_create("rusty_dagger"), _h = item_create("rusty_dagger");
     assert_true(_g.uid > 0 && _h.uid > _g.uid, "gear gets its own uid");

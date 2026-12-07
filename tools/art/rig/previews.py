@@ -41,7 +41,7 @@ def default_look(app: dict) -> tuple[list[str], dict[str, tuple[int, int, int]]]
     d = app["default"]
     by = lambda lst, i: next(x for x in app[lst] if x["id"] == i)
     robe = by("robe_presets", d["robe"])
-    layers = list(d["layers"]) + [by("hair_styles", d["hair_style"])["layer"]]
+    layers = list(d["layers"]) + [by("hair_styles", d["hair_style_male"])["layer"]]
     tints = {"skin": hex_rgb(by("skins", d["skin"])["hex"]), "hair": hex_rgb(by("hair_colours", d["hair_colour"])["hex"]),
              "dye_a": hex_rgb(by("dyes", robe["dye_a"])["hex"]), "dye_b": hex_rgb(by("dyes", robe["dye_b"])["hex"])}
     return layers, tints
@@ -104,7 +104,7 @@ def hero_previews(rig: Rig, clips: dict[str, Clip], layers: LayerSet, R: Rendere
     _grid_sheet(rows, "default look (appearance.json default) + rod, pick, shackles - 4x", out / "composite_default.png")
     # appearance grid: idle_down frame 0
     rows = []
-    for sk in app["skins"]:
+    for sk in app["skins"][:1]:                      # one skin: every style is a row
         for st in app["hair_styles"]:
             lk = [x for x in look if not x.startswith("hair_")] + [st["layer"]]
             fr = []

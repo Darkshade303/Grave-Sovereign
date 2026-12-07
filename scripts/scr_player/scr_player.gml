@@ -35,7 +35,7 @@ function actor_player_init(_cfg, _cam) {
         // footsteps (payload reused: footstep cannot nest)
         foot_p: { actor_id: 0, surface: "", pos_x: 0, pos_y: 0 }, foot_surface: "-", foot_count: 0, foot_log: false,
         // character (Step 17 part B): name saved by the `player` module; pending look / name from character creation
-        name: "", pending_look: undefined, pending_name: "",
+        name: "", pending_look: undefined, pending_name: "", profile: undefined,
         // overlays (strings built on change, never in Draw)
         help_on: false, help_lines: [], gui_dev: -1,
         // dev: speedtest (synthetic straight walk)
@@ -58,6 +58,12 @@ function actor_player_set_pending(_name, _look) {
     var _P = global.__pc;
     _P.pending_name = is_string(_name) ? _name : "";
     _P.pending_look = is_struct(_look) ? _look : undefined;
+}
+
+/// @function actor_player_profile()
+/// @returns {Struct|Undefined} The creator choices of this hero (ids; undefined for older saves). Read only.
+function actor_player_profile() {
+    return global.__pc.profile;
 }
 
 /// @function actor_player_name()
@@ -558,7 +564,9 @@ function actor_pc__on_frame_event(_a, _name, _frame) {
 // =====================================================================================
 
 function actor_pc__save_module() {
-    return { format: 1, aid: global.__pc.aid, name: global.__pc.name };      // name: Step 17 part B (absent = "")
+    var _o = { format: 1, aid: global.__pc.aid, name: global.__pc.name };    // name: Step 17 part B (absent = "")
+    if (global.__pc.profile != undefined) _o.profile = util_struct_copy(global.__pc.profile);
+    return _o;
 }
 
 function actor_pc__load_module(_d, _bufs) {
@@ -569,6 +577,9 @@ function actor_pc__load_module(_d, _bufs) {
     // name: a new game takes the name chosen in character creation (pending), a load takes the saved one
     _P.name = (_d == undefined) ? _P.pending_name : "";
     _P.pending_name = "";
+    // a new game takes the creator choices from the pending look, a load the saved ones
+    _P.profile = (_d == undefined && is_struct(_P.pending_look)) ? _P.pending_look[$ "profile"] : undefined;
+    if (_d != undefined && is_struct(_d) && is_struct(_d[$ "profile"])) _P.profile = util_struct_copy(_d.profile);
     if (_d != undefined) _P.pending_look = undefined;
     if (_d != undefined && is_struct(_d) && is_numeric(_d[$ "aid"])) _P.aid = _d.aid;
     if (_d != undefined && is_struct(_d) && is_string(_d[$ "name"])) _P.name = _d.name;

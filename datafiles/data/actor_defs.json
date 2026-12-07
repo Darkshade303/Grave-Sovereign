@@ -5,7 +5,7 @@
   {
    "id": "hero", "name_key": "actor.hero", "kind": "player",
    "art": {"type": "layered", "rig": "humanoid",
-           "layers": ["body", "body_smallclothes", "outfit_robe", "outfit_robe_trim", "hair_shoulder", "main_hand_bone_staff", "off_hand_grimoire"],
+           "layers": ["body", "body_smallclothes", "outfit_robe", "outfit_robe_trim", "hair_shoulder"],
            "tints": {"skin": "#f7dcc0", "hair": "#b0abb5", "dye_a": "#807a89", "dye_b": "#9f6fcc"}},
    "art_group": "hero", "level": 1,
    "base_stats": {"hp": 100, "mana": 50, "stamina": 100, "move_speed": 80},

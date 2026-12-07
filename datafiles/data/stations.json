@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "rows": [
+    {"id": "anvil_forge", "tiers": [1.0, 1.25, 1.5], "queue": 5, "tray": 12, "repair": true, "salvage": true, "sprite": "prop/anvil/base", "furniture": ["anvil", "forge"], "width": 1},
+    {"id": "alchemy_table", "tiers": [1.0, 1.25, 1.5], "queue": 5, "tray": 12, "repair": false, "salvage": false, "sprite": "prop/alchemy_table/base", "furniture": ["alchemy_table"], "width": 2},
+    {"id": "cooking_fire", "tiers": [1.0, 1.25, 1.5], "queue": 5, "tray": 12, "repair": false, "salvage": false, "sprite": "prop/craft_campfire/base", "furniture": ["stove"], "width": 1},
+    {"id": "workbench", "tiers": [1.0, 1.25, 1.5], "queue": 5, "tray": 12, "repair": true, "salvage": true, "sprite": "prop/craft_workbench/base", "furniture": [], "width": 1},
+    {"id": "enchanting_altar", "tiers": [1.0, 1.25, 1.5], "queue": 5, "tray": 12, "repair": false, "salvage": false, "sprite": "prop/altar/base", "furniture": ["altar"], "width": 2},
+    {"id": "bone_loom", "tiers": [1.0, 1.25, 1.5], "queue": 5, "tray": 12, "repair": false, "salvage": false, "sprite": "prop/craft_bone_loom/base", "furniture": [], "width": 1}
+  ]
+}

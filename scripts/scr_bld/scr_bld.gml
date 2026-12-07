@@ -634,6 +634,22 @@ function bld_interior_uid(_x, _y) {
     return _I.C.interior[(_y - _I.y) * _I.w + (_x - _I.x)] ? _I.uid : -1;
 }
 
+/// @function bld_furniture(out)
+/// @description Step 34 hook: furniture of intact structures on the attached map, appended to `out` as
+///              {uid, cell, name, tx, ty}. Allocates; call on map changes, not per frame.
+function bld_furniture(_out) {
+    var _list = bld_list();
+    for (var _i = 0; _i < array_length(_list); _i++) {
+        var _I = _list[_i];
+        if (_I.state != BLD_INTACT) continue;
+        var _C = _I.C;
+        for (var _j = 0; _j < _C.n; _j++) {
+            if (_C.furn[_j] == "") continue;
+            array_push(_out, { uid: _I.uid, cell: _j, name: _C.furn[_j], tx: _I.x + (_j mod _I.w), ty: _I.y + (_j div _I.w) });
+        }
+    }
+}
+
 /// @function bld_lights_in_rect(x0, y0, x1, y1, out)
 /// @description Step 12 hook: light emitters (world px) of intact structures within the pixel rect. Fills `out`
 ///              (caller-owned array, grown as needed) with shared light structs {type, px, py, radius, colour,

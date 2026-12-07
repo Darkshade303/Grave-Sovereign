@@ -1,5 +1,7 @@
 # Gear (Step 33: data and visible equipment)
 
+2026-12-07 (owner): the hero's hands show only equipped items (`gear_visual_bare_hands`). A new game wears balance `inventory.starting_equipment`; a chest visual with `keep_dye` keeps the robe chosen at creation.
+
 Written without running GameMaker. Python checks pass; compile, selftests and play are unverified.
 
 Scripts: `scr_gear_budget`, `scr_gear_effects` (Items), `scr_gear_dev` (Debug: console + 5 selftests).

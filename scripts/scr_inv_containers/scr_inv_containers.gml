@@ -37,7 +37,22 @@ function inv_init() {
     global.__inv.S = inv__state_new();
     save_register("inv", 1, inv__save, inv__load, inv__migrate, 155, ["stats", "spellbook"]);
     save_register_fixup("inv", inv__fixup);
+    evt_on("save_new_game_started", INV_OWNER, inv__on_new_game);
     equip_init();
+}
+
+/// A new character starts dressed (balance inventory.starting_equipment). Runs after the modules were reset.
+function inv__on_new_game(_p) {
+    static _none = [];
+    var _ids = data_bal("inventory.starting_equipment", _none);
+    for (var _i = 0; _i < array_length(_ids); _i++) {
+        var _s = item_create(_ids[_i]);
+        var _ix = (_s == undefined) ? -1 : equip_target_slot(_s);
+        if (_ix >= 0) global.__inv.S.equip[_ix] = _s;
+        else log_warn("inv", "starting equipment '" + string(_ids[_i]) + "' cannot be worn");
+    }
+    global.__inv.dirty = true;
+    global.__inv.ver += 1;
 }
 
 /// @function inv_version()
@@ -68,6 +83,10 @@ function inv__changed(_c, _slots) {
     global.__inv.ver += 1;
     evt_emit("inv_changed", { container: _c.cid, slots: _slots });
 }
+
+/// @function inv_touch(container)
+/// @description Call after changing a stack in place (Step 34: repair) so screens refresh.
+function inv_touch(_c) { inv__changed(_c, []); }
 
 /// @function inv_get(container, i)
 /// @returns {Struct|Undefined} ItemStack

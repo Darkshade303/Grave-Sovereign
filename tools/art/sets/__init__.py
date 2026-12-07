@@ -3,6 +3,8 @@
 Later steps append their set names here; order does not matter (outputs are sorted)."""
 REGISTRY = [
     "test",
+    "craft",
+    "portrait",
     "test_lazy",
     "terrain",
     "nature",

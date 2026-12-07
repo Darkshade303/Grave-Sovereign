@@ -1,0 +1,146 @@
+{
+  "item": {
+    "wood": {
+      "name": "Wood",
+      "flavor": "Dry enough to burn."
+    },
+    "animal_fat": {
+      "name": "Animal Fat",
+      "flavor": "Greasy. Useful."
+    },
+    "empty_vial": {
+      "name": "Empty Vial",
+      "flavor": "Waiting for something worse."
+    },
+    "campfire_kit": {
+      "name": "Campfire Kit",
+      "flavor": "Kindling, stones and patience."
+    },
+    "bone_charm": {
+      "name": "Bone Charm",
+      "flavor": "It hums when something dies nearby."
+    },
+    "recipe_note_herbal_salve": {
+      "name": "Note: Herbal Salve",
+      "flavor": "A hedge-witch's shaky hand."
+    }
+  },
+  "craft": {
+    "skill": {
+      "smithing": "Smithing",
+      "alchemy": "Alchemy",
+      "enchanting": "Enchanting",
+      "leatherwork": "Leatherwork",
+      "bonecraft": "Bone-craft",
+      "cooking": "Cooking",
+      "jewelry": "Jewelry"
+    },
+    "station": {
+      "anvil_forge": "Anvil and Forge",
+      "alchemy_table": "Alchemy Table",
+      "cooking_fire": "Cooking Fire",
+      "workbench": "Workbench",
+      "enchanting_altar": "Enchanting Altar",
+      "bone_loom": "Bone Loom"
+    },
+    "msg": {
+      "done": "Finished at the {station}.",
+      "learned": "Recipe learned: {name}",
+      "skill_up": "{skill} reached level {n}.",
+      "torch_out": "Your torch burned out.",
+      "no_room": "No room here."
+    },
+    "reason": {
+      "unknown": "You do not know this recipe.",
+      "station": "Needs a better or different station.",
+      "skill": "Your skill is too low.",
+      "inputs": "Missing ingredients.",
+      "queue_full": "The queue is full.",
+      "empty": "Nothing is queued.",
+      "hostile": "Not with enemies nearby.",
+      "busy": "Time is already passing.",
+      "locked": "That item is locked or a favourite.",
+      "no_material": "No fitting material.",
+      "no_repair": "That cannot be repaired.",
+      "not_damaged": "It is not damaged.",
+      "no_salvage": "That cannot be salvaged.",
+      "confirm": "Confirm: this item is rare.",
+      "full": "No room."
+    },
+    "verb": {
+      "use": "Craft"
+    },
+    "cat": {
+      "now": "Craftable now",
+      "all": "All",
+      "medicine": "Medicine",
+      "armor": "Armour",
+      "weapon": "Weapons",
+      "potion": "Potions",
+      "food": "Food",
+      "tool": "Tools",
+      "bone": "Bone-craft",
+      "magic": "Magic"
+    },
+    "tag": {
+      "herb": "herb",
+      "metal": "metal",
+      "leather": "leather",
+      "cloth": "cloth",
+      "bone": "bone",
+      "wood": "wood"
+    },
+    "hint": {
+      "start": "Known from the start",
+      "tome": "Taught by a tome",
+      "flag": "Taught by a teacher",
+      "quest": "A quest reward",
+      "skill": "{skill} {n}"
+    },
+    "source": {
+      "craft": "crafting",
+      "chest": "chests",
+      "break": "barrels and urns",
+      "treasure": "treasure"
+    },
+    "ui": {
+      "book": "Recipe Book",
+      "station": "{name}  (tier {n})",
+      "tab_recipes": "Recipes",
+      "tab_queue": "Queue",
+      "tab_service": "Repair / Salvage",
+      "close": "Close",
+      "search": "Search",
+      "filter": "Show: {name}",
+      "from": "from {list}",
+      "any": "Any {tag} ({pick})",
+      "auto": "auto",
+      "none": "No recipes here.",
+      "locked": "Unknown recipe",
+      "need_station": "Station: {name}, tier {n}",
+      "need_skill": "{skill} {n} (you: {have})",
+      "time": "Time: {n} game minutes",
+      "quality": "Quality chance: fine or better {fine}%, superior {superior}%",
+      "qty": "x {n}",
+      "max": "Max",
+      "craft": "Craft",
+      "visit": "Use a station to craft this.",
+      "queue_empty": "Nothing queued.",
+      "wait": "Wait until done",
+      "tray": "Output  (click an item to take it)",
+      "collect": "Collect all",
+      "repair": "Repair",
+      "salvage": "Salvage",
+      "nothing": "Nothing.",
+      "repair_row": "{name}  {dur}/{max}  needs {n} {mat}",
+      "salvage_row": "{name} > {n} {mat}",
+      "salvage_confirm": "{name} is rare. Take it apart?",
+      "yes": "Salvage it",
+      "no": "Keep it",
+      "busy": "In progress  (click an item to cancel it)",
+      "busy_tip": "{name}: done in {min} min. Click to cancel.",
+      "status": "Next in {next} min, all done in {all} min",
+      "more": "(+{n} more waiting)"
+    }
+  }
+}
