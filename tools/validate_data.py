@@ -3147,6 +3147,132 @@ def schema_shops(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> N
         "services": ("array", False), "black_market": ("bool", False)}, row_check)
 
 
+# ------------------------------------------------------------------------------------------- markers.json + cutscenes/
+
+# op -> (required fields, optional fields); `op`, `id`, `wait`, `on_missing`, `note` are allowed on every command.
+CUT_OPS: dict[str, tuple[set[str], set[str]]] = {
+    "wait": ({"s"}, set()), "move_actor": ({"actor", "to"}, {"speed", "path"}), "face": ({"actor", "to"}, set()),
+    "play_anim": ({"actor", "anim"}, {"s"}), "spawn": ({"slot", "def", "at"}, {"facing", "keep", "ai"}),
+    "despawn": ({"actor"}, set()), "say": ({"text"}, {"speaker", "emote"}), "choice": ({"options"}, {"default"}),
+    "camera": ({"mode"}, {"to", "actor", "s", "zoom", "amount"}), "fade": ({"to"}, {"s"}), "letterbox": ({"on"}, set()),
+    "weather": ({"state"}, set()), "time": (set(), {"hm", "add_minutes"}), "sfx": ({"name"}, set()),
+    "music": ({"name"}, set()), "set_flag": ({"key"}, {"value"}), "set_var": ({"key"}, {"value", "expr"}),
+    "give_item": ({"item"}, {"count"}), "take_item": ({"item"}, {"count"}), "start_quest": ({"quest"}, set()),
+    "branch": ({"if"}, {"then", "else"}), "parallel": ({"tracks"}, {"join"}), "call": ({"script"}, {"args"}),
+    "checkpoint": (set(), {"autosave"}), "end": (set(), set()),
+    "wait_reach": ({"marker", "hint"}, {"actor", "radius", "skippable"}),
+    "wait_defeat": ({"targets", "hint"}, {"skippable"}),
+    "wait_until": ({"cond", "hint"}, {"timeout", "on_timeout", "skippable"}),
+}
+
+
+def schema_markers(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    maps = doc.get("maps") if isinstance(doc, dict) else None
+    if not isinstance(maps, dict):
+        rep.error(rel, "-", "maps", "must be an object keyed by map id")
+        return
+    for map_id, rows in maps.items():
+        seen: set[str] = set()
+        for i, row in enumerate(rows if isinstance(rows, list) else []):
+            rid = f"{map_id}/{row.get('id', i) if isinstance(row, dict) else i}"
+            if not isinstance(row, dict) or not isinstance(row.get("id"), str) or row["id"] in seen:
+                rep.error(rel, rid, "id", "missing or duplicate")
+                continue
+            seen.add(row["id"])
+            for k in ("x", "y"):
+                if type_name(row.get(k)) != "number":
+                    rep.error(rel, rid, k, "must be a number (tiles)")
+            if row.get("facing", "down") not in ("down", "up", "left", "right"):
+                rep.error(rel, rid, "facing", "must be down, up, left or right")
+
+
+def _cut_refs() -> tuple[set[str], set[str], set[str]]:
+    """(marker ids, actor def ids, item ids) that scripts may name."""
+    def load(name: str) -> Any:
+        f = DATA / name
+        return json.loads(f.read_text(encoding="utf-8-sig")) if f.exists() else {}
+    markers = {r.get("id") for rows in load("markers.json").get("maps", {}).values() for r in rows}
+    actors = {r.get("id") for n in ("actor_defs.json", "monsters.json", "animals.json") for r in load(n).get("rows", [])}
+    items = {r.get("id") for n in ("items.json", "items_gear.json") for r in load(n).get("rows", [])}
+    return markers, actors, items
+
+
+def schema_cutscene(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    sid = Path(rel).stem
+    if not isinstance(doc, dict) or doc.get("id") != sid:
+        rep.error(rel, sid, "id", "must equal the file name")
+        return
+    markers, actors, items = _cut_refs()
+    text = _text_keys()
+    tracks = doc.get("tracks")
+    if not isinstance(tracks, dict) or not isinstance(tracks.get("main"), list):
+        rep.error(rel, sid, "tracks.main", "required")
+        return
+
+    def key(at: str, v: Any) -> None:
+        if v not in text:
+            rep.error(rel, sid, at, f"unknown text key '{v}'")
+
+    def pos(at: str, v: Any) -> None:
+        if isinstance(v, str) and v.startswith("marker:") and v[7:] not in markers:
+            rep.error(rel, sid, at, f"unknown marker '{v[7:]}'")
+
+    def walk(cmds: Any, path: str, top: bool) -> None:
+        if not isinstance(cmds, list):
+            rep.error(rel, sid, path, "must be an array of commands")
+            return
+        for i, c in enumerate(cmds):
+            at = f"{path}/{i}"
+            op = c.get("op") if isinstance(c, dict) else None
+            if op not in CUT_OPS:
+                rep.error(rel, sid, at, f"unknown op '{op}'")
+                continue
+            req, opt = CUT_OPS[op]
+            for f in sorted(req - set(c)):
+                rep.error(rel, sid, at, f"{op} needs '{f}'")
+            for f in sorted(set(c) - req - opt - {"op", "id", "wait", "on_missing", "note"}):
+                rep.error(rel, sid, at, f"unknown field '{f}' for {op}")
+            for f in ("to", "at", "marker"):
+                pos(f"{at}.{f}", c.get(f))
+            if "hint" in c:
+                key(f"{at}.hint", c["hint"])
+            if op == "say":
+                key(f"{at}.text", c.get("text"))
+            if op == "spawn" and c.get("def") not in actors:
+                rep.error(rel, sid, at, f"unknown actor def '{c.get('def')}'")
+            if op in ("give_item", "take_item") and c.get("item") not in items:
+                rep.error(rel, sid, at, f"unknown item '{c.get('item')}'")
+            if op == "call" and not (DATA / "cutscenes" / f"{c.get('script')}.json").exists():
+                rep.error(rel, sid, at, f"unknown script '{c.get('script')}'")
+            if op == "checkpoint" and (not top or not c.get("id")):
+                rep.error(rel, sid, at, "checkpoint needs an id and must stand directly on the main track")
+            if op == "branch":
+                walk(c.get("then", []), at + ".then", False)
+                walk(c.get("else", []), at + ".else", False)
+            if op == "choice":
+                for k, o in enumerate(c.get("options", [])):
+                    key(f"{at}.option{k}.text", o.get("text"))
+                    walk(o.get("then", []), f"{at}.option{k}", False)
+            if op == "parallel":
+                for k, tr in enumerate(c.get("tracks", [])):
+                    if isinstance(tr, str):
+                        if tr not in tracks:
+                            rep.error(rel, sid, at, f"unknown track '{tr}'")
+                    else:
+                        walk(tr, f"{at}.track{k}", False)
+            if op == "wait_until":
+                walk(c.get("on_timeout", []), at + ".on_timeout", False)
+
+    for slot, m in doc.get("cast", {}).items():
+        if bool(m.get("def")) == bool(m.get("bind")):
+            rep.error(rel, sid, f"cast.{slot}", "needs exactly one of def / bind")
+        if m.get("def") and m["def"] not in actors:
+            rep.error(rel, sid, f"cast.{slot}", f"unknown actor def '{m['def']}'")
+        pos(f"cast.{slot}.at", m.get("at"))
+    for name, cmds in tracks.items():
+        walk(cmds, name, name == "main")
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "shops": schema_shops,
     "recipes": schema_recipes,
@@ -3177,6 +3303,8 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "items": schema_items,
     "affixes": schema_affixes,
     "rarities": schema_rarities,
+    "markers": schema_markers,
+    "cutscene": schema_cutscene,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
@@ -3189,6 +3317,10 @@ CROSS_REFS: list[tuple[str, str, str]] = [
 
 def schema_for(rel: str) -> str | None:
     p = Path(rel)
+    if p.name == "markers.json":
+        return "markers"
+    if p.parent.name == "cutscenes":
+        return "cutscene"
     if p.name == "shops.json":
         return "shops"
     if p.name == "station_places.json":

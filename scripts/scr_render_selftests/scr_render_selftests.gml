@@ -530,7 +530,9 @@ function selftest_input_rebind_conflicts() {
         assert_true(!_bad2.ok, "unknown key refused");
         var _bad3 = input_bind_set("move", "kbm", "btn", ["key:q"]);
         assert_true(!_bad3.ok, "wrong slot refused");
-        assert_eq(array_length(input_bind_conflicts("ui_accept", "key:escape")), 1, "ui_back shares escape in ui");
+        // Step 37: ui_accept also fires in cutscenes, where Esc is cut_skip
+        var _esc = input_bind_conflicts("ui_accept", "key:escape");
+        assert_true(array_length(_esc) == 2 && array_contains(_esc, "ui_back") && array_contains(_esc, "cut_skip"), "ui_back (ui) and cut_skip (cutscene) share escape");
         assert_eq(array_length(input_bind_conflicts("pause", "key:backspace")), 0, "different contexts do not conflict");
         input_bind_reset("interact");
         var _back = input_bind_get("interact", "kbm", "btn");

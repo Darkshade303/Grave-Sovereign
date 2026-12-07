@@ -581,6 +581,22 @@ function input_ctx_pop(_owner) {
     return true;
 }
 
+/// @function input_ctx_remove(owner)
+/// @description Step 37: queues removing the owner's topmost context wherever it sits (a scene can end while the
+///              console or a dialog is above it, where input_ctx_pop would assert).
+/// @returns {Bool} False if the owner holds no context
+function input_ctx_remove(_owner) {
+    var _I = global.__input;
+    for (var _i = array_length(_I.pend_owner) - 1; _i > 0; _i--) {
+        if (_I.pend_owner[_i] != _owner) continue;
+        array_delete(_I.pend_ctx, _i, 1);
+        array_delete(_I.pend_owner, _i, 1);
+        array_push(_I.ops, { push: false, remove: true, ctx: -1, owner: _owner, frame: _I.frame });
+        return true;
+    }
+    return false;
+}
+
 /// Applies queued context ops (start of input__step). Clears buffers/repeat of every action and latches buttons
 /// pressed on or after the request frame, so the press that caused the change cannot leak into the new context.
 function input__apply_ops(_I) {
@@ -592,6 +608,13 @@ function input__apply_ops(_I) {
         if (_op.push) {
             array_push(_I.ctx_stack, _op.ctx);
             array_push(_I.owner_stack, _op.owner);
+        } else if (_op[$ "remove"] ?? false) {
+            for (var _j = array_length(_I.owner_stack) - 1; _j > 0; _j--) {
+                if (_I.owner_stack[_j] != _op.owner) continue;
+                array_delete(_I.ctx_stack, _j, 1);
+                array_delete(_I.owner_stack, _j, 1);
+                break;
+            }
         } else if (array_length(_I.ctx_stack) > 1) {
             array_pop(_I.ctx_stack);
             array_pop(_I.owner_stack);

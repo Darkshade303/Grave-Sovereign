@@ -453,6 +453,8 @@
     "dummy_armored": "Armored dummy",
     "dummy_striker": "Striker dummy",
     "dummy_shooter": "Shooter dummy",
+    "cut_actor_a": "Warden (test)",
+    "cut_actor_b": "Clerk (test)",
     "guard_t1": "Militia guard",
     "guard_t2": "Watchman",
     "guard_t3": "Town guard",
@@ -520,6 +522,7 @@
     "action": {
       "move": "Move",
       "aim": "Aim",
+      "cut_skip": "Skip scene",
       "primary": "Primary attack",
       "secondary": "Secondary",
       "dodge": "Dodge roll",

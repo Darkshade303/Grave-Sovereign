@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "cut": {
+  "skip_title": "Skip the scene?",
+  "skip_body": "Everything it would have done still happens.",
+  "skip_yes": "Skip",
+  "skip_no": "Watch",
+  "travel_lock": "Not during a scene.",
+  "no_save": "You cannot save during a scene.",
+  "test": {
+   "line1": "There you are. The ledger says you were due at the gallows an hour ago.",
+   "line2": "The ledger says many things. Ask the necromancer yourself.",
+   "choice_a": "\"Your ledger is wrong, warden.\"",
+   "choice_b": "\"I was busy digging up your predecessor.\"",
+   "hero_a": "Your ledger is wrong, warden.",
+   "hero_b": "I was busy digging up your predecessor.",
+   "line3_a": "Wrong, is it? Then you will not mind proving you can still walk.",
+   "line3_b": "Then you will not mind one more corpse. Walk, grave-digger.",
+   "done": "Hm. That will do. Get out of my square.",
+   "hint_reach": "Walk to the north-west corner of the square.",
+   "hint_defeat": "Kill the grave rat east of you.",
+   "hint_until": "Wait a moment."
+  }
+ }
+}

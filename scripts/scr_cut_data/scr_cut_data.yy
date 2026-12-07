@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_cut_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_cut_data",
+  "parent":{
+    "name":"Story",
+    "path":"folders/Scripts/Story.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

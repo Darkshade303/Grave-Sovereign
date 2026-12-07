@@ -181,6 +181,12 @@ craft_dev_init();
 // Step 35: shops and the trade log (after item, loot tables, inv, interaction, econ init; modules `shops`, `trade_log`).
 shop_init();
 shop_dev_init();
+// Step 37: flags, expressions, markers, cutscene engine (after hud, death, inv, ui and world init; modules `flags`, `cutscene`).
+story_init();
+story_expr_init();
+world_markers_init();
+cut_init();
+cut_dev_init();
 ui_menu_init();
 ui_demo_init();
 ui_character_init();     // Step 18: Character screen (C)
@@ -226,6 +232,7 @@ if (DEBUG) {
     selftest_register_craft();   // Step 34: substitution, quality, skill XP, queue, cancel, repair / salvage
     selftest_register_shop();    // Step 35: prices, arbitrage, budget, restock, junk, save, migration
     selftest_register_worldmap();  // Step 36: discovery, threat colours, travel rules, save
+    selftest_register_cut();       // Step 37: evaluator, scripts, skip equivalence, resume
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

@@ -616,7 +616,7 @@ function combat_deal(_S, _t) {
     // shields absorb after mitigation; the remainder hits hp
     if (_amt > 0 && _B.n > 0) _amt = combat_status_absorb(_t, _B, _amt, _R);
     if (_amt > 0) {
-        if (_B.I.training) _amt = min(_amt, max(0, actor_get_hp(_t) - 1));     // never dies
+        if (_B.I.training || (_t.kind == ActorKind.PLAYER && cut_hero_unkillable())) _amt = min(_amt, max(0, actor_get_hp(_t) - 1));     // never dies (Step 37: scene)
         _R.hp = stats_damage(_t, _amt);
     }
     _B.idle_t = 0;

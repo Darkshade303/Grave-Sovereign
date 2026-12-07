@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "maps": {
+  "overworld": [
+   {"id": "test_a", "x": 372, "y": 1617, "facing": "right", "tags": ["test"]},
+   {"id": "test_b", "x": 384, "y": 1617, "facing": "left", "tags": ["test"]},
+   {"id": "test_meet_a", "x": 376, "y": 1617, "facing": "right", "tags": ["test"]},
+   {"id": "test_meet_b", "x": 380, "y": 1617, "facing": "left", "tags": ["test"]},
+   {"id": "test_center", "x": 378, "y": 1617, "facing": "down", "tags": ["test"]},
+   {"id": "test_reach", "x": 371, "y": 1612, "facing": "down", "tags": ["test"]},
+   {"id": "test_foe", "x": 385, "y": 1612, "facing": "down", "tags": ["test"]},
+   {"id": "test_start", "x": 378, "y": 1620, "facing": "up", "tags": ["test"]}
+  ]
+ }
+}

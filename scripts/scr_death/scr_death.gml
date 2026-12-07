@@ -32,6 +32,7 @@ function actor_death_init() {
         info: undefined, screen: undefined,
         target: undefined, moved: false, wait: 0,
         deaths_seen: 0, respawns: 0,
+        intercepts: [],
         grey: make_colour_rgb(70, 70, 78)
     };
     evt_on("actor_died", DEATH_OWNER, actor_death__on_died);
@@ -41,6 +42,13 @@ function actor_death_init() {
     render_register(RenderPass.GUI, DEATH_OWNER, actor_death__draw_black, 870);
     hud_provider_set("death", actor_death__prov_hud);
     log_info("death", "init: fade " + string(global.__death.fade_s) + " s, protection " + string(global.__death.protect_s) + " s");
+}
+
+/// @function actor_death_add_intercept(owner, fn)
+/// @description Step 37: fn() is asked when the hero dies; true = "handled" and this flow (screen, Remains, respawn,
+///              death count) does not run. The handler must revive the hero itself.
+function actor_death_add_intercept(_owner, _fn) {
+    array_push(global.__death.intercepts, { owner: _owner, fn: _fn });
 }
 
 /// @function actor_death_shutdown()
@@ -103,7 +111,10 @@ function actor_death_update() {
     if (_D.phase == DeathPhase.NONE && !_D.pending) { actor_death__sample(_h); return; }
     if (_D.pending) {
         _D.pending = false;
-        if (_D.phase == DeathPhase.NONE && _h != undefined && !_h.alive) actor_death__begin(_h);
+        if (_D.phase == DeathPhase.NONE && _h != undefined && !_h.alive) {
+            for (var _i = 0; _i < array_length(_D.intercepts); _i++) if (_D.intercepts[_i].fn()) return;     // Step 37
+            actor_death__begin(_h);
+        }
         return;
     }
     if (obj_game.state != GameState.PLAYING) return;

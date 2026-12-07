@@ -1,0 +1,67 @@
+{
+ "schema": 1,
+ "id": "test_scene",
+ "version": 1,
+ "skippable": true,
+ "lock_player": true,
+ "hide_hud": ["all"],
+ "on_hero_death": "checkpoint",
+ "length_s": 45,
+ "cast": {
+  "warden": {"def": "cut_actor_a", "at": "marker:test_a"},
+  "clerk": {"def": "cut_actor_b", "at": "marker:test_b"}
+ },
+ "tracks": {
+  "main": [
+   {"op": "letterbox", "on": true},
+   {"op": "camera", "mode": "pan", "to": "marker:test_center", "s": 1.0},
+   {"op": "parallel", "join": "all", "tracks": [
+    [{"op": "move_actor", "actor": "warden", "to": "marker:test_meet_a", "speed": 36}],
+    [{"op": "wait", "s": 0.4}, {"op": "move_actor", "actor": "clerk", "to": "marker:test_meet_b", "speed": 36}]
+   ]},
+   {"op": "face", "actor": "warden", "to": "clerk"},
+   {"op": "face", "actor": "clerk", "to": "warden"},
+   {"op": "play_anim", "actor": "warden", "anim": "interact", "s": 0.8},
+   {"op": "say", "speaker": "warden", "text": "cut.test.line1"},
+   {"op": "say", "speaker": "clerk", "text": "cut.test.line2"},
+   {"op": "choice", "default": 0, "options": [
+    {"text": "cut.test.choice_a", "then": [
+     {"op": "set_flag", "key": "test_choice", "value": "a"},
+     {"op": "say", "speaker": "$hero", "text": "cut.test.hero_a"}
+    ]},
+    {"text": "cut.test.choice_b", "then": [
+     {"op": "set_flag", "key": "test_choice", "value": "b"},
+     {"op": "say", "speaker": "$hero", "text": "cut.test.hero_b"}
+    ]}
+   ]},
+   {"op": "branch", "if": "flag('test_choice') == 'a'",
+    "then": [{"op": "say", "speaker": "warden", "text": "cut.test.line3_a"}],
+    "else": [{"op": "say", "speaker": "warden", "text": "cut.test.line3_b"}]},
+   {"op": "camera", "mode": "zoom", "zoom": 2},
+   {"op": "wait", "s": 1.0},
+   {"op": "sfx", "name": "test_thud"},
+   {"op": "camera", "mode": "shake", "amount": 0.8, "s": 0.6},
+   {"op": "camera", "mode": "zoom", "zoom": 1},
+   {"op": "time", "hm": "18:00"},
+   {"op": "weather", "state": "rain"},
+   {"op": "fade", "to": 1, "s": 0.6},
+   {"op": "fade", "to": 0, "s": 0.6},
+   {"op": "give_item", "item": "rusty_dagger"},
+   {"op": "set_flag", "key": "test_had_dagger", "value": true},
+   {"op": "take_item", "item": "rusty_dagger"},
+   {"op": "call", "script": "test_sub", "args": {"times": 1}},
+   {"op": "weather", "state": "auto"},
+   {"op": "camera", "mode": "follow", "actor": "$hero"},
+   {"op": "spawn", "slot": "foe", "def": "dummy_monster_1", "at": "marker:test_foe", "ai": true},
+   {"op": "checkpoint", "id": "cp_trial"},
+   {"op": "wait_reach", "actor": "$hero", "marker": "marker:test_reach", "radius": 1.5, "hint": "cut.test.hint_reach"},
+   {"op": "wait_defeat", "targets": ["foe"], "hint": "cut.test.hint_defeat"},
+   {"op": "say", "speaker": "warden", "text": "cut.test.done"},
+   {"op": "despawn", "actor": "clerk"},
+   {"op": "move_actor", "actor": "warden", "to": "marker:test_a", "speed": 48, "wait": false},
+   {"op": "wait", "s": 1.0},
+   {"op": "letterbox", "on": false},
+   {"op": "end"}
+  ]
+ }
+}

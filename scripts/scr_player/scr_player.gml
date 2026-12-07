@@ -323,6 +323,14 @@ function actor_player_update() {
         actor_interact_clear("dead");
         return;
     }
+    // Step 37: a cutscene drives the hero (it writes velocity / facing itself)
+    if (cut_hero_locked()) {
+        actor_pc_reset(_C);
+        _C.face = _a.facing;
+        _P.hp_last = -1;
+        actor_interact_clear("cutscene");
+        return;
+    }
     // input -> controller
     var _I = _P.inp;
     if (_P.st_frames > 0) {                       // `speedtest`: synthetic straight walk east

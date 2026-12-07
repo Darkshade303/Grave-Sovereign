@@ -6,13 +6,12 @@
 // their own load_fn.
 
 /// @function save_register_core()
-/// @description Registers core_sched, core_rng, core_ids and the stubs clock, flags, world_delta. Called by save_init.
+/// @description Registers core_sched, core_rng, core_ids and the stubs clock, world_delta (`flags` is registered by story_init, Step 37). Called by save_init.
 function save_register_core() {
     save_register("core_sched", 1, save__core_sched_save, save__core_sched_load, undefined, 0);
     save_register("core_rng", 1, save__core_rng_save, save__core_rng_load, undefined, 1);
     save_register("core_ids", 1, save__core_ids_save, save__core_ids_load, undefined, 2);
     save_register("clock", 1, save__clock_save, save__clock_load, undefined, 10);
-    save_register("flags", 1, save__flags_save, save__flags_load, undefined, 20);
     save_register("world_delta", 1, save__world_delta_save, save__world_delta_load, undefined, 30);
 }
 
@@ -69,10 +68,6 @@ function save__core_ids_load(_d, _bufs) {
 /// shape ({}) loads as the start date with a WARN. undefined (new game / absent) = the start date.
 function save__clock_save() { return clock_export(); }
 function save__clock_load(_d, _bufs) { clock_import(_d); }
-
-/// TODO(step-38): story/dialogue flags.
-function save__flags_save() { return {}; }
-function save__flags_load(_d, _bufs) { }
 
 /// Step 08: `world_delta.tiles` = the map delta journal (map_delta_write: u32 count + 7-byte records u8 layer,
 /// u16 x, u16 y, u16 value), with the terrain / object name tables in the JSON so ids can be remapped by name.

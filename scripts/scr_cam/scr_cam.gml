@@ -20,6 +20,7 @@ function cam_init(_k, _decay, _max_px) {
         trauma: 0, decay: _decay, max_px: _max_px,
         shake_x: 0, shake_y: 0,
         view_x: 0, view_y: 0,
+        zoom: 1,
         update_us: 0
     };
     cam__apply();
@@ -76,6 +77,16 @@ function cam_set_follow_k(_k) {
     _C.alpha = 1 - exp(-_C.k * DT);
 }
 
+/// @function cam_set_zoom(zoom)
+/// @description Step 37 (cutscenes): 1 or 2, integer only. The caller restores 1.
+function cam_set_zoom(_z) {
+    var _C = global.__cam;
+    _C.zoom = (_z >= 2) ? 2 : 1;
+    var _cam = view_camera[0];
+    if (_cam != -1) camera_set_view_size(_cam, VIEW_W div _C.zoom, VIEW_H div _C.zoom);
+    cam__apply();
+}
+
 /// @function cam_shake(amount)
 /// @description Adds trauma (0..1, clamped). Offset grows with trauma^2; trauma decays linearly.
 function cam_shake(_amount) {
@@ -106,7 +117,10 @@ function cam__apply() {
     _C.view_x = floor(_C.cx - VIEW_W / 2 + _C.shake_x + 0.5);
     _C.view_y = floor(_C.cy - VIEW_H / 2 + _C.shake_y + 0.5);
     var _cam = view_camera[0];
-    if (_cam != -1) camera_set_view_pos(_cam, _C.view_x, _C.view_y);
+    if (_cam == -1) return;
+    // Step 37: zoom 2 shows the middle half of the logical view; cam_view_x/y keep meaning the full 480x270 rect
+    var _z = _C[$ "zoom"] ?? 1;
+    camera_set_view_pos(_cam, _C.view_x + ((_z > 1) ? VIEW_W div 4 : 0), _C.view_y + ((_z > 1) ? VIEW_H div 4 : 0));
 }
 
 /// @function cam_step(C)

@@ -47,6 +47,7 @@ function save_init(_autosave_s, _budget_ms) {
         state_set: undefined,
         enc_ctx: undefined,             // set while a module's save_fn runs (save_attach_buffer)
         blocker_fn: undefined,          // Step 11: fn() -> "" or why saving is refused now (map transition, ...)
+        blockers: {},                   // Step 37: owner -> fn(), further vetoes (cutscenes)
         header_check_fn: undefined,     // Step 11: fn(header) -> "" or why a load is refused (terrain_id, ...)
         busy: false
     };
@@ -196,6 +197,12 @@ function save_set_blocker(_fn) {
     global.__save.blocker_fn = _fn;
 }
 
+/// @function save_add_blocker(owner, fn)
+/// @description Step 37: one more save veto next to the world's; fn() -> "" or the reason. Same owner replaces.
+function save_add_blocker(_owner, _fn) {
+    global.__save.blockers[$ _owner] = _fn;
+}
+
 /// @function save_set_header_check(fn)
 /// @description Step 11: fn(header) -> "" or the reason a load is refused; asked after the file decoded, before any
 ///              module loads (phase 1: nothing changes on refusal).
@@ -220,6 +227,11 @@ function save_can_save() {
     if (is_callable(_S.blocker_fn)) {
         var _why = _S.blocker_fn();
         if (is_string(_why) && _why != "") return _why;
+    }
+    var _owners = variable_struct_get_names(_S.blockers);
+    for (var _i = 0; _i < array_length(_owners); _i++) {
+        var _veto = _S.blockers[$ _owners[_i]]();
+        if (is_string(_veto) && _veto != "") return _veto;
     }
     return "";
 }

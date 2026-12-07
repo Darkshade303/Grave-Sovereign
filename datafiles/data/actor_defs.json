@@ -25,6 +25,28 @@
    "brain": "dummy_wander"
   },
   {
+   "id": "cut_actor_a", "name_key": "actor.cut_actor_a", "kind": "npc",
+   "art": {"type": "layered", "rig": "humanoid",
+           "layers": ["body", "body_smallclothes", "outfit_robe", "outfit_robe_trim", "hair_cropped"],
+           "tints": {"skin": "#d8a878", "hair": "#3b2a20", "dye_a": "#3a4a6b", "dye_b": "#5f78a8"}},
+   "art_group": "hero", "level": 1,
+   "base_stats": {"hp": 30, "mana": 0, "move_speed": 40},
+   "faction": "commoners", "radius": 5, "hit_radius": 7, "shadow": 12, "pushable": false,
+   "anim_map": {"idle": "idle", "walk": "walk", "hurt": "hurt", "death": "death"},
+   "brain": "none", "note": "Step 37 test scene actor (fixed look: no RNG draws)"
+  },
+  {
+   "id": "cut_actor_b", "name_key": "actor.cut_actor_b", "kind": "npc",
+   "art": {"type": "layered", "rig": "humanoid",
+           "layers": ["body", "body_smallclothes", "outfit_robe", "outfit_robe_trim", "hair_shoulder"],
+           "tints": {"skin": "#f0d0b0", "hair": "#8a5a30", "dye_a": "#4a6b3a", "dye_b": "#86a860"}},
+   "art_group": "hero", "level": 1,
+   "base_stats": {"hp": 30, "mana": 0, "move_speed": 40},
+   "faction": "commoners", "radius": 5, "hit_radius": 7, "shadow": 12, "pushable": false,
+   "anim_map": {"idle": "idle", "walk": "walk", "hurt": "hurt", "death": "death"},
+   "brain": "none", "note": "Step 37 test scene actor (fixed look: no RNG draws)"
+  },
+  {
    "id": "dummy_static", "name_key": "actor.dummy_static", "kind": "monster",
    "art": {"type": "sheet"},
    "art_group": "test", "level": 1,

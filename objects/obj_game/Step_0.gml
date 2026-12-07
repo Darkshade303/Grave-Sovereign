@@ -166,6 +166,9 @@ if (state == GameState.WORLD_DEMO || state == GameState.PLAYING) world_update();
 // Step 15: actors (tiers, budget-sliced ticks, movement, animation, deferred destroys; profiled as "actors"), after
 // the world moved the focus / map and before the camera. Drawn while paused, ticked only where a map scene runs.
 var _act_tick = (state == GameState.WORLD_DEMO || state == GameState.MAP_DEMO || (state == GameState.PLAYING && !ui_sim_paused));
+dev_prof_begin("cutscene");
+cut_update(state == GameState.PLAYING && !ui_sim_paused);        // Step 37: before actor_update (walkers set velocities)
+dev_prof_end("cutscene");
 ai_update();                          // Step 21: per-frame AI counters
 actor_update(_act_tick, _act_tick || state == GameState.PAUSED || state == GameState.PLAYING);
 spawn_update(state == GameState.PLAYING && !ui_sim_paused);     // Step 21 B: zones, culling
@@ -189,6 +192,8 @@ stats_taint_update();                 // Step 29: Taint decay (game minutes), Di
 actor_dev_update();
 // Step 16: after the hero moved: unstick, world focus, roof / door tracked point, camera target (look-ahead).
 if (state == GameState.PLAYING) actor_player_post_update();
+if (state == GameState.PLAYING) cut_view_camera_apply();           // Step 37: a scene's camera wins over the follow
+cut_dev_update();
 
 // Step 12: weather (state, ramps, particles, lightning, season art) then lighting (ambient, indoor fade, budget).
 // Visuals are live only where a map scene is shown; the clock and the weather functions run everywhere.

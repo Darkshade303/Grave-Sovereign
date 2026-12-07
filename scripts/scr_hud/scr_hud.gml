@@ -34,7 +34,7 @@ function hud_init() {
             t_after: data_get(_tg, "fade_after_s", 4), t_fade: data_get(_tg, "fade_s", 0.5),
             s_min: data_get(_si, "min_s", 1.0), s_done: data_get(_si, "done_s", 1.5)
         },
-        on: true, test: false, test_t: 0, shown: false, dt: 0,
+        on: true, hide: {}, test: false, test_t: 0, shown: false, dt: 0,
         providers: {}, order: ["vitals", "xp", "buffs", "target", "hotbar", "minions", "taint", "death", "cast"],
         V: hud_values_create(),
         L: hud_layout_create(), lw: -1, lh: -1,
@@ -130,6 +130,15 @@ function hud_provider_set(_name, _fn) {
 /// @function hud_set_visible(on)
 function hud_set_visible(_on) {
     global.__hud.on = _on;
+}
+
+/// @function hud_set_hidden(elements)
+/// @description Step 37 (cutscenes): hides elements until called with []. Names: all, vitals, taint, buffs, minions,
+///              minimap, crowns, target, banner, hotbar, feed.
+function hud_set_hidden(_elements) {
+    var _h = {};
+    for (var _i = 0; _i < array_length(_elements); _i++) _h[$ _elements[_i]] = true;
+    global.__hud.hide = _h;
 }
 
 /// @function hud_test(on)
@@ -624,93 +633,115 @@ function hud_draw() {
     var _t0 = get_timer();
     var _L = _H.L, _V = _H.V;
     var _sh = ui_theme_colour("shadow"), _tx = ui_theme_colour("text"), _mu = ui_theme_colour("muted");
+    var _hide = _H.hide;                                    // Step 37: elements a cutscene hides
+    if (_hide[$ "all"] != undefined) return;
     // --- vitals (top-left)
-    var _x = _L.vitals[0], _y = _L.vitals[1], _bw = _L.vitals[2];
-    if (_H.name_run != undefined) ui_text_draw_run(_H.name_run, _x, _y, _tx, 1, 0, 0, UiFx.SHADOW, _sh);
-    _y += 12;
-    hud__bar(_x, _y, _bw, _V.hp, _V.hp_max, "hp", ui_text_num_set2(_H.nc_hp, _V.hp, _V.hp_max), 1);
-    hud__bar(_x, _y + 12, _bw, _V.mana, _V.mana_max, "mana", ui_text_num_set2(_H.nc_mana, _V.mana, _V.mana_max), 1);
-    var _fl = (_H.flash_st > 0 && (floor(_H.flash_st * 10) mod 2 == 0)) ? 0.45 : 1;
-    hud__bar(_x, _y + 24, _bw, _V.st, _V.st_max, "stamina", ui_text_num_set2(_H.nc_st, _V.st, _V.st_max), _fl);
+    if (_hide[$ "vitals"] == undefined) {
+        var _x = _L.vitals[0], _y = _L.vitals[1], _bw = _L.vitals[2];
+        if (_H.name_run != undefined) ui_text_draw_run(_H.name_run, _x, _y, _tx, 1, 0, 0, UiFx.SHADOW, _sh);
+        _y += 12;
+        hud__bar(_x, _y, _bw, _V.hp, _V.hp_max, "hp", ui_text_num_set2(_H.nc_hp, _V.hp, _V.hp_max), 1);
+        hud__bar(_x, _y + 12, _bw, _V.mana, _V.mana_max, "mana", ui_text_num_set2(_H.nc_mana, _V.mana, _V.mana_max), 1);
+        var _fl = (_H.flash_st > 0 && (floor(_H.flash_st * 10) mod 2 == 0)) ? 0.45 : 1;
+        hud__bar(_x, _y + 24, _bw, _V.st, _V.st_max, "stamina", ui_text_num_set2(_H.nc_st, _V.st, _V.st_max), _fl);
+    }
     // --- taint meter (hidden at 0, coloured by band) + Disguise mask (dim / lit) + Soul Fractures + the Remains arrow (Step 29)
-    hud__draw_taint(_H, _V, _L);
+    if (_hide[$ "taint"] == undefined) {
+        hud__draw_taint(_H, _V, _L);
+    }
     // --- buffs
-    var _bx = _L.buffs[0], _by = _L.buffs[1];
-    for (var _b = 0; _b < _V.buff_n; _b++) {
-        var _ix = _bx + _b * 14;
-        render_rect(_ix - 1, _by - 1, 14, 14, _V.buff_bad[_b] ? ui_theme_colour("bad") : ui_theme_colour("shadow"), 0.6);
-        if (_V.buff_icon[_b] >= 0) asset_draw(_V.buff_icon[_b], _ix, _by, false, c_white, 1, 1);
-        render_rect(_ix, _by + 13, floor(12 * clamp(_V.buff_frac[_b], 0, 1)), 1, ui_theme_colour("accent"), 1);   // duration pip
-        if (_V.buff_stacks[_b] > 1) {
-            var _sr = ui_text_num_set(_H.nc_stack[_b], _V.buff_stacks[_b]);
-            ui_text_draw_run(_sr, _ix + 13 - _sr.w, _by + 5, _tx, 1, 0, 0, UiFx.OUTLINE, _sh);
+    if (_hide[$ "buffs"] == undefined) {
+        var _bx = _L.buffs[0], _by = _L.buffs[1];
+        for (var _b = 0; _b < _V.buff_n; _b++) {
+            var _ix = _bx + _b * 14;
+            render_rect(_ix - 1, _by - 1, 14, 14, _V.buff_bad[_b] ? ui_theme_colour("bad") : ui_theme_colour("shadow"), 0.6);
+            if (_V.buff_icon[_b] >= 0) asset_draw(_V.buff_icon[_b], _ix, _by, false, c_white, 1, 1);
+            render_rect(_ix, _by + 13, floor(12 * clamp(_V.buff_frac[_b], 0, 1)), 1, ui_theme_colour("accent"), 1);   // duration pip
+            if (_V.buff_stacks[_b] > 1) {
+                var _sr = ui_text_num_set(_H.nc_stack[_b], _V.buff_stacks[_b]);
+                ui_text_draw_run(_sr, _ix + 13 - _sr.w, _by + 5, _tx, 1, 0, 0, UiFx.OUTLINE, _sh);
+            }
         }
     }
     // --- minions (left): full frames up to balance legion.hud_compact_above, then compact ones (Step 25 part B)
-    var _mx = _L.minions[0], _my = _L.minions[1];
-    var _mn = min(_V.minion_n, _H.cfg.minions_max);
-    var _full = (_mn <= hud_minion_compact_above());
-    for (var _m = 0; _m < _mn; _m++) {
-        var _yy = _my + _m * (_full ? HUD_MINION_PITCH : HUD_MINION_PITCH_C);
-        var _pw = _full ? 16 : 12;
-        if (_full) {
-            ui_nine_draw("panel_glass", "base", _mx, _yy, HUD_MINION_W, HUD_MINION_H, 0.8);
-            if (_V.minion_txt[_m] != _H.mn_txt[_m]) {
-                _H.mn_txt[_m] = _V.minion_txt[_m];
-                _H.mn_run[_m] = ui_text_build(_V.minion_txt[_m], FontSize.BODY, 0);
+    if (_hide[$ "minions"] == undefined) {
+        var _mx = _L.minions[0], _my = _L.minions[1];
+        var _mn = min(_V.minion_n, _H.cfg.minions_max);
+        var _full = (_mn <= hud_minion_compact_above());
+        for (var _m = 0; _m < _mn; _m++) {
+            var _yy = _my + _m * (_full ? HUD_MINION_PITCH : HUD_MINION_PITCH_C);
+            var _pw = _full ? 16 : 12;
+            if (_full) {
+                ui_nine_draw("panel_glass", "base", _mx, _yy, HUD_MINION_W, HUD_MINION_H, 0.8);
+                if (_V.minion_txt[_m] != _H.mn_txt[_m]) {
+                    _H.mn_txt[_m] = _V.minion_txt[_m];
+                    _H.mn_run[_m] = ui_text_build(_V.minion_txt[_m], FontSize.BODY, 0);
+                }
+                ui_text_draw_run(_H.mn_run[_m], _mx + 19, _yy + 1, _tx, 1, 0, 0, UiFx.SHADOW, _sh);
+                hud__draw_portrait(_V.minion_icon[_m], _mx + 1, _yy + 1, _pw, _H.mn_part);
+                ui_bar_draw(_mx + 19, _yy + 13, 76, _V.minion_frac[_m], "soul", true, 1);
+                if (_V.minion_stance[_m] >= 0) asset_draw(_V.minion_stance[_m], _mx + HUD_MINION_W - 14, _yy + 3, false, c_white, 1, 1);
+            } else {
+                ui_nine_draw("panel_glass", "base", _mx, _yy, 64, 12, 0.8);
+                hud__draw_portrait(_V.minion_icon[_m], _mx, _yy, _pw, _H.mn_part);
+                ui_bar_draw(_mx + 14, _yy + 4, 36, _V.minion_frac[_m], "soul", true, 1);
+                if (_V.minion_stance[_m] >= 0) asset_draw(_V.minion_stance[_m], _mx + 51, _yy, false, c_white, 1, 1);
             }
-            ui_text_draw_run(_H.mn_run[_m], _mx + 19, _yy + 1, _tx, 1, 0, 0, UiFx.SHADOW, _sh);
-            hud__draw_portrait(_V.minion_icon[_m], _mx + 1, _yy + 1, _pw, _H.mn_part);
-            ui_bar_draw(_mx + 19, _yy + 13, 76, _V.minion_frac[_m], "soul", true, 1);
-            if (_V.minion_stance[_m] >= 0) asset_draw(_V.minion_stance[_m], _mx + HUD_MINION_W - 14, _yy + 3, false, c_white, 1, 1);
-        } else {
-            ui_nine_draw("panel_glass", "base", _mx, _yy, 64, 12, 0.8);
-            hud__draw_portrait(_V.minion_icon[_m], _mx, _yy, _pw, _H.mn_part);
-            ui_bar_draw(_mx + 14, _yy + 4, 36, _V.minion_frac[_m], "soul", true, 1);
-            if (_V.minion_stance[_m] >= 0) asset_draw(_V.minion_stance[_m], _mx + 51, _yy, false, c_white, 1, 1);
         }
     }
     // --- minimap frame + clock / date / weather (top-right)
-    var _mm = _L.minimap;
-    hud_minimap_draw(_mm[0], _mm[1], _mm[2], _mm[3]);                                 // Step 36
-    var _ck = _L.clock;
-    if (_H.clock_run != undefined) ui_text_draw_run(_H.clock_run, _ck[0], _ck[1], _tx, 1, 0, 0, UiFx.SHADOW, _sh);
-    var _wi = weather_state_id();
-    if (_wi >= 0 && _wi < array_length(_H.wx_icons) && _H.wx_icons[_wi] >= 0) asset_draw(_H.wx_icons[_wi], _ck[0] + _ck[2] - 12, _ck[1], false, c_white, 1, 1);
-    if (_H.date_run != undefined) ui_text_draw_run(_H.date_run, _ck[0], _ck[1] + 13, _mu, 1, 0, 0, UiFx.SHADOW, _sh);
+    if (_hide[$ "minimap"] == undefined) {
+        var _mm = _L.minimap;
+        hud_minimap_draw(_mm[0], _mm[1], _mm[2], _mm[3]);                                 // Step 36
+        var _ck = _L.clock;
+        if (_H.clock_run != undefined) ui_text_draw_run(_H.clock_run, _ck[0], _ck[1], _tx, 1, 0, 0, UiFx.SHADOW, _sh);
+        var _wi = weather_state_id();
+        if (_wi >= 0 && _wi < array_length(_H.wx_icons) && _H.wx_icons[_wi] >= 0) asset_draw(_H.wx_icons[_wi], _ck[0] + _ck[2] - 12, _ck[1], false, c_white, 1, 1);
+        if (_H.date_run != undefined) ui_text_draw_run(_H.date_run, _ck[0], _ck[1] + 13, _mu, 1, 0, 0, UiFx.SHADOW, _sh);
+    }
     // --- crowns (under the clock): green after a gain, red after spending, with the amount beside it (Step 35)
-    var _cr = _L.crowns;
-    if (_H.h_coin >= 0) asset_draw(_H.h_coin, _cr[0], _cr[1], false, c_white, 1, 1);
-    if (_H.gold_run != undefined) {
-        var _gc = (_H.gold_flash > 0) ? ui_theme_colour(_H.gold_up ? "good" : "bad") : _tx;
-        ui_text_draw_run(_H.gold_run, _cr[0] + 15, _cr[1], _gc, 1, 0, 0, UiFx.SHADOW, _sh);
-        if (_H.gold_flash > 0 && _H.gold_delta_run != undefined) {
-            ui_text_draw_run(_H.gold_delta_run, _cr[0] - _H.gold_delta_run.w - 4, _cr[1], _gc, clamp(_H.gold_flash * 2, 0, 1), 0, 0, UiFx.SHADOW, _sh);
+    if (_hide[$ "crowns"] == undefined) {
+        var _cr = _L.crowns;
+        if (_H.h_coin >= 0) asset_draw(_H.h_coin, _cr[0], _cr[1], false, c_white, 1, 1);
+        if (_H.gold_run != undefined) {
+            var _gc = (_H.gold_flash > 0) ? ui_theme_colour(_H.gold_up ? "good" : "bad") : _tx;
+            ui_text_draw_run(_H.gold_run, _cr[0] + 15, _cr[1], _gc, 1, 0, 0, UiFx.SHADOW, _sh);
+            if (_H.gold_flash > 0 && _H.gold_delta_run != undefined) {
+                ui_text_draw_run(_H.gold_delta_run, _cr[0] - _H.gold_delta_run.w - 4, _cr[1], _gc, clamp(_H.gold_flash * 2, 0, 1), 0, 0, UiFx.SHADOW, _sh);
+            }
         }
     }
     // --- target frame (top-centre)
-    hud__draw_target(_H, _V, _L);
+    if (_hide[$ "target"] == undefined) {
+        hud__draw_target(_H, _V, _L);
+    }
     // --- region banner
-    if (_H.bn.t >= 0 && _H.bn.name_run != undefined) {
-        var _ba = hud_banner_alpha(_H.bn.t, _H.cfg.b_in, _H.cfg.b_hold, _H.cfg.b_out);
-        var _bn = _L.banner;
-        ui_text_draw_run(_H.bn.name_run, _bn[0], _bn[1], ui_theme_colour("title"), _ba, 0.5, _bn[2], UiFx.OUTLINE, _sh);
-        if (_H.bn.band_run != undefined) ui_text_draw_run(_H.bn.band_run, _bn[0], _bn[1] + 18, _mu, _ba, 0.5, _bn[2], UiFx.SHADOW, _sh);
+    if (_hide[$ "banner"] == undefined) {
+        if (_H.bn.t >= 0 && _H.bn.name_run != undefined) {
+            var _ba = hud_banner_alpha(_H.bn.t, _H.cfg.b_in, _H.cfg.b_hold, _H.cfg.b_out);
+            var _bn = _L.banner;
+            ui_text_draw_run(_H.bn.name_run, _bn[0], _bn[1], ui_theme_colour("title"), _ba, 0.5, _bn[2], UiFx.OUTLINE, _sh);
+            if (_H.bn.band_run != undefined) ui_text_draw_run(_H.bn.band_run, _bn[0], _bn[1] + 18, _mu, _ba, 0.5, _bn[2], UiFx.SHADOW, _sh);
+        }
     }
     // --- hotbar + XP (bottom-centre)
-    hud__draw_hotbar(_H, _V, _L);
+    if (_hide[$ "hotbar"] == undefined) {
+        hud__draw_hotbar(_H, _V, _L);
+    }
     // --- feed (bottom-left, newest at the bottom)
-    var _F = _H.F, _fd = _L.feed;
-    var _fy = _fd[1] + _fd[3];
-    var _lh = (_fd[3] >= _H.cfg.f_max * 20) ? 20 : 13;
-    for (var _f = _F.n - 1; _f >= 0; _f--) {
-        var _r = _F.run[_f];
-        if (_r == undefined) continue;
-        _fy -= _lh;
-        if (_fy < _fd[1]) break;
-        var _age = _F.t[_f];
-        var _fa = clamp(min(_age / _H.cfg.f_fade, (_H.cfg.f_life - _age) / _H.cfg.f_fade), 0, 1);
-        ui_text_draw_run(_r, _fd[0], _fy, ui_theme_colour(_F.col[_f]), _fa, 0, 0, UiFx.SHADOW, _sh);
+    if (_hide[$ "feed"] == undefined) {
+        var _F = _H.F, _fd = _L.feed;
+        var _fy = _fd[1] + _fd[3];
+        var _lh = (_fd[3] >= _H.cfg.f_max * 20) ? 20 : 13;
+        for (var _f = _F.n - 1; _f >= 0; _f--) {
+            var _r = _F.run[_f];
+            if (_r == undefined) continue;
+            _fy -= _lh;
+            if (_fy < _fd[1]) break;
+            var _age = _F.t[_f];
+            var _fa = clamp(min(_age / _H.cfg.f_fade, (_H.cfg.f_life - _age) / _H.cfg.f_fade), 0, 1);
+            ui_text_draw_run(_r, _fd[0], _fy, ui_theme_colour(_F.col[_f]), _fa, 0, 0, UiFx.SHADOW, _sh);
+        }
     }
     // --- interaction prompt (Step 16 module; PLAYING only)
     actor_interact_draw_gui();
