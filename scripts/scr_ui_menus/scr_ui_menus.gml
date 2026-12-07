@@ -289,12 +289,12 @@ function ui_menu__on_save_finished(_p) {
 // Flows: new game, load from the menu, the LOADING hand-off
 // =====================================================================================
 
-/// @function ui_menu_new_game(seed, name, look, [rules])
+/// @function ui_menu_new_game(seed, name, look, [rules], [background])
 /// @description Character creation → Begin: Step 06 new-game hook (seed >= 1 typed, else random), the Step 16 hero
 ///              gets the name and look when PLAYING spawns it; the world loads first if needed (LOADING → PLAYING,
 ///              MENU + toast if it fails). Step 29: `rules` = the New Game panel's rules model (default: Normal); the
 ///              save header carries its difficulty and mode (ironman).
-function ui_menu_new_game(_seed, _name, _look, _rules = undefined) {
+function ui_menu_new_game(_seed, _name, _look, _rules = undefined, _background = "scholar") {
     if (!instance_exists(obj_game)) return;
     actor_player_set_pending(_name, _look);
     data_rules_set_pending(_rules);
@@ -302,6 +302,7 @@ function ui_menu_new_game(_seed, _name, _look, _rules = undefined) {
     var _ws = save_new_game(_seed, _rm.difficulty, _rm.ironman ? "ironman" : "normal", (_seed >= 1) ? "typed (character creation)" : "random (character creation)");
     log_info("ui", "new game '" + _name + "', world seed " + string(_ws));
     global.__menu.pending_load = "";
+    story_prologue_request(_background);         // Step 40: after save_new_game (which clears any older request)
     ui_menu__enter_world(GameState.PLAYING);
 }
 

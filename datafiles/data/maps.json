@@ -33,6 +33,33 @@
       "indoor": true,
       "season": "none",
       "persistent": true
+    },
+    {
+      "id": "halvern_hall",
+      "kind": "interior",
+      "source": "world/maps/halvern_hall.json",
+      "size": [31, 24],
+      "indoor": true,
+      "season": "none",
+      "persistent": true
+    },
+    {
+      "id": "halvern_cells",
+      "kind": "interior",
+      "source": "world/maps/halvern_cells.json",
+      "size": [40, 28],
+      "indoor": true,
+      "season": "none",
+      "persistent": true
+    },
+    {
+      "id": "halvern_streets",
+      "kind": "special",
+      "source": "world/maps/halvern_streets.json",
+      "size": [96, 36],
+      "indoor": false,
+      "season": "none",
+      "persistent": true
     }
   ]
 }

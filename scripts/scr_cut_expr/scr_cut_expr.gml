@@ -4,7 +4,7 @@
 //   literals   12  2.5  "text"  'text'  true  false
 //   variables  $name            (run-local variables, e.g. $choice; unknown = 0)
 //   operators  !  -(unary)  * /  + -  < <= > >=  == !=  &&  ||     (this precedence, parentheses, short-circuit)
-//   functions  flag(k) var(k) has_item(id[, n]) level() stat(id) time_hour() quest_state(id) rep(faction) disguised()
+//   functions  flag(k) var(k) has_item(id[, n]) level() stat(id) time_hour() quest_state(id) quest_stage(id) quest_ready(id) quest_outcome(id) rep(faction) disguised()
 // A parse error logs the context and position, asserts in DEBUG, and the expression evaluates to false.
 // Docs: docs/systems/cutscenes.md.
 
@@ -33,7 +33,11 @@ function story_expr_init() {
         return (_h == undefined || _ix < 0) ? 0 : stats_val(_h, _ix);
     });
     story_expr_register("time_hour", 0, 0, function(_a) { return clock_hour(); });
-    story_expr_register("quest_state", 1, 1, function(_a) { return "locked"; });     // TODO(step-39): the quest system
+    // Step 39: registered here (cutscene conditions compile before quest_init); they run only after boot
+    story_expr_register("quest_state", 1, 1, function(_a) { quest__avail_flush(); return quest_state(string(_a[0])); });
+    story_expr_register("quest_stage", 1, 1, function(_a) { return quest_stage(string(_a[0])); });
+    story_expr_register("quest_ready", 1, 1, function(_a) { return quest_is_ready(string(_a[0])); });
+    story_expr_register("quest_outcome", 1, 1, function(_a) { return quest_outcome(string(_a[0])); });
     story_expr_register("rep", 1, 1, function(_a) { return 0; });                   // TODO(step-52): reputation
     story_expr_register("disguised", 0, 0, function(_a) { return stats_disguise_active(); });
 }

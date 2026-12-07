@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_story_pelting",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_story_pelting",
+  "parent":{
+    "name":"Story",
+    "path":"folders/Scripts/Story.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

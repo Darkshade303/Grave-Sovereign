@@ -54,7 +54,8 @@ function ui_charcreate_model() {
         name_w: undefined, seed_w: undefined, begin_w: undefined, tabs: undefined, pages: [], cyclers: {},
         prev_w: undefined, next_w: undefined,
         last_len: -1,
-        rules: data_rules_default_model(), rules_w: undefined           // Step 29: the rules of the new game
+        rules: data_rules_default_model(), rules_w: undefined,          // Step 29: the rules of the new game
+        bg_i: 0, bg_w: undefined                                        // Step 40: background
     };
     // the sex first: it decides which rows the other choices offer (per-sex defaults are "<key>_<sex>")
     _M.ix.sex = ui_charcreate__index_of(data_get(_app, "sexes", []), data_get(_d, "sex", "male"));
@@ -231,6 +232,22 @@ function ui_charcreate_seed_value(_s) {
 
 // ---- building ---------------------------------------------------------------------------------------------------
 
+/// Step 40: the background cycler (data/backgrounds.json); its effect is the tooltip.
+function ui_charcreate__on_background(_w, _delta) {
+    var _M = _w.screen.data;
+    var _n = array_length(story_prologue_backgrounds());
+    if (_n == 0) return;
+    _M.bg_i = ((_M.bg_i + _delta) mod _n + _n) mod _n;
+    ui_charcreate__show_background(_M);
+}
+
+function ui_charcreate__show_background(_M) {
+    var _rows = story_prologue_backgrounds();
+    if (_M.bg_i >= array_length(_rows)) return;
+    ui_widget_set_text(_M.bg_w, T("prologue.create.background", [T(_rows[_M.bg_i].name_key)]));
+    _M.bg_w.tooltip = T(_rows[_M.bg_i].desc_key);
+}
+
 /// One cycler row for a choice.
 function ui_charcreate__cycler(_page, _M, _key) {
     var _b = ui_menu_cycler(_page, "", ui_charcreate__on_step, UI_CC_COL_W);
@@ -269,6 +286,8 @@ function ui_charcreate__build(_S) {
     _M.name_w = ui_input(_N, T("ui.create.default_name"), UI_CC_NAME_MAX, T("ui.create.name_ph"), UI_CC_COL_W);
     _M.name_w.filter = function(_w, _str) { return string_replace_all(_str, "[", ""); };
     _M.name_w.tooltip = T("ui.create.name_hint");
+    _M.bg_w = ui_menu_cycler(_N, "", ui_charcreate__on_background, UI_CC_COL_W);     // Step 40
+    ui_charcreate__show_background(_M);
     _M.rules_w = ui_button(_N, ui_rules_text(_M.rules), function(_w) { ui_push(ui_rules_screen(_w.screen.data.rules, "create")); });
     ui_set_size(_M.rules_w, UI_CC_COL_W, 0);
     _M.rules_w.tooltip = T("rules.title");
@@ -394,6 +413,8 @@ function ui_charcreate__begin(_w) {
     if (_name == "") return;
     var _seed = ui_charcreate_seed_value(_M.seed_w.text);
     var _look = ui_charcreate_look(_M);
+    var _rows = story_prologue_backgrounds();
+    var _bg = (_M.bg_i < array_length(_rows)) ? _rows[_M.bg_i][$ "id"] : "scholar";
     ui_pop(_w.screen);
-    ui_menu_new_game(_seed, _name, _look, _M.rules);
+    ui_menu_new_game(_seed, _name, _look, _M.rules, _bg);
 }

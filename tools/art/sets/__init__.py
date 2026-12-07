@@ -20,4 +20,5 @@ REGISTRY = [
     "death",
     "loot",
     "item_icons",
+    "prologue",
 ]

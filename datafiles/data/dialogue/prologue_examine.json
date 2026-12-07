@@ -1,0 +1,38 @@
+{
+ "schema": 1,
+ "id": "prologue_examine",
+ "speaker": "",
+ "entry": "bed",
+ "nodes": [
+  {
+   "id": "bed",
+   "text": "dlg.prologue_examine.bed",
+   "end": true,
+   "dev": true
+  },
+  {
+   "id": "window",
+   "text": "dlg.prologue_examine.window",
+   "end": true,
+   "dev": true
+  },
+  {
+   "id": "tally",
+   "text": "dlg.prologue_examine.tally",
+   "end": true,
+   "dev": true
+  },
+  {
+   "id": "bucket",
+   "text": "dlg.prologue_examine.bucket",
+   "end": true,
+   "dev": true
+  },
+  {
+   "id": "chains",
+   "text": "dlg.prologue_examine.chains",
+   "end": true,
+   "dev": true
+  }
+ ]
+}

@@ -39,7 +39,22 @@
    "secret": "Lights, at night. Green ones. I have decided not to go and look, and I advise you the same.",
    "after_shop": "Done browsing? I hope you left me some coin.",
    "bye": "Mind how you go.",
-   "bad_token": "This line carries a {bogus} token on purpose."
+   "bad_token": "This line carries a {bogus} token on purpose.",
+   "q_offer": "Slimes. Everywhere. Kill three and bring me some of their gel.",
+   "q_final_offer": "One more thing. Go and look at a spot for me.",
+   "q_timed_offer": "Five slimes before the hour is out. Can you?",
+   "q_accept": "I'll do it.",
+   "q_decline": "Not now.",
+   "q_accepted": "Good. Don't keep me waiting.",
+   "q_turnin": "Ah, the gel. Hand it over.",
+   "q_choose": "Well? Leave it be, or dig it up?",
+   "q_choose_a": "Leave it be.",
+   "q_choose_b": "Dig it up.",
+   "q_chose_a": "Sensible. Here, for your trouble.",
+   "q_chose_b": "Greedy. Take what was in it.",
+   "q_hub": "Ah, you. I have something you could help with.",
+   "q_work": "Tell me about the work.",
+   "q_other": "Something else first."
   },
   "test_cut": {
    "speaker": "Test voice",

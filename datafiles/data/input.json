@@ -77,6 +77,7 @@
     {"id": "map_pin", "type": "button", "contexts": ["ui"], "kbm": ["key:p"], "pad": ["pad:x"]},
     { "id": "journal", "type": "button", "contexts": ["gameplay", "ui"], "kbm": ["key:j"], "pad": [] },
     { "id": "cut_skip", "type": "button", "contexts": ["cutscene"], "kbm": ["key:escape"], "pad": ["pad:start"] },
+    { "id": "quest_tracker", "type": "button", "contexts": ["gameplay"], "kbm": ["key:h"], "pad": [] },
     { "id": "pause", "type": "button", "contexts": ["gameplay"], "kbm": ["key:escape"], "pad": ["pad:start"] },
     { "id": "console", "type": "button", "contexts": ["gameplay", "ui", "dialogue", "console", "cutscene"],
       "kbm": ["key:backtick", "key:f2"], "pad": [] },

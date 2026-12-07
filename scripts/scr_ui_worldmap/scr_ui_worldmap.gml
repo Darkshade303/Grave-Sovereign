@@ -66,7 +66,7 @@ function ui_worldmap_screen(_from) {
 /// @returns {Struct} Screen state without widgets
 function ui_worldmap_model(_from) {
     return {
-        from: _from, zoom: 2, cx: UI_WMAP_SIZE * 0.5, cy: UI_WMAP_SIZE * 0.5, hero_x: 0, hero_y: 0, hero_face: 0,
+        from: _from, focus: undefined, zoom: 2, cx: UI_WMAP_SIZE * 0.5, cy: UI_WMAP_SIZE * 0.5, hero_x: 0, hero_y: 0, hero_face: 0,
         press: false, moved: false, px: 0, py: 0, gw: 0, gh: 0, legend: false, hover: "", hover_run: undefined, hov_x: -1, hov_y: -1, hov_view: 0,
         sel: undefined, route: -1, route_state: 0, route_reqs: 0, wp_x: [], wp_y: [], wp_n: 0, route_len: 0,
         fog: { surf: -1, mask: undefined, ver: -1 }, danger_buf: -1, danger_surf: -1, danger_dirty: true,
@@ -149,6 +149,10 @@ function ui_worldmap__build(_S) {
     ui_worldmap__filter_text(_M);
     ui_worldmap__fit(_M);
     ui_worldmap__recenter(_M);
+    if (_M.focus != undefined) {                                    // Step 39: "Show on map" from the Journal (tiles)
+        _M.cx = _M.focus[0] / UI_WMAP_TILES_PX;
+        _M.cy = _M.focus[1] / UI_WMAP_TILES_PX;
+    }
     ui_focus_set(_cv, false);
     if (_M.from != "") {
         var _s = world_shrine_get(_M.from);

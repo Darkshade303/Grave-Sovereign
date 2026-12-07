@@ -115,7 +115,7 @@ function hud_threat_colour(_band) {
 /// @function hud_marker_register(name, fn)
 /// @description Any system can put markers on the minimap and world map: fn(map_id) -> Array of {x, y (tiles), kind,
 ///              icon (frame handle), tint, label}. Called on the minimap query tick and when the map opens, not per
-///              frame. A second registration of a name replaces it. TODO(step-39): quest markers (kind "quest").
+///              frame. A second registration of a name replaces it. Quest markers (kind "quest"): scr_quest_ui.
 function hud_marker_register(_name, _fn) {
     var _m = global.__minimap;
     for (var _i = 0; _i < array_length(_m.provider_ids); _i++) {

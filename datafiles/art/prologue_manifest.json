@@ -1,0 +1,386 @@
+{
+ "animations": [
+  {
+   "events": [],
+   "fps": 10,
+   "frames": [
+    "fx/pelt_dust/play_0",
+    "fx/pelt_dust/play_1",
+    "fx/pelt_dust/play_2"
+   ],
+   "hit_frames": [],
+   "key": "fx/pelt_dust/play",
+   "loop": false
+  },
+  {
+   "events": [],
+   "fps": 12,
+   "frames": [
+    "fx/pelt_splat/play_0",
+    "fx/pelt_splat/play_1",
+    "fx/pelt_splat/play_2",
+    "fx/pelt_splat/play_3"
+   ],
+   "hit_frames": [],
+   "key": "fx/pelt_splat/play",
+   "loop": false
+  },
+  {
+   "events": [],
+   "fps": 5,
+   "frames": [
+    "prop/class_stone/idle_0",
+    "prop/class_stone/idle_1",
+    "prop/class_stone/idle_2",
+    "prop/class_stone/idle_3"
+   ],
+   "hit_frames": [],
+   "key": "prop/class_stone/idle",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 5,
+   "frames": [
+    "prop/class_stone/necro_0",
+    "prop/class_stone/necro_1",
+    "prop/class_stone/necro_2",
+    "prop/class_stone/necro_3"
+   ],
+   "hit_frames": [],
+   "key": "prop/class_stone/necro",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 6,
+   "frames": [
+    "prop/summon_circle/holy_0",
+    "prop/summon_circle/holy_1",
+    "prop/summon_circle/holy_2",
+    "prop/summon_circle/holy_3"
+   ],
+   "hit_frames": [],
+   "key": "prop/summon_circle/holy",
+   "loop": true
+  },
+  {
+   "events": [],
+   "fps": 6,
+   "frames": [
+    "prop/summon_circle/necro_0",
+    "prop/summon_circle/necro_1",
+    "prop/summon_circle/necro_2",
+    "prop/summon_circle/necro_3"
+   ],
+   "hit_frames": [],
+   "key": "prop/summon_circle/necro",
+   "loop": true
+  }
+ ],
+ "frames": [
+  {
+   "flip": false,
+   "h": 8,
+   "key": "fx/pelt/cabbage",
+   "ox": 4,
+   "oy": 4,
+   "page": 0,
+   "w": 8,
+   "x": 204,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "fx/pelt/rock",
+   "ox": 4,
+   "oy": 4,
+   "page": 0,
+   "w": 8,
+   "x": 213,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "fx/pelt/turnip",
+   "ox": 4,
+   "oy": 4,
+   "page": 0,
+   "w": 8,
+   "x": 222,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "fx/pelt_dust/play_0",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 85,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "fx/pelt_dust/play_1",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 102,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "fx/pelt_dust/play_2",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 119,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "fx/pelt_splat/play_0",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 136,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "fx/pelt_splat/play_1",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 153,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "fx/pelt_splat/play_2",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 170,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "fx/pelt_splat/play_3",
+   "ox": 8,
+   "oy": 8,
+   "page": 0,
+   "w": 16,
+   "x": 187,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "prop/class_stone/idle_0",
+   "ox": 10,
+   "oy": 26,
+   "page": 0,
+   "w": 20,
+   "x": 163,
+   "y": 99
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "prop/class_stone/idle_1",
+   "ox": 10,
+   "oy": 26,
+   "page": 0,
+   "w": 20,
+   "x": 184,
+   "y": 99
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "prop/class_stone/idle_2",
+   "ox": 10,
+   "oy": 26,
+   "page": 0,
+   "w": 20,
+   "x": 205,
+   "y": 99
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "prop/class_stone/idle_3",
+   "ox": 10,
+   "oy": 26,
+   "page": 0,
+   "w": 20,
+   "x": 226,
+   "y": 99
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "prop/class_stone/necro_0",
+   "ox": 10,
+   "oy": 26,
+   "page": 0,
+   "w": 20,
+   "x": 1,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "prop/class_stone/necro_1",
+   "ox": 10,
+   "oy": 26,
+   "page": 0,
+   "w": 20,
+   "x": 22,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "prop/class_stone/necro_2",
+   "ox": 10,
+   "oy": 26,
+   "page": 0,
+   "w": 20,
+   "x": 43,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 28,
+   "key": "prop/class_stone/necro_3",
+   "ox": 10,
+   "oy": 26,
+   "page": 0,
+   "w": 20,
+   "x": 64,
+   "y": 148
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "prop/summon_circle/holy_0",
+   "ox": 40,
+   "oy": 2,
+   "page": 0,
+   "w": 80,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "prop/summon_circle/holy_1",
+   "ox": 40,
+   "oy": 2,
+   "page": 0,
+   "w": 80,
+   "x": 82,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "prop/summon_circle/holy_2",
+   "ox": 40,
+   "oy": 2,
+   "page": 0,
+   "w": 80,
+   "x": 163,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "prop/summon_circle/holy_3",
+   "ox": 40,
+   "oy": 2,
+   "page": 0,
+   "w": 80,
+   "x": 1,
+   "y": 50
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "prop/summon_circle/necro_0",
+   "ox": 40,
+   "oy": 2,
+   "page": 0,
+   "w": 80,
+   "x": 82,
+   "y": 50
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "prop/summon_circle/necro_1",
+   "ox": 40,
+   "oy": 2,
+   "page": 0,
+   "w": 80,
+   "x": 163,
+   "y": 50
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "prop/summon_circle/necro_2",
+   "ox": 40,
+   "oy": 2,
+   "page": 0,
+   "w": 80,
+   "x": 1,
+   "y": 99
+  },
+  {
+   "flip": false,
+   "h": 48,
+   "key": "prop/summon_circle/necro_3",
+   "ox": 40,
+   "oy": 2,
+   "page": 0,
+   "w": 80,
+   "x": 82,
+   "y": 99
+  }
+ ],
+ "group": "prologue",
+ "pages": [
+  {
+   "file": "art/prologue_atlas_0.png",
+   "h": 256,
+   "w": 256
+  }
+ ],
+ "preload": true,
+ "schema": "art_manifest",
+ "seed": 1009,
+ "set": "prologue",
+ "set_version": 1,
+ "tiles": {},
+ "tint_slots": [],
+ "variant_groups": {},
+ "version": 1
+}

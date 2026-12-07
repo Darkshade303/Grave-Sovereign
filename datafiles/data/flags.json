@@ -42,6 +42,125 @@
    "type": "bool",
    "default": false,
    "note": "Step 37 test scene"
+  },
+  {
+   "id": "test.reveal",
+   "scope": "global",
+   "type": "int",
+   "default": 0,
+   "note": "Step 39: reveals the hidden objective of test_chain_final"
+  },
+  {
+   "id": "prologue.started",
+   "scope": "global",
+   "type": "bool",
+   "default": false,
+   "note": "the opening began"
+  },
+  {
+   "id": "prologue.active",
+   "scope": "global",
+   "type": "bool",
+   "default": false,
+   "note": "true until Step 41 sets complete"
+  },
+  {
+   "id": "prologue.complete",
+   "scope": "global",
+   "type": "bool",
+   "default": false,
+   "note": "Step 41"
+  },
+  {
+   "id": "prologue.tobin_met",
+   "scope": "global",
+   "type": "bool",
+   "default": false,
+   "note": "talked to Old Tobin"
+  },
+  {
+   "id": "prologue.corwin_met",
+   "scope": "global",
+   "type": "bool",
+   "default": false,
+   "note": "Corwin came"
+  },
+  {
+   "id": "prologue.sentenced",
+   "scope": "global",
+   "type": "bool",
+   "default": false,
+   "note": "verdict read"
+  },
+  {
+   "id": "prologue.march_done",
+   "scope": "global",
+   "type": "bool",
+   "default": false,
+   "note": "arrived at Mournvale"
+  },
+  {
+   "id": "prologue.injured",
+   "scope": "global",
+   "type": "bool",
+   "default": false,
+   "note": "bruised look"
+  },
+  {
+   "id": "prologue.shackled",
+   "scope": "global",
+   "type": "bool",
+   "default": false,
+   "note": "shackles on"
+  },
+  {
+   "id": "prologue.background",
+   "scope": "global",
+   "type": "string",
+   "default": "",
+   "note": "Step 40"
+  },
+  {
+   "id": "prologue.trait",
+   "scope": "global",
+   "type": "string",
+   "default": "",
+   "note": "Step 40"
+  },
+  {
+   "id": "prologue.beat_1",
+   "scope": "global",
+   "type": "string",
+   "default": "",
+   "note": "Step 40"
+  },
+  {
+   "id": "prologue.beat_2",
+   "scope": "global",
+   "type": "string",
+   "default": "",
+   "note": "Step 40"
+  },
+  {
+   "id": "prologue.beat_3",
+   "scope": "global",
+   "type": "string",
+   "default": "",
+   "note": "Step 40"
+  },
+  {
+   "id": "prologue.stage",
+   "scope": "global",
+   "type": "string",
+   "default": "",
+   "note": "Step 40"
+  },
+  {
+   "id": "bg.cunning_liar",
+   "scope": "global",
+   "type": "bool",
+   "default": false,
+   "note": "background: Cunning Liar (unlocks `lie` replies)"
   }
  ]
 }

@@ -401,6 +401,12 @@ function world_maps__switch(_id, _entrance) {
     log_info("world", "map switch " + _from + " -> " + _W.cur + " in " + string_format(_W.last_switch_ms, 1, 1) + " ms");
 }
 
+/// @function world_maps_set_return(px, py, facing)
+/// @description Step 40: where the next switch back to the overworld arrives ("@return").
+function world_maps_set_return(_px, _py, _facing) {
+    global.__wmaps.ret = { x: _px, y: _py, facing: _facing };
+}
+
 /// @function world_maps_start_point()
 /// @description The new-game spawn on the overworld {x, y (px), facing}: the Mournvale village centre. Used by the
 ///              respawn when no Grave Shrine is activated yet. TODO(step-42): the first story shrine replaces it.

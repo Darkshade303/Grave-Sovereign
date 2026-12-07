@@ -34,6 +34,10 @@ function data_text_init(_lang = "en") {
     if (file_exists(data_path("data/text/" + _lang + "_cut.json"))) array_push(_files, "data/text/" + _lang + "_cut.json");
     // Step 38: dialogue, barks and the dialogue box (<lang>_dlg.json)
     if (file_exists(data_path("data/text/" + _lang + "_dlg.json"))) array_push(_files, "data/text/" + _lang + "_dlg.json");
+    // Step 39: quests, journal and tracker (<lang>_quest.json)
+    if (file_exists(data_path("data/text/" + _lang + "_quest.json"))) array_push(_files, "data/text/" + _lang + "_quest.json");
+    // Step 40: the prologue (<lang>_prologue.json)
+    if (file_exists(data_path("data/text/" + _lang + "_prologue.json"))) array_push(_files, "data/text/" + _lang + "_prologue.json");
     // character creator (<lang>_creator.json)
     if (file_exists(data_path("data/text/" + _lang + "_creator.json"))) array_push(_files, "data/text/" + _lang + "_creator.json");
     return data_text_load_files(_files);

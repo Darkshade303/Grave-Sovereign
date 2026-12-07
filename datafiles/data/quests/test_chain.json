@@ -1,0 +1,207 @@
+{
+ "schema": 1,
+ "line": "test_chain",
+ "quests": [
+  {
+   "id": "test_chain",
+   "type": "side",
+   "name": "quest.test_chain.name",
+   "summary": "quest.test_chain.summary",
+   "level_hint": 1,
+   "giver": "test_talker",
+   "turn_in": "test_talker",
+   "stages": [
+    {
+     "id": "slimes",
+     "title": "quest.test_chain.slimes.title",
+     "text": "quest.test_chain.slimes.text",
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "slime",
+       "count": 3,
+       "marker": {
+        "map": "overworld",
+        "marker": "test_reach"
+       },
+       "text": "quest.test_chain.slimes.kill"
+      }
+     ]
+    },
+    {
+     "id": "deliver",
+     "title": "quest.test_chain.deliver.title",
+     "text": "quest.test_chain.deliver.text",
+     "objectives": [
+      {
+       "id": "gel",
+       "kind": "collect",
+       "mode": "have",
+       "item": "slime_gel",
+       "count": 2,
+       "text": "quest.test_chain.deliver.gel"
+      },
+      {
+       "id": "hand",
+       "kind": "deliver",
+       "item": "slime_gel",
+       "count": 2,
+       "npc": "test_talker",
+       "text": "quest.test_chain.deliver.hand"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 60
+     },
+     {
+      "type": "gold",
+      "amount": 25
+     },
+     {
+      "type": "give_item",
+      "item": "rusty_dagger",
+      "count": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "test_chain_final",
+   "type": "side",
+   "name": "quest.test_final.name",
+   "summary": "quest.test_final.summary",
+   "giver": "test_talker",
+   "turn_in": "auto",
+   "prereq": {
+    "quests": [
+     "test_chain"
+    ]
+   },
+   "stages": [
+    {
+     "id": "reach",
+     "title": "quest.test_final.reach.title",
+     "text": "quest.test_final.reach.text",
+     "objectives": [
+      {
+       "id": "spot",
+       "kind": "reach",
+       "at": {
+        "map": "overworld",
+        "marker": "test_reach"
+       },
+       "radius": 2,
+       "text": "quest.test_final.reach.spot"
+      },
+      {
+       "id": "secret",
+       "kind": "reach",
+       "at": {
+        "map": "overworld",
+        "marker": "test_foe"
+       },
+       "radius": 2,
+       "optional": true,
+       "hidden": true,
+       "reveal_if": "flag('test.reveal')",
+       "text": "quest.test_final.reach.secret"
+      }
+     ]
+    },
+    {
+     "id": "choose",
+     "title": "quest.test_final.choose.title",
+     "text": "quest.test_final.choose.text",
+     "objectives": [
+      {
+       "id": "answer",
+       "kind": "event",
+       "event": "quest_signal",
+       "match": {
+        "quest": "test_chain_final",
+        "name": "chose"
+       },
+       "text": "quest.test_final.choose.answer"
+      }
+     ],
+     "next": [
+      {
+       "if": "quest_outcome('test_chain_final') == 'a'",
+       "end": "completed",
+       "outcome": "a"
+      },
+      {
+       "end": "completed",
+       "outcome": "b"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 40
+     }
+    ],
+    "outcomes": {
+     "a": [
+      {
+       "type": "gold",
+       "amount": 50
+      }
+     ],
+     "b": [
+      {
+       "type": "give_item",
+       "item": "slime_gel",
+       "count": 3
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test_chain_timed",
+   "type": "side",
+   "name": "quest.test_timed.name",
+   "summary": "quest.test_timed.summary",
+   "giver": "test_talker",
+   "turn_in": "auto",
+   "repeatable": true,
+   "cooldown_h": 1,
+   "stages": [
+    {
+     "id": "hurry",
+     "title": "quest.test_timed.hurry.title",
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "slime",
+       "count": 5,
+       "text": "quest.test_chain.slimes.kill"
+      }
+     ]
+    }
+   ],
+   "failure": {
+    "timeout": 1
+   },
+   "rewards": {
+    "effects": [
+     {
+      "type": "gold",
+      "amount": 15
+     }
+    ]
+   }
+  }
+ ]
+}

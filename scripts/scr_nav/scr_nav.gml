@@ -861,13 +861,17 @@ function nav__on_load(_p) {
 }
 
 /// Requests on the map being left are cancelled (the map is stashed or destroyed); routes keep their next hops.
-function nav__on_map_leaving(_p) {
+function nav__on_map_leaving(_p) {                // also behind nav_map_leaving
     var _N = global.__nav;
     var _M = map_active();
     if (_M == undefined) return;
     for (var _s = 0; _s < NAV_REQ_CAP; _s++) if (_N.r_M[_s] == _M) nav__cancel_slot(_N, _s, "map left");
     nav_field_drop_map(_M);
 }
+
+/// @function nav_map_leaving()
+/// @description Step 40: for an instant map switch that must not emit `map_leaving`: drops the active map's requests.
+function nav_map_leaving() { nav__on_map_leaving(undefined); }
 
 /// Clearance of an unloaded chunk is dropped (its buffer id may be reused by the pool).
 function nav__on_chunk_unloaded(_p) {

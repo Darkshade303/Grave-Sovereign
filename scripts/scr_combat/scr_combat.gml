@@ -448,7 +448,7 @@ function combat__hook_tick(_a, _steps) {
 function combat__snap_new() {
     return { att: -1, kind: CombatCredit.NONE, owner: -1, src: "", type: 0, base: 0, scale: 1, crit_ch: 0, crit_mult: 1.5, crit_ok: false,
              dealt: 0, kb: 0, poise: 0, hs: 0, soh: [], fac: "", ff: false, ox: 0, oy: 0, ang: 0, shake: 0, impact: undefined,
-             dot: false, map: "", hero: false };
+             dot: false, map: "", hero: false, floor_frac: 0 };
 }
 
 /// @function combat_credit_kind_of(actor)
@@ -617,6 +617,7 @@ function combat_deal(_S, _t) {
     if (_amt > 0 && _B.n > 0) _amt = combat_status_absorb(_t, _B, _amt, _R);
     if (_amt > 0) {
         if (_B.I.training || (_t.kind == ActorKind.PLAYER && cut_hero_unkillable())) _amt = min(_amt, max(0, actor_get_hp(_t) - 1));     // never dies (Step 37: scene)
+        if (_S.floor_frac > 0) _amt = combat_nonlethal_amount(actor_get_hp(_t), actor_get_hp_max(_t), _amt, _S.floor_frac);   // Step 40: non-lethal
         _R.hp = stats_damage(_t, _amt);
     }
     _B.idle_t = 0;
@@ -661,6 +662,13 @@ function combat_deal(_S, _t) {
     evt_emit("actor_damaged", _p);
     if (_dead) combat__die(_t);
     return _R;
+}
+
+/// @function combat_nonlethal_amount(hp, hp_max, amount, floor_frac)
+/// @description Step 40: how much of a hit lands when the target may not fall below floor_frac of its maximum. Pure.
+/// @returns {Real}
+function combat_nonlethal_amount(_hp, _max, _amt, _floor) {
+    return max(0, min(_amt, _hp - ceil(_max * _floor)));
 }
 
 function combat__dead_check(_t) {

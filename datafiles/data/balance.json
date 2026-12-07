@@ -1,4 +1,5 @@
 {
+  "quests": {"track_max": 3, "toast_queue": 3, "reach_hz": 4, "advance_delay_s": 0.8, "repeat_cooldown_h": 24},
   "spells": {"mana_regen_pause_s": 0.8, "gcd_s": 0.5, "cooldown_floor_s": 0.25, "move_mult_cast": 0.6, "move_mult_channel": 0.4,
     "interrupt_min_cast_s": 1.0, "interrupt_hit_frac": 0.08, "interrupt_cd_cap_s": 1.0, "cancel_refund": 0.5, "channel_range_slack": 1.25,
     "xp_rate": 0.42, "xp_base": 40, "xp_growth": 1.45, "level_cap": 10, "pick_radius_px": 32, "pool_casts": 32, "pool_zones": 16,
@@ -238,7 +239,9 @@
       "soul_yield_mult":     {"base": 1,    "min": 0, "max": 100,     "group": "legion",    "order": 7,  "fmt": "mult_pct"},
       "raise_fail_reduction": {"base": 0,   "min": 0, "max": 1,       "group": "legion",    "order": 8,  "fmt": "pct"},
       "taint_gain_mult":    {"base": 1,   "min": 0, "max": 10,      "group": "legion",    "order": 9,  "fmt": "mult_pct"},
-      "taint_decay_mult":   {"base": 1,   "min": 0, "max": 10,      "group": "legion",    "order": 10, "fmt": "mult_pct"}
+      "taint_decay_mult":   {"base": 1,   "min": 0, "max": 10,      "group": "legion",    "order": 10, "fmt": "mult_pct"},
+      "dodge_cost_mult":    {"base": 1,   "min": 0, "max": 10,      "group": "resources", "order": 20, "fmt": "mult_pct"},
+      "cc_duration_mult":   {"base": 1,   "min": 0, "max": 10,      "group": "defence",   "order": 40, "fmt": "mult_pct"}
     },
     "per_point": {
       "might":     {"phys_dmg_mult": 0.015},
@@ -575,5 +578,14 @@
     "threat_diffs": [-5, -1, 2, 5, 10, 15] },
   "fast_travel": { "from_anywhere": false, "shrine_range_tiles": 6, "free_under_tiles": 60, "gold_per_tile": 0.2, "gold_min": 5,
     "tiles_per_soul": 100, "soul_min": 1, "minutes_per_tile": 0.1, "combat_s": 10 },
-  "dialogue": {"pause_world": true, "camera_lean": 0.5, "speed": "normal", "cps": {"slow": 20, "normal": 40, "fast": 80}, "auto_s_per_char": 0.04, "auto_base_s": 1.2, "bands": {"hostile": -40, "wary": -10, "friendly": 10, "trusted": 40}, "bark_npc_cooldown_s": 45, "bark_gap_s": 4, "bark_max_visible": 2, "bark_range_tiles": 6, "bark_base_s": 2, "bark_s_per_char": 0.05, "bark_scan_hz": 4, "bark_idle_min_s": 20, "bark_idle_span_s": 25, "bark_low_hp": 0.3}
+  "dialogue": {"pause_world": true, "camera_lean": 0.5, "speed": "normal", "cps": {"slow": 20, "normal": 40, "fast": 80}, "auto_s_per_char": 0.04, "auto_base_s": 1.2, "bands": {"hostile": -40, "wary": -10, "friendly": 10, "trusted": 40}, "bark_npc_cooldown_s": 45, "bark_gap_s": 4, "bark_max_visible": 2, "bark_range_tiles": 6, "bark_base_s": 2, "bark_s_per_char": 0.05, "bark_scan_hz": 4, "bark_idle_min_s": 20, "bark_idle_span_s": 25, "bark_low_hp": 0.3},
+  "prologue": {
+    "start_season": 2, "start_day": 18, "start_hm": "05:30",
+    "march_speed": 28,
+    "injured_hp": 0.7,
+    "pelt_damage": 0.015, "pelt_floor": 0.25, "pelt_cap": 24, "pelt_range_tiles": 6, "pelt_travel_px": 56,
+    "pelt_cooldown_s": 1.2, "jeer_gap_s": 2.5,
+    "bg_scholar_xp": 1.1, "bg_survivor_hp": 20, "bg_liar_haggle": 0.95,
+    "trait_unbroken_cc": 0.85, "trait_cold_regen": 1.1, "trait_cold_taint": 0.9, "trait_survivor_dodge": 0.9
+  }
 }

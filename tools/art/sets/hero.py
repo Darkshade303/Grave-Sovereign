@@ -19,6 +19,7 @@ from palette import Palette, load_palette
 from rig.look import anim_key, frame_key, rig_file_doc
 from rig.creator import creator_layers
 from rig.gear import gear_layers
+from rig.prologue import prologue_layers
 from rig.model import load_clips, load_rig
 from rig.render import LayerSet, Renderer, load_layers
 
@@ -42,7 +43,7 @@ def _load(pal: Palette):
         layers = load_layers(LAYER_FILE, rig, clips, pal)
         gear = load_layers("gear", rig, clips, pal, doc={"schema": "art_layer_defs", "rig": rig.id,
                            "set_prefix": "gear", "group": "hero",
-                           "layers": [dict(d, set=GEAR_SET) for d in gear_layers() + creator_layers()]})
+                           "layers": [dict(d, set=GEAR_SET) for d in gear_layers() + creator_layers() + prologue_layers()]})
         both = LayerSet(rig.id, layers.set_prefix, layers.group, layers.preload, layers.version,
                         layers.layers + gear.layers)
         _cache["r"] = (rig, clips, layers, Renderer(rig, clips, both, pal))

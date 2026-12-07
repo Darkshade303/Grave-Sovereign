@@ -3,8 +3,8 @@
 /// Steps 18 (vitals max / xp / level), 19 (buffs, target), 22 (hotbar cooldowns), 25 (minions), 29 (taint).
 /// Layout (hud_layout, pure, logical GUI px): top-left name + HP/Mana/Stamina + buff row; bottom-centre hotbar + XP
 /// bar + level; left minion frames; top-right minimap (scr_hud_minimap) + clock / date / weather; top-centre
-/// target frame and region banner; bottom-left notification feed; bottom-right saving indicator; reserved quest
-/// tracker (TODO(step-39)); interaction prompt (scr_interact, drawn in this pass). Budget: update + draw ≤ 0.8 ms,
+/// target frame and region banner; bottom-left notification feed; bottom-right saving indicator; quest
+/// tracker (scr_quest_ui); interaction prompt (scr_interact, drawn in this pass). Budget: update + draw ≤ 0.8 ms,
 /// zero per-frame allocation (strings / runs rebuilt on change only). Tunables: ui_theme.json `hud`.
 
 #macro HUD_OWNER        "hud"
@@ -134,7 +134,7 @@ function hud_set_visible(_on) {
 
 /// @function hud_set_hidden(elements)
 /// @description Step 37 (cutscenes): hides elements until called with []. Names: all, vitals, taint, buffs, minions,
-///              minimap, crowns, target, banner, hotbar, feed.
+///              minimap, crowns, quest, target, banner, hotbar, feed.
 function hud_set_hidden(_elements) {
     var _h = {};
     for (var _i = 0; _i < array_length(_elements); _i++) _h[$ _elements[_i]] = true;
@@ -211,7 +211,8 @@ function hud_layout(_gw, _gh, _L, _c = undefined) {
     hud__rect(_L.minimap, _gw - _m - _mm, _m, _mm, _mm);
     hud__rect(_L.clock, _L.minimap[0], _m + _mm + 2, _mm, 24);
     hud__rect(_L.crowns, _L.minimap[0], _L.clock[1] + _L.clock[3] + 2, _mm, 13);       // Step 35
-    hud__rect(_L.quest, _gw - _m - 140, _L.crowns[1] + _L.crowns[3] + 4, 140, 80);     // TODO(step-39): quest tracker
+    var _qy = _L.crowns[1] + _L.crowns[3] + 4;                                          // Step 39: quest tracker
+    hud__rect(_L.quest, _gw - _m - QUEST_TRACK_W, _qy, QUEST_TRACK_W, min(200, _gh - _m - 18 - _qy));
     var _tw = 150;
     hud__rect(_L.target, floor((_gw - _tw) / 2), _m, _tw, 30);
     var _bw = min(260, _gw - 2 * (_L.vitals[0] + _L.vitals[2] + 24));
@@ -699,6 +700,7 @@ function hud_draw() {
         if (_wi >= 0 && _wi < array_length(_H.wx_icons) && _H.wx_icons[_wi] >= 0) asset_draw(_H.wx_icons[_wi], _ck[0] + _ck[2] - 12, _ck[1], false, c_white, 1, 1);
         if (_H.date_run != undefined) ui_text_draw_run(_H.date_run, _ck[0], _ck[1] + 13, _mu, 1, 0, 0, UiFx.SHADOW, _sh);
     }
+    if (_hide[$ "quest"] == undefined) quest_ui_draw_tracker(_L.quest);     // Step 39
     // --- crowns (under the clock): green after a gain, red after spending, with the amount beside it (Step 35)
     if (_hide[$ "crowns"] == undefined) {
         var _cr = _L.crowns;

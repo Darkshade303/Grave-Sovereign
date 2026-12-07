@@ -126,6 +126,7 @@ switch (state) {
         if (!ui_text_input_active() && input_pressed("inventory")) ui_inv_toggle();         // Step 31
         if (!ui_text_input_active() && input_pressed("recipe_book")) ui_craft_toggle();    // Step 34
         if (!ui_text_input_active() && input_pressed("map")) ui_worldmap_toggle();         // Step 36
+        if (!ui_text_input_active() && input_pressed("journal")) quest_ui_journal_toggle(); // Step 39
         tree_update();                                                                      // Step 26: effects follow the hero (re)spawning
         if (!ui_sim_paused && input_pressed("pause")) { state_change(GameState.PAUSED); break; }   // Step 17 part B: pushes the pause menu
         // Step 16: hero (spawn, world follow, input -> controller -> velocity / facing / roll, interaction), F1 help.
@@ -171,12 +172,15 @@ dev_prof_begin("dialogue");
 dlg_update();                         // Step 38: box input, choices, shop hand-off (before cut_update)
 dlg_bark_update(_play);
 dev_prof_end("dialogue");
+dev_prof_begin("prologue");
+story_prologue_update(state == GameState.PLAYING && !ui_sim_paused, _play);    // Step 40: beats, escort, pelting
+dev_prof_end("prologue");
 dev_prof_begin("cutscene");
 cut_update(state == GameState.PLAYING && !ui_sim_paused);        // Step 37: before actor_update (walkers set velocities)
 dev_prof_end("cutscene");
 ai_update();                          // Step 21: per-frame AI counters
 actor_update(_act_tick, _act_tick || state == GameState.PAUSED || state == GameState.PLAYING);
-spawn_update(_play);     // Step 21 B: zones, culling
+spawn_update(_play && !story_prologue_calm());     // Step 21 B: zones, culling (Step 40: none during the opening)
 stats_update(_act_tick ? DT : 0);     // Step 18: stats clock (modifier expiry) + rebuild after `reload data`
 spell_update(_act_tick);              // Step 22: cooldowns, casts, channels, zones
 corpse_update(_act_tick);             // Step 24: decay, corpse targets
@@ -212,6 +216,12 @@ dev_prof_end("weather");
 
 // Step 06: playtime + autosave timer (PLAYING and the DEBUG test scenes only).
 save_update(state);
+
+// Step 39: objective polling and stage changes after every system of this frame reported, then journal / tracker text.
+dev_prof_begin("quests");
+quest_update(state == GameState.PLAYING, _play);
+quest_ui_update(state);
+dev_prof_end("quests");
 
 // Step 17 part B: HUD values, timers and change-driven text (≤ 0.8 ms with the draw; profiled as "hud").
 dev_prof_begin("hud");

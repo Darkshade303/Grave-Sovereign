@@ -6,6 +6,8 @@ if (!is_duplicate) {
     if (state == GameState.MAP_DEMO) dev_mapdemo_stop();
     if (state == GameState.ANIM_TEST) dev_animtest_stop();
     if (state == GameState.UI_DEMO) ui_demo_stop();
+    quest_ui_shutdown();        // Step 39: markers, passes, listeners
+    quest_shutdown();           // Step 39: quest listeners
     dlg_shutdown();             // Step 38: dialogue + barks
     cut_shutdown();             // Step 37: cutscene passes + listeners
     shop_shutdown();            // Step 35

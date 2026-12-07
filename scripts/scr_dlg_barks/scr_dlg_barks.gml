@@ -212,7 +212,7 @@ function dlg_bark__scan(_from, _to) {
 /// @description Once per Step; tick = gameplay is running.
 function dlg_bark_update(_tick) {
     var _B = global.__bark;
-    if (!_tick || dlg_active() != undefined || cut_active() != undefined) return;
+    if (!_tick || dlg_active() != undefined) return;
     var _t0 = get_timer();
     _B.t += DT;
     for (var _i = array_length(_B.bubbles) - 1; _i >= 0; _i--) {
@@ -222,6 +222,8 @@ function dlg_bark_update(_tick) {
         if (_b.t <= 0 || _a == undefined || !_a.alive || _a.map_id != actor_current_map_id()) array_delete(_B.bubbles, _i, 1);
     }
     var _prev = _B.scan_t;
+    // Step 40: bubbles a scene put up still age; nobody new starts talking while it holds the hero
+    if (cut_hero_locked()) { _B.us = get_timer() - _t0; return; }
     if (_B.t - _prev >= _B.scan_s) { _B.scan_t = _B.t; dlg_bark__scan(_prev, _B.t); }
     _B.us = get_timer() - _t0;
 }

@@ -2,12 +2,12 @@
 // (39). An effect is {type, ...fields}. run(e, ctx) returns true on success; a failure is logged and never blocks the
 // caller. ctx = {label, vars (run-local, for expr), undo (journal array or undefined), shop (set by open_shop)}.
 // Undo entries are the ones cut__undo understands: {kind: "flag"|"var"|"give"|"take", key, was, scope}.
-// Hooks until their steps: start_quest / quest_event (39), rep (52), open_guild (56). Docs: docs/systems/dialogue.md.
+// quest_event / gold come from quest_init. Hooks until their steps: rep (52), open_guild (56). Docs: docs/systems/dialogue.md.
 
 /// @function story_effects_init()
 /// @description Boot, after story_init.
 function story_effects_init() {
-    global.__fx_story = { types: {}, quest_events: [] };
+    global.__fx_story = { types: {} };
     story_effect_register("flag", ["key"], story_fx__flag);
     story_effect_register("var", ["key"], story_fx__var);
     story_effect_register("give_item", ["item"], story_fx__give);
@@ -16,7 +16,7 @@ function story_effects_init() {
     story_effect_register("learn_recipe", ["recipe"], story_fx__recipe);
     story_effect_register("open_shop", ["shop"], story_fx__shop);
     story_effect_register("start_quest", ["quest"], function(_e, _ctx) { cut_quest_request(_e.quest); return true; });
-    story_effect_register("quest_event", ["quest", "name"], story_fx__quest_event);   // TODO(step-39): deliver to quests
+    // `quest_event` and `gold` are registered by quest_init (Step 39)
     story_effect_register("rep", ["faction", "amount"], function(_e, _ctx) {        // TODO(step-52): reputation
         log_info("story", "rep hook: " + _e.faction + " " + string(_e.amount));
         return true;
@@ -132,12 +132,5 @@ function story_fx__recipe(_e, _ctx) {
 function story_fx__shop(_e, _ctx) {
     if (shop_def(_e.shop) == undefined) return false;
     _ctx.shop = { shop: _e.shop, after: data_get(_e, "after_shop", "") };
-    return true;
-}
-
-function story_fx__quest_event(_e, _ctx) {
-    var _l = global.__fx_story.quest_events;
-    array_push(_l, { quest: _e.quest, name: _e.name, value: data_get(_e, "value", true) });
-    if (array_length(_l) > 64) array_delete(_l, 0, 1);
     return true;
 }

@@ -395,7 +395,7 @@ function dlg__talkers_update() {
 }
 
 function dlg__do_talk(_I, _V, _hero) {
-    if (cut_active() != undefined || dlg_active() != undefined) return "";
+    if (cut_hero_locked() || dlg_active() != undefined) return "";      // Step 40: talking is allowed in a scene's free part
     dlg_start(_I.data.set, { npc: _I.data.aid, source: "talk" });
     return "";
 }

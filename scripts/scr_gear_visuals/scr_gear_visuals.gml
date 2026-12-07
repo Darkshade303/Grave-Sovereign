@@ -106,6 +106,7 @@ function gear_visual_apply(_a, _load) {
     var _base = _N.layers;
     if (_a == equip_hero()) _base = gear_visual_bare_hands(_base);       // also cleans looks saved with the old staff
     var _c = gear_visual_compose(_base, _N.tints, _load);
+    story_prologue_look(_a, _c.layers, _c.tints, _load);        // Step 40: prisoner rags, bruises, shackles
     _N.look = anim_look_create(_a.def.rig, _c.layers, _c.tints);
     if (_N.P != undefined) _N.P.look = _N.look;
     _N.dc_gen = -1;                                     // the cached draw parts belong to the old look

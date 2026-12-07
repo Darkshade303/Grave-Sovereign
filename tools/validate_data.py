@@ -65,6 +65,30 @@ def type_name(v: Any) -> str:
 # path -> (type, min, max). Later steps add their keys here (and in docs/schemas/balance.md).
 BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "schema": ("number", 1, None),
+    "prologue.start_season": ("number", None, None),
+    "prologue.start_day": ("number", None, None),
+    "prologue.start_hm": ("string", None, None),
+    "prologue.march_speed": ("number", None, None),
+    "prologue.injured_hp": ("number", None, None),
+    "prologue.pelt_damage": ("number", None, None),
+    "prologue.pelt_floor": ("number", None, None),
+    "prologue.pelt_cap": ("number", None, None),
+    "prologue.pelt_range_tiles": ("number", None, None),
+    "prologue.pelt_travel_px": ("number", None, None),
+    "prologue.pelt_cooldown_s": ("number", None, None),
+    "prologue.jeer_gap_s": ("number", None, None),
+    "prologue.bg_scholar_xp": ("number", None, None),
+    "prologue.bg_survivor_hp": ("number", None, None),
+    "prologue.bg_liar_haggle": ("number", None, None),
+    "prologue.trait_unbroken_cc": ("number", None, None),
+    "prologue.trait_cold_regen": ("number", None, None),
+    "prologue.trait_cold_taint": ("number", None, None),
+    "prologue.trait_survivor_dodge": ("number", None, None),
+    "quests.track_max": ("number", 1, 8),
+    "quests.toast_queue": ("number", 1, 8),
+    "quests.reach_hz": ("number", 1, 60),
+    "quests.advance_delay_s": ("number", 0, 5),
+    "quests.repeat_cooldown_h": ("number", 0, None),
     "dialogue.pause_world": ("bool", None, None),
     "dialogue.camera_lean": ("number", None, None),
     "dialogue.speed": ("string", None, None),
@@ -3192,6 +3216,11 @@ CUT_OPS: dict[str, tuple[set[str], set[str]]] = {
     "wait_reach": ({"marker", "hint"}, {"actor", "radius", "skippable"}),
     "wait_defeat": ({"targets", "hint"}, {"skippable"}),
     "wait_until": ({"cond", "hint"}, {"timeout", "on_timeout", "skippable"}),
+    # Step 40 (scr_story_prologue_ops)
+    "goto": ({"map", "at"}, set()), "card": ({"text"}, {"s"}), "set_prop": ({"at"}, {"prop"}),
+    "pose": ({"actor"}, {"anim"}), "escort": ({"actors"}, {"on"}), "throwers": ({"actors"}, {"on"}),
+    "jeer": ({"actors"}, set()), "road_walk": ({"stop"}, {"speed"}), "warp": ({"day", "hm"}, set()),
+    "grudge": ({"entry"}, set()), "trait": (set(), set()), "injure": (set(), set()), "march_end": (set(), set()),
 }
 
 
@@ -3265,8 +3294,12 @@ def schema_cutscene(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -
                 pos(f"{at}.{f}", c.get(f))
             if "hint" in c:
                 key(f"{at}.hint", c["hint"])
-            if op == "say":
+            if op in ("say", "card"):
                 key(f"{at}.text", c.get("text"))
+            if op == "grudge" and c.get("entry") not in {r.get("id") for r in _json_of("grudges.json").get("rows", [])}:
+                rep.error(rel, sid, at, f"unknown grudge '{c.get('entry')}'")
+            if op == "goto" and c.get("map") not in {r.get("id") for r in _json_of("maps.json").get("rows", [])}:
+                rep.error(rel, sid, at, f"unknown map '{c.get('map')}'")
             if op == "dialogue" and not (DATA / "dialogue" / f"{c.get('set')}.json").exists():
                 rep.error(rel, sid, at, f"unknown dialogue set '{c.get('set')}'")
             if op == "set_flag":
@@ -3311,13 +3344,14 @@ def schema_cutscene(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -
 
 # ------------------------------------------------------------------------------------- Step 38: flags, dialogue, barks
 
-EXPR_FUNCTIONS = {"flag", "var", "has_item", "level", "stat", "time_hour", "quest_state", "rep", "disguised", "trait"}
-EXPR_PLANNED = {"quest_state", "rep"}           # stubs until Steps 39 / 52
+EXPR_FUNCTIONS = {"flag", "var", "has_item", "level", "stat", "time_hour", "quest_state", "quest_stage", "quest_ready",
+                  "quest_outcome", "rep", "disguised", "trait", "talking"}
+EXPR_PLANNED = {"rep"}                          # stub until Step 52
 EFFECTS = {"flag": {"key"}, "var": {"key"}, "give_item": {"item"}, "take_item": {"item"}, "grant_xp": {"amount"},
            "learn_recipe": {"recipe"}, "open_shop": {"shop"}, "start_quest": {"quest"},
-           "quest_event": {"quest", "name"}, "rep": {"faction", "amount"}, "open_guild": set()}
+           "quest_event": {"quest", "name"}, "gold": {"amount"}, "rep": {"faction", "amount"}, "open_guild": set()}
 EMOTES = {"neutral", "happy", "angry", "sad", "afraid", "smirk", "suspicious", "pained"}
-BARK_TRIGGERS = {"idle", "see_player", "rain", "night", "combat_start", "low_hp"}
+BARK_TRIGGERS = {"idle", "see_player", "rain", "night", "combat_start", "low_hp", "pelting"}
 _TOKEN = re.compile(r"\s*(\d+(?:\.\d+)?|\"[^\"]*\"|'[^']*'|\$\w+|\w+|&&|\|\||==|!=|<=|>=|[!<>+\-*/(),])")
 
 
@@ -3400,6 +3434,9 @@ def _expr_error(src: str) -> str:
 
 def _expr_check(rel: str, rid: str, at: str, src: Any, rep: Report) -> None:
     if src in ("", None):
+        return
+    if isinstance(src, str) and len(src) > 256:           # the game's limit (scr_cut_expr): split into several rows
+        rep.error(rel, rid, at, f"condition longer than 256 characters ({len(src)})")
         return
     err = _expr_error(src)
     if err:
@@ -3574,9 +3611,245 @@ def schema_barks(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> N
         _expr_check(rel, bid, "if", r.get("if"), rep)
 
 
+# ------------------------------------------------------------------------------------- Step 40: backgrounds, grudges
+
+def schema_backgrounds(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    text = _text_keys()
+    stats = _stat_ids()
+    bal = flatten(_json_of("balance.json"))
+    flags = {r.get("id") for r in _json_of("flags.json").get("rows", [])}
+    for group in ("rows", "traits"):
+        seen: set[str] = set()
+        for i, r in enumerate(doc.get(group, []) if isinstance(doc, dict) else []):
+            rid = r.get("id", f"{group}[{i}]")
+            if rid in seen:
+                rep.error(rel, rid, "id", "duplicate")
+            seen.add(rid)
+            for f in ("name_key", "desc_key"):
+                if f in r and r[f] not in text:
+                    rep.error(rel, rid, f, f"unknown text key '{r[f]}'")
+            for m in r.get("mods", []):
+                if m.get("stat") not in stats:
+                    rep.error(rel, rid, "mods.stat", f"unknown stat '{m.get('stat')}'")
+                if m.get("op") not in ("add", "mul", "ovr"):
+                    rep.error(rel, rid, "mods.op", "add, mul or ovr")
+                if m.get("bal") not in bal:
+                    rep.error(rel, rid, "mods.bal", f"unknown balance key '{m.get('bal')}'")
+            if "flag" in r and r["flag"] not in flags:
+                rep.error(rel, rid, "flag", f"undeclared flag '{r['flag']}'")
+            if "haggle_bal" in r and r["haggle_bal"] not in bal:
+                rep.error(rel, rid, "haggle_bal", "unknown balance key")
+
+
+def schema_grudges(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    text = _text_keys()
+    seen: set[str] = set()
+    for i, r in enumerate(doc.get("rows", []) if isinstance(doc, dict) else []):
+        rid = r.get("id", str(i))
+        if rid in seen:
+            rep.error(rel, rid, "id", "duplicate")
+        seen.add(rid)
+        for f in ("name_key", "role_key", "reason_key", "location_hint_key", "reward_hint_key"):
+            if r.get(f) not in text:
+                rep.error(rel, rid, f, f"unknown text key '{r.get(f)}'")
+        if r.get("status", "alive") not in ("alive", "dead", "exiled"):
+            rep.error(rel, rid, "status", "alive, dead or exiled")
+
+
+# ------------------------------------------------------------------------------------- Step 39: quests
+
+QUEST_TYPES = {"main", "side", "guild", "dynamic", "contract"}
+QUEST_KINDS = {"kill", "collect", "deliver", "talk", "reach", "survive", "raise", "craft", "level", "event"}
+QUEST_KINDS_PLANNED = {"escort": "Step 47", "burn": "Step 54", "fish": "Step 67", "cook": "Step 69"}
+
+
+def _quest_ids() -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for f in sorted((DATA / "quests").glob("*.json")):
+        try:
+            doc = json.loads(f.read_text(encoding="utf-8-sig"))
+        except ValueError:
+            continue
+        for q in doc.get("quests", []):
+            if isinstance(q, dict) and isinstance(q.get("id"), str):
+                out.setdefault(q["id"], q)
+    return out
+
+
+def _quest_zones() -> set[str]:
+    f = ROOT / "datafiles" / "world" / "world_meta.json"
+    if not f.exists():
+        return set()
+    meta = json.loads(f.read_text(encoding="utf-8-sig"))
+    found: set[str] = set()
+    for key in ("zones", "settlements", "pois", "shrines", "spawn_zones", "resource_zones"):
+        rows = meta.get(key, [])
+        found |= {r.get("id") for r in (rows if isinstance(rows, list) else []) if isinstance(r, dict)}
+    return found
+
+
+def _quest_prereq_cycle(qid: str, quests: dict[str, dict]) -> bool:
+    todo, seen = list(quests.get(qid, {}).get("prereq", {}).get("quests", [])), set()
+    while todo:
+        cur = todo.pop()
+        if cur == qid:
+            return True
+        if cur not in seen:
+            seen.add(cur)
+            todo += quests.get(cur, {}).get("prereq", {}).get("quests", [])
+    return False
+
+
+def schema_quests(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    rows = doc.get("quests") if isinstance(doc, dict) else None
+    if not isinstance(rows, list):
+        rep.error(rel, "-", "quests", "must be an array")
+        return
+    markers, actors, items = _cut_refs()
+    text = _text_keys()
+    quests = _quest_ids()
+    recipes = _ids_of("recipes.json")
+    zones = _quest_zones()
+    seen: set[str] = set()
+
+    def key(qid: str, at: str, v: Any) -> None:
+        if v not in text:
+            rep.error(rel, qid, at, f"unknown text key '{v}'")
+
+    def effects(qid: str, at: str, rows_: Any) -> None:
+        for i, e in enumerate(rows_ or []):
+            kind = e.get("type") if isinstance(e, dict) else None
+            if kind not in EFFECTS:
+                rep.error(rel, qid, f"{at}[{i}]", f"unknown effect type '{kind}'")
+                continue
+            for f in sorted(EFFECTS[kind] - set(e)):
+                rep.error(rel, qid, f"{at}[{i}]", f"{kind} needs '{f}'")
+            if kind in ("give_item", "take_item") and e.get("item") not in items:
+                rep.error(rel, qid, f"{at}[{i}]", f"unknown item '{e.get('item')}'")
+            if kind == "learn_recipe" and e.get("recipe") not in recipes:
+                rep.error(rel, qid, f"{at}[{i}]", f"unknown recipe '{e.get('recipe')}'")
+            if kind in ("start_quest", "quest_event") and e.get("quest") not in quests:
+                rep.error(rel, qid, f"{at}[{i}]", f"unknown quest '{e.get('quest')}'")
+            if kind == "flag":
+                _flag_use(rel, qid, f"{at}[{i}]", e.get("key"), rep)
+
+    for n, q in enumerate(rows):
+        qid = q.get("id") if isinstance(q, dict) else None
+        if not isinstance(qid, str) or "#" in qid:
+            rep.error(rel, str(n), "id", "missing or contains '#'")
+            continue
+        if qid in seen:
+            rep.error(rel, qid, "id", "duplicate quest id")
+        seen.add(qid)
+        template = bool(q.get("template"))
+
+        def param(v: Any) -> bool:
+            return template and isinstance(v, str) and v.startswith("$") and v[1:] in q.get("params", [])
+
+        if q.get("type", "side") not in QUEST_TYPES:
+            rep.error(rel, qid, "type", f"unknown type '{q.get('type')}'")
+        key(qid, "name", q.get("name"))
+        key(qid, "summary", q.get("summary"))
+        for who in ("giver", "turn_in"):
+            v = q.get(who, "")
+            if v not in ("", "auto") and v not in actors:
+                rep.error(rel, qid, who, f"unknown npc '{v}'")
+        prereq = q.get("prereq", {})
+        for other in prereq.get("quests", []):
+            if other not in quests:
+                rep.error(rel, qid, "prereq.quests", f"unknown quest '{other}'")
+        if _quest_prereq_cycle(qid, quests):
+            rep.error(rel, qid, "prereq.quests", "prerequisite cycle")
+        _expr_check(rel, qid, "prereq.expr", prereq.get("expr", ""), rep)
+        failure = q.get("failure", {})
+        _expr_check(rel, qid, "failure.expr", failure.get("expr", ""), rep)
+        effects(qid, "failure.on_fail", failure.get("on_fail"))
+        effects(qid, "rewards.effects", q.get("rewards", {}).get("effects"))
+        for name, rows_ in q.get("rewards", {}).get("outcomes", {}).items():
+            effects(qid, f"rewards.outcomes.{name}", rows_)
+
+        stages = q.get("stages", [])
+        if not stages:
+            rep.error(rel, qid, "stages", "a quest needs at least one stage")
+            continue
+        order = [s.get("id") for s in stages]
+        if len(set(order)) != len(order) or None in order:
+            rep.error(rel, qid, "stages", "missing or duplicate stage id")
+            continue
+        links: dict[str, list[str]] = {}
+        ends = False
+        for i, s in enumerate(stages):
+            sid = s["id"]
+            for f in ("title", "text"):
+                if s.get(f):
+                    key(qid, f"{sid}.{f}", s[f])
+            effects(qid, f"{sid}.on_enter", s.get("on_enter"))
+            effects(qid, f"{sid}.on_complete", s.get("on_complete"))
+            nxt = s.get("next")
+            nxt = [] if nxt is None else (nxt if isinstance(nxt, list) else [nxt])
+            links[sid], fall = [], True
+            for x in nxt:
+                x = {"stage": x} if isinstance(x, str) else x
+                _expr_check(rel, qid, f"{sid}.next", x.get("if", ""), rep)
+                if not x.get("if"):
+                    fall = False
+                if "end" in x:
+                    ends = True
+                    if x["end"] not in ("completed", "failed"):
+                        rep.error(rel, qid, f"{sid}.next", "end must be completed or failed")
+                elif x.get("stage") not in order:
+                    rep.error(rel, qid, f"{sid}.next", f"unknown stage '{x.get('stage')}'")
+                else:
+                    links[sid].append(x["stage"])
+            if fall:
+                if i + 1 < len(order):
+                    links[sid].append(order[i + 1])
+                else:
+                    ends = True
+            oids: set[str] = set()
+            for o in s.get("objectives", []):
+                oid = o.get("id", "?")
+                at = f"{sid}.{oid}"
+                if oid in oids:
+                    rep.error(rel, qid, at, "duplicate objective id")
+                oids.add(oid)
+                kind = o.get("kind")
+                if kind in QUEST_KINDS_PLANNED:
+                    rep.lines.append(f"PLANNED {rel} :: {qid} :: {at} :: kind {kind} ({QUEST_KINDS_PLANNED[kind]})")
+                elif kind not in QUEST_KINDS:
+                    rep.error(rel, qid, at, f"unknown kind '{kind}'")
+                key(qid, at, o.get("text"))
+                _expr_check(rel, qid, at, o.get("reveal_if", ""), rep)
+                _expr_check(rel, qid, at, o.get("done_if", ""), rep)
+                for field, known, what in (("def", actors, "actor def"), ("npc", actors, "npc"), ("species", actors, "species"),
+                                           ("item", items, "item"), ("recipe", recipes, "recipe")):
+                    v = o.get(field)
+                    if v and not param(v) and v not in known:
+                        rep.error(rel, qid, at, f"unknown {what} '{v}'")
+                for field in ("zone", "poi"):
+                    if o.get(field) and zones and not param(o[field]) and o[field] not in zones:
+                        rep.error(rel, qid, at, f"unknown {field} '{o[field]}'")
+                for field in ("marker", "at"):
+                    m = o.get(field)
+                    if isinstance(m, dict) and "marker" in m and m["marker"] not in markers:
+                        rep.error(rel, qid, at, f"unknown marker '{m['marker']}'")
+        reached, todo = {order[0]}, [order[0]]
+        while todo:
+            for t in links[todo.pop()]:
+                if t not in reached:
+                    reached.add(t)
+                    todo.append(t)
+        for sid in order:
+            if sid not in reached:
+                rep.error(rel, qid, sid, "stage is never reached")
+        if not ends:
+            rep.error(rel, qid, "stages", "no path ends the quest")
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "flags": schema_flags,
     "dialogue": schema_dialogue,
+    "quests": schema_quests,
     "barks": schema_barks,
     "shops": schema_shops,
     "recipes": schema_recipes,
@@ -3607,6 +3880,8 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "items": schema_items,
     "affixes": schema_affixes,
     "rarities": schema_rarities,
+    "backgrounds": schema_backgrounds,
+    "grudges": schema_grudges,
     "markers": schema_markers,
     "cutscene": schema_cutscene,
 }
@@ -3621,13 +3896,15 @@ CROSS_REFS: list[tuple[str, str, str]] = [
 
 def schema_for(rel: str) -> str | None:
     p = Path(rel)
+    if p.parent.name == "quests":
+        return "quests"
     if p.name == "markers.json":
         return "markers"
     if p.parent.name == "cutscenes":
         return "cutscene"
     if p.parent.name == "dialogue":
         return "dialogue"
-    if p.name in ("flags.json", "barks.json"):
+    if p.name in ("flags.json", "barks.json", "backgrounds.json", "grudges.json"):
         return p.stem
     if p.name == "shops.json":
         return "shops"

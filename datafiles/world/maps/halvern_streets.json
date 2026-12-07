@@ -1,0 +1,291 @@
+{
+ "schema": 1,
+ "id": "halvern_streets",
+ "size": [
+  96,
+  36
+ ],
+ "base": "void_abyss",
+ "legend": {
+  "#": {
+   "terrain": "imperial_floor_a",
+   "wall": "imperial"
+  },
+  "c": {
+   "terrain": "road_cobble"
+  },
+  "s": {
+   "terrain": "cathedral_floor_b"
+  }
+ },
+ "rows": [
+  "################################################################################################",
+  "################################################################################################",
+  "################################################################################################",
+  "########ssssssssssssssssss######################################################################",
+  "########ssssssssssssssssss######################################################################",
+  "########ssssssssssssssssss######################################################################",
+  "###cccccssssssssssssssssssccccc#################################################################",
+  "###cccccssssssssssssssssssccccc#################################################################",
+  "###cccccssssssssssssssssssccccc#################################################################",
+  "###cccccssssssssssssssssssccccc#################################################################",
+  "###cccccccccccccccccccccccccccc######cccccc######cccccc######cccccc######cccccc#################",
+  "###cccccccccccccccccccccccccccc######cccccc######cccccc######cccccc######cccccc#################",
+  "###cccccccccccccccccccccccccccc######cccccc######cccccc######cccccc######cccccc#################",
+  "###ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc####",
+  "###ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc####",
+  "###ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "###ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "###ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "###ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "###ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "###ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "###ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc####",
+  "###ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc####",
+  "###cccccccccccccccccccccccccccc############cccccc######cccccc######cccccc######cccccc###########",
+  "###cccccccccccccccccccccccccccc############cccccc######cccccc######cccccc######cccccc###########",
+  "###cccccccccccccccccccccccccccc############cccccc######cccccc######cccccc######cccccc###########",
+  "###cccccccccccccccccccccccccccc#################################################################",
+  "###cccccccccccccccccccccccccccc#################################################################",
+  "###cccccccccccccccccccccccccccc#################################################################",
+  "###cccccccccccccccccccccccccccc#################################################################",
+  "###cccccccccccccccccccccccccccc#################################################################",
+  "###cccccccccccccccccccccccccccc#################################################################",
+  "################################################################################################",
+  "################################################################################################",
+  "################################################################################################",
+  "################################################################################################"
+ ],
+ "props": [
+  {
+   "prop": "saint_statue",
+   "at": [
+    7,
+    8
+   ]
+  },
+  {
+   "prop": "saint_statue",
+   "at": [
+    26,
+    8
+   ]
+  },
+  {
+   "prop": "banner",
+   "at": [
+    11,
+    3
+   ]
+  },
+  {
+   "prop": "banner",
+   "at": [
+    22,
+    3
+   ]
+  },
+  {
+   "prop": "banner",
+   "at": [
+    30,
+    12
+   ]
+  },
+  {
+   "prop": "banner",
+   "at": [
+    30,
+    23
+   ]
+  },
+  {
+   "prop": "candle_stand",
+   "at": [
+    13,
+    6
+   ]
+  },
+  {
+   "prop": "candle_stand",
+   "at": [
+    20,
+    6
+   ]
+  },
+  {
+   "prop": "well",
+   "at": [
+    6,
+    26
+   ]
+  },
+  {
+   "prop": "banner",
+   "at": [
+    91,
+    14
+   ]
+  },
+  {
+   "prop": "banner",
+   "at": [
+    91,
+    21
+   ]
+  },
+  {
+   "prop": "lamppost",
+   "at": [
+    40,
+    13
+   ]
+  },
+  {
+   "prop": "lamppost",
+   "at": [
+    46,
+    22
+   ]
+  },
+  {
+   "prop": "lamppost",
+   "at": [
+    52,
+    13
+   ]
+  },
+  {
+   "prop": "lamppost",
+   "at": [
+    58,
+    22
+   ]
+  },
+  {
+   "prop": "lamppost",
+   "at": [
+    64,
+    13
+   ]
+  },
+  {
+   "prop": "lamppost",
+   "at": [
+    70,
+    22
+   ]
+  },
+  {
+   "prop": "lamppost",
+   "at": [
+    76,
+    13
+   ]
+  },
+  {
+   "prop": "lamppost",
+   "at": [
+    82,
+    22
+   ]
+  },
+  {
+   "prop": "lamppost",
+   "at": [
+    88,
+    13
+   ]
+  },
+  {
+   "prop": "lamppost",
+   "at": [
+    94,
+    22
+   ]
+  },
+  {
+   "prop": "crate",
+   "at": [
+    38,
+    10
+   ]
+  },
+  {
+   "prop": "barrel",
+   "at": [
+    39,
+    10
+   ]
+  },
+  {
+   "prop": "crate",
+   "at": [
+    51,
+    11
+   ]
+  },
+  {
+   "prop": "barrel",
+   "at": [
+    52,
+    11
+   ]
+  },
+  {
+   "prop": "crate",
+   "at": [
+    62,
+    10
+   ]
+  },
+  {
+   "prop": "barrel",
+   "at": [
+    63,
+    10
+   ]
+  },
+  {
+   "prop": "crate",
+   "at": [
+    75,
+    11
+   ]
+  },
+  {
+   "prop": "barrel",
+   "at": [
+    76,
+    11
+   ]
+  },
+  {
+   "prop": "stall",
+   "at": [
+    44,
+    24
+   ]
+  },
+  {
+   "prop": "stall",
+   "at": [
+    68,
+    24
+   ]
+  }
+ ],
+ "structures": [],
+ "entrances": [
+  {
+   "id": "courtyard",
+   "at": [
+    16,
+    16
+   ],
+   "facing": "up"
+  }
+ ],
+ "portals": [],
+ "note": "Step 40: cathedral courtyard and the street to the east gate. Generated by build_prologue.py"
+}

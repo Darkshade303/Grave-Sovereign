@@ -1,0 +1,80 @@
+{
+ "schema": 1,
+ "id": "prologue_tobin",
+ "speaker": "$npc",
+ "entry": "hub",
+ "situations": {
+  "first_meeting": [
+   {
+    "node": "first",
+    "priority": 0
+   }
+  ]
+ },
+ "nodes": [
+  {
+   "id": "first",
+   "text": "dlg.prologue_tobin.first",
+   "emote": "sad",
+   "effects": [
+    {
+     "type": "flag",
+     "key": "prologue.tobin_met"
+    }
+   ],
+   "next": "hub"
+  },
+  {
+   "id": "hub",
+   "text": "dlg.prologue_tobin.hub.0",
+   "effects": [
+    {
+     "type": "flag",
+     "key": "prologue.tobin_met"
+    }
+   ],
+   "choices": [
+    {
+     "text": "dlg.prologue_tobin.hub.where",
+     "next": "where"
+    },
+    {
+     "text": "dlg.prologue_tobin.hub.vane",
+     "next": "vane"
+    },
+    {
+     "text": "dlg.prologue_tobin.hub.mournvale",
+     "next": "mournvale"
+    },
+    {
+     "text": "dlg.prologue_tobin.hub.bye",
+     "next": "bye"
+    }
+   ]
+  },
+  {
+   "id": "where",
+   "text": "dlg.prologue_tobin.where",
+   "emote": "sad",
+   "next": "hub"
+  },
+  {
+   "id": "vane",
+   "text": "dlg.prologue_tobin.vane",
+   "emote": "afraid",
+   "next": "hub"
+  },
+  {
+   "id": "mournvale",
+   "text": "dlg.prologue_tobin.mournvale",
+   "emote": "pained",
+   "next": "hub"
+  },
+  {
+   "id": "bye",
+   "text": "dlg.prologue_tobin.bye",
+   "emote": "neutral",
+   "end": true
+  }
+ ]
+}

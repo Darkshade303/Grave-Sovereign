@@ -4,7 +4,7 @@
   {
    "flip": false,
    "h": 24,
-   "key": "humanoid/outfit_shackles/kneel_down_0",
+   "key": "humanoid/outfit_shackles/hurt_down_0",
    "ox": 8,
    "oy": 23,
    "page": 0,
@@ -15,13 +15,283 @@
   {
    "flip": false,
    "h": 24,
-   "key": "humanoid/outfit_shackles/kneel_down_1",
+   "key": "humanoid/outfit_shackles/hurt_down_1",
    "ox": 8,
    "oy": 23,
    "page": 0,
    "w": 16,
    "x": 18,
    "y": 1
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/hurt_left_0",
+   "mirror_of": "humanoid/outfit_shackles/hurt_right_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 1
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/hurt_left_1",
+   "mirror_of": "humanoid/outfit_shackles/hurt_right_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/hurt_right_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/hurt_right_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/hurt_up_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/hurt_up_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_down_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_down_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 120,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_down_2",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 137,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_down_3",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 154,
+   "y": 1
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_left_0",
+   "mirror_of": "humanoid/outfit_shackles/idle_right_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 171,
+   "y": 1
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_left_1",
+   "mirror_of": "humanoid/outfit_shackles/idle_right_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 188,
+   "y": 1
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_left_2",
+   "mirror_of": "humanoid/outfit_shackles/idle_right_2",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 205,
+   "y": 1
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_left_3",
+   "mirror_of": "humanoid/outfit_shackles/idle_right_3",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 222,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_right_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 171,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_right_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 188,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_right_2",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 205,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_right_3",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 222,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_up_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 239,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_up_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_up_2",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/idle_up_3",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/kneel_down_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 26
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/kneel_down_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 26
   },
   {
    "flip": true,
@@ -32,8 +302,8 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 35,
-   "y": 1
+   "x": 86,
+   "y": 26
   },
   {
    "flip": true,
@@ -44,8 +314,8 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 52,
-   "y": 1
+   "x": 103,
+   "y": 26
   },
   {
    "flip": false,
@@ -55,8 +325,8 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 35,
-   "y": 1
+   "x": 86,
+   "y": 26
   },
   {
    "flip": false,
@@ -66,8 +336,8 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 52,
-   "y": 1
+   "x": 103,
+   "y": 26
   },
   {
    "flip": false,
@@ -77,8 +347,8 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 69,
-   "y": 1
+   "x": 120,
+   "y": 26
   },
   {
    "flip": false,
@@ -88,8 +358,8 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 86,
-   "y": 1
+   "x": 137,
+   "y": 26
   },
   {
    "flip": false,
@@ -99,8 +369,8 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 103,
-   "y": 1
+   "x": 154,
+   "y": 26
   },
   {
    "flip": true,
@@ -111,7 +381,7 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 1,
+   "x": 171,
    "y": 26
   },
   {
@@ -122,7 +392,7 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 1,
+   "x": 171,
    "y": 26
   },
   {
@@ -133,7 +403,7 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 18,
+   "x": 188,
    "y": 26
   },
   {
@@ -144,7 +414,7 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 35,
+   "x": 205,
    "y": 26
   },
   {
@@ -155,7 +425,7 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 52,
+   "x": 222,
    "y": 26
   },
   {
@@ -166,7 +436,7 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 69,
+   "x": 239,
    "y": 26
   },
   {
@@ -177,8 +447,8 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 86,
-   "y": 26
+   "x": 1,
+   "y": 51
   },
   {
    "flip": true,
@@ -189,8 +459,8 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 103,
-   "y": 26
+   "x": 18,
+   "y": 51
   },
   {
    "flip": true,
@@ -201,7 +471,7 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 1,
+   "x": 35,
    "y": 51
   },
   {
@@ -213,7 +483,7 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 18,
+   "x": 52,
    "y": 51
   },
   {
@@ -225,7 +495,7 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 35,
+   "x": 69,
    "y": 51
   },
   {
@@ -236,35 +506,13 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 103,
-   "y": 26
-  },
-  {
-   "flip": false,
-   "h": 24,
-   "key": "humanoid/outfit_shackles/shackled_walk_right_1",
-   "ox": 8,
-   "oy": 23,
-   "page": 0,
-   "w": 16,
-   "x": 1,
-   "y": 51
-  },
-  {
-   "flip": false,
-   "h": 24,
-   "key": "humanoid/outfit_shackles/shackled_walk_right_2",
-   "ox": 8,
-   "oy": 23,
-   "page": 0,
-   "w": 16,
    "x": 18,
    "y": 51
   },
   {
    "flip": false,
    "h": 24,
-   "key": "humanoid/outfit_shackles/shackled_walk_right_3",
+   "key": "humanoid/outfit_shackles/shackled_walk_right_1",
    "ox": 8,
    "oy": 23,
    "page": 0,
@@ -275,7 +523,7 @@
   {
    "flip": false,
    "h": 24,
-   "key": "humanoid/outfit_shackles/shackled_walk_up_0",
+   "key": "humanoid/outfit_shackles/shackled_walk_right_2",
    "ox": 8,
    "oy": 23,
    "page": 0,
@@ -286,7 +534,7 @@
   {
    "flip": false,
    "h": 24,
-   "key": "humanoid/outfit_shackles/shackled_walk_up_1",
+   "key": "humanoid/outfit_shackles/shackled_walk_right_3",
    "ox": 8,
    "oy": 23,
    "page": 0,
@@ -297,7 +545,7 @@
   {
    "flip": false,
    "h": 24,
-   "key": "humanoid/outfit_shackles/shackled_walk_up_2",
+   "key": "humanoid/outfit_shackles/shackled_walk_up_0",
    "ox": 8,
    "oy": 23,
    "page": 0,
@@ -308,13 +556,305 @@
   {
    "flip": false,
    "h": 24,
-   "key": "humanoid/outfit_shackles/shackled_walk_up_3",
+   "key": "humanoid/outfit_shackles/shackled_walk_up_1",
    "ox": 8,
    "oy": 23,
    "page": 0,
    "w": 16,
    "x": 103,
    "y": 51
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/shackled_walk_up_2",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 120,
+   "y": 51
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/shackled_walk_up_3",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 137,
+   "y": 51
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_down_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 154,
+   "y": 51
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_down_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 171,
+   "y": 51
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_down_2",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 188,
+   "y": 51
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_down_3",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 205,
+   "y": 51
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_down_4",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 222,
+   "y": 51
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_down_5",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 239,
+   "y": 51
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_left_0",
+   "mirror_of": "humanoid/outfit_shackles/walk_right_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 76
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_left_1",
+   "mirror_of": "humanoid/outfit_shackles/walk_right_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 76
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_left_2",
+   "mirror_of": "humanoid/outfit_shackles/walk_right_2",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 76
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_left_3",
+   "mirror_of": "humanoid/outfit_shackles/walk_right_3",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 76
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_left_4",
+   "mirror_of": "humanoid/outfit_shackles/walk_right_4",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 76
+  },
+  {
+   "flip": true,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_left_5",
+   "mirror_of": "humanoid/outfit_shackles/walk_right_5",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_right_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 1,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_right_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 18,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_right_2",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 35,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_right_3",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 52,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_right_4",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 69,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_right_5",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 86,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_up_0",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 103,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_up_1",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 120,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_up_2",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 137,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_up_3",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 154,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_up_4",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 171,
+   "y": 76
+  },
+  {
+   "flip": false,
+   "h": 24,
+   "key": "humanoid/outfit_shackles/walk_up_5",
+   "ox": 8,
+   "oy": 23,
+   "page": 0,
+   "w": 16,
+   "x": 188,
+   "y": 76
   }
  ],
  "group": "hero",
@@ -322,16 +862,19 @@
   {
    "file": "art/hero_outfit_shackles_atlas_0.png",
    "h": 128,
-   "w": 128
+   "w": 256
   }
  ],
  "preload": true,
  "rig": {
   "clip_to": null,
   "clips": [
+   "hurt",
+   "idle",
    "kneel",
    "lying",
-   "shackled_walk"
+   "shackled_walk",
+   "walk"
   ],
   "hides": [],
   "kind": "humanoid_layer",

@@ -190,6 +190,15 @@ cut_init();
 cut_dev_init();
 dlg_init();           // Step 38: dialogue sets, Talk verb, box, barks (after cut_init, shop_init, ui_init)
 dlg_dev_init();
+// Step 39: quests (after dlg_init, hud_minimap_init, inv / craft init; save module `quest`), journal, tracker, markers.
+quest_init();
+quest_ui_init();
+quest_dev_init();
+// Step 40: Grudge List (module `grudge`), pelting, Prologue I (after cut_init, dlg_init, combat_init, actor_interact_init).
+story_grudge_init();
+story_pelt_init();
+story_prologue_init();
+story_prologue_dev_init();
 ui_menu_init();
 ui_demo_init();
 ui_character_init();     // Step 18: Character screen (C)
@@ -237,6 +246,8 @@ if (DEBUG) {
     selftest_register_worldmap();  // Step 36: discovery, threat colours, travel rules, save
     selftest_register_cut();       // Step 37: evaluator, scripts, skip equivalence, resume
     selftest_register_dlg();       // Step 38: dialogue, flags, barks
+    selftest_register_quest();     // Step 39: objectives, branches, failure, save, templates, validator
+    selftest_register_prologue();  // Step 40: scripts, flag graph, skip, pelt floor, modifiers, grudges
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

@@ -45,6 +45,29 @@
     "dlg.bark.test_weather.0",
     "dlg.bark.test_weather.1"
    ]
+  },
+  {
+   "id": "halvern_pelting",
+   "trigger": [
+    "pelting"
+   ],
+   "priority": 20,
+   "lines": [
+    "dlg.bark.pelting.0",
+    "dlg.bark.pelting.1",
+    "dlg.bark.pelting.2",
+    "dlg.bark.pelting.3",
+    "dlg.bark.pelting.4",
+    "dlg.bark.pelting.5",
+    "dlg.bark.pelting.6",
+    "dlg.bark.pelting.7",
+    "dlg.bark.pelting.8",
+    "dlg.bark.pelting.9",
+    "dlg.bark.pelting.10",
+    "dlg.bark.pelting.11",
+    "dlg.bark.pelting.12",
+    "dlg.bark.pelting.13"
+   ]
   }
  ]
 }

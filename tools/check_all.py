@@ -75,6 +75,9 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
     # Step 18: XP curve anchors (balance.json progression) + save fixture copies in sync
     ("map-art", lambda: [str(TOOLS / "worldgen" / "make_map_art.py"), "--check"], False,
      lambda: (TOOLS / "worldgen" / "make_map_art.py").exists()),
+    # Step 40: the committed Halvern scene maps and prologue markers match their builder
+    ("scenes", lambda: [str(TOOLS / "worldgen" / "scenes" / "build_prologue.py"), "--check"], False,
+     lambda: (TOOLS / "worldgen" / "scenes" / "build_prologue.py").exists()),
     ("xp-curve", lambda: [str(TOOLS / "xp_curve.py"), "--check", "--fixture"], False,
      lambda: (TOOLS / "xp_curve.py").exists()),
 ]

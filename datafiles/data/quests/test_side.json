@@ -1,0 +1,151 @@
+{
+ "schema": 1,
+ "line": "test_side",
+ "quests": [
+  {
+   "id": "test_side_1",
+   "type": "side",
+   "name": "quest.test_side_1.name",
+   "summary": "quest.test_side_1.summary",
+   "stages": [
+    {
+     "id": "only",
+     "objectives": [
+      {
+       "id": "open",
+       "kind": "event",
+       "event": "ui_screen_opened",
+       "match": {
+        "screen": "journal"
+       },
+       "text": "quest.test_side_1.open"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "test_side_2",
+   "type": "main",
+   "name": "quest.test_side_2.name",
+   "summary": "quest.test_side_2.summary",
+   "stages": [
+    {
+     "id": "only",
+     "objectives": [
+      {
+       "id": "level",
+       "kind": "level",
+       "level": 3,
+       "text": "quest.test_side_2.level"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "test_side_3",
+   "type": "side",
+   "name": "quest.test_side_3.name",
+   "summary": "quest.test_side_3.summary",
+   "stages": [
+    {
+     "id": "only",
+     "objectives": [
+      {
+       "id": "stay",
+       "kind": "survive",
+       "seconds": 30,
+       "text": "quest.test_side_3.stay"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "test_quest",
+   "type": "side",
+   "name": "quest.test_quest.name",
+   "summary": "quest.test_quest.summary",
+   "stages": [
+    {
+     "id": "only",
+     "objectives": [
+      {
+       "id": "wait",
+       "kind": "survive",
+       "seconds": 5,
+       "text": "quest.test_side_3.stay"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "test_template",
+   "type": "dynamic",
+   "template": true,
+   "params": [
+    "species",
+    "count",
+    "name"
+   ],
+   "name": "quest.test_template.name",
+   "summary": "quest.test_template.summary",
+   "stages": [
+    {
+     "id": "hunt",
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "def": "$species",
+       "count": "$count",
+       "text": "quest.test_template.kill"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "gold",
+      "amount": 5
+     }
+    ]
+   }
+  }
+ ]
+}

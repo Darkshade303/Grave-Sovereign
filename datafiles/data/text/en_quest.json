@@ -1,0 +1,122 @@
+{
+ "quest": {
+  "reward": {
+   "xp": "{n} XP",
+   "crowns": "{n} crowns",
+   "item": "{n} x {name}",
+   "recipe": "Recipe: {name}"
+  },
+  "toast": {
+   "started": "Quest started",
+   "updated": "Quest updated",
+   "completed": "Quest completed",
+   "failed": "Quest failed"
+  },
+  "type": {
+   "main": "Main",
+   "side": "Side",
+   "guild": "Guild",
+   "contract": "Contracts",
+   "dynamic": "Tasks"
+  },
+  "reason": {
+   "timeout": "Failed: you ran out of time.",
+   "condition": "Failed: it is no longer possible.",
+   "giver_died": "Failed: the one who asked is dead.",
+   "hero_died": "Failed: you died.",
+   "expired": "Failed: the offer ran out.",
+   "branch": "Failed: your choice ended it.",
+   "script": "Failed.",
+   "dev": "Failed (console).",
+   "abandoned": "You abandoned this."
+  },
+  "ui": {
+   "journal": "Journal",
+   "tab_active": "Active",
+   "tab_completed": "Completed",
+   "tab_failed": "Failed",
+   "empty": "Nothing here.",
+   "track": "Track",
+   "untrack": "Untrack",
+   "track_full": "You can track 3 quests. Untrack one first.",
+   "show_map": "Show on map",
+   "no_place": "This quest has no place on the map right now.",
+   "abandon": "Abandon",
+   "abandon_ask": "Abandon '{name}'?",
+   "yes": "Yes",
+   "no": "No",
+   "close": "Close",
+   "optional": "(Optional) {text}",
+   "turn_in": "Return to {name}",
+   "level": "Suggested level {n}",
+   "done_stage": "Done: {name}",
+   "rewards": "Reward",
+   "rewards_got": "Received",
+   "collapsed": "Quests ({n})  [[{key}]"
+  },
+  "test": {
+   "stress": "Stress test"
+  },
+  "test_chain": {
+   "name": "Slime Trouble",
+   "summary": "The talker wants the slimes thinned out, and some of their gel.",
+   "slimes": {
+    "title": "Thin them out",
+    "text": "Kill three slimes. Your servants' kills count too.",
+    "kill": "Slimes killed"
+   },
+   "deliver": {
+    "title": "Bring the gel",
+    "text": "Collect two lumps of slime gel and take them back.",
+    "gel": "Slime gel",
+    "hand": "Give the gel to the talker"
+   }
+  },
+  "test_final": {
+   "name": "A Quiet Word",
+   "summary": "Look at a spot nearby, then say what you think of it.",
+   "reach": {
+    "title": "Have a look",
+    "text": "Walk to the marked spot.",
+    "spot": "Reach the marked spot",
+    "secret": "Check the second spot"
+   },
+   "choose": {
+    "title": "Report back",
+    "text": "Tell the talker what you decided.",
+    "answer": "Give your answer"
+   }
+  },
+  "test_timed": {
+   "name": "Before the Hour Ends",
+   "summary": "Five slimes, and only one game hour to do it.",
+   "hurry": {
+    "title": "Hurry"
+   }
+  },
+  "test_side_1": {
+   "name": "Open the Book",
+   "summary": "Open your journal.",
+   "open": "Open the journal (J)"
+  },
+  "test_side_2": {
+   "name": "Rise",
+   "summary": "Reach level 3.",
+   "level": "Reach level 3"
+  },
+  "test_side_3": {
+   "name": "Stay Alive",
+   "summary": "Survive for half a minute.",
+   "stay": "Seconds survived"
+  },
+  "test_quest": {
+   "name": "Scene Errand",
+   "summary": "Started by the test cutscene."
+  },
+  "test_template": {
+   "name": "Hunt: {name}",
+   "summary": "Kill {count} of {name}.",
+   "kill": "{name} killed"
+  }
+ }
+}

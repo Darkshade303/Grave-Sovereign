@@ -115,7 +115,8 @@ function actor_pc_create(_cfg) {
         dodge_started: false, dodge_ended: false, consume_dodge: false, refused: false, refused_count: 0, post_roll: false,
         iframe: false, iframe_began: false,
         stam: _cfg.stam_max, stam_max: _cfg.stam_max, stam_idle: 999, sprinting: false,
-        stam_regen: -1                                    // Step 18: the body's stamina_regen stat (< 0 = cfg.stam_regen)
+        stam_regen: -1,                                   // Step 18: the body's stamina_regen stat (< 0 = cfg.stam_regen)
+        cost_mult: 1                                      // Step 40: dodge_cost_mult stat
     };
 }
 
@@ -206,7 +207,7 @@ function actor_pc_step(_C, _I, _px, _py, _mult) {
     // roll start (buffered press; refused below the cost; kept buffered during a roll / cooldown)
     if (_I.dodge && !_C.dodging && _C.dodge_cd <= 0.0001 && !_held) {
         _C.consume_dodge = true;
-        if (_C.stam < _cfg.dodge_cost) {
+        if (_C.stam < _cfg.dodge_cost * _C.cost_mult) {
             _C.refused = true;
             _C.refused_count += 1;
         } else {
@@ -226,7 +227,7 @@ function actor_pc_step(_C, _I, _px, _py, _mult) {
             _C.dodge_ux = _ux;
             _C.dodge_uy = _uy;
             _C.dodge_started = true;
-            _C.stam -= _cfg.dodge_cost;
+            _C.stam -= _cfg.dodge_cost * _C.cost_mult;
             _C.stam_idle = 0;
         }
     }
@@ -352,8 +353,13 @@ function actor_player_update() {
     _C.stam = actor_get_stamina(_a);
     _C.stam_max = actor_get_stamina_max(_a);
     _C.stam_regen = actor_get_stat(_a, "stamina_regen");     // Step 18: Agility perks / modifiers
-    var _cm = combat_hero_pre(_a, _I);                       // Step 19: primary buffer, x0.35 while attacking, no roll in windup
-    actor_pc_step(_C, _I, _a.pos_x, _a.pos_y, actor_get_move_mult(_a) * _cm * spell_hero_move_mult(_a));   // Step 22
+    // Step 40: the Survivor's Instinct trait; shackles forbid rolling, running, fighting and casting
+    _C.cost_mult = actor_get_stat(_a, "dodge_cost_mult");
+    var _bound = story_prologue_shackled();
+    if (_bound) { _I.dodge = false; _I.sprint = false; }
+    var _cm = _bound ? 1 : combat_hero_pre(_a, _I);          // Step 19: primary buffer, x0.35 while attacking, no roll in windup
+    var _walk = _bound ? story_prologue_walk_mult(_C.cfg.walk_speed) : actor_get_move_mult(_a) * spell_hero_move_mult(_a);   // Step 22
+    actor_pc_step(_C, _I, _a.pos_x, _a.pos_y, _walk * _cm);
     actor_set_stamina(_a, _C.stam);
     if (_C.consume_dodge) input_consume("dodge");
     if (_C.refused) {
@@ -371,8 +377,10 @@ function actor_player_update() {
     }
     if (_C.iframe_began) actor_set_invuln(_a, _C.cfg.if_end - _C.cfg.if_start - 0.0001);
     if (_C.dodge_ended && _a.state == ActorState.DODGE) actor_set_state(_a, ActorState.IDLE);
-    spell_hero_input(_a, _C);                                 // Step 22: hotbar casts, cancel
-    combat_hero_post(_a, _C);                                 // Step 19: combo swings (a roll cancels the recovery)
+    if (!_bound) {
+        spell_hero_input(_a, _C);                             // Step 22: hotbar casts, cancel
+        combat_hero_post(_a, _C);                             // Step 19: combo swings (a roll cancels the recovery)
+    }
     // damage cancels a hold (Step 19 deals damage; any hp drop counts)
     var _hp = actor_get_hp(_a);
     if (_P.hp_last >= 0 && _hp < _P.hp_last) actor_interact_cancel("damage");

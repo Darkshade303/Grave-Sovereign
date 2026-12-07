@@ -15,8 +15,10 @@ function selftest_register_dlg() {
 
 function selftest__dlg_begin() {
     var _npc = actor_create("test_talker", ACTOR_SELFTEST_MAP, 64, 64);
-    var _st = { story: story__save(), npc: (_npc == undefined) ? -1 : _npc.aid };
+    var _st = { story: story__save(), quest: quest__save(), quest_ids: global.__quest.ids, npc: (_npc == undefined) ? -1 : _npc.aid };
     story__load(undefined, {});
+    quest__load(undefined, {});            // Step 39: no quest on offer, so no quest line changes the greeting here
+    global.__quest.ids = [];
     assert_true(_st.npc >= 0, "test_talker spawns");
     return _st;
 }
@@ -24,6 +26,8 @@ function selftest__dlg_begin() {
 function selftest__dlg_end(_st) {
     dlg_end("selftest");
     story__load(_st.story, {});
+    global.__quest.ids = _st.quest_ids;
+    quest__load(_st.quest, {});
     actor__destroy_map_now(ACTOR_SELFTEST_MAP);
 }
 

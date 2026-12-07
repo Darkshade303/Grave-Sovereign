@@ -209,7 +209,7 @@
   {
    "group": "hero",
    "manifest": "art/hero_outfit_shackles_manifest.json",
-   "mib": 0.0625,
+   "mib": 0.125,
    "pages": [
     "art/hero_outfit_shackles_atlas_0.png"
    ],
@@ -325,6 +325,16 @@
    ],
    "preload": true,
    "set": "portrait"
+  },
+  {
+   "group": "prologue",
+   "manifest": "art/prologue_manifest.json",
+   "mib": 0.25,
+   "pages": [
+    "art/prologue_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "prologue"
   },
   {
    "group": "props_outdoor",

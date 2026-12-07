@@ -27,6 +27,10 @@ function combat_status_apply(_a, _sid, _secs = -1, _stacks = 1, _src = -1, _ck =
         _B.dr_t = 0;
         _dur *= power(_C.cfg.dr_factor, _B.dr_n);
     }
+    if ((_S.ctl & (ACTOR_F_STUNNED | ACTOR_F_FEARED)) != 0) {      // Step 40: the Unbroken trait
+        var _cc = stats_index("cc_duration_mult");
+        if (_cc >= 0 && _a.stats != undefined && stats__is_rec(_a.stats)) _dur *= stats_val(_a, _cc);
+    }
     if (_S.decay > 0) _dur = _S.decay;                 // decay statuses: the timer is the per-stack decay
     var _i = -1;
     if (_S.mode != 3) {

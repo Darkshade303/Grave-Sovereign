@@ -14,6 +14,58 @@
    {
     "node": "hub",
     "priority": 0
+   },
+   {
+    "node": "q_hub",
+    "if": "quest_stage('test_chain') == 'deliver' && has_item('slime_gel', 2)",
+    "priority": 10
+   },
+   {
+    "node": "q_hub",
+    "if": "quest_stage('test_chain_final') == 'choose'",
+    "priority": 10
+   },
+   {
+    "node": "q_hub",
+    "if": "quest_state('test_chain') == 'available'",
+    "priority": 10
+   },
+   {
+    "node": "q_hub",
+    "if": "quest_state('test_chain_final') == 'available'",
+    "priority": 10
+   },
+   {
+    "node": "q_hub",
+    "if": "quest_state('test_chain_timed') == 'available'",
+    "priority": 10
+   }
+  ],
+  "quest_hook": [
+   {
+    "node": "q_turnin",
+    "if": "quest_stage('test_chain') == 'deliver' && has_item('slime_gel', 2)",
+    "priority": 50
+   },
+   {
+    "node": "q_choose",
+    "if": "quest_stage('test_chain_final') == 'choose'",
+    "priority": 40
+   },
+   {
+    "node": "q_offer",
+    "if": "quest_state('test_chain') == 'available'",
+    "priority": 30
+   },
+   {
+    "node": "q_final_offer",
+    "if": "quest_state('test_chain_final') == 'available'",
+    "priority": 20
+   },
+   {
+    "node": "q_timed_offer",
+    "if": "quest_state('test_chain_timed') == 'available'",
+    "priority": 10
    }
   ]
  },
@@ -22,7 +74,7 @@
    "id": "first",
    "text": "dlg.test_talker.first",
    "emote": "happy",
-   "next": "hub"
+   "next": "@greeting_neutral"
   },
   {
    "id": "hub",
@@ -126,6 +178,153 @@
    "emote": "pained",
    "end": true,
    "dev": true
+  },
+  {
+   "id": "q_offer",
+   "text": "dlg.test_talker.q_offer",
+   "emote": "neutral",
+   "choices": [
+    {
+     "text": "dlg.test_talker.q_accept",
+     "effects": [
+      {
+       "type": "start_quest",
+       "quest": "test_chain"
+      }
+     ],
+     "next": "q_accepted"
+    },
+    {
+     "text": "dlg.test_talker.q_decline",
+     "next": "hub"
+    }
+   ]
+  },
+  {
+   "id": "q_final_offer",
+   "text": "dlg.test_talker.q_final_offer",
+   "emote": "neutral",
+   "choices": [
+    {
+     "text": "dlg.test_talker.q_accept",
+     "effects": [
+      {
+       "type": "start_quest",
+       "quest": "test_chain_final"
+      }
+     ],
+     "next": "q_accepted"
+    },
+    {
+     "text": "dlg.test_talker.q_decline",
+     "next": "hub"
+    }
+   ]
+  },
+  {
+   "id": "q_timed_offer",
+   "text": "dlg.test_talker.q_timed_offer",
+   "emote": "neutral",
+   "choices": [
+    {
+     "text": "dlg.test_talker.q_accept",
+     "effects": [
+      {
+       "type": "start_quest",
+       "quest": "test_chain_timed"
+      }
+     ],
+     "next": "q_accepted"
+    },
+    {
+     "text": "dlg.test_talker.q_decline",
+     "next": "hub"
+    }
+   ]
+  },
+  {
+   "id": "q_accepted",
+   "text": "dlg.test_talker.q_accepted",
+   "emote": "happy",
+   "end": true
+  },
+  {
+   "id": "q_turnin",
+   "text": "dlg.test_talker.q_turnin",
+   "emote": "happy",
+   "end": true
+  },
+  {
+   "id": "q_choose",
+   "text": "dlg.test_talker.q_choose",
+   "emote": "suspicious",
+   "choices": [
+    {
+     "text": "dlg.test_talker.q_choose_a",
+     "effects": [
+      {
+       "type": "quest_event",
+       "quest": "test_chain_final",
+       "name": "outcome",
+       "value": "a"
+      },
+      {
+       "type": "quest_event",
+       "quest": "test_chain_final",
+       "name": "chose"
+      }
+     ],
+     "next": "q_chose_a"
+    },
+    {
+     "text": "dlg.test_talker.q_choose_b",
+     "effects": [
+      {
+       "type": "quest_event",
+       "quest": "test_chain_final",
+       "name": "outcome",
+       "value": "b"
+      },
+      {
+       "type": "quest_event",
+       "quest": "test_chain_final",
+       "name": "chose"
+      }
+     ],
+     "next": "q_chose_b"
+    },
+    {
+     "text": "dlg.test_talker.q_decline",
+     "next": "hub"
+    }
+   ]
+  },
+  {
+   "id": "q_chose_a",
+   "text": "dlg.test_talker.q_chose_a",
+   "emote": "happy",
+   "end": true
+  },
+  {
+   "id": "q_chose_b",
+   "text": "dlg.test_talker.q_chose_b",
+   "emote": "smirk",
+   "end": true
+  },
+  {
+   "id": "q_hub",
+   "text": "dlg.test_talker.q_hub",
+   "emote": "neutral",
+   "choices": [
+    {
+     "text": "dlg.test_talker.q_work",
+     "next": "@quest_hook"
+    },
+    {
+     "text": "dlg.test_talker.q_other",
+     "next": "hub"
+    }
+   ]
   }
  ]
 }

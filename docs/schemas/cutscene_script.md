@@ -48,8 +48,10 @@
 | `wait_defeat` | **targets** [refs], **hint**, skippable |
 | `wait_until` | **cond**, **hint**, timeout, on_timeout[], skippable |
 
+Step 40 adds `goto`, `card`, `set_prop`, `pose`, `escort`, `throwers`, `jeer`, `road_walk`, `warp`, `grudge`, `trait`, `injure`, `march_end` (fields: header of `scr_story_prologue_ops`).
+
 ## Expressions
-Numbers, `'text'` / `"text"`, `true`, `false`, `$var`, `! - * / + < <= > >= == != && ||`, parentheses. Max 256 characters, depth 16. Functions: `flag(k)`, `var(k)`, `has_item(id[, n])`, `level()`, `stat(id)`, `time_hour()`, `quest_state(id)`, `rep(faction)`, `disguised()`. Add more with `story_expr_register(name, min, max, fn)`.
+Numbers, `'text'` / `"text"`, `true`, `false`, `$var`, `! - * / + < <= > >= == != && ||`, parentheses. Max 256 characters, depth 16. Functions: `flag(k)`, `var(k)`, `has_item(id[, n])`, `level()`, `stat(id)`, `time_hour()`, `quest_state(id)`, `rep(faction)`, `disguised()`, `talking()`. Add more with `story_expr_register(name, min, max, fn)`.
 
 ## `datafiles/data/markers.json`
 `{"schema": 1, "maps": {"<map id>": [{"id", "x", "y", "facing", "tags": []}]}}`, tile coordinates. API: `world_marker(map, id)`, `world_marker_ids(map)`.

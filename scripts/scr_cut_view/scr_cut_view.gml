@@ -105,6 +105,14 @@ function cut_view_cam_pan(_x, _y, _s) {
     _V.cam_on = true;
 }
 
+/// @function cut_view_cam_release()
+/// @description Step 40: the scene moved elsewhere; the camera follows the hero again.
+function cut_view_cam_release() {
+    var _V = global.__cutview;
+    _V.cam_on = false;
+    _V.follow = -1;
+}
+
 /// @function cut_view_cam_follow(aid)
 function cut_view_cam_follow(_aid) {
     var _V = global.__cutview;

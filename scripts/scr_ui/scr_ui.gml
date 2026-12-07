@@ -31,7 +31,7 @@ function ui_init() {
         drag: { active: false, pending: false, payload: undefined, source: undefined, screen: undefined, pad: false,
                 target: undefined, target_ok: false, x: 0, y: 0 },
         text_active: undefined, text_old: "",
-        tooltip: { w: undefined, t: 0, run: undefined, shown: false },
+        tooltip: { w: undefined, t: 0, run: undefined, shown: false, text: "" },
         toasts: [], toast_bottom: 8, cursor_os: -2, cursor_kind: "arrow",
         widgets_alive: 0, widgets_made: 0, draws: 0, draws_last: 0, update_us: 0, draw_us: 0
     };
@@ -441,6 +441,9 @@ function ui__do_push(_S) {
     if (_prev != undefined && is_callable(_prev.on_blur)) _prev.on_blur(_prev);
     if (_S.focus == undefined) ui__focus_default(_S);
     if (is_callable(_S.on_focus)) _S.on_focus(_S);
+    var _ps = evt_scratch();                       // Step 39: tutorial objectives
+    _ps.screen = _S.name;
+    evt_emit("ui_screen_opened", _ps);
     log_debug("ui", "push " + _S.name + " (stack " + string(array_length(_U.stack)) + ")");
 }
 
@@ -475,6 +478,9 @@ function ui__do_pop(_S) {
         if (_nt.focus == undefined || !_nt.focus.alive) ui__focus_default(_nt);
         if (is_callable(_nt.on_focus)) _nt.on_focus(_nt);
     }
+    var _pc = evt_scratch();
+    _pc.screen = _top.name;
+    evt_emit("ui_screen_closed", _pc);
     log_debug("ui", "pop " + _top.name + " (stack " + string(array_length(_U.stack)) + ")");
 }
 
@@ -1070,8 +1076,10 @@ function ui__tooltip_update(_S) {
     if (_w != _T.w) { _T.w = _w; _T.t = 0; _T.shown = false; return; }
     if (_w == undefined) return;
     _T.t += _U.dt;
-    if (!_T.shown && _T.t >= ui_style_get("tooltip", "delay_s", 0.35)) {
+    // a widget may change its own tooltip while hovered (cycling a choice): rebuild at once
+    if (_T.shown ? (_T.text != _w.tooltip) : (_T.t >= ui_style_get("tooltip", "delay_s", 0.35))) {
         _T.shown = true;
+        _T.text = _w.tooltip;
         _T.run = ui_text_run(_w.tooltip, font_size_from_name(ui_style_get("tooltip", "font", "small")), ui_style_get("tooltip", "max_w", 180));
     }
 }

@@ -20,7 +20,8 @@ function selftest_register_cut() {
 }
 
 function selftest__cut_begin() {
-    var _st = { story: story__save(), quests: global.__cut.quests, items: inv_count_def(inv_backpack(), CUTST_ITEM) };
+    var _st = { story: story__save(), quests: global.__cut.quests, quest_fn: global.__cut.quest_fn, items: inv_count_def(inv_backpack(), CUTST_ITEM) };
+    global.__cut.quest_fn = undefined;      // Step 39: start_quest only queues here, no real quest starts
     story__load(undefined, {});
     global.__cut.quests = [];
     return _st;
@@ -33,6 +34,7 @@ function selftest__cut_end(_st) {
     if (_extra > 0) inv_remove_def(inv_backpack(), CUTST_ITEM, _extra);
     story__load(_st.story, {});
     global.__cut.quests = _st.quests;
+    global.__cut.quest_fn = _st.quest_fn;
     actor__destroy_map_now(ACTOR_SELFTEST_MAP);
 }
 
@@ -118,7 +120,10 @@ function selftest_cut_scripts() {
     selftest__cut_ops_in(_a.tracks.main, _seen);
     selftest__cut_ops_in(_b.tracks.main, _seen);
     var _ops = variable_struct_get_names(global.__cut.ops);
-    for (var _i = 0; _i < array_length(_ops); _i++) assert_true(_seen[$ _ops[_i]] == true, "the test scenes use " + _ops[_i]);
+    for (var _i = 0; _i < array_length(_ops); _i++) {
+        if (global.__cut.ops[$ _ops[_i]].extra) continue;          // Step 40: story ops are covered by `selftest prologue`
+        assert_true(_seen[$ _ops[_i]] == true, "the test scenes use " + _ops[_i]);
+    }
     var _marks = ["test_a", "test_b", "test_meet_a", "test_meet_b", "test_center", "test_reach", "test_foe", "test_start"];
     for (var _m = 0; _m < array_length(_marks); _m++) assert_true(world_marker("overworld", _marks[_m]) != undefined, "marker " + _marks[_m]);
     return true;

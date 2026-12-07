@@ -383,6 +383,7 @@ function legion__create_from_corpse(_a, _uid, _sl, _souls) {
     var _p = _G.ev_raise;
     _p.caster = _a.aid; _p.map_id = _c.map; _p.pos_x = _c.x; _p.pos_y = _c.y; _p.def_id = _c.def;
     _p.humanoid = (_c.flags & CORPSE_F_HUMANOID) != 0; _p.quality = _q;
+    _p.tier = _tier;                                              // Step 39: raise objectives
     corpse_set_flag(_uid, CORPSE_F_RAISED);
     combat_corpse_remove(_uid, "raised");
     evt_emit("raise_succeeded", _p);

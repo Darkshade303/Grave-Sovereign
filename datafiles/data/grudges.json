@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "rows": [
+  {
+   "id": "brother_corwin",
+   "name_key": "actor.brother_corwin",
+   "role_key": "prologue.grudge.corwin.role",
+   "reason_key": "prologue.grudge.corwin.reason",
+   "status": "alive",
+   "location_hint_key": "prologue.grudge.corwin.where",
+   "reward_hint_key": "prologue.grudge.corwin.reward",
+   "source_step": 40
+  },
+  {
+   "id": "inquisitor_vane",
+   "name_key": "actor.inquisitor_vane",
+   "role_key": "prologue.grudge.vane.role",
+   "reason_key": "prologue.grudge.vane.reason",
+   "status": "alive",
+   "location_hint_key": "prologue.grudge.vane.where",
+   "reward_hint_key": "prologue.grudge.vane.reward",
+   "source_step": 40
+  }
+ ]
+}

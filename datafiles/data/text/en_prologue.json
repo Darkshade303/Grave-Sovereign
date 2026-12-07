@@ -1,0 +1,175 @@
+{
+ "schema": 1,
+ "actor": {
+  "brother_corwin": "Brother Corwin",
+  "old_tobin": "Old Tobin",
+  "inquisitor_vane": "Inquisitor Vane",
+  "ser_haldane": "Captain Ser Haldane",
+  "halvern_guard": "Halvern Guard",
+  "halvern_citizen_a": "Citizen of Halvern",
+  "halvern_citizen_b": "Citizen of Halvern",
+  "halvern_citizen_c": "Citizen of Halvern",
+  "halvern_citizen_d": "Citizen of Halvern",
+  "halvern_citizen_e": "Citizen of Halvern",
+  "halvern_citizen_f": "Citizen of Halvern",
+  "emperor_solanus": "Emperor Solanus VII",
+  "empress_ysolde": "Empress Ysolde",
+  "court_archmage": "Court Archmage",
+  "court_mage": "Court Mage",
+  "court_adviser": "Imperial Adviser",
+  "summon_circle": "Summoning Circle",
+  "class_stone": "Testing Stone"
+ },
+ "dlg": {
+  "bark": {
+   "pelting": {
+    "0": "Grave-lover!",
+    "1": "Burn it before it speaks!",
+    "2": "Look at it. Not so grand now.",
+    "3": "My mother lies in that churchyard!",
+    "4": "Heretic!",
+    "5": "Walk faster, corpse-friend.",
+    "6": "Have a cabbage for the road!",
+    "7": "No holy soil for you!",
+    "8": "The blade is too kind.",
+    "9": "Cover the children's eyes!",
+    "10": "Saints spit on you.",
+    "11": "Mournvale can keep your bones.",
+    "12": "Dig your own hole!",
+    "13": "Pray, if anything still listens."
+   }
+  },
+  "prologue_tobin": {
+   "first": "Easy. Easy, now. You've been asleep a day and a night. I'm Tobin. I'd offer you my hand, but they take it badly when we touch.",
+   "hub": {
+    "0": "What is it you want to know? We have time. Not much of it, but some.",
+    "where": "Where am I?",
+    "vane": "Who is Vane?",
+    "mournvale": "What happens to us?",
+    "bye": "Rest, old man."
+   },
+   "where": "Under the cathedral of Halvern, in the Inquisition's cells. The holiest town in the Marches. You can hear the bells if you stop breathing.",
+   "vane": "The Inquisitor. Polite as a notary. He never raises his voice, and he never needs to. Whatever he asks, he already has an answer he likes.",
+   "mournvale": "They march heretics to Mournvale. Four days on the road. Nobody buries the dead on holy soil, you see, so they don't kill them on it either.",
+   "bye": "I will. Keep your back to the wall when you hear keys."
+  },
+  "prologue_examine": {
+   "bed": "Straw, pressed flat by a great many people before you. None of them left anything behind.",
+   "window": "A slot of grey sky behind iron. Bells, rooks, and somewhere below them a market that has never heard of you.",
+   "tally": "Scratched strokes, in fives. The last bundle has only two. Whoever kept count did not get to finish.",
+   "bucket": "The bucket. You decide that you have examined it enough.",
+   "chains": "A set of irons bolted to the wall, rubbed bright where wrists have worked at them. These hands are not the hands you remember."
+  }
+ },
+ "prologue": {
+  "card": {
+   "title": "Halvern  ·  the Inquisition cells",
+   "day1": "DAY 1  ·  The farms beyond the east gate",
+   "day2": "DAY 2  ·  A night camp in the rain",
+   "post": "They chain you to a post. A guard drops a crust of bread in the mud beside you.",
+   "day3": "DAY 3  ·  The land turns grey",
+   "day4": "DAY 4  ·  Smoke over Mournvale",
+   "summon1": "You had another life once. A name, a bed, a tomorrow you were sure of. Then it ended, and something would not let you rest. A light opened under you and called.",
+   "summon2": "Voices, many voices, chanting in a language you should not understand. They are pulling you across the dark. They are building you a new body to be born into.",
+   "summon3": "Reincarnated. Summoned. You open your eyes in the Holy Aurelian Empire, at the centre of a circle of light, and everyone is looking at you.",
+   "hall": "Halvern  ·  the Hall of Summoning",
+   "reveal": "THE STONE READS:  NECROMANCER"
+  },
+  "hint": {
+   "look0": "Look around (0/3). Speak to the old man.",
+   "look1": "Look around (1/3). Speak to the old man.",
+   "look2": "Look around (2/3). Speak to the old man.",
+   "talk": "Speak to the old man."
+  },
+  "corwin": {
+   "wake": "On your feet. The Inquisitor does not wait on filth.",
+   "keys": "Look at you. Blinking like a newborn. There is nothing new about what you are.",
+   "come": "Hold your tongue or I'll hold it for you. Anything to say?",
+   "defiant": "Brave. We'll see how long that lasts downstairs.",
+   "silent": "Nothing? Good. Dead things should be quiet.",
+   "begging": "Please, is it? Save it for the one who writes things down.",
+   "irons": "Wrists. Now. Move."
+  },
+  "reply": {
+   "defiant": "\"You will regret laying a hand on me.\"",
+   "silent": "(Say nothing.)",
+   "begging": "\"Please. I don't know what I've done.\"",
+   "lie": "\"You have the wrong prisoner.\" (Lie)"
+  },
+  "vane": {
+   "greet": "Sit. Please. We met rather briefly in the hall. I am Inquisitor Vane, and I would much rather this were a conversation.",
+   "q1": "Who taught you? The marks on your soul are not the marks of an amateur.",
+   "q2": "Where are the others? Nobody comes to the grave arts alone.",
+   "q3": "Sign, and the end will be quick. I give you my word, which is good.",
+   "corwin": "Brother Corwin.",
+   "done": "No matter. The verdict was written this morning. I merely like to be thorough.",
+   "verdict": "For the heresy of the grave, proven before God and this town, the sentence is death by the blade.",
+   "place": "It will be carried out at Mournvale, where the dead cannot be buried in holy soil. Captain, the prisoner is yours."
+  },
+  "haldane": {
+   "yes": "Inquisitor. Form up. Nobody touches the prisoner. Vegetables are not nobody.",
+   "gate": "Four days, heretic. Keep your feet and you'll keep your teeth."
+  },
+  "crowd": {
+   "a": "Heretic!",
+   "b": "To the blade with it!"
+  },
+  "bg": {
+   "scholar": {
+    "name": "Scholar's Mind",
+    "desc": "Spells grow 10% faster."
+   },
+   "survivor": {
+    "name": "Survivor's Will",
+    "desc": "+20 maximum health."
+   },
+   "liar": {
+    "name": "Cunning Liar",
+    "desc": "You can lie in talk. Shops charge 5% less."
+   }
+  },
+  "trait": {
+   "unbroken": "Unbroken",
+   "cold_resolve": "Cold Resolve",
+   "survivors_instinct": "Survivor's Instinct",
+   "gained": "Trait gained: {0}"
+  },
+  "grudge": {
+   "corwin": {
+    "role": "Jailer of the Halvern cells",
+    "reason": "He laughed while he turned the key, and he did worse than laugh.",
+    "where": "The cells under Halvern cathedral",
+    "reward": "His keyring opens more than cells."
+   },
+   "vane": {
+    "role": "Inquisitor",
+    "reason": "He asked politely, every time, and then he nodded to Corwin.",
+    "where": "Wherever the Empire hunts the grave arts",
+    "reward": "His ledger of names."
+   }
+  },
+  "travel_lock": "You are a condemned prisoner. There is nowhere you can go.",
+  "next_step": "Step 41 continues here.",
+  "create": {
+   "background": "Background: {0}",
+   "nameless": "Nameless"
+  },
+  "verb": {
+   "examine": "Examine"
+  },
+  "summon": {
+   "success": "The circle holds! Majesties, the summoning is complete. The Saints have sent us a soul.",
+   "welcome": "Welcome, traveller. You have been reborn into the Holy Aurelian Empire. We called, and you answered.",
+   "kind": "Do not be frightened. Every soul summoned from beyond wakes with a gift. Heroes, healers, even saints.",
+   "bring": "Bring out the Testing Stone. Let the court see what heaven has given us.",
+   "touch": "Lay your hand upon the stone, honoured one. It will name your class.",
+   "dark": "Why is it going dark? Archmage, why is the stone going dark?",
+   "empress": "No. No, that is not possible. Not from our circle.",
+   "adviser": "Necromancer! A grave-caller, standing in the Hall of the Saints!",
+   "mage": "The rite was flawless, Majesty, I swear it. We did not call this thing.",
+   "emperor": "And yet it stands in my hall. Whatever it was before, it is a heretic now.",
+   "vane": "If I may, Majesty. The Inquisition has cells for such things, and questions. Let me take it off your floor.",
+   "order": "Take it, Inquisitor. Guards. Seize it."
+  }
+ }
+}

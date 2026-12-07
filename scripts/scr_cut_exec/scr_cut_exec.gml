@@ -137,6 +137,10 @@ function cut_active() {
     return undefined;
 }
 
+/// @function cut_resuming()
+/// @returns {Bool} A loaded or travel-queued scene is about to start
+function cut_resuming() { return global.__cut.pending != undefined || global.__cut.queued != undefined; }
+
 /// @function cut_runs()
 /// @returns {Array} Every run (read only)
 function cut_runs() { return global.__cut.runs; }

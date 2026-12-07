@@ -93,6 +93,9 @@ Rig clip events go to the **player's** `on_event(name, frame, ev)` callback (`sc
 | `bark_shown` | `scr_dlg_barks` (38) | `npc`, `id` | audio (78) |
 | `flag_changed` (adds `scope`) | `scr_story_flags` (37, 38) | `key`, `old`, `new`, `scope` | quests (39) |
 
+## Step 39 (quests)
+`quest_started` {id}, `quest_updated` {id, objective, count}, `quest_stage` {id, stage}, `quest_completed` {id, outcome}, `quest_failed` {id, reason}, `quest_abandoned` {id}, `quest_signal` {quest, name, value}; `ui_screen_opened` / `ui_screen_closed` {screen} (`scr_ui`). `raise_succeeded` gained `tier`. Details: quests.md.
+
 Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev_bench_none`.
 
 ## Step 22 (spells)
@@ -121,3 +124,6 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 
 ## Step 35 (shops)
 `currency_changed` {delta, total, reason}, `shop_opened` {shop}, `shop_restocked` {shop, index}, `shop_transaction` {seq, day, shop, town, region, def, qty, unit_price, side}. Details: shops.md.
+
+## Step 40 (prologue)
+`prologue_beat_done` {beat}, `pelt_hit` {thrower, damage}, `grudge_added` {id}; consumes `cutscene_ended`, `save_new_game_started`. Details: prologue.md.

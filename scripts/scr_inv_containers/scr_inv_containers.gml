@@ -55,6 +55,17 @@ function inv__on_new_game(_p) {
     global.__inv.ver += 1;
 }
 
+/// @function inv_strip()
+/// @description Step 40: a prisoner owns nothing - empties the backpack and every equipment slot.
+function inv_strip() {
+    var _S = global.__inv.S;
+    for (var _e = 0; _e < array_length(_S.equip); _e++) _S.equip[_e] = undefined;
+    var _bag = _S.bag.slots;
+    for (var _i = 0; _i < array_length(_bag); _i++) _bag[_i] = undefined;
+    global.__inv.dirty = true;
+    global.__inv.ver += 1;
+}
+
 /// @function inv_version()
 /// @returns {Real} Bumped by every change (screens refresh when it differs)
 function inv_version() { return global.__inv.ver; }

@@ -764,6 +764,39 @@ for _i, _ramp in enumerate(("cloth_red", "holy_gold", "necro_green", "water", "v
 for _n, (_ramp, _mask) in MAP_MASKS.items():
     ICONS[_n] = _auto_icon(_ramp, _mask)
 
+# Step 39: journal and tracker icons (the `!` / `?` marks are map_quest_new / map_quest_turnin above)
+QUEST_MASKS: dict[str, tuple[str, list[str]]] = {
+    "quest_diamond": ("holy_gold", [
+        "....##....", "...####...", "..######..", ".###ww###.", "###wwww###",
+        "###wwww###", ".###ww###.", "..######..", "...####...", "....##...."]),
+    "quest_box": ("stone", [
+        "..........", ".########.", ".#kkkkkk#.", ".#kkkkkk#.", ".#kkkkkk#.",
+        ".#kkkkkk#.", ".#kkkkkk#.", ".#kkkkkk#.", ".########.", ".........."]),
+    "quest_check": ("necro_green", [
+        "..........", "........##", ".......###", "......###.", "##...###..",
+        "###.###...", ".#####....", "..###.....", "...#......", ".........."]),
+    "quest_failed": ("cloth_red", [
+        "..........", "##......##", "###....###", ".###..###.", "..######..",
+        "...####...", "..######..", ".###..###.", "###....###", "##......##"]),
+    "quest_main": ("holy_gold", [
+        "....##....", "....##....", "...####...", "##########", ".########.",
+        "..######..", "..######..", ".###..###.", ".##....##.", ".........."]),
+    "quest_side": ("bone", [
+        "..######..", ".#kkkkkk#.", ".#k####k#.", ".#kkkkkk#.", ".#k####k#.",
+        ".#kkkkkk#.", ".#k###kk#.", ".#kkkkkk#.", "..######..", ".........."]),
+    "quest_guild": ("sand", [
+        "##########", "##kkkkkk##", "##kk##kk##", "##k####k##", "##kk##kk##",
+        ".#kkkkkk#.", ".##kkkk##.", "..##kk##..", "...####...", "....##...."]),
+    "quest_dynamic": ("water", [
+        "....####..", "...####...", "..####....", ".#######..", ".########.",
+        "....####..", "...###....", "..###.....", "..##......", "..#......."]),
+    "quest_contract": ("void_purple", [
+        "..######..", ".########.", "##kk##kk##", "##kk##kk##", "##########",
+        ".###kk###.", "..######..", "..#k##k#..", "..######..", ".........."]),
+}
+for _n, (_ramp, _mask) in QUEST_MASKS.items():
+    ICONS[_n] = _auto_icon(_ramp, _mask)
+
 
 # Step 31: the 13 paper-doll silhouettes (24x24), drawn as one dim shape with a darker rim
 def _equip_shape(slot_id: str) -> list[tuple]:

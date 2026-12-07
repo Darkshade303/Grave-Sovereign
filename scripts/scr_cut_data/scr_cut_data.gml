@@ -12,7 +12,8 @@
 function cut_op_register(_name, _spec) {
     global.__cut.ops[$ _name] = {
         name: _name, args: data_get(_spec, "args", {}), start: _spec.start, update: data_get(_spec, "update", undefined),
-        skip: _spec.skip, mutates: data_get(_spec, "mutates", false), interactive: data_get(_spec, "interactive", false)
+        skip: _spec.skip, mutates: data_get(_spec, "mutates", false), interactive: data_get(_spec, "interactive", false),
+        extra: data_get(_spec, "extra", false)
     };
 }
 

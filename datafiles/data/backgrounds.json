@@ -1,0 +1,80 @@
+{
+ "schema": 1,
+ "rows": [
+  {
+   "id": "scholar",
+   "name_key": "prologue.bg.scholar.name",
+   "desc_key": "prologue.bg.scholar.desc",
+   "mods": [
+    {
+     "stat": "spell_xp_mult",
+     "op": "mul",
+     "bal": "prologue.bg_scholar_xp"
+    }
+   ]
+  },
+  {
+   "id": "survivor",
+   "name_key": "prologue.bg.survivor.name",
+   "desc_key": "prologue.bg.survivor.desc",
+   "mods": [
+    {
+     "stat": "hp_max",
+     "op": "add",
+     "bal": "prologue.bg_survivor_hp"
+    }
+   ]
+  },
+  {
+   "id": "liar",
+   "name_key": "prologue.bg.liar.name",
+   "desc_key": "prologue.bg.liar.desc",
+   "mods": [],
+   "flag": "bg.cunning_liar",
+   "haggle_bal": "prologue.bg_liar_haggle"
+  }
+ ],
+ "traits": [
+  {
+   "id": "unbroken",
+   "reply": "defiant",
+   "name_key": "prologue.trait.unbroken",
+   "mods": [
+    {
+     "stat": "cc_duration_mult",
+     "op": "mul",
+     "bal": "prologue.trait_unbroken_cc"
+    }
+   ]
+  },
+  {
+   "id": "cold_resolve",
+   "reply": "silent",
+   "name_key": "prologue.trait.cold_resolve",
+   "mods": [
+    {
+     "stat": "mana_regen",
+     "op": "mul",
+     "bal": "prologue.trait_cold_regen"
+    },
+    {
+     "stat": "taint_gain_mult",
+     "op": "mul",
+     "bal": "prologue.trait_cold_taint"
+    }
+   ]
+  },
+  {
+   "id": "survivors_instinct",
+   "reply": "begging",
+   "name_key": "prologue.trait.survivors_instinct",
+   "mods": [
+    {
+     "stat": "dodge_cost_mult",
+     "op": "mul",
+     "bal": "prologue.trait_survivor_dodge"
+    }
+   ]
+  }
+ ]
+}

@@ -75,7 +75,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 107,
+   "x": 224,
    "y": 149
   },
   {
@@ -86,7 +86,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 109,
+   "x": 226,
    "y": 149
   },
   {
@@ -97,7 +97,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 111,
+   "x": 228,
    "y": 149
   },
   {
@@ -108,7 +108,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 113,
+   "x": 230,
    "y": 149
   },
   {
@@ -119,7 +119,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 115,
+   "x": 232,
    "y": 149
   },
   {
@@ -130,7 +130,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 117,
+   "x": 234,
    "y": 149
   },
   {
@@ -141,7 +141,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 119,
+   "x": 236,
    "y": 149
   },
   {
@@ -152,7 +152,7 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 121,
+   "x": 238,
    "y": 149
   },
   {
@@ -163,8 +163,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 141,
-   "y": 149
+   "x": 10,
+   "y": 162
   },
   {
    "flip": false,
@@ -174,8 +174,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 143,
-   "y": 149
+   "x": 12,
+   "y": 162
   },
   {
    "flip": false,
@@ -185,8 +185,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 145,
-   "y": 149
+   "x": 14,
+   "y": 162
   },
   {
    "flip": false,
@@ -196,8 +196,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 147,
-   "y": 149
+   "x": 16,
+   "y": 162
   },
   {
    "flip": false,
@@ -207,8 +207,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 149,
-   "y": 149
+   "x": 18,
+   "y": 162
   },
   {
    "flip": false,
@@ -218,8 +218,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 151,
-   "y": 149
+   "x": 20,
+   "y": 162
   },
   {
    "flip": false,
@@ -229,8 +229,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 153,
-   "y": 149
+   "x": 22,
+   "y": 162
   },
   {
    "flip": false,
@@ -240,8 +240,8 @@
    "oy": 0,
    "page": 0,
    "w": 1,
-   "x": 155,
-   "y": 149
+   "x": 24,
+   "y": 162
   },
   {
    "flip": false,
@@ -251,7 +251,7 @@
    "oy": 0,
    "page": 0,
    "w": 12,
-   "x": 94,
+   "x": 211,
    "y": 149
   },
   {
@@ -262,7 +262,7 @@
    "oy": 0,
    "page": 0,
    "w": 8,
-   "x": 123,
+   "x": 240,
    "y": 149
   },
   {
@@ -339,7 +339,7 @@
    "oy": 5,
    "page": 0,
    "w": 11,
-   "x": 74,
+   "x": 191,
    "y": 149
   },
   {
@@ -361,7 +361,7 @@
    "oy": 5,
    "page": 0,
    "w": 7,
-   "x": 86,
+   "x": 203,
    "y": 149
   },
   {
@@ -372,8 +372,8 @@
    "oy": 0,
    "page": 0,
    "w": 8,
-   "x": 132,
-   "y": 149
+   "x": 1,
+   "y": 162
   },
   {
    "flip": false,
@@ -1203,7 +1203,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/question",
+   "key": "ui/icon/quest_box",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1214,7 +1214,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/recall",
+   "key": "ui/icon/quest_check",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1225,7 +1225,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/shield",
+   "key": "ui/icon/quest_contract",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1236,7 +1236,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/skull",
+   "key": "ui/icon/quest_diamond",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1247,7 +1247,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/soul",
+   "key": "ui/icon/quest_dynamic",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1258,7 +1258,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/stamina",
+   "key": "ui/icon/quest_failed",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1269,7 +1269,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/stance_aggressive",
+   "key": "ui/icon/quest_guild",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1280,7 +1280,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/stance_defensive",
+   "key": "ui/icon/quest_main",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1291,7 +1291,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/stance_passive",
+   "key": "ui/icon/quest_side",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1302,7 +1302,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/stance_support",
+   "key": "ui/icon/question",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1313,7 +1313,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/star",
+   "key": "ui/icon/recall",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1324,7 +1324,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/sword",
+   "key": "ui/icon/shield",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1335,7 +1335,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/tab_all",
+   "key": "ui/icon/skull",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1346,7 +1346,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/tab_consumables",
+   "key": "ui/icon/soul",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1357,7 +1357,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/tab_gear",
+   "key": "ui/icon/stamina",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1368,7 +1368,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/tab_materials",
+   "key": "ui/icon/stance_aggressive",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1379,7 +1379,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/tab_quest",
+   "key": "ui/icon/stance_defensive",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1390,7 +1390,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/weather_ash",
+   "key": "ui/icon/stance_passive",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1401,7 +1401,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/weather_clear",
+   "key": "ui/icon/stance_support",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1412,7 +1412,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/weather_cloudy",
+   "key": "ui/icon/star",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1423,7 +1423,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/weather_fog",
+   "key": "ui/icon/sword",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1434,7 +1434,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/weather_rain",
+   "key": "ui/icon/tab_all",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1445,7 +1445,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/weather_snow",
+   "key": "ui/icon/tab_consumables",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1456,7 +1456,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/icon/weather_storm",
+   "key": "ui/icon/tab_gear",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1467,7 +1467,7 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/input/focused",
+   "key": "ui/icon/tab_materials",
    "ox": 0,
    "oy": 0,
    "page": 0,
@@ -1478,12 +1478,111 @@
   {
    "flip": false,
    "h": 12,
-   "key": "ui/input/normal",
+   "key": "ui/icon/tab_quest",
    "ox": 0,
    "oy": 0,
    "page": 0,
    "w": 12,
    "x": 40,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_ash",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 53,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_clear",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 66,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_cloudy",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 79,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_fog",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 92,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_rain",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 105,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_snow",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 118,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/icon/weather_storm",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 131,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/input/focused",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 144,
+   "y": 149
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "ui/input/normal",
+   "ox": 0,
+   "oy": 0,
+   "page": 0,
+   "w": 12,
+   "x": 157,
    "y": 149
   },
   {
@@ -1527,7 +1626,7 @@
    "oy": 0,
    "page": 0,
    "w": 6,
-   "x": 53,
+   "x": 170,
    "y": 149
   },
   {
@@ -1538,7 +1637,7 @@
    "oy": 0,
    "page": 0,
    "w": 6,
-   "x": 60,
+   "x": 177,
    "y": 149
   },
   {
@@ -1549,7 +1648,7 @@
    "oy": 0,
    "page": 0,
    "w": 6,
-   "x": 67,
+   "x": 184,
    "y": 149
   },
   {
@@ -1770,6 +1869,15 @@
    "map_town_5": "ui/icon/map_town_5",
    "minus": "ui/icon/minus",
    "plus": "ui/icon/plus",
+   "quest_box": "ui/icon/quest_box",
+   "quest_check": "ui/icon/quest_check",
+   "quest_contract": "ui/icon/quest_contract",
+   "quest_diamond": "ui/icon/quest_diamond",
+   "quest_dynamic": "ui/icon/quest_dynamic",
+   "quest_failed": "ui/icon/quest_failed",
+   "quest_guild": "ui/icon/quest_guild",
+   "quest_main": "ui/icon/quest_main",
+   "quest_side": "ui/icon/quest_side",
    "question": "ui/icon/question",
    "recall": "ui/icon/recall",
    "shield": "ui/icon/shield",
