@@ -32,6 +32,10 @@ function cut_ops_register() {
         skip: function(R, trk, c, st) { if (st.begun && st.token >= 0) cut_view_say_close(st.token); return true; } });
     cut_op_register("choice", { args: { options: ["array", true, []], "default": ["number", false, 0] },
         start: cut_op__choice_begin, update: cut_op__choice_update, skip: cut_op__choice_skip });
+    cut_op_register("dialogue", { mutates: true, args: { set: ["string", true, ""], node: ["string", false, ""], npc: ["ref", false, ""] },
+        start: cut_op__dialogue_begin,
+        update: function(R, trk, c, st) { return dlg_active() != st.conv; },
+        skip: cut_op__dialogue_skip });
     // ---- presentation ---------------------------------------------------------------------------------------
     cut_op_register("camera", { args: { mode: ["string", true, "pan"], to: ["pos", false, ""], actor: ["ref", false, "$hero"], s: ["number", false, 0], zoom: ["number", false, 1], amount: ["number", false, 0.5] },
         start: cut_op__camera_begin,
@@ -243,11 +247,11 @@ function cut_op__speaker(R, _ref) {
 }
 
 function cut_op__say_begin(R, trk, c, st) {
-    var _text = T(c.a.text);
+    var _text = dlg_text(c.a.text);
     st.auto_s = string_length(_text) / CUT_TYPE_CPS + CUT_SAY_AUTO_S;
     // an ambient line never replaces the one of the locking scene
-    var _quiet = R.headless || (!R.locking && cut_active() != undefined);
-    st.token = _quiet ? -1 : cut_view_say(cut_op__speaker(R, c.a.speaker), _text);
+    var _quiet = R.headless || (!R.locking && (cut_active() != undefined || dlg_active() != undefined));
+    st.token = _quiet ? -1 : cut_view_say(cut_op__speaker(R, c.a.speaker), _text, c.a.emote);
     return false;
 }
 
@@ -258,6 +262,26 @@ function cut_op__say_update(R, trk, c, st) {
     // nobody can press accept (ambient run, or another track handed control to the player): move on by time
     if ((!R.locking || R.interactive) && st.t >= st.auto_s) { cut_view_say_close(st.token); return true; }
     return false;
+}
+
+// Step 38: a dialogue graph inside a scene. The executor keeps running while it is open.
+function cut_op__dialogue_open(R, c, _headless) {
+    var _a = (c.a.npc == "") ? undefined : cut_actor(R, c.a.npc);
+    return dlg_start(c.a.set, { npc: (_a == undefined) ? -1 : _a.aid, node: c.a.node, source: "cut", headless: _headless, undo: R.undo });
+}
+
+function cut_op__dialogue_begin(R, trk, c, st) {
+    var _unattended = R.headless || !R.locking;
+    st.conv = cut_op__dialogue_open(R, c, _unattended);
+    if (st.conv == undefined) return true;
+    if (_unattended) { dlg_run_through(st.conv); return true; }
+    return false;
+}
+
+function cut_op__dialogue_skip(R, trk, c, st) {
+    var _conv = st.begun ? st[$ "conv"] : cut_op__dialogue_open(R, c, true);
+    if (_conv != undefined) dlg_run_through(_conv);
+    return true;
 }
 
 /// Indices of the options whose condition holds.
@@ -286,7 +310,7 @@ function cut_op__choice_begin(R, trk, c, st) {
     if (array_length(st.open) == 0) { log_warn("cut", c.label + ": no option is available"); return true; }
     if (R.headless || !R.locking) { cut_op__choice_take(R, trk, c, cut_op__choice_default(R, trk, c)); return true; }
     var _texts = [];
-    for (var _i = 0; _i < array_length(st.open); _i++) array_push(_texts, T(c.a.options[st.open[_i]].text));
+    for (var _i = 0; _i < array_length(st.open); _i++) array_push(_texts, dlg_text(c.a.options[st.open[_i]].text));
     st.token = cut_view_choice(_texts);
     return false;
 }
@@ -366,18 +390,15 @@ function cut_op__audio(_event, _name) {
 // State
 // =====================================================================================
 
+// Step 38: thin wrappers over the shared effect registry (scr_story_effects); behaviour unchanged.
 function cut_op__set_flag(R, trk, c, st) {
-    array_push(R.undo, { kind: "flag", key: c.a.key, was: story_flag_raw(c.a.key) });
-    story_flag_set(c.a.key, c.a.value);
+    story_effect_run({ type: "flag", key: c.a.key, value: c.a.value }, story_effect_ctx(c.label, undefined, R.undo));
     return true;
 }
 
 /// key "$name" writes a run variable; any other key a saved story variable.
 function cut_op__set_var(R, trk, c, st) {
-    var _v = (c.a.expr != "") ? story_expr_eval(c.a.expr, cut__vars(R, trk), c.label) : c.a.value;
-    if (string_char_at(c.a.key, 1) == "$") { cut__vars(R, trk)[$ string_delete(c.a.key, 1, 1)] = _v; return true; }
-    array_push(R.undo, { kind: "var", key: c.a.key, was: story_var_raw(c.a.key) });
-    story_var_set(c.a.key, _v);
+    story_effect_run({ type: "var", key: c.a.key, value: c.a.value, expr: c.a.expr }, story_effect_ctx(c.label, cut__vars(R, trk), R.undo));
     return true;
 }
 
@@ -394,15 +415,13 @@ function cut__give_items(_item, _n) {
 }
 
 function cut_op__give(R, trk, c, st) {
-    var _n = cut__give_items(c.a.item, max(0, floor(c.a.count)));
-    if (_n == 0) cut__missing(R, c, "item '" + c.a.item + "'");
-    else array_push(R.undo, { kind: "give", key: c.a.item, was: _n });
+    if (!story_effect_run({ type: "give_item", item: c.a.item, count: c.a.count }, story_effect_ctx(c.label, undefined, R.undo)))
+        cut__missing(R, c, "item '" + c.a.item + "'");
     return true;
 }
 
 function cut_op__take_item(R, trk, c, st) {
-    var _n = inv_remove_def(inv_backpack(), c.a.item, max(0, floor(c.a.count)));
-    if (_n > 0) array_push(R.undo, { kind: "take", key: c.a.item, was: _n });
+    story_effect_run({ type: "take_item", item: c.a.item, count: c.a.count }, story_effect_ctx(c.label, undefined, R.undo));
     return true;
 }
 

@@ -564,6 +564,7 @@ function actor_interact__prompt_update(_I) {
 /// @function actor_interact_draw_gui()
 /// @description Draws the interaction prompt, hold bar and message (PLAYING only). Called from the HUD pass.
 function actor_interact_draw_gui() {
+    if (dlg_active() != undefined) return;          // Step 38: no prompt under the dialogue box
     if (!variable_global_exists("__interact")) return;
     var _G = global.__interact;
     if (_G == undefined || !instance_exists(obj_game) || obj_game.state != GameState.PLAYING) return;

@@ -1,0 +1,50 @@
+{
+ "schema": 1,
+ "rows": [
+  {
+   "id": "test_idle",
+   "trigger": [
+    "idle"
+   ],
+   "priority": 0,
+   "sets": [
+    "test_talker"
+   ],
+   "lines": [
+    "dlg.bark.test_idle.0",
+    "dlg.bark.test_idle.1",
+    "dlg.bark.test_idle.2"
+   ]
+  },
+  {
+   "id": "test_see",
+   "trigger": [
+    "see_player"
+   ],
+   "priority": 5,
+   "sets": [
+    "test_talker"
+   ],
+   "lines": [
+    "dlg.bark.test_see.0",
+    "dlg.bark.test_see.1",
+    "dlg.bark.test_see.2"
+   ]
+  },
+  {
+   "id": "test_weather",
+   "trigger": [
+    "night",
+    "rain"
+   ],
+   "priority": 10,
+   "sets": [
+    "test_talker"
+   ],
+   "lines": [
+    "dlg.bark.test_weather.0",
+    "dlg.bark.test_weather.1"
+   ]
+  }
+ ]
+}

@@ -254,7 +254,6 @@ function cut_update(_tick) {
     var _go = _tick && (!_C.paused || _C.step_once);
     if (_go) {
         _C.step_once = false;
-        cut_view_input();
         for (var _i = array_length(_C.runs) - 1; _i >= 0; _i--) {
             if (_i >= array_length(_C.runs)) continue;
             var _R = _C.runs[_i];
@@ -711,7 +710,7 @@ function cut__undo(_R) {
     for (var _i = array_length(_u) - 1; _i >= 0; _i--) {
         var _e = _u[_i];
         switch (_e.kind) {
-            case "flag": story_flag_set(_e.key, _e.was); break;
+            case "flag": story_flag_set_in(_e[$ "scope"] ?? STORY_GLOBAL, _e.key, _e.was); break;
             case "var": story_var_set(_e.key, _e.was); break;
             case "give": inv_remove_def(inv_backpack(), _e.key, _e.was); break;
             case "take": cut__give_items(_e.key, _e.was); break;

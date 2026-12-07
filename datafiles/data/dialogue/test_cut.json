@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "id": "test_cut",
+ "speaker": "dlg.test_cut.speaker",
+ "entry": "ask",
+ "nodes": [
+  {
+   "id": "ask",
+   "text": "dlg.test_cut.ask.0",
+   "emote": "neutral",
+   "choices": [
+    {
+     "text": "dlg.test_cut.ask.yes",
+     "next": "done",
+     "effects": [
+      {
+       "type": "var",
+       "key": "test_cut_picks",
+       "expr": "var('test_cut_picks') + 1"
+      }
+     ]
+    },
+    {
+     "text": "dlg.test_cut.ask.no",
+     "next": "done"
+    }
+   ]
+  },
+  {
+   "id": "done",
+   "text": "dlg.test_cut.done",
+   "emote": "happy",
+   "end": true
+  }
+ ]
+}

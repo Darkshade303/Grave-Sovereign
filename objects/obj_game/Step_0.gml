@@ -131,7 +131,7 @@ switch (state) {
         // Step 16: hero (spawn, world follow, input -> controller -> velocity / facing / roll, interaction), F1 help.
         // Step 18: not while a pauses_game screen (Character) is open: the simulation holds (see _act_tick below).
         dev_prof_begin("player");
-        if (!ui_sim_paused) actor_player_update();
+        if (!ui_sim_paused && !dlg_world_paused()) actor_player_update();
         actor_player_ui_update(state);
         dev_prof_end("player");
         break;
@@ -165,13 +165,18 @@ if (state == GameState.WORLD_DEMO || state == GameState.PLAYING) world_update();
 
 // Step 15: actors (tiers, budget-sliced ticks, movement, animation, deferred destroys; profiled as "actors"), after
 // the world moved the focus / map and before the camera. Drawn while paused, ticked only where a map scene runs.
-var _act_tick = (state == GameState.WORLD_DEMO || state == GameState.MAP_DEMO || (state == GameState.PLAYING && !ui_sim_paused));
+var _play = (state == GameState.PLAYING && !ui_sim_paused && !dlg_world_paused());     // Step 38: a talk holds the world
+var _act_tick = (state == GameState.WORLD_DEMO || state == GameState.MAP_DEMO || _play);
+dev_prof_begin("dialogue");
+dlg_update();                         // Step 38: box input, choices, shop hand-off (before cut_update)
+dlg_bark_update(_play);
+dev_prof_end("dialogue");
 dev_prof_begin("cutscene");
 cut_update(state == GameState.PLAYING && !ui_sim_paused);        // Step 37: before actor_update (walkers set velocities)
 dev_prof_end("cutscene");
 ai_update();                          // Step 21: per-frame AI counters
 actor_update(_act_tick, _act_tick || state == GameState.PAUSED || state == GameState.PLAYING);
-spawn_update(state == GameState.PLAYING && !ui_sim_paused);     // Step 21 B: zones, culling
+spawn_update(_play);     // Step 21 B: zones, culling
 stats_update(_act_tick ? DT : 0);     // Step 18: stats clock (modifier expiry) + rebuild after `reload data`
 spell_update(_act_tick);              // Step 22: cooldowns, casts, channels, zones
 corpse_update(_act_tick);             // Step 24: decay, corpse targets
@@ -184,7 +189,7 @@ legion_resolve();                     // Step 25: this frame's minion deaths, th
 actor_death_update();                 // Step 29: the hero's death sequence (after the legion stored its minions)
 world_shrine_update();                // Step 29: shrine registry, Rest
 world_travel_update();                // Step 36: the fast-travel journey
-if (state == GameState.PLAYING && !ui_sim_paused) world_disc_update(DT);     // Step 36: reveal around the hero
+if (_play) world_disc_update(DT);     // Step 36: reveal around the hero
 craft_world_update();                 // Step 34: station interactables, torch light
 shop_update();                        // Step 35: shopkeeper prompts
 world_remains_update();               // Step 29: Remains expiry (game time)
@@ -192,6 +197,7 @@ stats_taint_update();                 // Step 29: Taint decay (game minutes), Di
 actor_dev_update();
 // Step 16: after the hero moved: unstick, world focus, roof / door tracked point, camera target (look-ahead).
 if (state == GameState.PLAYING) actor_player_post_update();
+if (state == GameState.PLAYING) dlg_camera_apply();               // Step 38: lean toward the speaker
 if (state == GameState.PLAYING) cut_view_camera_apply();           // Step 37: a scene's camera wins over the follow
 cut_dev_update();
 

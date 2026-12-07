@@ -574,5 +574,6 @@
   "worldmap": { "reveal_radius": 16, "shrine_reveal_radius": 48, "reveal_s": 0.25, "pins_max": 20, "walk_tiles_per_s": 5,
     "threat_diffs": [-5, -1, 2, 5, 10, 15] },
   "fast_travel": { "from_anywhere": false, "shrine_range_tiles": 6, "free_under_tiles": 60, "gold_per_tile": 0.2, "gold_min": 5,
-    "tiles_per_soul": 100, "soul_min": 1, "minutes_per_tile": 0.1, "combat_s": 10 }
+    "tiles_per_soul": 100, "soul_min": 1, "minutes_per_tile": 0.1, "combat_s": 10 },
+  "dialogue": {"pause_world": true, "camera_lean": 0.5, "speed": "normal", "cps": {"slow": 20, "normal": 40, "fast": 80}, "auto_s_per_char": 0.04, "auto_base_s": 1.2, "bands": {"hostile": -40, "wary": -10, "friendly": 10, "trusted": 40}, "bark_npc_cooldown_s": 45, "bark_gap_s": 4, "bark_max_visible": 2, "bark_range_tiles": 6, "bark_base_s": 2, "bark_s_per_char": 0.05, "bark_scan_hz": 4, "bark_idle_min_s": 20, "bark_idle_span_s": 25, "bark_low_hp": 0.3}
 }

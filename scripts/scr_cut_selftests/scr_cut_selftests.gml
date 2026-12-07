@@ -147,7 +147,7 @@ function selftest_cut_validator() {
 
 /// What a finished run leaves behind, as one comparable string plus positions.
 function selftest__cut_result(_R, _items0) {
-    var _s = json_stringify([story_flag_get("test_choice"), story_flag_get("test_had_dagger"), story_var_get("test_sub_runs"),
+    var _s = json_stringify([story_flag_get("test.choice"), story_flag_get("test.had_dagger"), story_var_get("test_sub_runs"),
         global.__cut.quests, inv_count_def(inv_backpack(), CUTST_ITEM) - _items0]);
     return { text: _s, cast: _R.final };
 }
@@ -163,7 +163,7 @@ function selftest_cut_run() {
     var _R = cut_play("test_scene", { headless: true });
     assert_true(_R != undefined, "starts");
     selftest__cut_drive(_R);
-    assert_eq(story_flag_get("test_choice"), "a", "default choice");
+    assert_eq(story_flag_get("test.choice"), "a", "default choice");
     assert_eq(story_var_get("test_sub_runs"), 1, "the called script ran with its argument");
     assert_eq(inv_count_def(inv_backpack(), CUTST_ITEM), _st.items, "dagger given then taken");
     assert_true(array_contains(global.__cut.quests, "test_quest"), "quest queued");
@@ -173,7 +173,7 @@ function selftest_cut_run() {
     selftest__cut_clear();
     var _R2 = cut_play("test_scene", { headless: true, auto_choice: 1 });
     selftest__cut_drive(_R2);
-    assert_eq(story_flag_get("test_choice"), "b", "second choice takes the other branch");
+    assert_eq(story_flag_get("test.choice"), "b", "second choice takes the other branch");
     selftest__cut_end(_st);
     return true;
 }
@@ -237,7 +237,7 @@ function selftest_cut_rewind() {
     cut__rewind(_R);
     actor_flush_destroyed();
     assert_eq(story_flag_get("t_after"), false, "changes after the checkpoint are undone");
-    assert_eq(story_flag_get("test_choice"), "a", "changes before it stay");
+    assert_eq(story_flag_get("test.choice"), "a", "changes before it stay");
     assert_eq(_R.main.frames[0].i, _R.script.checkpoints.cp_trial, "back at the checkpoint");
     assert_eq(array_length(actor_list_map(ACTOR_SELFTEST_MAP)), 4, "warden, clerk, foe and the stand-in hero, none twice");
     selftest__cut_end(_st);

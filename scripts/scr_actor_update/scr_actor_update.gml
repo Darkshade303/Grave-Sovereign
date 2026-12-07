@@ -348,6 +348,13 @@ function actor__face(_a, _vx, _vy) {
 // Animation
 // =====================================================================================
 
+/// @function actor_turn(actor, facing)
+/// @description Sets the facing and refreshes the drawn frame at once (works while the world is paused).
+function actor_turn(_a, _facing) {
+    _a.facing = _facing;
+    actor__anim_update(_a, 0);
+}
+
 /// state -> clip (def table with the fallback chain resolved at load), direction from facing, then advance.
 function actor__anim_update(_a, _steps) {
     var _N = _a.anim;

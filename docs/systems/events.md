@@ -87,6 +87,11 @@ Rig clip events go to the **player's** `on_event(name, frame, ev)` callback (`sc
 | `footstep` | `walk` (f0 r, f3 l), `shackled_walk` (f0 r, f2 l) | `foot` ("l" \| "r") | footstep audio (Step 78), dust / noise (Step 21) |
 | `cast_release` | `cast` (f2) | — | spell spawn at anchor `cast_origin` (Step 22) |
 | `hit` | `attack_melee*` (f2), `gather_swing` (f2) | — (from `hit_frames`) | melee hit test (Step 19: `combat_swing_event`, forwarded by the hero / `combat__on_frame_event`), gathering (Step 66) |
+| `dialogue_started` | `scr_dlg_runtime` (38) | `npc`, `set` | quests (39) |
+| `dialogue_ended` | `scr_dlg_runtime` (38) | `npc`, `node` | quests (39) |
+| `dialogue_choice` | `scr_dlg_runtime` (38) | `node`, `choice` | quests (39) |
+| `bark_shown` | `scr_dlg_barks` (38) | `npc`, `id` | audio (78) |
+| `flag_changed` (adds `scope`) | `scr_story_flags` (37, 38) | `key`, `old`, `new`, `scope` | quests (39) |
 
 Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev_bench_none`.
 

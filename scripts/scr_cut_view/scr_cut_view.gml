@@ -1,20 +1,16 @@
 // scr_cut_view (IDE folder Story) — Step 37: what a scene shows (prefix cut_view_): letterbox bars, fade, camera moves,
-// the interactive hint and the dialogue-box stub (typewriter + choices; Step 38 replaces the box behind the same
-// say / choice calls). The box reads input itself in the CUTSCENE context (ui_accept, ui_nav, mouse, keys 1-9), so no UI
-// screen is pushed. Draw functions only read state.
+// the interactive hint, and the say / choice calls (Step 38: they show through scr_dlg_ui). Draw functions only read state.
 
 #macro CUT_LB_H        36         // letterbox bar height, GUI px
 #macro CUT_LB_SLIDE_S  0.4
-#macro CUT_TYPE_CPS    40         // typewriter characters per second
-#macro CUT_BOX_W       720
-#macro CUT_BOX_H       120
+#macro CUT_TYPE_CPS    40         // only for the timing of lines nobody can accept
 
 /// @function cut_view_init()
 function cut_view_init() {
     global.__cutview = {
         locked: false, lb: 0, lb_want: false, fade: 0, fade_from: 0, fade_to: 0, fade_t: 0, fade_s: 0,
         cam_on: false, cam_x: 0, cam_y: 0, from_x: 0, from_y: 0, cam_t: 0, cam_s: 0, follow: -1, zoom: 1,
-        serial: 0, say: undefined, accept: false, nav: 0, hint: "", hint_run: undefined, box: [0, 0, 0, 0]
+        hint: "", hint_run: undefined
     };
     render_register(RenderPass.GUI, CUT_OWNER, cut_view__draw, 455);
 }
@@ -32,9 +28,9 @@ function cut_view_reset() {
     _V.fade = 0; _V.fade_to = 0; _V.fade_s = 0;
     _V.cam_on = false; _V.follow = -1;
     if (_V.zoom != 1) { _V.zoom = 1; cam_set_zoom(1); }
-    _V.say = undefined;
-    _V.accept = false;
-    _V.nav = 0;
+    dlg_ui_close(-1);
+    var _talk = dlg_active();                      // a scene that ends or rewinds takes its conversation with it
+    if (_talk != undefined && _talk.source == "cut" && !_talk.headless) dlg_end("scene over");
 }
 
 /// @function cut_view_set_locked(locked, run)
@@ -76,8 +72,12 @@ function cut_view_update(_dt) {
         if (_k >= 1) _V.fade_s = 0;
     }
     if (_V.cam_s > 0) _V.cam_t += _dt;
-    var _s = _V.say;
-    if (_s != undefined && _s.result < 0) _s.chars += _dt * CUT_TYPE_CPS;
+}
+
+/// @function cut_view_bar()
+/// @returns {Real} Letterbox bar height now, GUI px
+function cut_view_bar() {
+    return (global.__cutview == undefined) ? 0 : round(CUT_LB_H * global.__cutview.lb);
 }
 
 // ---- fade + camera ----------------------------------------------------------------------------------------------
@@ -138,95 +138,40 @@ function cut_view_camera_apply() {
     cam_snap(lerp(_V.from_x, _V.cam_x, _k), lerp(_V.from_y, _V.cam_y, _k));
 }
 
-// ---- dialogue-box stub ------------------------------------------------------------------------------------------
+// ---- say / choice (shown by scr_dlg_ui) --------------------------------------------------------------------------
 
-function cut_view__box_new(_name, _text, _choices) {
-    var _V = global.__cutview;
-    _V.serial += 1;
-    var _w = min(CUT_BOX_W, render_gui_w() - 32);
-    var _inner = _w - 32;
-    var _s = {
-        token: _V.serial, result: -1, focus: 0, chars: 0,
-        name_run: (_name == "") ? undefined : ui_text_build(_name, FontSize.TITLE, 0),
-        text_run: (_text == "") ? undefined : ui_text_build(_text, FontSize.TITLE, _inner),
-        choices: []
-    };
-    for (var _i = 0; _i < array_length(_choices); _i++)
-        array_push(_s.choices, ui_text_build(string(_i + 1) + ". " + _choices[_i], FontSize.BODY, _inner - 8));
-    _V.say = _s;
-    _V.accept = false;
-    return _s.token;
-}
-
-/// @function cut_view_say(speaker_name, text)
+/// @function cut_view_say(speaker_name, text, [emote])
 /// @returns {Real} Token for cut_view_say_done / _close
-function cut_view_say(_name, _text) { return cut_view__box_new(_name, _text, []); }
+function cut_view_say(_name, _text, _emote = "") { return dlg_ui_open(_name, _text, _emote, [], "cut"); }
 
 /// @function cut_view_say_done(token)
 /// @returns {Bool} The line was accepted, or another one replaced it
 function cut_view_say_done(_token) {
-    var _s = global.__cutview.say;
-    if (_s == undefined || _s.token != _token) return true;
-    if (_s.result < 0) return false;
-    global.__cutview.say = undefined;
+    if (!dlg_ui_is_open(_token)) return true;
+    if (dlg_ui_result(_token) < 0) return false;
+    dlg_ui_close(_token);
     return true;
 }
 
 /// @function cut_view_say_close(token)
-/// @description -1 closes whatever is open.
-function cut_view_say_close(_token) {
-    var _V = global.__cutview;
-    if (_V.say != undefined && (_token < 0 || _V.say.token == _token)) _V.say = undefined;
-}
+/// @description -1 closes whatever a cutscene has open.
+function cut_view_say_close(_token) { dlg_ui_close(_token); }
 
 /// @function cut_view_choice(texts)
 /// @returns {Real} Token
-function cut_view_choice(_texts) { return cut_view__box_new("", "", _texts); }
+function cut_view_choice(_texts) {
+    var _l = [];
+    for (var _i = 0; _i < array_length(_texts); _i++) array_push(_l, { text: _texts[_i], enabled: true, reason: "" });
+    return dlg_ui_open("", "", "", _l, "cut");
+}
 
 /// @function cut_view_choice_result(token)
 /// @returns {Real} Picked index, -1 while open (0 if the box was replaced)
 function cut_view_choice_result(_token) {
-    var _s = global.__cutview.say;
-    if (_s == undefined || _s.token != _token) return 0;
-    if (_s.result < 0) return -1;
-    global.__cutview.say = undefined;
-    return _s.result;
-}
-
-/// @function cut_view_input()
-/// @description Once per sim Step before the runs tick. Only while the scene holds the CUTSCENE context.
-function cut_view_input() {
-    var _V = global.__cutview;
-    var _s = _V.say;
-    if (_s == undefined || !_V.locked || con_is_open() || input_ctx_top() != InputCtx.CUTSCENE) return;
-    var _mx = render_win_to_gui_x(window_mouse_get_x()), _my = render_win_to_gui_y(window_mouse_get_y());
-    var _click = mouse_check_button_pressed(mb_left);
-    var _n = array_length(_s.choices);
-    if (_n == 0) {
-        if (input_pressed("ui_accept") || _click) {
-            var _len = (_s.text_run == undefined) ? 0 : _s.text_run.n;
-            if (_s.chars < _len) _s.chars = _len;          // first press completes the line
-            else _s.result = 0;
-        }
-        return;
-    }
-    var _ny = input_nav_y("ui_nav");
-    if (_ny != 0) _s.focus = (_s.focus + sign(_ny) + _n) mod _n;
-    var _lh = font_line_h(FontSize.BODY) + 4;
-    var _top = _V.box[1] + 10;
-    var _over = -1;
-    var _cy = _top;
-    for (var _i = 0; _i < _n; _i++) {
-        var _h = _s.choices[_i].lines * _lh;
-        if (_mx >= _V.box[0] && _mx < _V.box[0] + _V.box[2] && _my >= _cy && _my < _cy + _h) _over = _i;
-        _cy += _h;
-    }
-    if (_over >= 0) _s.focus = _over;
-    var _pick = -1;
-    if (input_pressed("ui_accept")) _pick = _s.focus;
-    else if (_click && _over >= 0) _pick = _over;
-    for (var _k = 0; _k < _n; _k++) if (keyboard_check_pressed(ord("1") + _k)) _pick = _k;
-    if (_pick >= 0) _s.result = _pick;
+    if (!dlg_ui_is_open(_token)) return 0;
+    var _r = dlg_ui_result(_token);
+    if (_r >= 0) dlg_ui_close(_token);
+    return _r;
 }
 
 // ---- draw -------------------------------------------------------------------------------------------------------
@@ -247,46 +192,4 @@ function cut_view__draw() {
         ui_nine_draw("panel_stone", "normal", _hx, _hy, _hw, _hh);
         ui_text_draw_run(_V.hint_run, _hx + 12, _hy + 6, ui_theme_colour("text"), 1, 0, 0, UiFx.SHADOW, ui_theme_colour("shadow"));
     }
-    var _s = _V.say;
-    if (_s == undefined) return;
-    var _tx = ui_theme_colour("text"), _sh = ui_theme_colour("shadow");
-    var _w = min(CUT_BOX_W, _gw - 32);
-    var _h = min(CUT_BOX_H, floor(_gh * 0.4));
-    var _lhb = font_line_h(FontSize.BODY) + 4;
-    var _n = array_length(_s.choices);
-    if (_n > 0) {
-        var _need = 20;
-        for (var _c = 0; _c < _n; _c++) _need += _s.choices[_c].lines * _lhb;
-        _h = clamp(_need, 48, floor(_gh * 0.4));
-    }
-    var _x = (_gw - _w) div 2, _y = _gh - _h - max(8, _bar);
-    _V.box[0] = _x; _V.box[1] = _y; _V.box[2] = _w; _V.box[3] = _h;
-    ui_nine_draw("panel_stone", "normal", _x, _y, _w, _h);
-    if (_s.name_run != undefined) {
-        var _nh = font_line_h(FontSize.TITLE) + 8;
-        ui_nine_draw("panel_stone", "normal", _x + 8, _y - _nh + 2, _s.name_run.w + 20, _nh);
-        ui_text_draw_run(_s.name_run, _x + 18, _y - _nh + 6, ui_theme_colour("title"), 1, 0, 0, UiFx.SHADOW, _sh);
-    }
-    if (_n > 0) {
-        var _cy = _y + 10;
-        for (var _i = 0; _i < _n; _i++) {
-            var _rh = _s.choices[_i].lines * _lhb;
-            if (_i == _s.focus) render_rect(_x + 10, _cy - 2, _w - 20, _rh, ui_theme_colour("row_hover"), 1);
-            ui_text_draw_run(_s.choices[_i], _x + 16, _cy, _tx, 1, 0, 0, UiFx.SHADOW, _sh);
-            _cy += _rh;
-        }
-        return;
-    }
-    // typewriter: the first `chars` glyphs of the wrapped run
-    var _r = _s.text_run;
-    if (_r == undefined) return;
-    font_refresh_parts();
-    var _show = min(_r.n, floor(_s.chars));
-    var _lh = font_line_h(FontSize.TITLE), _asc = font_ascent(FontSize.TITLE);
-    var _line = 0;
-    for (var _g = 0; _g < _show; _g++) {
-        while (_line + 1 < _r.lines && _g >= _r.line_start[_line + 1]) _line += 1;
-        font_draw_glyph(FontSize.TITLE, _r.gl[_g], _x + 16 + _r.gx[_g], _y + 12 + _line * _lh + _asc, _tx, 1);
-    }
-    if (_show >= _r.n && _V.locked) render_rect(_x + _w - 18, _y + _h - 14, 8, 6, ui_theme_colour("title"), 1);
 }

@@ -7,6 +7,7 @@
    {"op": "music", "name": "test_theme"},
    {"op": "set_var", "key": "test_sub_runs", "expr": "var('test_sub_runs') + $times"},
    {"op": "start_quest", "quest": "test_quest"},
+   {"op": "dialogue", "set": "test_cut"},
    {"op": "wait_until", "cond": "time_hour() >= 0 && level() >= 1", "hint": "cut.test.hint_until"}
   ]
  }

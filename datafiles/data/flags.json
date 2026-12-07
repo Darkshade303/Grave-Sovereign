@@ -1,0 +1,47 @@
+{
+ "schema": 1,
+ "rows": [
+  {
+   "id": "dlg.met",
+   "scope": "actor",
+   "type": "bool",
+   "default": false,
+   "note": "set by the dialogue system after the first talk with this actor"
+  },
+  {
+   "id": "test.a",
+   "scope": "global",
+   "type": "int",
+   "default": 0,
+   "note": "Step 38 test flag"
+  },
+  {
+   "id": "test.b",
+   "scope": "global",
+   "type": "bool",
+   "default": false,
+   "note": "Step 38 test flag"
+  },
+  {
+   "id": "test.talker_tip",
+   "scope": "global",
+   "type": "bool",
+   "default": false,
+   "note": "test_talker gave its tip"
+  },
+  {
+   "id": "test.choice",
+   "scope": "global",
+   "type": "string",
+   "default": "",
+   "note": "Step 37 test scene"
+  },
+  {
+   "id": "test.had_dagger",
+   "scope": "global",
+   "type": "bool",
+   "default": false,
+   "note": "Step 37 test scene"
+  }
+ ]
+}

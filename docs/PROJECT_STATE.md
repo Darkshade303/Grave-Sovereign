@@ -1,7 +1,7 @@
 # PROJECT STATE — Grave Sovereign (project `GraveSovereign`, pack name "NM")
 > **Claude: keep this file under ~600 lines.** One line per fact; details go to `docs/systems/<system>.md`; update at the end of every step, part, fix and content pack; chat mode = output the complete file in one code block.
 
-Last updated: `2026-12-07` · after `Step 37` (owner: compiles, 380/380 selftests, test scene plays; other play checks open, KI-036) · written by `Claude Code`
+Last updated: `2026-12-07` · after `Step 38` (owner: all works; `check_all` ALL OK) · written by `Claude Code`
 
 ## 1. Project meta
 | Item | Value |
@@ -61,6 +61,7 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `35 shops-currency-trading` | `Runs; selftest 360/360 (owner 2026-12-07); playtest deferred to after Step 42` | 2026-12-07 | `scr_econ_currency`, `scr_shop_data / _trade / _ui` (Economy), `scr_shop_dev` (Debug); `shops.json` (2), balance `economy`, `en_shop.json`, `test_shopkeeper`; HUD crowns; modules `econ`, `shops`, `trade_log`; SAVE_VERSION 2 |
 | `36 world-map-minimap-fast-travel` | `Compiles, all selftests pass (owner 2026-12-07); play checks open (KI-035)` | 2026-12-07 | `scr_world_discovery`, `scr_world_fasttravel` (World), `scr_hud_minimap`, `scr_ui_worldmap` (UI), `scr_world_map_dev` (Debug); `world_map.png` + `make_map_art.py`; docs/systems/worldmap.md |
 | `37 cutscene-and-scripting-engine` | `Runs; selftest 380/380, test scene plays (owner 2026-12-07); play checks open (KI-036)` | 2026-12-07 | `scr_cut_exec / _data / _ops / _view / _expr / _selftests`, `scr_story_flags` (Story), `scr_world_markers` (World), `scr_cut_dev` (Debug); `cutscenes/test_scene.json`, `test_sub.json`, `markers.json`, `en_cut.json`; 12 selftests. `docs/systems/cutscenes.md`, `docs/schemas/cutscene_script.md` |
+| `38 dialogue-flags-barks` | `Done (owner: all works; check_all ALL OK)` | 2026-12-07 | `scr_dlg_data / _runtime / _ui / _barks / _selftests`, `scr_story_effects` (Story), `scr_dlg_dev` (Debug); `dialogue/test_talker.json`, `test_cut.json`, `barks.json`, `flags.json`, `en_dlg.json`, balance `dialogue`, actor `test_talker`; save `flags` v2; console `talk`, `dlg`, `bark`, `flag get/set/list/clear`, `dlgspeed`, `dlgdebug`; 8 selftests. `docs/systems/dialogue.md`, `docs/schemas/dialogue.md` |
 
 ## 4. File inventory
 | Path | Purpose | Owner step |
@@ -600,12 +601,14 @@ Created in the IDE by the user: the blank project (Blank Game, GML Code) and its
 | `TODO(step-80)` | toughness from gear is below the 40-60% target before level 40 and above it after 65 (design mitigation has a fixed 100); proc cost and weapon pacing unmeasured | `balance.json` `gear` | 33 |
 | `TODO(step-43/44/50/52/58)` | shops: town tier and region index are fixed data, reputation is 0, no trading skill, trade log unread, `identify` / `black_market` hooks only | `scr_shop_data` | 35 |
 | `TODO(step-38/39/44/52/78)` | cutscenes: dialogue box is a stub, `quest_state` / `rep` are stubs, `start_quest` queues, `npc:<id>` is an actor def id, `sfx` / `music` only log | `scr_cut_*` | 37 |
+- Step 38 hooks: `TODO(step-39)` quest_event / start_quest delivery · `TODO(step-44)` NPC traits, job, per-NPC ids · `TODO(step-52)` rep effect and `rep()` · `TODO(step-56)` open_guild · dialogue speed / auto not in settings (Step 79)
 
 ## 15. Known issues
 Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 | ID | Sev | System / step | Symptom (one line) | Status | Workaround |
 |---|---|---|---|---|---|
 | `KI-036` | S3 | cutscenes / 37 | Not yet confirmed in play: scene ending (HUD back), skip, save / load at the checkpoint, death retry, `cutscene hot`, F3 cost | Open | run the checks in the Step 37 hand-off |
+| `KI-037` | S2 | dialogue / 38 | UI and bark budgets unmeasured; gamepad untested | Open | read the F3 `dialogue:` line; try a pad |
 | `KI-029` | S3 | loot / 32 | Step 32 GML written without running GameMaker. Unverified: compile / Feather, 7 new selftests, changed `inv.*` tests, drops, pickup, corpse and chest panels, breakables, locked doors, save / load, cost | Open | F5, report `SELFTEST:` and red lines |
 | `KI-034` | S3 | shops / 35 | Step 35 compiles and runs, 360/360 selftests, shop open 1.4-1.8 ms (2026-12-07). Unverified: Feather, the screen at 640x360 (sized by estimate), HUD crowns, shopkeeper prompt, buying / selling by hand, loading a pre-Step-35 save | Open; owner (2026-12-07) will test after shops and NPCs are in the world (first trading NPCs: Step 42, hermit and frontier trader) | console now: `shop shop_test`, `spawn test_shopkeeper` |
 | `KI-035` | S3 | world map / 36 | Compiles and all selftests pass (owner 2026-12-07). Unverified: Feather, minimap and map screen look and cost, fast travel, save / load, surface loss | Open | run the Step 36 play checks |
@@ -811,6 +814,6 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 | 2026-12-06 | Step 29: saving is refused while the death sequence or a Rest runs (`world__save_blocker`); the death screen and the Rest choice pause the game (`pauses_game`) | a dead hero is never written; the clock and monsters hold while a screen is open |
 
 ## 17. Next step
-Step 38 (dialogue system, flags and barks), the Step 36 and 37 play checks are open (KI-035, KI-036).
+Step 39 (quest system core, journal and tracker). Step 36 and 37 play checks are open (KI-035, KI-036).
 
 Deferred by the owner (2026-12-07): test Step 35 (shops and trading) once NPCs and shops exist in the world, i.e. after Step 42 (hermit and frontier trader shops); town NPCs follow in Step 44. Compile and selftests are confirmed; the play checks are still open (KI-034).

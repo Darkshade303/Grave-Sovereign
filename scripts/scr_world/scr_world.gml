@@ -575,6 +575,14 @@ function world_settlement(_id) {
     return undefined;
 }
 
+/// @function world_settlement_at(tx, ty)
+/// @returns {Struct|Undefined} The settlement whose radius covers this overworld tile
+function world_settlement_at(_tx, _ty) {
+    var _S = global.__world.settlements;
+    for (var _i = 0; _i < array_length(_S); _i++) if (point_distance(_tx, _ty, _S[_i].x, _S[_i].y) <= _S[_i].radius) return _S[_i];
+    return undefined;
+}
+
 /// @function world_entrance_overworld(id)
 /// @returns {Struct|Undefined} {x, y, facing} from world_meta entrances
 function world_entrance_overworld(_id) {

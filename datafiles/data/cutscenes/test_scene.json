@@ -26,15 +26,15 @@
    {"op": "say", "speaker": "clerk", "text": "cut.test.line2"},
    {"op": "choice", "default": 0, "options": [
     {"text": "cut.test.choice_a", "then": [
-     {"op": "set_flag", "key": "test_choice", "value": "a"},
+     {"op": "set_flag", "key": "test.choice", "value": "a"},
      {"op": "say", "speaker": "$hero", "text": "cut.test.hero_a"}
     ]},
     {"text": "cut.test.choice_b", "then": [
-     {"op": "set_flag", "key": "test_choice", "value": "b"},
+     {"op": "set_flag", "key": "test.choice", "value": "b"},
      {"op": "say", "speaker": "$hero", "text": "cut.test.hero_b"}
     ]}
    ]},
-   {"op": "branch", "if": "flag('test_choice') == 'a'",
+   {"op": "branch", "if": "flag('test.choice') == 'a'",
     "then": [{"op": "say", "speaker": "warden", "text": "cut.test.line3_a"}],
     "else": [{"op": "say", "speaker": "warden", "text": "cut.test.line3_b"}]},
    {"op": "camera", "mode": "zoom", "zoom": 2},
@@ -47,7 +47,7 @@
    {"op": "fade", "to": 1, "s": 0.6},
    {"op": "fade", "to": 0, "s": 0.6},
    {"op": "give_item", "item": "rusty_dagger"},
-   {"op": "set_flag", "key": "test_had_dagger", "value": true},
+   {"op": "set_flag", "key": "test.had_dagger", "value": true},
    {"op": "take_item", "item": "rusty_dagger"},
    {"op": "call", "script": "test_sub", "args": {"times": 1}},
    {"op": "weather", "state": "auto"},

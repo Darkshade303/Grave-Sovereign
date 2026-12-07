@@ -465,6 +465,27 @@ LEGION_MASKS: dict[str, tuple[str, list[str]]] = {
 }
 
 
+# Step 38: dialogue emotes
+EMOTE_MASKS: dict[str, tuple[str, list[str]]] = {
+    "emote_neutral": ("holy_gold", [
+        "..######..", ".########.", "##########", "##k####k##", "##k####k##", "##########", "##########", "##kkkkkk##", ".########.", "..######.."]),
+    "emote_happy": ("holy_gold", [
+        "..######..", ".########.", "##########", "##k####k##", "##########", "##########", "#k######k#", "##kkkkkk##", ".########.", "..######.."]),
+    "emote_angry": ("cloth_red", [
+        "..######..", ".########.", "#kk####kk#", "###k##k###", "##k####k##", "##########", "##########", "###kkkk###", ".#k####k#.", "..######.."]),
+    "emote_sad": ("water", [
+        "..######..", ".########.", "##########", "##k####k##", "##k####k##", "##w#######", "##w#######", "###kkkk###", ".#k####k#.", "..######.."]),
+    "emote_afraid": ("water", [
+        "..######..", ".########.", "#www##www#", "#wkw##wkw#", "#www##www#", "##########", "###kkkk###", "###k##k###", ".##kkkk##.", "..######.."]),
+    "emote_smirk": ("holy_gold", [
+        "..######..", ".########.", "##########", "#kkk##kkk#", "##k####k##", "##########", "#######k##", "###kkkk###", ".########.", "..######.."]),
+    "emote_suspicious": ("necro_green", [
+        "..######..", ".########.", "##########", "#kkk######", "######kkk#", "##k####k##", "##########", "###kkkk###", ".########.", "..######.."]),
+    "emote_pained": ("void_purple", [
+        "..######..", ".########.", "#k######k#", "##k####k##", "#k######k#", "##########", "##kkkkkk##", "##kwwwwk##", ".#kkkkkk#.", "..######.."]),
+}
+
+
 def _auto_icon(ramp: str, mask: list[str]) -> tuple[str, list[str]]:
     assert len(mask) == 10 and all(len(r) == 10 for r in mask), "legion icon masks are 10x10"
     grid = [["."] * 12 for _ in range(12)]
@@ -494,7 +515,7 @@ def _auto_icon(ramp: str, mask: list[str]) -> tuple[str, list[str]]:
     return ramp, ["".join(r) for r in grid]
 
 
-for _n, (_ramp, _mask) in LEGION_MASKS.items():
+for _n, (_ramp, _mask) in (LEGION_MASKS | EMOTE_MASKS).items():
     ICONS[_n] = _auto_icon(_ramp, _mask)
 
 
@@ -574,6 +595,8 @@ NINE = {
     "bar_frame_thin": (["base"], (2, 1, 2, 1), (1, 1, 1, 1)),
     "scroll_track": (["base"], (0, 3, 0, 3), (0, 0, 0, 0)),
     "scroll_thumb": (["normal", "hover"], (0, 4, 0, 4), (0, 0, 0, 0)),
+    "dlg_name": (["base"], (5, 5, 5, 5), (8, 4, 8, 4)),
+    "dlg_bubble": (["base"], (5, 5, 5, 5), (6, 5, 6, 5)),
 }
 
 BAR_FILLS = {"hp": "cloth_red", "mana": "water", "stamina": "grass_spring", "xp": "holy_gold", "soul": "necro_green",
@@ -581,7 +604,36 @@ BAR_FILLS = {"hp": "cloth_red", "mana": "water", "stamina": "grass_spring", "xp"
 SLOT_STATES = ["empty", "hover", "selected", "locked", "drop_ok", "drop_bad"]
 
 
+def dlg_name() -> Canvas:
+    """Name plate: dark stone with a gold rim."""
+    cv = Canvas.new(16, 16)
+    fill(cv, 0, 0, 16, 16, P.shade_2)
+    ring(cv, 0, P.outline, P.outline)
+    ring(cv, 1, P.gold_2, P.gold_1)
+    ring(cv, 2, P.outline, P.shade_3)
+    cut_corners(cv, 2)
+    for (x, y) in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        cv.px[y, x] = P.outline
+    return cv
+
+
+def dlg_bubble() -> Canvas:
+    """Speech bubble: light linen, dark outline, rounded (dark text on top)."""
+    cv = Canvas.new(16, 16)
+    fill(cv, 0, 0, 16, 16, P.linen_3)
+    ring(cv, 0, P.outline, P.outline)
+    ring(cv, 1, P.linen_3, P.linen_2)
+    cut_corners(cv, 2)
+    for (x, y) in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        cv.px[y, x] = P.outline
+    return cv
+
+
 def _nine_canvas(name: str, state: str) -> Canvas:
+    if name == "dlg_name":
+        return dlg_name()
+    if name == "dlg_bubble":
+        return dlg_bubble()
     if name == "panel_stone":
         return panel_stone()
     if name == "panel_parchment":
@@ -903,7 +955,7 @@ def previews(built: list, pal: Palette, out_dir) -> None:
         src = _frame_rgba(b, n["states"]["base"])
         for (w, h) in ((24, 24), (64, 40), (140, 72)):
             items.append((f"{nm} {w}x{h}", nine_slice(src, n["l"], n["t"], n["r"], n["b"], w, h)))
-    for nm in ("button", "input", "tab", "focus_ring", "scroll_thumb"):
+    for nm in ("dlg_name", "dlg_bubble", "button", "input", "tab", "focus_ring", "scroll_thumb"):
         n = doc["nine"][nm]
         for st, key in n["states"].items():
             items.append((f"{nm}.{st} 60x18", nine_slice(_frame_rgba(b, key), n["l"], n["t"], n["r"], n["b"], 60, 18)

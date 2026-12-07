@@ -1,0 +1,70 @@
+{
+ "schema": 1,
+ "actor": {
+  "test_talker": "Chatty Villager"
+ },
+ "dlg": {
+  "verb": {
+   "talk": "Talk"
+  },
+  "ui": {
+   "history": "Conversation history",
+   "auto": "AUTO",
+   "you": "You"
+  },
+  "token": {
+   "stranger": "stranger",
+   "wilds": "the wilds",
+   "morning": "morning",
+   "afternoon": "afternoon",
+   "evening": "evening",
+   "night": "night"
+  },
+  "test_talker": {
+   "first": "Oh! A new face in {town}. I am {npc_name}, and I talk to anyone who stands still long enough. You have {crowns} crowns on you, by the look of that purse.",
+   "hub": {
+    "0": "Back again, {player_name}? What can I do for you this {time_of_day}?",
+    "brave": "Back again, {player_name}? Good. I like company that does not scare easily. What is it this {time_of_day}?",
+    "veteran": "I have seen a fight or two.",
+    "veteran_reason": "[Level 3]",
+    "dagger": "Take a look at this {item:rusty_dagger}.",
+    "tip": "Heard anything useful?",
+    "secret": "Tell me more about that.",
+    "shop": "Show me your wares.",
+    "bye": "Goodbye."
+   },
+   "veteran": "I can tell. You stand like someone who has been hit before and did not care for it.",
+   "dagger": "That has more rust than edge. Do not wave it at anything that waves back.",
+   "tip": "They say the graves on the hill are not as quiet as they were. You did not hear it from me.",
+   "secret": "Lights, at night. Green ones. I have decided not to go and look, and I advise you the same.",
+   "after_shop": "Done browsing? I hope you left me some coin.",
+   "bye": "Mind how you go.",
+   "bad_token": "This line carries a {bogus} token on purpose."
+  },
+  "test_cut": {
+   "speaker": "Test voice",
+   "ask": {
+    "0": "Shall we carry on, {player_name}?",
+    "yes": "Carry on.",
+    "no": "If we must."
+   },
+   "done": "Good. Onward."
+  },
+  "bark": {
+   "test_idle": {
+    "0": "Hm hm hmm...",
+    "1": "My feet ache.",
+    "2": "Where did I leave that bucket?"
+   },
+   "test_see": {
+    "0": "Oh, hello there!",
+    "1": "You again?",
+    "2": "Got a moment to talk?"
+   },
+   "test_weather": {
+    "0": "Foul time to be out.",
+    "1": "I should be indoors."
+   }
+  }
+ }
+}

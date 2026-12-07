@@ -1,0 +1,131 @@
+{
+ "schema": 1,
+ "id": "test_talker",
+ "speaker": "$npc",
+ "entry": "hub",
+ "situations": {
+  "first_meeting": [
+   {
+    "node": "first",
+    "priority": 0
+   }
+  ],
+  "greeting_neutral": [
+   {
+    "node": "hub",
+    "priority": 0
+   }
+  ]
+ },
+ "nodes": [
+  {
+   "id": "first",
+   "text": "dlg.test_talker.first",
+   "emote": "happy",
+   "next": "hub"
+  },
+  {
+   "id": "hub",
+   "text": "dlg.test_talker.hub.0",
+   "emote": "neutral",
+   "variants": [
+    {
+     "if": "trait('brave')",
+     "text": "dlg.test_talker.hub.brave"
+    }
+   ],
+   "choices": [
+    {
+     "text": "dlg.test_talker.hub.veteran",
+     "if": "level() >= 3",
+     "show_disabled": true,
+     "reason": "dlg.test_talker.hub.veteran_reason",
+     "next": "veteran"
+    },
+    {
+     "text": "dlg.test_talker.hub.dagger",
+     "if": "has_item('rusty_dagger')",
+     "next": "dagger"
+    },
+    {
+     "text": "dlg.test_talker.hub.tip",
+     "once": true,
+     "effects": [
+      {
+       "type": "var",
+       "key": "test_talker_tips",
+       "expr": "var('test_talker_tips') + 1"
+      },
+      {
+       "type": "flag",
+       "key": "test.talker_tip"
+      }
+     ],
+     "next": "tip"
+    },
+    {
+     "text": "dlg.test_talker.hub.secret",
+     "if": "flag('test.talker_tip')",
+     "next": "secret"
+    },
+    {
+     "text": "dlg.test_talker.hub.shop",
+     "effects": [
+      {
+       "type": "open_shop",
+       "shop": "shop_test",
+       "after_shop": "after_shop"
+      }
+     ]
+    },
+    {
+     "text": "dlg.test_talker.hub.bye",
+     "next": "bye"
+    }
+   ]
+  },
+  {
+   "id": "veteran",
+   "text": "dlg.test_talker.veteran",
+   "emote": "smirk",
+   "next": "hub"
+  },
+  {
+   "id": "dagger",
+   "text": "dlg.test_talker.dagger",
+   "emote": "suspicious",
+   "next": "hub"
+  },
+  {
+   "id": "tip",
+   "text": "dlg.test_talker.tip",
+   "emote": "happy",
+   "next": "hub"
+  },
+  {
+   "id": "secret",
+   "text": "dlg.test_talker.secret",
+   "emote": "afraid",
+   "next": "hub"
+  },
+  {
+   "id": "after_shop",
+   "text": "dlg.test_talker.after_shop",
+   "emote": "neutral",
+   "next": "hub"
+  },
+  {
+   "id": "bye",
+   "text": "dlg.test_talker.bye",
+   "emote": "neutral",
+   "end": true
+  },
+  {
+   "id": "bad_token",
+   "text": "dlg.test_talker.bad_token",
+   "emote": "pained",
+   "end": true,
+   "dev": true
+  }
+ ]
+}

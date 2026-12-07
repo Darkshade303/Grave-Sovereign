@@ -65,6 +65,28 @@ def type_name(v: Any) -> str:
 # path -> (type, min, max). Later steps add their keys here (and in docs/schemas/balance.md).
 BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "schema": ("number", 1, None),
+    "dialogue.pause_world": ("bool", None, None),
+    "dialogue.camera_lean": ("number", None, None),
+    "dialogue.speed": ("string", None, None),
+    "dialogue.cps.slow": ("number", None, None),
+    "dialogue.cps.normal": ("number", None, None),
+    "dialogue.cps.fast": ("number", None, None),
+    "dialogue.auto_s_per_char": ("number", None, None),
+    "dialogue.auto_base_s": ("number", None, None),
+    "dialogue.bands.hostile": ("number", None, None),
+    "dialogue.bands.wary": ("number", None, None),
+    "dialogue.bands.friendly": ("number", None, None),
+    "dialogue.bands.trusted": ("number", None, None),
+    "dialogue.bark_npc_cooldown_s": ("number", None, None),
+    "dialogue.bark_gap_s": ("number", None, None),
+    "dialogue.bark_max_visible": ("number", None, None),
+    "dialogue.bark_range_tiles": ("number", None, None),
+    "dialogue.bark_base_s": ("number", None, None),
+    "dialogue.bark_s_per_char": ("number", None, None),
+    "dialogue.bark_scan_hz": ("number", None, None),
+    "dialogue.bark_idle_min_s": ("number", None, None),
+    "dialogue.bark_idle_span_s": ("number", None, None),
+    "dialogue.bark_low_hp": ("number", None, None),
     "core.log.ring_size": ("number", 16, 10000),
     "core.sched.budget_ms": ("number", 0.05, None),
     "core.sched.catchup_cap": ("number", 1, None),
@@ -864,7 +886,7 @@ def schema_text(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> No
             elif isinstance(v, str):
                 keys.add(full)
                 for ph in PLACEHOLDER_RE.findall(v):
-                    if not (ph.isdigit() or ID_RE.match(ph)):
+                    if not (ph.isdigit() or ID_RE.match(ph) or re.match(r"^(item|var|flag):[a-z0-9_.]+$", ph) or ph == "bogus"):
                         rep.warn(rel, full, "-", f"odd placeholder '{{{ph}}}'")
             else:
                 rep.error(rel, full, "-", f"leaves must be strings, got {type_name(v)}")
@@ -1495,6 +1517,9 @@ ACTOR_FIELDS: dict[str, FieldRule] = {
     "combat": ("object", False),                  # Step 19 (docs/schemas/actor_defs.md)
     "equipment": ("array", False),                # Step 33: item ids a humanoid wears
     "shop": ("string", False),                    # Step 35: shopkeeper (shops.json id)
+    "dialogue": ("object", False),                # Step 38: {set}
+    "traits": ("array", False),
+    "job": ("string", False),
 }
 COMBAT_DEF_FIELDS = {"armor": "number", "resists": "object", "immune": "array", "tags": "array", "poise": "number",
                      "super_armor": "bool", "training": "bool", "ichor": "string", "attack": "string", "aggro_px": "number"}
@@ -1599,6 +1624,10 @@ def schema_actor_defs(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]])
             rep2.error(rel2, rid, "shadow", "must be 0..96 px")
         if "shop" in row and row["shop"] not in _ids_of("shops.json"):
             rep2.error(rel2, rid, "shop", f"no shop '{row['shop']}'")
+        if "dialogue" in row and not (DATA / "dialogue" / f"{(row['dialogue'] or {}).get('set')}.json").exists():
+            rep2.error(rel2, rid, "dialogue.set", "no such file in data/dialogue/")
+        if "traits" in row and not (isinstance(row["traits"], list) and all(isinstance(t, str) for t in row["traits"])):
+            rep2.error(rel2, rid, "traits", "must be an array of strings")
         if row.get("brain") not in ACTOR_BRAINS:
             rep2.error(rel2, rid, "brain", f"must be one of {', '.join(ACTOR_BRAINS)}")
         cb = row.get("combat")
@@ -3153,7 +3182,7 @@ def schema_shops(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> N
 CUT_OPS: dict[str, tuple[set[str], set[str]]] = {
     "wait": ({"s"}, set()), "move_actor": ({"actor", "to"}, {"speed", "path"}), "face": ({"actor", "to"}, set()),
     "play_anim": ({"actor", "anim"}, {"s"}), "spawn": ({"slot", "def", "at"}, {"facing", "keep", "ai"}),
-    "despawn": ({"actor"}, set()), "say": ({"text"}, {"speaker", "emote"}), "choice": ({"options"}, {"default"}),
+    "despawn": ({"actor"}, set()), "dialogue": ({"set"}, {"node", "npc"}), "say": ({"text"}, {"speaker", "emote"}), "choice": ({"options"}, {"default"}),
     "camera": ({"mode"}, {"to", "actor", "s", "zoom", "amount"}), "fade": ({"to"}, {"s"}), "letterbox": ({"on"}, set()),
     "weather": ({"state"}, set()), "time": (set(), {"hm", "add_minutes"}), "sfx": ({"name"}, set()),
     "music": ({"name"}, set()), "set_flag": ({"key"}, {"value"}), "set_var": ({"key"}, {"value", "expr"}),
@@ -3238,6 +3267,13 @@ def schema_cutscene(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -
                 key(f"{at}.hint", c["hint"])
             if op == "say":
                 key(f"{at}.text", c.get("text"))
+            if op == "dialogue" and not (DATA / "dialogue" / f"{c.get('set')}.json").exists():
+                rep.error(rel, sid, at, f"unknown dialogue set '{c.get('set')}'")
+            if op == "set_flag":
+                _flag_use(rel, sid, at, c.get("key"), rep)
+            for f in ("if", "cond"):
+                if f in c:
+                    _expr_check(rel, sid, f"{at}.{f}", c[f], rep)
             if op == "spawn" and c.get("def") not in actors:
                 rep.error(rel, sid, at, f"unknown actor def '{c.get('def')}'")
             if op in ("give_item", "take_item") and c.get("item") not in items:
@@ -3273,7 +3309,275 @@ def schema_cutscene(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -
         walk(cmds, name, name == "main")
 
 
+# ------------------------------------------------------------------------------------- Step 38: flags, dialogue, barks
+
+EXPR_FUNCTIONS = {"flag", "var", "has_item", "level", "stat", "time_hour", "quest_state", "rep", "disguised", "trait"}
+EXPR_PLANNED = {"quest_state", "rep"}           # stubs until Steps 39 / 52
+EFFECTS = {"flag": {"key"}, "var": {"key"}, "give_item": {"item"}, "take_item": {"item"}, "grant_xp": {"amount"},
+           "learn_recipe": {"recipe"}, "open_shop": {"shop"}, "start_quest": {"quest"},
+           "quest_event": {"quest", "name"}, "rep": {"faction", "amount"}, "open_guild": set()}
+EMOTES = {"neutral", "happy", "angry", "sad", "afraid", "smirk", "suspicious", "pained"}
+BARK_TRIGGERS = {"idle", "see_player", "rain", "night", "combat_start", "low_hp"}
+_TOKEN = re.compile(r"\s*(\d+(?:\.\d+)?|\"[^\"]*\"|'[^']*'|\$\w+|\w+|&&|\|\||==|!=|<=|>=|[!<>+\-*/(),])")
+
+
+def _json_of(name: str) -> Any:
+    f = DATA / name
+    return json.loads(f.read_text(encoding="utf-8-sig")) if f.exists() else {}
+
+
+def _flag_use(rel: str, rid: str, at: str, key: Any, rep: Report) -> None:
+    declared = {r.get("id") for r in _json_of("flags.json").get("rows", [])}
+    if key not in declared:
+        rep.error(rel, rid, at, f"flag '{key}' is not declared in data/flags.json")
+
+
+def _expr_error(src: str) -> str:
+    """Same grammar as scr_cut_expr; returns "" or the problem."""
+    toks, i = [], 0
+    while i < len(src.rstrip()):
+        m = _TOKEN.match(src, i)
+        if not m:
+            return f"unknown character at {i + 1}"
+        toks.append(m.group(1))
+        i = m.end()
+    pos = 0
+
+    def peek() -> str:
+        return toks[pos] if pos < len(toks) else ""
+
+    def take() -> str:
+        nonlocal pos
+        pos += 1
+        return toks[pos - 1]
+
+    levels = [{"||"}, {"&&"}, {"==", "!="}, {"<", "<=", ">", ">="}, {"+", "-"}, {"*", "/"}]
+
+    def binary(n: int) -> None:
+        if n == len(levels):
+            unary()
+            return
+        binary(n + 1)
+        while peek() in levels[n]:
+            take()
+            binary(n + 1)
+
+    def unary() -> None:
+        t = peek()
+        if t == "":
+            raise ValueError("unexpected end")
+        take()
+        if t in ("!", "-"):
+            unary()
+        elif t == "(":
+            binary(0)
+            if peek() != ")":
+                raise ValueError("missing ')'")
+            take()
+        elif t[0] in "\"'$" or t[0].isdigit() or t in ("true", "false"):
+            return
+        elif t in EXPR_FUNCTIONS:
+            if peek() != "(":
+                raise ValueError(f"'{t}' needs ()")
+            take()
+            while peek() != ")":
+                binary(0)
+                if peek() != ",":
+                    break
+                take()
+            if peek() != ")":
+                raise ValueError("missing ')'")
+            take()
+        else:
+            raise ValueError(f"unknown function or word '{t}'")
+
+    try:
+        binary(0)
+        return "" if pos == len(toks) else f"unexpected '{toks[pos]}'"
+    except ValueError as ex:
+        return str(ex)
+
+
+def _expr_check(rel: str, rid: str, at: str, src: Any, rep: Report) -> None:
+    if src in ("", None):
+        return
+    err = _expr_error(src)
+    if err:
+        rep.error(rel, rid, at, f"condition '{src}': {err}")
+        return
+    for key in re.findall(r"\bflag\(\s*['\"]([^'\"]*)['\"]", src):
+        _flag_use(rel, rid, at, key, rep)
+    planned = sorted(f for f in EXPR_PLANNED if re.search(rf"\b{f}\(", src))
+    if planned:
+        rep.lines.append(f"PLANNED {rel} :: {rid} :: {at} :: depends on stub(s) {', '.join(planned)}")
+
+
+def schema_flags(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    seen: set[str] = set()
+    for i, r in enumerate(doc.get("rows", []) if isinstance(doc, dict) else []):
+        fid = r.get("id", str(i))
+        if fid in seen or not re.match(r"^[a-z][a-z0-9_.]*$", fid):
+            rep.error(rel, fid, "id", "duplicate or not ^[a-z][a-z0-9_.]*$")
+        elif "." not in fid:
+            rep.warn(rel, fid, "id", "no 'area.' prefix")
+        seen.add(fid)
+        if r.get("scope") not in ("global", "actor", "town"):
+            rep.error(rel, fid, "scope", "must be global, actor or town")
+        kind = {"bool": "bool", "int": "number", "string": "string"}.get(r.get("type"))
+        if kind is None:
+            rep.error(rel, fid, "type", "must be bool, int or string")
+        elif "default" in r and type_name(r["default"]) not in (kind, "boolean" if kind == "bool" else kind):
+            rep.error(rel, fid, "default", f"must be a {r.get('type')}")
+        if not r.get("note"):
+            rep.error(rel, fid, "note", "required")
+
+
+def schema_dialogue(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    sid = Path(rel).stem
+    if not isinstance(doc, dict) or doc.get("id") != sid:
+        rep.error(rel, sid, "id", "must equal the file name")
+        return
+    text = _text_keys()
+    items = {r.get("id") for n in ("items.json", "items_gear.json") for r in _json_of(n).get("rows", [])}
+    shops = {r.get("id") for r in _json_of("shops.json").get("rows", [])}
+    recipes = {r.get("id") for r in _json_of("recipes.json").get("rows", [])}
+    nodes: dict[str, dict] = {}
+    for n in doc.get("nodes", []):
+        if n.get("id") in nodes or not n.get("id"):
+            rep.error(rel, str(n.get("id")), "id", "missing or duplicate")
+        else:
+            nodes[n["id"]] = n
+    situations = doc.get("situations", {})
+
+    def key(nid: str, at: str, v: Any) -> None:
+        if v not in text:
+            rep.error(rel, nid, at, f"unknown text key '{v}'")
+
+    def target(nid: str, at: str, v: str) -> None:
+        if v.startswith("@"):
+            if v[1:] not in situations:
+                rep.error(rel, nid, at, f"unknown situation '{v}'")
+        elif v not in nodes:
+            rep.error(rel, nid, at, f"unknown node '{v}'")
+
+    def effects(nid: str, at: str, lst: list) -> bool:
+        shop = False
+        for e in lst:
+            t = e.get("type")
+            if t not in EFFECTS:
+                rep.error(rel, nid, at, f"unknown effect type '{t}'")
+                continue
+            for f in sorted(EFFECTS[t] - set(e)):
+                rep.error(rel, nid, at, f"{t} needs '{f}'")
+            if t == "flag":
+                _flag_use(rel, nid, at, e.get("key"), rep)
+            if t == "var" and "expr" in e:
+                _expr_check(rel, nid, at, e["expr"], rep)
+            if t in ("give_item", "take_item") and e.get("item") not in items:
+                rep.error(rel, nid, at, f"unknown item '{e.get('item')}'")
+            if t == "learn_recipe" and e.get("recipe") not in recipes:
+                rep.error(rel, nid, at, f"unknown recipe '{e.get('recipe')}'")
+            if t == "open_shop":
+                shop = True
+                if e.get("shop") not in shops:
+                    rep.error(rel, nid, at, f"unknown shop '{e.get('shop')}'")
+                if e.get("after_shop"):
+                    target(nid, at, e["after_shop"])
+        return shop
+
+    reach: list[str] = [doc.get("entry", "")]
+    if doc.get("entry") not in nodes:
+        rep.error(rel, sid, "entry", f"unknown node '{doc.get('entry')}'")
+    for name, rows in situations.items():
+        for r in rows:
+            if r.get("node") not in nodes:
+                rep.error(rel, name, "node", f"unknown node '{r.get('node')}'")
+            reach.append(r.get("node"))
+            _expr_check(rel, name, "if", r.get("if"), rep)
+    speaker = doc.get("speaker", "$npc")
+    if speaker not in ("", "$npc", "$hero"):
+        key(sid, "speaker", speaker)
+
+    def links(n: dict) -> list[str]:
+        out = [n.get("next")] + [c.get("next") for c in n.get("choices", [])]
+        for e in n.get("effects", []) + [e for c in n.get("choices", []) for e in c.get("effects", [])]:
+            out.append(e.get("after_shop"))
+        return [x for x in out if x]
+
+    for nid, n in nodes.items():
+        key(nid, "text", n.get("text"))
+        if n.get("speaker") not in (None, "", "$npc", "$hero"):
+            key(nid, "speaker", n["speaker"])
+        if n.get("emote", "neutral") not in EMOTES:
+            rep.error(rel, nid, "emote", f"unknown emote '{n.get('emote')}'")
+        for v in n.get("variants", []):
+            key(nid, "variants.text", v.get("text"))
+            _expr_check(rel, nid, "variants.if", v.get("if"), rep)
+        effects(nid, "effects", n.get("effects", []))
+        kinds = bool(n.get("next")) + bool(n.get("choices")) + bool(n.get("end"))
+        if kinds != 1:
+            rep.error(rel, nid, "next", "dead end" if kinds == 0 else "use only one of next, choices, end")
+        if n.get("next"):
+            target(nid, "next", n["next"])
+        choices = n.get("choices", [])
+        if len(choices) > 6:
+            rep.warn(rel, nid, "choices", "more than 6 choices (only 6 are shown)")
+        for i, c in enumerate(choices):
+            at = f"choices[{i}]"
+            key(nid, at + ".text", c.get("text"))
+            if c.get("reason"):
+                key(nid, at + ".reason", c["reason"])
+            _expr_check(rel, nid, at + ".if", c.get("if"), rep)
+            shop = effects(nid, at + ".effects", c.get("effects", []))
+            if c.get("next"):
+                target(nid, at + ".next", c["next"])
+            elif not shop:
+                rep.error(rel, nid, at + ".next", "missing (use a node with end: true)")
+    seen: set[str] = set()
+    while reach:
+        nid = reach.pop()
+        if nid in seen or nid not in nodes:
+            continue
+        seen.add(nid)
+        reach += links(nodes[nid])
+    for nid, n in nodes.items():
+        if nid not in seen and not n.get("dev"):
+            rep.warn(rel, nid, "id", "unreachable node")
+        path, cur = set(), nid
+        while cur in nodes and nodes[cur].get("next"):
+            if cur in path:
+                rep.error(rel, nid, "next", "loop without a choice")
+                break
+            path.add(cur)
+            cur = nodes[cur]["next"]
+
+
+def schema_barks(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    text = _text_keys()
+    seen: set[str] = set()
+    for i, r in enumerate(doc.get("rows", []) if isinstance(doc, dict) else []):
+        bid = r.get("id", str(i))
+        if bid in seen:
+            rep.error(rel, bid, "id", "duplicate")
+        seen.add(bid)
+        trig = r.get("trigger", [])
+        if not trig or any(t not in BARK_TRIGGERS and not t.startswith("job_") for t in trig):
+            rep.error(rel, bid, "trigger", f"needs tags from {sorted(BARK_TRIGGERS)} or job_<id>")
+        if not r.get("lines"):
+            rep.error(rel, bid, "lines", "required")
+        for line in r.get("lines", []):
+            if line not in text:
+                rep.error(rel, bid, "lines", f"unknown text key '{line}'")
+        for name in r.get("sets", []):
+            if not (DATA / "dialogue" / f"{name}.json").exists():
+                rep.error(rel, bid, "sets", f"unknown dialogue set '{name}'")
+        _expr_check(rel, bid, "if", r.get("if"), rep)
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
+    "flags": schema_flags,
+    "dialogue": schema_dialogue,
+    "barks": schema_barks,
     "shops": schema_shops,
     "recipes": schema_recipes,
     "station_places": schema_station_places,
@@ -3321,6 +3625,10 @@ def schema_for(rel: str) -> str | None:
         return "markers"
     if p.parent.name == "cutscenes":
         return "cutscene"
+    if p.parent.name == "dialogue":
+        return "dialogue"
+    if p.name in ("flags.json", "barks.json"):
+        return p.stem
     if p.name == "shops.json":
         return "shops"
     if p.name == "station_places.json":

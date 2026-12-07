@@ -26,7 +26,8 @@
 | `play_anim` | **actor**, **anim** (rig clip), s 1 |
 | `spawn` | **slot**, **def**, **at**, facing, keep false, ai false (true = own brain, mortal) |
 | `despawn` | **actor** |
-| `say` | **text** (key), speaker (ref or text key), emote (stored for Step 38) |
+| `dialogue` | **set**, node, npc (ref): runs a dialogue graph (docs/schemas/dialogue.md) |
+| `say` | **text** (key), speaker (ref or text key), emote (shown on the name plate) |
 | `choice` | **options** `[{text, cond?, then?[]}]` (1–9), default 0. Stores the index in `$choice` |
 | `camera` | **mode** `pan`(to, s) `zoom`(zoom 1 or 2) `shake`(amount, s) `follow`(actor) |
 | `fade` | **to** (0 clear … 1 black), s 0.5 |
