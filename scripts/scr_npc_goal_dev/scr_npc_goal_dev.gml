@@ -73,6 +73,7 @@ function npc_goal_dev__why(_a) {
     con_ok(_n.name + " (#" + string(_n.npc_id) + ") " + _n.cls + " / " + _n.job + ", " + _n.town);
     con_print("crowns " + string(_n.gold) + " | gear tier " + string(npc_goal_gear(_n)) + " of " + string(_T.tier) + " | loot "
         + string(_s.loot) + " | goods " + string(_s.goods) + " | materials " + string(_s.mats));
+    npc_party_dev__why(_n);
     npc_goal_dev__now(_n);
     var _day = (_s.day == _now div 1440) ? _s.sw : 0;
     var _queued = "";
@@ -227,7 +228,8 @@ function npc_goal_dev__overlay(_L, _C) {
     var _ms = dev_prof_p95_ms("npc.plan");
     array_push(_L, "npc ai: queue " + string(npc_plan_queue_length()) + " | plan p95 " + string_format(_ms, 1, 2) + " ms | cache "
         + string(floor(100 * _P.hits / max(1, _P.hits + _P.misses))) + "% | switches worst " + string(_G.switch_worst)
-        + " (capped " + string(_G.capped) + ") | failed " + string(_G.failed));
+        + " (capped " + string(_G.capped) + ") | failed " + string(_G.failed)
+        + " | parties " + string(variable_struct_names_count(global.__npcparty.by)));
     array_push(_C, (_ms > 0.8) ? c_orange : c_aqua);
 }
 
@@ -254,6 +256,7 @@ function npc_goal_test__person(_cls, _job, _gold) {
     _n.cls = _cls;
     _n.job = _job;
     _n.gold = _gold;
+    _n.level = 15;                      // strong enough for Halvern's hunting ground
     _n.needs = [90, 90, 90, 90, 90, 90, 90];
     return _n;
 }
@@ -266,11 +269,14 @@ function npc_goal_test__quiet(_fn) {
     for (var _i = 0; _i < array_length(_keys); _i++) _was[_i] = _G[$ _keys[_i]];
     var _T = town_get("halvern");
     var _purse = _T.treasury;
+    var _H = global.__aitrip;                          // a test hunt is not a trip
+    var _hunts = [_H.trips, _H.kills, _H.retreats, _H.downed];
     try {
         _fn();
     } finally {
         for (var _k = 0; _k < array_length(_keys); _k++) _G[$ _keys[_k]] = _was[_k];
         _T.treasury = _purse;
+        _H.trips = _hunts[0]; _H.kills = _hunts[1]; _H.retreats = _hunts[2]; _H.downed = _hunts[3];
         npc_plan_clear();
     }
     return true;
@@ -380,13 +386,15 @@ function npc_goal_test__progress() {
         npc_goal_eval(_n, _now, false, true);
         ai_action_plan(_n, global.__npcgoal.by.buy_gear, _now, false, true);
         assert_true(!ai_action_advance(_g, _n, "hunt", 60, _now), "60 of 100 minutes");
-        assert_true(ai_action_advance(_g, _n, "hunt", 40, _now) && _s.loot > 0 && _s.at == 1, "the rest finishes it, once");
+        assert_true(ai_action_advance(_g, _n, "hunt", 40, _now) && _s.at == 1, "the rest finishes it, once");
+        _s.loot = 30;                   // what a fight brings is a matter of luck
         assert_true(!ai_action_advance(_g, _n, "hunt", 40, _now), "a stale report is ignored");
         town_get("halvern").treasury = 1000;
         var _loot = _s.loot;
         ai_action_advance(_g, _n, "sell_loot", 999, _now);
         assert_true(_n.gold == 20 + _loot && _s.loot == 0, "loot sold for crowns");
         _n.gold = 100;
+        _s.potion = false;
         ai_action_advance(_g, _n, "buy_gear", 999, _now);
         assert_true(_s.gear == 2 && _n.gold == 60, "gear bought for 40");
         assert_eq(_s.g, NPCGOAL_REST, "goal done");

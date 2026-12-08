@@ -1,6 +1,6 @@
 # NPC goals and planner (Step 47)
 
-Status: **Part A runs (owner 2026-12-08): selftest 453/453; `simrun 10`: critical needs 0.1 %, worst 6 goal switches per person-day, plans failed 2.5 %, 258 searches = 6 ms, 196 s (slice avg 129 ms). Knight watched on screen: sold, bought gear, hunted, resumed after a meal. Merchant `npc why` checked (shopkeeper keeps the shift). Part B not started.**
+Status: **Part A runs (owner 2026-12-08): selftest 453/453; `simrun 10`: critical needs 0.1 %, worst 6 goal switches per person-day, plans failed 2.5 %, 258 searches = 6 ms, 196 s (slice avg 129 ms). Knight watched on screen: sold, bought gear, hunted, resumed after a meal. Merchant `npc why` checked (shopkeeper keeps the shift). Part B1 written 2026-12-08 (check_all ALL OK), not compiled or played. Part B2 not started.**
 
 ## Design (part A)
 1. **Facts:** 32 bits (`actions.json` `facts`), derived by `npc_goal_facts(record)` when needed, never stored.
@@ -50,13 +50,45 @@ action in rain or snow. Station workers keep their shifts.
 `npc stats`, `npc threat <town> <0..1>`, `npc escort <id> <other> <town>`. `simrun` reports switches, plans, failures,
 searches and planner ms. Selftests `npcai.planner, knight, merchant, blocked, stale, progress, thrash, save, escort`.
 
-## Not in part A (differences and debt)
-- `TODO(step-47)` part B: class `action_weights` / `risk`, zones (hunt, fight and trade happen at the town gate), combat
-  through `sim_fight_resolve`, parties, loot items, parity arena, `party list`, `npc arena`, Possess.
+## Part B1: classes, zones, trips, parties
+- **Class data** (`npc_classes.json`, from `tools/npc/build_npc_data.py`): `role` (tank / healer / damage), `risk`
+  (share of `risk.max_ratio`), `action_weights` (planner cost / weight), `typical_day` (text only).
+- **Zones:** spawn zones with species within `risk.zone_max_tiles` of the town. Danger = weighted mean of
+  sqrt(hp x damage) at the zone's middle level. Pick: the richest zone at danger / power <= `risk.target_ratio`, else
+  the weakest if <= the person's limit. **Only 13 of 35 towns have such a zone** (higher regions have no species
+  yet); the others hunt small game at the gate with the part A reward.
+- **Power:** `npc_power` = Might + Vigor + Agility + 2 x level + 5 x gear tier (also `sim_power` for people).
+- **Trip:** one `sim_fight_group` call (Step 45 resolver). Foes = floor(1 + 3 x power / danger), together
+  `risk.encounter_mult` x danger; real bodiless zone monsters are used first and removed by the Sim. Kills roll the
+  Step 32 tables (seeded; no pity, no once-per-world items). A healer cuts wounds by `risk.healer_mult`.
+- **Health:** below the retreat line a potion is used, else `npc_retreated`. Healing: `visit_healer` or a night's
+  sleep. Downed people are not killed. `TODO(step-48)`.
+- **Parties:** `GATHER` (leader's gate, `party.wait_min`) -> `OUT` -> disbanded after the fight. Also ends: leader's plan
+  changes, night, leader dies, `party.max_days`, fewer than two. Recruits are free adventurers of the town, never
+  above the leader's level, at most `party.level_gap` below; a tank and a healer first.
+- **Loot:** crowns in equal parts (rest to the leader); gear value to the lowest gear tier, else the highest level.
+- **Traits:** flee_hp_delta moves the retreat line (0.35 base) and lowers the risk limit; the limit never exceeds
+  `risk.max_ratio`. `greedy` goes alone when safe. `loyal` stays through bedtime and critical needs. Goal
+  multipliers as in part A. `honest` / `report_crime`: `TODO(step-52)`.
+- **On screen:** people on a trip walk to the zone and stand there; monsters ignore them (`ai_trip_away`).
+- **API:** `ai_trip_zones(town)`, `ai_trip_pick`, `ai_trip_known`, `ai_trip_ratio`, `ai_trip_retreat_hp`,
+  `ai_trip_resolve`, `ai_trip_away`, `npc_power`; `npc_party_get / ids / role / pick / form / create / disband / leave /
+  present / gather / follow / split / share`; `sim_fight_group(a, b, seed, announce)`; `spawn_zones()`.
+- **Save:** `npcs` v5 (field 22 of the goal data: party, zone, out, potion); new module `parties` v1.
+- **Console / selftests:** `party list`, `npc zones [town]`; `npcai.risk, party_pick, loot_split, party_life, class_data`.
+
+## Part B2 (not started)
+`TODO(step-47)`: NPC combat on the Step 21 AI core with the class kits cast through the spell API; remove
+`ai_trip_away`; detailed kills hand the loot roll to the party; Possess (`charmed` status, `tree_` registration);
+`npc arena` and the +-15 % parity test.
+
+## Differences and debt
 - Loot and goods are crown values, not items. `TODO(step-50)`: prices. Buying gear raises a number only (looks and
   equipment still follow the town tier).
 - `ai_*` has no separate state machine per action: a body walks there and plays the activity's clip.
-- Many library actions have no goal that uses them yet (flee, report_crime, rebuild, wait_for_party, form_party, ...).
+- Many library actions have no goal that uses them yet (flee, report_crime, rebuild, ...).
+- `wait_for_party` / `form_party` stay unused: gathering is done by `npc_party_gather`, not as plan steps.
+- Planner costs use class weights only; trait `action_mult` is not applied (it would break the plan cache).
 - Escort: both walk to the destination town separately; only the console starts one.
 - Situation terms for rank, skill, threat and grudge are placeholders (Steps 48, 49, 53).
 - The 200-people / 3-day test checks goals and plans, not frame time.

@@ -87,6 +87,7 @@ function ai__sees(_a, _m, _t) {
 
 /// May a target be attacked by this monster at all?
 function ai__valid_target(_a, _t) {
+    if (_t != undefined && _t.kind == ActorKind.NPC && ai_trip_away(_t.aid)) return false;   // TODO(step-47): part B2
     return _t != undefined && _t != _a && _t.alive && !_t.pending && _t.map_id == _a.map_id && actor_relation(_a, _t) == ActorRel.HOSTILE;
 }
 

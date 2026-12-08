@@ -164,8 +164,9 @@ function spell_can_cast(_a, _id, _aim, _level = 0) {
     }
     // Step 24: raise / harvest refusals come before the cost ones (corpse, species, capacity, active, souls, mana)
     var _first = (array_length(_R.effects) > 0) ? _R.effects[0][$ "kind"] : "";
+    var _uid = -1;                              // also read below for the raise cost
     if (_first == "raise_dead" || _first == "harvest") {
-        var _uid = spell__corpse_of(_a, _R, _aim);
+        _uid = spell__corpse_of(_a, _R, _aim);
         if (_uid < 0) return "corpse";
         var _no = (_first == "raise_dead") ? legion_raise_check(_a, _uid) : spell__harvest_check(_uid);
         if (_no != "") return _no;

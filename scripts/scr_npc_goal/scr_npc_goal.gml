@@ -79,6 +79,7 @@ function npc_goal_new_state() {
         plan: [], at: 0, done: 0, pend: false, hold: 0, blk: "", blk_until: 0, forced: false,
         gear: -1, loot: 0, goods: 0, mats: 0, cd: array_create(NPCGOAL_SLOTS, 0), why: "",
         esc: 0, lead: 0, dest: "",           // escort: who is escorted, who leads, destination town
+        party: 0, zone: "", out: false, potion: false,    // hunting trips (scr_ai_trip, scr_npc_party)
         to: -1,                              // tile key of the current goal walk
         hit: ""                              // not saved
     };
@@ -98,7 +99,7 @@ function npc_goal_state(_n) {
 function npc_goal_pack(_n) {
     var _s = _n.goal;
     if (_s == undefined) return 0;
-    static _def = [0, 0, -1, 0, -100000, 0, 0, 0, 0, -100000, -1, 0, 0, 0, 0, "", 0, 0, -1, 0, 0, ""];
+    static _def = [0, 0, -1, 0, -100000, 0, 0, 0, 0, -100000, -1, 0, 0, 0, 0, "", 0, 0, -1, 0, 0, "", 0];
     var _now = clock_total();
     var _rest = _s.g == NPCGOAL_REST;
     var _cd = 0;
@@ -116,7 +117,8 @@ function npc_goal_pack(_n) {
         _rest ? -100000 : _s.since,                       // the dwell only holds a real goal
         _s.gear, _s.loot, _s.goods, _s.mats, (_now < _s.hold) ? _s.hold : 0,
         _blocked ? _s.blk : "", _blocked ? _s.blk_until : 0, _s.forced ? 1 : 0,
-        (_n.act == AIACT_WALK) ? _s.to : -1, _s.esc, _s.lead, _s.dest
+        (_n.act == AIACT_WALK || _s.party > 0) ? _s.to : -1, _s.esc, _s.lead, _s.dest,
+        (_s.party > 0 || _s.zone != "" || _s.out || _s.potion) ? [_s.party, _s.zone, _s.out ? 1 : 0, _s.potion ? 1 : 0] : 0
     ];
     var _len = array_length(_out);
     while (_len > 0) {
@@ -134,7 +136,7 @@ function npc_goal_pack(_n) {
 function npc_goal_unpack(_a) {
     if (!is_array(_a)) return undefined;
     var _c = array_length(_a);
-    if (_c >= 24) return npc_goal__unpack_v3(_a);
+    if (_c >= 24) return npc_goal__unpack_v3(_a);       // today's layout has at most 23
     var _s = npc_goal_new_state();
     if (_c > 0 && is_string(_a[0])) _s.g = _a[0];
     if (_c > 1 && is_array(_a[1])) {
@@ -161,6 +163,9 @@ function npc_goal_unpack(_a) {
     if (_c > 19) _s.esc = _a[19];
     if (_c > 20) _s.lead = _a[20];
     if (_c > 21) _s.dest = _a[21];
+    if (_c > 22 && is_array(_a[22])) {
+        _s.party = _a[22][0]; _s.zone = _a[22][1]; _s.out = (_a[22][2] == 1); _s.potion = (_a[22][3] == 1);
+    }
     return _s;
 }
 
@@ -217,7 +222,7 @@ function npc_goal_facts(_n) {
     var _G = global.__npcgoal;
     var _B = global.__npcplan.bit;
     var _s = _n.goal;
-    var _m = _B.zone_known;
+    var _m = ai_trip_known(_n) ? _B.zone_known : int64(0);
     switch (_n.act) {
         case "eat_home": case "sit_rest": case "sleep": _m |= _B.at_home; break;
         case "work": _m |= _B.at_work; break;
@@ -227,7 +232,7 @@ function npc_goal_facts(_n) {
         case "patrol": _m |= _B.at_gate; break;
     }
     var _agent = sim_agent(_n.npc_id);
-    if (_agent == undefined || sim_agent_hpf(_agent, clock_total()) >= 0.5) _m |= _B.hp_ok;
+    if (_agent == undefined || sim_agent_hpf(_agent, clock_total()) >= max(0.5, ai_trip_retreat_hp(_n))) _m |= _B.hp_ok;
     if (_n.needs[NpcNeed.HUNGER] < 35) _m |= _B.hungry;
     if (_n.needs[NpcNeed.ENERGY] < 35) _m |= _B.tired;
     if (_n.needs[NpcNeed.SOCIAL] < 35) _m |= _B.lonely;
@@ -241,6 +246,8 @@ function npc_goal_facts(_n) {
         if (_s.loot > 0) _m |= _B.has_loot;
         if (_s.goods > 0) _m |= _B.has_goods;
         if (_s.mats > 0) _m |= _B.has_materials;
+        if (_s.party > 0) _m |= _B.in_party;
+        if (_s.potion) _m |= _B.has_potion;
     }
     if ((_G.threat[$ _n.town] ?? 0) > 0) _m |= _B.town_threat;
     if (_G.grudge[$ string(_n.npc_id)] != undefined) _m |= _B.grudge;
@@ -274,7 +281,9 @@ function npc_goal_term(_n, _id) {
         case "buy_gear":
             var _T = town_get(_n.town);
             if (_T == undefined || npc_goal_gear(_n) >= _T.tier) return 0;
-            return (_n.gold >= npc_goal_gear_price(_n)) ? 1 : 0.75;
+            if (_n.gold >= npc_goal_gear_price(_n)) return 1;
+            var _k = global.__npc.class_by[$ _n.cls];       // an adventurer earns it by hunting: pointless if nowhere is safe
+            return (_k != undefined && _k.mode == "adventurer" && !ai_trip_known(_n)) ? 0 : 0.75;
         case "seek_revenge": return (_G.grudge[$ string(_n.npc_id)] != undefined) ? 1 : 0;   // TODO(step-49): grudges
     }
     return 0;
@@ -329,10 +338,12 @@ function npc_goal__set(_n, _to, _why, _now) {
 }
 
 /// @function npc_goal_forget(record)
-/// @description Drops the plan (the goal stays).
+/// @description Drops the plan (the goal stays). A party depends on its members' plans, so this also leaves it.
 function npc_goal_forget(_n) {
     var _s = _n.goal;
     if (_s == undefined) return;
+    npc_party_leave(_n, "plans changed");
+    _s.zone = "";
     if (array_length(_s.plan) > 0) _s.plan = [];
     _s.at = 0;
     _s.done = 0;
@@ -439,7 +450,7 @@ function npc_goal_invalidate(_list) {
     for (var _i = 0; _i < array_length(_list); _i++) npc_goal_forget(_list[_i]);
 }
 
-/// TODO(step-50): also on shortages, price events, zone danger and (Step 47 B) party changes.
+/// TODO(step-50): also on shortages, price events and zone danger.
 function npc_goal__on_tier(_p) {
     npc_goal_invalidate(npc_town_list(_p.town_id));
 }

@@ -4069,6 +4069,15 @@ def schema_npc_ai(rel: str, data: Any, rep: Report, ids: dict[str, set[str]]) ->
     places = {"work", "bed", "home", "social", "altar", "market", "post", "gate"}
     resolvers = {"none", "work", "hunt", "fight", "gather", "forage", "sell_loot", "buy_gear", "buy_goods", "trade",
                  "sell_goods", "craft", "farm", "perform", "deliver", "heal", "escort"}
+    for r in load("npc_classes.json")["rows"]:
+        c = "data/npc_classes.json"
+        if r.get("role") not in ("tank", "healer", "damage"):
+            rep.error(c, r["id"], "role", "must be tank, healer or damage")
+        if not 0 < r.get("risk", 0) <= 1:
+            rep.error(c, r["id"], "risk", "must be above 0 and at most 1")
+        weights = r.get("action_weights", {})
+        if any(a not in acts or w <= 0 for a, w in weights.items()):
+            rep.error(c, r["id"], "action_weights", "unknown action or weight not positive")
     for r in data["rows"]:
         for key in ("pre", "no", "add", "del"):
             for f in r.get(key, []):

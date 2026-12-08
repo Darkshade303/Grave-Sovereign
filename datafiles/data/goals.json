@@ -4,7 +4,7 @@
  "free_activities": ["socialise", "sit_rest"],
  "rows": [
   {"id": "maintain_life", "want": [], "weight": 1.0, "cooldown_min": 0, "actions": []},
-  {"id": "earn_money", "want": ["earned"], "weight": 0, "cooldown_min": 360, "actions": ["hunt", "fight_monsters", "gather", "forage", "sell_loot", "sell", "buy", "trade_travel", "deliver", "perform", "tend_farm", "craft", "brew", "escort", "work"]},
+  {"id": "earn_money", "want": ["earned"], "weight": 0, "cooldown_min": 360, "actions": ["hunt", "fight_monsters", "gather", "forage", "sell_loot", "sell", "buy", "trade_travel", "deliver", "perform", "tend_farm", "craft", "brew", "escort", "work", "visit_healer"]},
   {"id": "rank_up", "want": ["proven"], "weight": 0, "cooldown_min": 720, "actions": ["train", "hunt", "fight_monsters", "visit_healer"]},
   {"id": "protect_town", "want": ["guarded"], "weight": 0, "cooldown_min": 480, "actions": ["patrol", "guard_gate", "scout", "fight_monsters", "visit_healer"]},
   {"id": "improve_skill", "want": ["practised"], "weight": 0, "cooldown_min": 720, "actions": ["study", "train", "craft", "brew", "gather", "forage", "tend_farm", "repair_gear", "heal", "scout", "fetch_water", "perform"]},

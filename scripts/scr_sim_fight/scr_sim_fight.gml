@@ -2,15 +2,14 @@
 // Step 53's raid table is the one exception). Docs: docs/systems/sim.md.
 
 /// @function sim_power(agent)
-/// @description Fighting strength of a record. TODO(step-48): refine with progression and real gear.
+/// @description Fighting strength of a record (people: npc_power).
 /// @returns {Real}
 function sim_power(_g) {
     var _hpf = sim_agent_hpf(_g, clock_total());
     if (_g.source == "npc") {
         var _n = npc_get(_g.aid);
         if (_n != undefined) {
-            var _a = npc_attributes(_n);
-            return max(1, (_a[0] + _a[1] + _a[2] + array_length(npc_equipment(_n)) * 4 + _n.level * 2) * _hpf);
+            return max(1, npc_power(_n) * _hpf);
         }
     }
     var _D = actor_def(_g.def_id);
@@ -95,6 +94,23 @@ function sim_fight_resolve(_ids_a, _ids_b) {
     _res.sides = [_ids_a, _ids_b];
     _S.fights += 1;
     evt_emit("sim_fight_resolved", { sides: _res.sides, winner: _res.winner, casualties: _res.casualties });
+    return _res;
+}
+
+/// @function sim_fight_group(side_a, side_b, seed, announce)
+/// @description The same resolver for sides given as [{aid, pw}] (Step 47 trips: some foes are not agents). With
+///              `announce`, emits sim_fight_resolved once.
+/// @returns {Struct} {sides, winner, casualties, hp_loss}
+function sim_fight_group(_a, _b, _seed, _announce) {
+    var _res = sim_fight_rounds(_a, _b, _seed, data_bal("sim.fight.exponent", 2), data_bal("sim.fight.rounds", 3));
+    var _ids = [array_create(array_length(_a), 0), array_create(array_length(_b), 0)];
+    for (var _i = 0; _i < array_length(_a); _i++) _ids[0][_i] = _a[_i].aid;
+    for (var _k = 0; _k < array_length(_b); _k++) _ids[1][_k] = _b[_k].aid;
+    _res.sides = _ids;
+    if (_announce) {
+        global.__sim.fights += 1;
+        evt_emit("sim_fight_resolved", { sides: _ids, winner: _res.winner, casualties: _res.casualties });
+    }
     return _res;
 }
 

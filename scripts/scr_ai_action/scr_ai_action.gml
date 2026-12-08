@@ -1,7 +1,7 @@
-// scr_ai_action (IDE folder AI) — Step 47 part A: carrying out a plan. The same Sim action `npc_act` runs watched and
+// scr_ai_action (IDE folder AI) — Step 47: carrying out a plan. The same Sim action `npc_act` runs watched and
 // unwatched (a body walks and poses, a record only counts time), and one resolver applies the outcome, so the two
 // cannot drift apart. Progress is saved in minutes, so meals, sleep and tier changes never restart an action.
-// Docs: docs/systems/npc_ai.md. TODO(step-47): real zones, combat through sim_fight_resolve, parties, loot items.
+// Docs: docs/systems/npc_ai.md. Hunting trips: scr_ai_trip; parties: scr_npc_party.
 
 #macro AIACT_KIND "npc_act"
 #macro AIACT_LOST_TILES 6        // a walk that ends further than this from its goal could not get there
@@ -19,8 +19,15 @@ function ai_action_init() {
 /// @returns {Bool} True when an action was started; false = the routine carries on
 function ai_action_think(_g, _n, _b, _chosen, _now) {
     var _s = _n.goal;
+    if (_s != undefined) ai_action__recover(_g, _n, _now);
     if (_s != undefined && _s.dest != "") return ai_escort_think(_g, _n, _now);      // named people too
     if (!npc_goal_plannable(_n)) return false;
+    if (_s != undefined && _s.party > 0) {
+        var _mine = npc_party_get(_s.party);
+        if (_mine == undefined) _s.party = 0;
+        else if (_mine.leader != _n.npc_id) return npc_party_follow(_g, _n, _mine, _b, _now);
+        else if (_b[2] == "sleep") npc_party_disband(_mine, "night");
+    }
     var _forced = _s != undefined && _s.forced;
     // sleep and meals stay unless a goal was forced from the console
     if (_forced ? (_b[2] == "sleep") : (_chosen != _b[2] || !npc_goal_owns(_n, _b[2]))) return false;
@@ -42,6 +49,17 @@ function ai_action_think(_g, _n, _b, _chosen, _now) {
     var _outdoor = _A.place == "gate" || _A.place == "post";
     if (!_forced && _outdoor && npc_life__foul(_n.town, _now)) return false;
     var _to = ai_action_place(_n, _A, _now);
+    if (ai_trip_is(_A)) {
+        if (_s.done <= 0 && _s.zone == "") npc_party_form(_n, _now);       // a new trip: ask others along
+        var _party = npc_party_get(_s.party);
+        if (_party != undefined && _party.state == NPCPARTY_GATHER && npc_party_gather(_g, _n, _party, _now)) return true;
+        if (_s.zone == "") {                       // alone, or the party broke up: a zone for one
+            var _pick = ai_trip_pick(ai_trip_zones(_n.town), npc_power(_n), ai_trip_ratio(_n), global.__aitrip.target);
+            if (_pick != undefined) _s.zone = _pick.id;
+        }
+        var _Z = ai_trip_zone(_n.town, _s.zone);
+        if (_Z != undefined) { _to = [_Z.tx, _Z.ty]; _s.out = true; }      // else: small game by the gate
+    }
     var _px = _g.px, _py = _g.py;
     if (_to != undefined) { _px = floor((_to[0] + 0.5) * TILE); _py = floor((_to[1] + 0.5) * TILE); }
     var _dist = point_distance(_g.px, _g.py, _px, _py);
@@ -67,6 +85,18 @@ function ai_action_think(_g, _n, _b, _chosen, _now) {
     if (!_forced) _dur = min(_dur, _b[1] - (_now mod 1440));
     sim_action_set(_g, AIACT_KIND, { px: _g.px, py: _g.py, dur: max(1, _dur), act: _A.id }, _now);
     return true;
+}
+
+/// A night's sleep heals; being back inside the town ends a trip.
+function ai_action__recover(_g, _n, _now) {
+    var _s = _n.goal;
+    if (_n.act == "sleep" && !_g.body && _g.hpf < 1) sim_agent_set_hpf(_g, 1, _now);
+    if (!_s.out) return;
+    var _T = town_get(_n.town);
+    if (_T == undefined) { _s.out = false; return; }
+    var _r = _T.plan.rect;
+    var _tx = _g.px div TILE, _ty = _g.py div TILE;
+    if (_tx >= _r[0] && _ty >= _r[1] && _tx < _r[0] + _r[2] && _ty < _r[1] + _r[3]) _s.out = false;
 }
 
 /// @function ai_action_plan(record, goal_row, now, near, immediate)
@@ -162,17 +192,25 @@ function ai_action__spend(_n, _v) {
 
 /// @function ai_action_apply(agent, record, action, now)
 /// @description The one resolver: gold, goods, loot and HP. Rolls come from the agent's current action (sim_roll).
-///              TODO(step-50): real prices. TODO(step-47): loot tables and combat.
+///              TODO(step-50): real prices.
 function ai_action_apply(_g, _n, _A, _now) {
     var _G = global.__npcgoal;
     var _s = npc_goal_state(_n);
     var _r = rng_hash01(rng_hash(sim_seed(), _g.aid, _g.serial), AIACT_SALT_ROLL, SIM_SALT);
     switch (_A.resolver) {
-        case "hunt":   _s.loot += 10 + floor(_r * 16) + _n.level; break;
-        case "fight":  _s.loot += 14 + floor(_r * 24) + _n.level; break;
+        case "hunt":
+        case "fight":  ai_trip_resolve(_g, _n, _A, _now); break;
         case "gather": _s.loot += 4 + floor(_r * 8); _s.mats += 1; break;
         case "forage": _s.loot += 3 + floor(_r * 6); _s.mats += 1; break;
-        case "sell_loot": _s.loot -= ai_action__paid(_n, _s.loot); break;
+        case "sell_loot":
+            _s.loot -= ai_action__paid(_n, _s.loot);
+            var _C = global.__npc.class_by[$ _n.cls];       // adventurers keep a potion from spare money
+            var _pot = global.__aitrip.potion_price;
+            if (_C != undefined && _C.mode == "adventurer" && !_s.potion && _n.gold >= _pot + _G.gold_floor) {
+                ai_action__spend(_n, _pot);
+                _s.potion = true;
+            }
+            break;
         case "buy_gear":
             var _T = town_get(_n.town);
             var _price = npc_goal_gear_price(_n);

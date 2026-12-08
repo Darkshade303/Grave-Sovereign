@@ -140,6 +140,15 @@ function spawn__build(_S) {
     return true;
 }
 
+/// @function spawn_zones()
+/// @returns {Array|Undefined} Every spawn zone (shared: read only), built now if needed; undefined without a world
+function spawn_zones() {
+    if (!variable_global_exists("__spawn") || global.__spawn == undefined) return undefined;
+    var _S = global.__spawn;
+    if (!_S.ready && (!variable_global_exists("__world") || !spawn__build(_S))) return undefined;
+    return _S.zones;
+}
+
 function spawn__zone(_id) {
     var _S = global.__spawn;
     var _i = _S.zone_ix[$ _id];

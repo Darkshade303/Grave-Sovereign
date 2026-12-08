@@ -24,7 +24,8 @@ function loot__validate_table(_row, _errs) {
 /// @returns {Struct}
 function loot_ctx(_f = undefined) {
     var _c = { level: 1, zone: "", biome: "", time: "day", season: "spring", weather: "clear", tags: [], rank: "normal",
-               credit: "player", damage_type: "", luck: 0, stream: undefined, no_pity: false };
+               credit: "player", damage_type: "", luck: 0, stream: undefined, no_pity: false,
+               no_once: false };       // no_once: NPC rolls never take a once-per-world item
     if (is_struct(_f)) {
         var _n = variable_struct_get_names(_f);
         for (var _i = 0; _i < array_length(_n); _i++) _c[$ _n[_i]] = _f[$ _n[_i]];
@@ -160,7 +161,7 @@ function loot__entry(_out, _t, _e, _ctx, _ilvl, _depth) {
     if (_def == undefined) return;
     var _once = data_get(_e, "once_per_world", false);
     if (_once) {
-        if (global.__loot_roll.once[$ _id] != undefined) return;
+        if (_ctx.no_once || global.__loot_roll.once[$ _id] != undefined) return;
         global.__loot_roll.once[$ _id] = true;
     }
     var _c = _e[$ "count"];

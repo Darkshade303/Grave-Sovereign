@@ -155,3 +155,5 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 - `npc_goal_changed {npc_id, old, new, reason}` — scr_npc_goal.
 - `npc_plan_failed {npc_id, goal, reason}` — scr_npc_goal ("no plan", "unreachable").
 - `escort_arrived {escortee_id, destination (town id), alive}` and `escort_failed {escortee_id, cause}` — scr_ai_action.
+- `party_formed {party_id, members [npc id]}` and `party_disbanded {party_id, reason}` — scr_npc_party.
+- `npc_retreated {npc_id}` — scr_ai_trip (health under the retreat line after a trip).

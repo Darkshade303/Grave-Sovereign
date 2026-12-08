@@ -47,7 +47,7 @@ function npc_init() {
     _G.appearance = data_load_json("data/appearance.json");
     _G.wardrobe = data_load_json("data/wardrobe.json");
     if (!is_struct(_G.wardrobe)) log_error("npc", "data/wardrobe.json is missing: townsfolk keep the default look");
-    save_register("npcs", 4, npc__save, npc__load, npc__migrate, 128, ["towns"]);
+    save_register("npcs", 5, npc__save, npc__load, npc__migrate, 128, ["towns"]);
     evt_on("save_new_game_started", NPC_OWNER, npc__on_new_game);
     evt_on("actor_died", NPC_OWNER, npc__on_died);
     log_info("npc", string(array_length(_G.classes)) + " classes, " + string(array_length(_G.jobs)) + " jobs");
@@ -573,7 +573,7 @@ function npc_hash() {
     return string_copy(md5_string_utf8(_s), 1, 12);
 }
 
-/// Versions 1 -> 4 (Steps 46, 47): the new fields are optional in npc__unpack, so the data passes unchanged.
+/// Versions 1 -> 5 (Steps 46, 47): the new fields are optional in npc__unpack, so the data passes unchanged.
 function npc__migrate(_data, _from, _bufs) { return _data; }
 
 function npc__save() {

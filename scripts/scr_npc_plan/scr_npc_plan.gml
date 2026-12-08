@@ -125,14 +125,19 @@ function npc_plan_search(_state, _want, _acts, _max_depth, _max_nodes) {
     return _out;
 }
 
-/// The actions one class may use for a goal, without the blocked one. Order = action id.
+/// The actions one class may use for a goal, without the blocked one. Order = action id. A class's action_weights
+/// make its signature actions cheaper (the class is part of the cache key, so plans stay pure).
 function npc_plan__usable(_cls, _G, _blocked) {
     var _P = global.__npcplan;
+    var _C = global.__npc.class_by[$ _cls];
+    var _w = (_C == undefined) ? undefined : _C[$ "action_weights"];
     var _out = [];
     for (var _i = 0; _i < array_length(_P.acts); _i++) {
         var _A = _P.acts[_i];
         if (_A.id == _blocked || !array_contains(_G.actions, _A.id)) continue;
         if (array_length(_A.classes) > 0 && !array_contains(_A.classes, _cls)) continue;
+        var _k = (_w == undefined) ? 1 : (_w[$ _A.id] ?? 1);
+        if (_k != 1) _A = { id: _A.id, pre: _A.pre, no: _A.no, add: _A.add, del: _A.del, cost: _A.cost / max(0.1, _k) };
         array_push(_out, _A);
     }
     return _out;
