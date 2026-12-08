@@ -1,5 +1,5 @@
 // scr_actor_hash (IDE folder Actors) — Step 15: spatial hash per map (64 px cells, Active + Near actors only, an
-// actor changes bucket only when it crosses a cell), the radius / rect / nearest queries, and the tier rule.
+// actor changes bucket only when it crosses a cell), the radius / rect / nearest queries, and tier changes.
 // Queries fill a caller-supplied reusable array and return a count: no allocation once the array is big enough.
 // Order is deterministic: distance (from the query point / rect centre), then id. Docs: docs/systems/actors.md.
 //
@@ -33,7 +33,7 @@ function actor__hash_remove(_a) {
 }
 
 // =====================================================================================
-// Tiers (temporary distance rule, design §16; TODO(step-45): the Sim LOD manager decides)
+// Tiers (design §16). Step 45: the Sim manager decides (scr_sim_tier); these apply it.
 // =====================================================================================
 
 /// @function actor__set_tier(actor, tier)
@@ -45,6 +45,7 @@ function actor__set_tier(_a, _t) {
     var _A = global.__actor;
     var _from = _a.tier;
     _a.tier = _t;
+    _a.tier_frame = _A.frame;
     if (_t == ActorTier.FAR) {
         actor__hash_remove(_a);
         _a.abstract_frame = _A.frame;
@@ -56,22 +57,11 @@ function actor__set_tier(_a, _t) {
     }
 }
 
-/// Distance-to-reference tier with 10 % hysteresis. The player is always Active.
+/// Distance-to-reference tier with hysteresis. The player is always Active.
 function actor__tier_for(_a, _d) {
     if (_a.kind == ActorKind.PLAYER) return ActorTier.ACTIVE;
     var _C = global.__actor.cfg;
-    var _act = _C.active_px, _near = _C.near_px, _h = 1 + _C.hyst;
-    switch (_a.tier) {
-        case ActorTier.ACTIVE:
-            if (_d <= _act * _h) return ActorTier.ACTIVE;
-            return (_d <= _near * _h) ? ActorTier.NEAR : ActorTier.FAR;
-        case ActorTier.NEAR:
-            if (_d <= _act) return ActorTier.ACTIVE;
-            return (_d <= _near * _h) ? ActorTier.NEAR : ActorTier.FAR;
-        default:
-            if (_d <= _act) return ActorTier.ACTIVE;
-            return (_d <= _near) ? ActorTier.NEAR : ActorTier.FAR;
-    }
+    return max(sim_tier_by_distance(_a.tier, _d, _C.active_px, _C.near_px, _C.hyst), _a.max_tier);
 }
 
 /// Re-evaluates an actor's tier against the reference point (current map only; others are Far).
@@ -86,6 +76,7 @@ function actor__tier_init(_a) {
     _a.tier = ActorTier.FAR;
     _a.in_hash = false;
     actor__tier_eval(_a);
+    _a.tier_frame = global.__actor.frame - 100000;     // the first tier does not start a dwell time
 }
 
 // =====================================================================================

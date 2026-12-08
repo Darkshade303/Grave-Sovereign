@@ -14,6 +14,8 @@
   },
   "token": {
    "stranger": "stranger",
+   "him": "him",
+   "her": "her",
    "wilds": "the wilds",
    "morning": "morning",
    "afternoon": "afternoon",
@@ -66,6 +68,10 @@
    "done": "Good. Onward."
   },
   "bark": {
+   "raid": {
+    "alarm": "The necromancer is escaping! After {hero_them}!",
+    "taunt": "I'll gut you like a fish!"
+   },
    "test_idle": {
     "0": "Hm hm hmm...",
     "1": "My feet ache.",

@@ -1,8 +1,9 @@
-// scr_npc_presence (IDE folder Society) — Step 44: which NPC records have an Actor right now, the idle brain and the
-// inspector. TODO(step-45): replaced by the LOD manager. TODO(step-46): tick_abstract and schedules.
+// scr_npc_presence (IDE folder Society) — Step 44 / 45: people as Sim agents (when they may have a body and how it is
+// made), the idle brain and the inspector. TODO(step-46): schedules.
 // Presence actors use aid = npc_id and are transient (module `npcs` is the truth; module `actors` skips them).
 
 #macro NPC_DEF "npc_person"
+#macro NPC_PRES_OWNER "npc_presence"
 
 /// @function npc_register_brains()
 /// @description Before actor_init (npc_person names the brain).
@@ -11,52 +12,106 @@ function npc_register_brains() {
 }
 
 /// @function npc_presence_init()
+/// @description After sim_init.
 function npc_presence_init() {
-    global.__npc_pres = {
-        radius: data_bal("npc.present_radius_chunks", 2), cap: data_bal("npc.max_present", 100),
-        per_frame: data_bal("npc.spawns_per_frame", 4), scan_every: data_bal("npc.scan_frames", 30),
-        present: [], queue: [], t: 0, screen: undefined
-    };
+    global.__npc_pres = { dirty: true, screen: undefined };
+    sim_source_register("npc", { cap: data_bal("npc.max_present", 100), valid: npc__sim_valid, allowed: npc__sim_allowed,
+        materialise: npc__sim_materialise, dematerialise: npc__sim_dematerialise });
+    evt_on("npc_created", NPC_PRES_OWNER, npc__on_created);
+    evt_on("npc_removed", NPC_PRES_OWNER, npc__on_removed);
 }
 
 /// @function npc_presence_reset()
-/// @description Forgets and removes every presence actor (load, new game, leaving the overworld).
+/// @description Forgets every person's agent and actor (load, new game); npc_update registers them again.
 function npc_presence_reset() {
-    if (!variable_global_exists("__npc_pres")) return;
-    var _P = global.__npc_pres;
-    for (var _i = 0; _i < array_length(_P.present); _i++) actor_destroy(_P.present[_i]);
-    _P.present = [];
-    _P.queue = [];
-    _P.t = 0;
+    if (!variable_global_exists("__npc_pres") || global.__sim == undefined) return;
+    sim_remove_source("npc");
+    global.__npc_pres.dirty = true;
 }
 
 /// @function npc_present_count()
-function npc_present_count() { return array_length(global.__npc_pres.present); }
+/// @returns {Real}
+function npc_present_count() { return sim_body_count("npc"); }
 
 /// @function npc_update(run)
-/// @description obj_game Step: fills an empty world once, then keeps actors around the hero. A scan every
-///              npc.scan_frames, at most npc.spawns_per_frame new actors per frame.
+/// @description obj_game Step: fills an empty world once and registers everyone as a Sim agent. Bodies are the Sim
+///              manager's business.
 function npc_update(_run) {
     var _P = global.__npc_pres;
     npc__pick_key();
-    if (!_run) return;
-    if (!world_maps_active() || world_maps_current_id() != WMAPS_OVERWORLD) {
-        if (array_length(_P.present) > 0) npc_presence_reset();
-        return;
-    }
+    if (!_run || !world_maps_active() || world_maps_current_id() != WMAPS_OVERWORLD) return;
     if (!global.__npc.generated) npc_generate_all(save_session().world_seed);
-    var _h = actor_player();
-    if (_h == undefined) return;
-    _P.t -= 1;
-    if (_P.t <= 0) {
-        _P.t = _P.scan_every;
-        npc__scan(_P, _h);
-        return;
+    if (!_P.dirty) return;
+    _P.dirty = false;
+    var _ids = town_ids();
+    for (var _i = 0; _i < array_length(_ids); _i++) {
+        var _L = npc_town_list(_ids[_i]);
+        for (var _j = 0; _j < array_length(_L); _j++) npc__register(_L[_j]);
     }
-    var _made = 0;
-    while (array_length(_P.queue) > 0 && _made < _P.per_frame) {
-        if (npc__materialise(_P, array_pop(_P.queue))) _made += 1;
-    }
+    sim_roster_changed();
+    log_info("npc", string(sim_agent_count()) + " sim agents");
+}
+
+/// The tile a person stands on now.
+function npc__spot(_n) {
+    var _s = npc_stand_tile(_n);
+    return (_s == undefined) ? undefined : npc__room_spot(_n, _s);
+}
+
+function npc__register(_n) {
+    if (_n.dead) return;
+    var _s = npc__spot(_n);
+    if (_s == undefined) return;
+    var _hpf = sim_saved_wounds(_n.npc_id);
+    sim_agent_add("npc", _n.npc_id, ActorKind.NPC, NPC_DEF, WMAPS_OVERWORLD, (_s[0] + 0.5) * TILE, (_s[1] + 0.5) * TILE, _n.level, _hpf);
+}
+
+function npc__on_created(_pl) {
+    if (global.__npc_pres.dirty) return;                // the full registration is still to come
+    var _n = npc_get(_pl.npc_id);
+    if (_n != undefined) npc__register(_n);
+}
+
+function npc__on_removed(_pl) {
+    sim_agent_remove(_pl.npc_id, false);                // a falling body finishes on its own
+}
+
+function npc__sim_valid(_g) {
+    var _n = npc_get(_g.aid);
+    return _n != undefined && !_n.dead;
+}
+
+/// Story people and, during the prologue, Mournvale belong to the cutscenes.
+function npc__sim_allowed(_g) {
+    var _n = npc_get(_g.aid);
+    if (_n == undefined || _n.dead) return false;
+    var _calm = story_prologue_active();
+    if (_n.def_id != "" && (_calm || data_get(global.__npc.named_by[$ _n.def_id], "story", false))) return false;
+    return !(_calm && _n.town == "mournvale");
+}
+
+function npc__sim_dematerialise(_g, _a) {
+    _g.hpf = actor_get_hp(_a) / max(1, actor_get_hp_max(_a));
+}
+
+/// Creates the actor of one record, or undefined when not possible yet.
+function npc__sim_materialise(_g) {
+    var _n = npc_get(_g.aid);
+    var _s = (_n == undefined) ? undefined : npc__spot(_n);       // asked again: buildings change
+    if (_s == undefined) return undefined;
+    if (!map_chunk_resident(world_maps_map(), _s[0] >> 5, _s[1] >> 5)) return undefined;
+    var _def = NPC_DEF;
+    var _opts = { aid: _g.aid, transient: true };
+    if (_n.def_id != "" && actor_def(_n.def_id) != undefined) _def = _n.def_id;
+    else _opts.look = npc_look(_n);
+    var _a = actor_create(_def, WMAPS_OVERWORLD, (_s[0] + 0.5) * TILE, (_s[1] + 0.5) * TILE, _opts);
+    if (_a == undefined) return undefined;
+    _a.blocker = true;                  // solid to the hero
+    stats_set_npc(_a, _n.level, npc_attributes(_n));
+    var _gear = npc_equipment(_n);
+    if (_def == NPC_DEF && global.__npc.job_by[$ _n.job].guard && array_length(_gear) > 0) gear_visual_apply(_a, gear_visual_loadout(_gear));
+    if (_g.hpf < 1) actor_set_hp(_a, max(1, actor_get_hp_max(_a) * _g.hpf));
+    return _a;
 }
 
 /// @function npc_stand_tile(record)
@@ -137,69 +192,6 @@ function npc__room_spot(_n, _tile) {
         return [_tile[0] - _rx + _s[0], _tile[1] - _ry + _s[1]];
     }
     return _tile;
-}
-
-/// Nearest people within the chunk radius (capped): remove the others, queue the missing ones.
-function npc__scan(_P, _h) {
-    var _hx = floor(_h.pos_x / TILE), _hy = floor(_h.pos_y / TILE);
-    var _hcx = _hx >> 5, _hcy = _hy >> 5;
-    var _R = _P.radius;
-    var _calm = story_prologue_active();
-    var _near = [];
-    var _ids = town_ids();
-    for (var _i = 0; _i < array_length(_ids); _i++) {
-        var _r = town_get(_ids[_i]).plan.rect;
-        if ((_r[0] >> 5) > _hcx + _R || ((_r[0] + _r[2]) >> 5) < _hcx - _R) continue;
-        if ((_r[1] >> 5) > _hcy + _R || ((_r[1] + _r[3]) >> 5) < _hcy - _R) continue;
-        if (_calm && _ids[_i] == "mournvale") continue;           // the cutscenes own those actors
-        var _L = npc_town_list(_ids[_i]);
-        for (var _j = 0; _j < array_length(_L); _j++) {
-            var _n = _L[_j];
-            if (_n.dead) continue;
-            if (_n.def_id != "" && (_calm || data_get(global.__npc.named_by[$ _n.def_id], "story", false))) continue;
-            var _s = npc_stand_tile(_n);
-            if (_s == undefined) continue;
-            if (abs((_s[0] >> 5) - _hcx) > _R || abs((_s[1] >> 5) - _hcy) > _R) continue;
-            array_push(_near, { npc_id: _n.npc_id, d: sqr(_s[0] - _hx) + sqr(_s[1] - _hy) });
-        }
-    }
-    array_sort(_near, function(_a, _b) { return (_a.d != _b.d) ? sign(_a.d - _b.d) : sign(_a.npc_id - _b.npc_id); });
-    var _want = {};
-    _P.queue = [];
-    var _count = min(_P.cap, array_length(_near));
-    for (var _k = _count - 1; _k >= 0; _k--) {                    // reversed: array_pop takes the nearest first
-        _want[$ string(_near[_k].npc_id)] = true;
-        if (!actor_exists(_near[_k].npc_id)) array_push(_P.queue, _near[_k].npc_id);
-    }
-    for (var _p = array_length(_P.present) - 1; _p >= 0; _p--) {
-        var _aid = _P.present[_p];
-        if (_want[$ string(_aid)] == true && actor_exists(_aid)) continue;
-        var _a = actor_get(_aid);
-        if (_a != undefined && _a.alive) actor_destroy(_a);       // a falling body finishes on its own
-        array_delete(_P.present, _p, 1);
-    }
-}
-
-/// Creates the actor of one record. False when not possible yet.
-function npc__materialise(_P, _npc_id) {
-    var _n = npc_get(_npc_id);
-    if (_n == undefined || _n.dead || actor_exists(_npc_id)) return false;
-    var _s = npc_stand_tile(_n);
-    if (_s == undefined) return false;
-    _s = npc__room_spot(_n, _s);
-    if (!map_chunk_resident(world_maps_map(), _s[0] >> 5, _s[1] >> 5)) return false;
-    var _def = NPC_DEF;
-    var _opts = { aid: _npc_id, transient: true };
-    if (_n.def_id != "" && actor_def(_n.def_id) != undefined) _def = _n.def_id;
-    else _opts.look = npc_look(_n);
-    var _a = actor_create(_def, WMAPS_OVERWORLD, (_s[0] + 0.5) * TILE, (_s[1] + 0.5) * TILE, _opts);
-    if (_a == undefined) return false;
-    _a.blocker = true;                  // solid to the hero
-    stats_set_npc(_a, _n.level, npc_attributes(_n));
-    var _gear = npc_equipment(_n);
-    if (_def == NPC_DEF && global.__npc.job_by[$ _n.job].guard && array_length(_gear) > 0) gear_visual_apply(_a, gear_visual_loadout(_gear));
-    array_push(_P.present, _npc_id);
-    return true;
 }
 
 /// @function npc_look(record)
@@ -310,8 +302,9 @@ function npc__pick_key() {
     var _mx = render_win_to_world_x(window_mouse_get_x());
     var _my = render_win_to_world_y(window_mouse_get_y());
     var _best = undefined, _bd = 20 * 20;
-    for (var _i = 0; _i < array_length(_P.present); _i++) {
-        var _a = actor_get(_P.present[_i]);
+    var _ids = sim_body_ids("npc");
+    for (var _i = 0; _i < array_length(_ids); _i++) {
+        var _a = actor_get(_ids[_i]);
         if (_a == undefined) continue;
         var _d = sqr(_a.pos_x - _mx) + sqr(_a.pos_y - 10 - _my);
         if (_d < _bd) { _bd = _d; _best = npc_get(_a.aid); }

@@ -39,6 +39,8 @@ if (!is_duplicate) {
     combat_shutdown();      // Step 19: combat hook, passes, listeners (before stats / actors)
     stats_shutdown();       // Step 18: listeners, stats hook back to the default (before actor_shutdown)
     actor_dev_shutdown();   // Step 15: churn / inspect highlight pass
+    sim_dev_shutdown();     // Step 45: overlay pass
+    sim_shutdown();         // Step 45: listeners, agent map (before actor_shutdown)
     actor_shutdown();       // Step 15: every actor, registries (ds_maps), shadow sprite (before nav / world / map / anim / asset)
     nav_shutdown();         // Step 13: contexts, clearance, fields, cache, graph, overlay (before world / map)
     time_dev_shutdown();    // Step 12: dev listeners + warp readout
@@ -47,6 +49,7 @@ if (!is_duplicate) {
     world_shutdown();       // Step 11: world file, overworld map + stashes, fog, passes (before bld / map)
     save_shutdown();        // Step 06: pass-through buffers of unknown save modules
     con_shutdown();         // Step 04: history file, console font
+    evt_off_owner(NPC_PRES_OWNER);   // Step 45
     npc_shutdown();         // Step 44: event subscriptions
     town_shutdown();        // Step 43: event subscription
     bld_shutdown();         // Step 09: structure registry (before map_shutdown)

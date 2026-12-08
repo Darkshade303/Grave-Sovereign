@@ -138,3 +138,7 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 ## Step 44 (NPCs)
 - `npc_created {npc_id, town_id, tier}` — scr_npc, when a record is added.
 - `npc_removed {npc_id, reason}` — scr_npc, reason "killed".
+
+## Step 45 (simulation LOD)
+- `sim_agent_materialised {id}` — scr_sim, an agent got an Actor (reused payload).
+- `sim_agent_dematerialised {id}` — scr_sim, an agent's Actor was removed (reused payload).

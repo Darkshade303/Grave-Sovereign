@@ -36,8 +36,8 @@
 - Names: `actor_kind_name|from_name`, `actor_state_name|from_name`, `actor_facing_name`, `actor_tier_name`.
 - Enums: `ActorKind` (PLAYER, NPC, MONSTER, ANIMAL, MINION, COUNT), `ActorTier` (ACTIVE, NEAR, FAR), `ActorState` (IDLE, WALK, HURT, CAST, DEAD, COUNT), `ActorFacing` (DOWN, UP, RIGHT, LEFT — the rig's direction order), `ActorRel` (HOSTILE, NEUTRAL, FRIENDLY). Append only.
 
-## Tiers (temporary rule, design §16; `TODO(step-45)`)
-Distance to the player (camera centre before Step 16): Active ≤ 400 px, Near ≤ 1,280 px, else Far; leaving a tier needs +10 % (440 / 1,408 px). The player is always Active. Actors on another map than the current one stay registered (their hash too) but are not ticked (`TODO(step-45)`). Far actors freeze; `tick_abstract` only counts (`TODO(step-45)`). Leaving Far restarts the tick clock, so an actor resumes where it froze (no catch-up jump); a Near tick passes at most 12 Steps.
+## Tiers (Step 45: the Sim manager decides, `docs/systems/sim.md`)
+`sim_tier_pass` sets tiers at 10 Hz (400 / 1,280 px, leave at 1.15 x, 120-frame dwell, view rect, pins, Active cap 250). `actor__tier_init` still gives a new actor its first tier by distance. Actors on another map are not ticked. A Near actor that is off screen and idle or walking does not animate.
 
 ## Movement
 Desired velocity (brain) + knockback impulses + soft separation go through `nav_move` (Step 13: circle vs tiles, axis-separated sliding, sub-steps ≤ radius/2) with the def's `radius` (4–24 px). Separation: Active, pushable actors only; every 3rd frame per actor (phased by id) one inlined scan of the hash cells around the body (same result as `actor_query_radius` with r = own radius, without its per-candidate filter / sort calls; not counted in F3 `queries/f`) sums the overlaps into a push velocity ≤ `actors.push_speed` (30 px/s), applied every frame until the next query. Near actors use tile collision only. Facing: the other axis must exceed the current one by `actors.facing_bias` (1.25); below 1 px/s the facing is kept. `in_solid` (F3) counts actors that started a move inside a solid (nav_move `pushed`).

@@ -6,7 +6,7 @@ Scripts: `scr_npc` (Society: records, generation, save), `scr_npc_presence` (Soc
 `text/en_npc.json`. Balance `npc.*`.
 
 ## Design
-- Records are the truth; actors exist only near the hero. Actor id = `npc_id` while present; actors are transient.
+- Records are the truth; every living person is a Sim agent (Step 45) and has an actor only near the hero. Actor id = `npc_id` while present; actors are transient.
 - A generic person is drawn from `rng_stream_create("npc", hash(world_seed, town, serial))`. No shared stream.
 - Fill order: named cast, guards (`npc.guard_mix_by_tier`), work places by `jobs.priority`, residents.
   Villages have more work places than people, so low-priority places stay empty.
@@ -36,8 +36,8 @@ Emits `npc_created {npc_id, town_id, tier}`, `npc_removed {npc_id, reason}`. Lis
 Module `npcs` v1, order 128, after `towns`.
 
 ## Budget (unmeasured)
-Scan every 30 frames over nearby towns; at most 4 actor creations per frame; at most `npc.max_present` (100) actors.
-Generating about 1,510 people is a one-off pause at new game.
+Bodies are made by the Sim manager (`docs/systems/sim.md`): nearest first, at most `npc.max_present` (100).
+Generating about 1,510 people and registering them is a one-off pause at new game or load.
 
 ## Console
 `npc spawn <class> [town]`, `npc info [id]`, `npc list [town]`, `npc fill <town>`, `npc hash`. F10 (Debug) = inspect

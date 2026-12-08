@@ -153,6 +153,18 @@ function dev_prof_max_ms(_name) {
     return _m / 1000;
 }
 
+/// @function dev_prof_p95_ms(name)
+/// @returns {Real} 95th percentile frame in ms over the last 120 frames (0 if unknown). Allocates: 4 Hz displays only.
+function dev_prof_p95_ms(_name) {
+    var _D = global.__dev;
+    var _s = _D.p_index[$ _name];
+    if (_s == undefined || _D.hist_n <= 0) return 0;
+    var _a = array_create(_D.hist_n, 0);
+    array_copy(_a, 0, _D.p_hist, _s * DEV_PROF_WINDOW, _D.hist_n);
+    array_sort(_a, true);
+    return _a[clamp(ceil(0.95 * _D.hist_n) - 1, 0, _D.hist_n - 1)] / 1000;
+}
+
 /// @function dev_prof_last_us(name)
 /// @returns {Real} µs measured in the last completed frame
 function dev_prof_last_us(_name) {
@@ -452,6 +464,8 @@ function dev__overlay_build(_D) {
         + " max | cpu " + string_format(_st.cpu_avg, 1, 2) + " / " + string_format(_st.cpu_max, 1, 2) + " ms");
     array_push(_C, c_white);
 
+    sim_dev__overlay_lines(_L, _C);                         // Step 45: near the top so it is never cut off
+
     array_push(_L, "-- ms avg / max (120 f)");
     array_push(_C, c_ltgray);
     for (var _s = 0; _s < _D.p_count; _s++) {
@@ -499,7 +513,7 @@ function dev__overlay_build(_D) {
         + " KB, surf " + string(_m.surfaces div 1024) + " KB, spr " + string(_m.sprites div 1024) + " KB) | gc objects "
         + (_m.gc_objects >= 0 ? string(_m.gc_objects) : "n/a"));
     array_push(_C, c_white);
-    var _tc = actor_tier_counts();                          // Step 15 temporary distance rule (Step 45: the Sim manager)
+    var _tc = actor_tier_counts();                          // Step 45: `sim` section below has the agents and times
     array_push(_L, "tiers A/N/F " + string(_tc[0]) + "/" + string(_tc[1]) + "/" + string(_tc[2]));
     array_push(_C, c_ltgray);
     array_push(_L, "log warn " + string(log_count(LogLevel.WARN)) + ", error " + string(log_count(LogLevel.ERROR))

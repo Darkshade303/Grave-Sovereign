@@ -7,6 +7,7 @@
 function dlg_data_init() {
     global.__dlgdata = { sets: {}, tokens: {} };
     dlg_token_register("player_name", function(_arg) { var _n = actor_player_name(); return (_n == "") ? T("dlg.token.stranger") : _n; });
+    dlg_token_register("hero_them", function(_arg) { var _p = actor_player_profile(); return T((_p != undefined && _p[$ "sex"] == "female") ? "dlg.token.her" : "dlg.token.him"); });
     dlg_token_register("npc_name", function(_arg) { return dlg_actor_name(story_ctx_actor()); });
     dlg_token_register("town", function(_arg) {
         var _s = (story_ctx_town() == "") ? undefined : world_settlement(story_ctx_town());

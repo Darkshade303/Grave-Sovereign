@@ -65,10 +65,7 @@ def type_name(v: Any) -> str:
 # path -> (type, min, max). Later steps add their keys here (and in docs/schemas/balance.md).
 BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "schema": ("number", 1, None),
-    "npc.present_radius_chunks": ("number", 0, None),
     "npc.max_present": ("number", 0, None),
-    "npc.spawns_per_frame": ("number", 0, None),
-    "npc.scan_frames": ("number", 0, None),
     "npc.max_per_town": ("number", 0, None),
     "npc.traits_per_npc": ("number", 0, None),
     "npc.class_cap": ("number", 0, None),
@@ -222,9 +219,23 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "weather.default_region": ("string", None, None),
     "actors.budget_ms": ("number", 0.1, 16),
     "actors.hash_cell": ("number", 16, 512),
-    "actors.tier_active_px": ("number", 64, 4096),
-    "actors.tier_near_px": ("number", 64, 16384),
-    "actors.tier_hysteresis": ("number", 0, 0.5),
+    "sim.radius.active": ("number", 64, 4096),
+    "sim.radius.near": ("number", 64, 16384),
+    "sim.hyst": ("number", 1, 2),
+    "sim.dwell_frames": ("number", 0, 600),
+    "sim.cap_active": ("number", 1, 1000),
+    "sim.view_margin": ("number", 0, 512),
+    "sim.tier_every": ("number", 1, 60),
+    "sim.budget_ms.total": ("number", 0.5, 16),
+    "sim.budget_ms.manager": ("number", 0.05, 8),
+    "sim.budget_ms.active": ("number", 0.1, 16),
+    "sim.budget_ms.near": ("number", 0.1, 16),
+    "sim.budget_ms.far": ("number", 0.1, 16),
+    "sim.budget_ms.far_floor": ("number", 0.05, 16),
+    "sim.far.min": ("number", 1, 60),
+    "sim.far.max": ("number", 1, 126),
+    "sim.materialise_per_frame": ("number", 1, 64),
+    "sim.dematerialise_per_frame": ("number", 1, 64),
     "actors.near_hz": ("number", 1, 60),
     "actors.starve_frames": ("number", 2, 600),
     "actors.check_every": ("number", 1, 256),
@@ -3259,7 +3270,7 @@ CUT_OPS: dict[str, tuple[set[str], set[str]]] = {
     "freeze_pose": ({"actor", "anim"}, {"s"}), "fire_arrow": ({"at"}, {"s"}), "hud_label": (set(), {"text"}),
     # Step 41 part B (scr_story_raid, scr_story_tutorial)
     "raid_volley": (set(), set()), "raid_carry": ({"actors"}, set()), "raid_fight": ({"a", "b"}, set()), "raid_strike": ({"actor", "target"}, set()),
-    "key_drop": (set(), set()), "spawn_ahead": ({"slot", "def"}, {"tiles"}), "hero_hidden": ({"on"}, set()),
+    "key_drop": (set(), set()), "raid_end": (set(), set()), "spawn_ahead": ({"slot", "def"}, {"tiles"}), "hero_hidden": ({"on"}, set()),
     "side": ({"actors", "faction"}, set()), "free_spots": ({"on"}, set()), "free_hero": (set(), set()),
     "wound": ({"actor"}, {"hp", "frac", "level", "damage"}), "aggro": ({"actors"}, set()), "vitals": (set(), {"hp", "mana"}),
     "toast": ({"text"}, set()), "prologue_complete": (set(), set()),
@@ -3396,7 +3407,7 @@ EFFECTS = {"flag": {"key"}, "var": {"key"}, "give_item": {"item"}, "take_item": 
            "quest_event": {"quest", "name"}, "gold": {"amount"}, "rep": {"faction", "amount"}, "open_guild": set(),
            "tutorial": {"step"}}
 EMOTES = {"neutral", "happy", "angry", "sad", "afraid", "smirk", "suspicious", "pained"}
-BARK_TRIGGERS = {"idle", "see_player", "rain", "night", "combat_start", "low_hp", "pelting"}
+BARK_TRIGGERS = {"idle", "see_player", "rain", "night", "combat_start", "low_hp", "pelting", "raid_alarm", "raid_taunt"}
 _TOKEN = re.compile(r"\s*(\d+(?:\.\d+)?|\"[^\"]*\"|'[^']*'|\$\w+|\w+|&&|\|\||==|!=|<=|>=|[!<>+\-*/(),])")
 
 

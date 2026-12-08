@@ -16,6 +16,7 @@
    {"op": "chevron", "at": "marker:cairn", "after": 0},
    {"op": "wait_reach", "marker": "marker:cairn", "radius": 3, "hint": "prologue.hint.cairn"},
    {"op": "chevron"},
+   {"op": "raid_end"},
    {"op": "letterbox", "on": true},
    {"op": "move_actor", "actor": "$hero", "to": "marker:cairn", "speed": 60},
    {"op": "face", "actor": "$hero", "to": "right"},

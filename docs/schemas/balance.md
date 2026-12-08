@@ -109,8 +109,13 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `nav.stale_s` | number | 30 | 1–3600 | `nav_init` | finished requests never released are released after this (WARN) |
 | `actors.budget_ms` | number | 2.0 | 0.1–16 | `actor_init` | actor update slice per frame (Active never skipped; Near resumes from a cursor) |
 | `actors.hash_cell` | number | 64 | 16–512 | `actor_init` | spatial hash cell px |
-| `actors.tier_active_px` / `actors.tier_near_px` | number | 400 / 1280 | 64–4096 / 64–16384 | `actor_init` | temporary tier radii (design §16; Step 45 owns them as `sim.*`) |
-| `actors.tier_hysteresis` | number | 0.1 | 0–0.5 | `actor_init` | leaving a tier needs radius × (1 + h) |
+| `sim.radius.active` / `sim.radius.near` | number | 400 / 1280 | 64–4096 / 64–16384 | `sim_init`, `actor_init` | tier radii in px (design §16) |
+| `sim.hyst` | number | 1.15 | 1–2 | same | leaving a tier needs radius × this |
+| `sim.dwell_frames` / `sim.tier_every` | number | 120 / 6 | 0–600 / 1–60 | `sim_init` | minimum frames in a tier; frames between tier passes |
+| `sim.cap_active` / `sim.view_margin` | number | 250 / 64 | 1–1000 / 0–512 | `sim_init` | most Active actors; px around the view that count as Active |
+| `sim.budget_ms.{total, manager, active, near, far, far_floor}` | number | 3.5 / 0.3 / 1.5 / 0.8 / 0.9 / 0.3 | 0.05–16 | `sim_init` | frame budget slices |
+| `sim.far.min` / `sim.far.max` | number | 1 / 60 | 1–60 / 1–126 | `sim_init` | game minutes between Far updates of one agent |
+| `sim.materialise_per_frame` / `sim.dematerialise_per_frame` | number | 8 / 16 | 1–64 | `sim_init` | bodies made / removed per frame |
 | `actors.near_hz` | number | 10 | 1–60 | `actor_init` | Near tick rate (phased by id) |
 | `actors.starve_frames` | number | 30 | 2–600 | `actor_init` | a Near actor later than this counts as starved (F3) |
 | `actors.check_every` | number | 8 | 1–256 | `actor_init` | budget clock check interval (actors) |

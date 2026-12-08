@@ -36,6 +36,7 @@ function Actor() constructor {
     last_tick = 0; starved = false; abstract_calls = 0; abstract_frame = 0; spawn_x = 0; spawn_y = 0;
     move_speed = 0; pushable = true; faction_override = ""; on_frame_event = undefined;
     brawl = false;                         // Step 41: raid fighter, neutral to the hero
+    pins = 0; max_tier = 0; tier_frame = 0; prio = 0; d_ref = 0;     // Step 45: Sim manager (SIM_PIN_*, best tier allowed)
     invuln_t = 0;                          // Step 16: seconds of damage immunity left (actor_set_invuln; Step 19 respects it)
     face_ctl = false;                      // Step 16: true = a controller sets facing / aim_angle (movement does not)
     hitstop = 0;                           // Step 19: frames frozen by hit-stop (the whole tick is skipped)
@@ -59,10 +60,13 @@ function Actor() constructor {
         actor__state_machine(self, _steps);
         if (pending) return;
         actor__move(self, _steps, tier == ActorTier.ACTIVE);
+        // Step 45: a Near actor that is off screen and only standing or walking does not animate
+        if (tier == ActorTier.NEAR && alive && (state == ActorState.IDLE || state == ActorState.WALK) && !actor__on_screen(self)) return;
         actor__anim_update(self, _steps);
     };
 
-    /// Abstract update for Far actors. Stub: counts calls. TODO(step-45): abstract behaviour (routes, ETAs, outcomes).
+    /// Abstract update for Far actors that are not Sim agents (Step 21 monsters until they become agents).
+    /// TODO(step-45) part B: abstract actions (routes, ETAs, outcomes).
     static tick_abstract = function(_dt_big) {
         if (ai != undefined && ai.brain == ai_brain) ai_tick_abstract(self, _dt_big);     // Step 21
         abstract_calls += 1;
@@ -81,8 +85,8 @@ function actor_init(_cfg) {
     global.__actor = {
         cfg: {
             budget_ms: data_get(_c, "budget_ms", 2.0), cell: max(16, data_get(_c, "hash_cell", 64)),
-            active_px: data_get(_c, "tier_active_px", 400), near_px: data_get(_c, "tier_near_px", 1280),
-            hyst: data_get(_c, "tier_hysteresis", 0.1), push_speed: data_get(_c, "push_speed", 30),
+            active_px: data_bal("sim.radius.active", 400), near_px: data_bal("sim.radius.near", 1280),     // Step 45: sim.* owns the tiers
+            hyst: max(1, data_bal("sim.hyst", 1.15)), push_speed: data_get(_c, "push_speed", 30),
             near_period: max(1, round(60 / max(1, data_get(_c, "near_hz", 10)))), starve_frames: data_get(_c, "starve_frames", 30),
             check_every: max(1, data_get(_c, "check_every", 8)), kb_decay: data_get(_c, "knockback_decay", 12),
             view_margin: data_get(_c, "view_margin", 32), facing_bias: max(1, data_get(_c, "facing_bias", 1.25)),
@@ -107,7 +111,7 @@ function actor_init(_cfg) {
         // stats (F3 / `actors`)
         created_total: 0, destroyed_total: 0, starve: 0, in_solid: 0, in_solid_frame: 0, abstract_calls: 0,
         queries_frame: 0, queries_last: 0, query_us: 0, query_n: 0, query_us_avg: 0,
-        upd_us: 0, draw_us: 0, ticked_active: 0, ticked_near: 0, tiers: [0, 0, 0], tier_counts_frame: 0,
+        upd_us: 0, us_active: 0, us_near: 0, draw_us: 0, ticked_active: 0, ticked_near: 0, tiers: [0, 0, 0], tier_counts_frame: 0,
         // `actor prof`: per-phase microseconds summed over 60 frames (think+state, separation, collision move, anim,
         // rq draw), averaged per frame into pf_avg; part cache rebuilds per frame
         prof: false, pf: array_create(5, 0), pf_avg: array_create(5, 0), pf_frames: 0, dc_builds: 0, dc_builds_last: 0,
@@ -754,6 +758,7 @@ function actor__reinit(_a, _D, _aid, _map_id, _px, _py, _o) {
     _a.on_frame_event = undefined; _a.inventory = undefined; _a.invuln_t = 0; _a.face_ctl = false;
     _a.hitstop = 0; _a.clip_ovr = -1; _a.anim_rate = 1; _a.brawl = false;      // pooled: nothing carries over
     _a.blocker = false;
+    _a.pins = 0; _a.max_tier = ActorTier.ACTIVE;
     // stats: Step 18 record (scr_stats hook); the plain struct only when no stats system is installed
     if (_A.hook_stat_init != undefined) _A.hook_stat_init(_a, _D);
     else {
@@ -1040,7 +1045,10 @@ function actor__mapreg(_map_id) {
     var _A = global.__actor;
     var _R = _A.maps[$ _map_id];
     if (_R == undefined) {
-        _R = { id: _map_id, list: [], chunks: ds_map_create(), cells: ds_map_create() };
+        // agents / passing: Step 45 Sim buckets by chunk (people and creatures with or without a body)
+        _R = { id: _map_id, list: [], chunks: ds_map_create(), cells: ds_map_create(), agents: ds_map_create(), passing: ds_map_create() };
+        dev_count_create(DevRes.DS);
+        dev_count_create(DevRes.DS);
         dev_count_create(DevRes.DS);
         dev_count_create(DevRes.DS);
         _A.maps[$ _map_id] = _R;
@@ -1053,6 +1061,8 @@ function actor__mapreg_free(_R) {
     if (_R == undefined) return;
     if (ds_exists(_R.chunks, ds_type_map)) { ds_map_destroy(_R.chunks); dev_count_destroy(DevRes.DS); }
     if (ds_exists(_R.cells, ds_type_map)) { ds_map_destroy(_R.cells); dev_count_destroy(DevRes.DS); }
+    if (ds_exists(_R.agents, ds_type_map)) { ds_map_destroy(_R.agents); dev_count_destroy(DevRes.DS); }
+    if (ds_exists(_R.passing, ds_type_map)) { ds_map_destroy(_R.passing); dev_count_destroy(DevRes.DS); }
 }
 
 /// Bucket list from a key map (pooled arrays: an emptied bucket returns to the pool).
@@ -1134,7 +1144,7 @@ function actor_set_pos(_a, _px, _py) {
 
 /// @function actor_set_map(actor, map_id, px, py)
 /// @description Moves an actor to another map: leaves the old map's list, chunk bucket and hash, joins the new ones.
-///              On a non-current map it is not ticked (TODO(step-45)).
+///              On a non-current map it is not ticked.
 function actor_set_map(_a, _map_id, _px, _py) {
     if (_a.pending) return;
     var _A = global.__actor;

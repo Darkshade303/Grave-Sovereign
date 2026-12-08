@@ -181,6 +181,7 @@ dev_prof_begin("cutscene");
 cut_update(state == GameState.PLAYING && !ui_sim_paused);        // Step 37: before actor_update (walkers set velocities)
 dev_prof_end("cutscene");
 ai_update();                          // Step 21: per-frame AI counters
+sim_update(_act_tick);                // Step 45: tiers, materialise / dematerialise, Far queue
 actor_update(_act_tick, _act_tick || state == GameState.PAUSED || state == GameState.PLAYING);
 spawn_update(_play && !story_prologue_calm());     // Step 21 B: zones, culling (Step 40: none during the opening)
 story_greymoor_update(_act_tick);     // Step 42: placements, boss moves

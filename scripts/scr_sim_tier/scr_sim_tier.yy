@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_sim_tier",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_sim_tier",
+  "parent":{
+    "name":"Sim",
+    "path":"folders/Scripts/Sim.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -8,11 +8,10 @@
 // =====================================================================================
 
 /// @function actor_update(tick, show)
-/// @description obj_game Step, after the state logic (the camera target / focus moved) and before the camera.
+/// @description obj_game Step, after sim_update (Step 45: it sets the tiers) and before the camera.
 ///              tick = the simulation runs (WORLD_DEMO, MAP_DEMO, PLAYING); show = actors are drawn (those + PAUSED).
-///              Order: current map + reference point ->
-///              Active ticks (never skipped) -> Far cursor (abstract ticks + wake-ups, each actor once per second) ->
-///              Near ticks (~10 Hz, phased by id) from a cursor under the actor budget (clock checked every 8
+///              Order: Active ticks (never skipped) -> Far cursor (abstract ticks, each actor once per second) ->
+///              Near ticks (~10 Hz, phased by id) from a cursor under the Near budget (clock checked every 8
 ///              actors; the rest resumes next frame) -> deferred destroys.
 function actor_update(_tick, _show) {
     var _A = global.__actor;
@@ -27,36 +26,35 @@ function actor_update(_tick, _show) {
     dev_prof_begin("actors");
     var _t0 = get_timer();
     actor__refresh_current();
+    actor__refresh_ref();
     var _C = _A.cfg;
-    // reference point: the player, else the camera centre (Step 16 brings the player)
-    var _pl = actor_player();
-    if (_pl != undefined && _pl.map_id == _A.cur_map) { _A.ref_x = _pl.pos_x; _A.ref_y = _pl.pos_y; }
-    else { _A.ref_x = cam_center_x(); _A.ref_y = cam_center_y(); }
     _A.in_solid_frame = 0;
     _A.ticked_active = 0;
     _A.ticked_near = 0;
+    _A.us_active = 0;
+    _A.us_near = 0;
     var _R = _A.maps[$ _A.cur_map];
     _A.cur_R = _R;
     if (_R != undefined) {
         var _list = _R.list;
         var _n = array_length(_list);       // actors created during the frame wait for the next one
-        var _rx = _A.ref_x, _ry = _A.ref_y;
         var _tiers = _A.tiers;
         _tiers[0] = 0; _tiers[1] = 0; _tiers[2] = 0;
         // 1) Active: every frame, never skipped
+        dev_prof_begin("sim.active");
+        var _ta = get_timer();
         for (var _i = 0; _i < _n; _i++) {
             var _a = _list[_i];
             if (_a.pending) continue;
-            if (_a.tier == ActorTier.ACTIVE) {
-                actor__set_tier(_a, actor__tier_for(_a, point_distance(_a.pos_x, _a.pos_y, _rx, _ry)));
-                if (_a.tier == ActorTier.ACTIVE) {
-                    _a.tick_detailed(1);
-                    _a.last_tick = _A.frame;
-                    _A.ticked_active += 1;
-                }
-            }
             _tiers[_a.tier] += 1;
+            if (_a.tier == ActorTier.ACTIVE) {
+                _a.tick_detailed(1);
+                _a.last_tick = _A.frame;
+                _A.ticked_active += 1;
+            }
         }
+        _A.us_active = get_timer() - _ta;
+        dev_prof_end("sim.active");
         // 2) Far cursor: ceil(n / 60) actors per frame -> each actor once per second
         if (_n > 0) {
             var _k = ceil(_n / 60);
@@ -65,18 +63,17 @@ function actor_update(_tick, _show) {
                 var _f = _list[_c];
                 _c = (_c + 1) mod _n;
                 if (_f.pending || _f.tier != ActorTier.FAR) continue;
-                actor__set_tier(_f, actor__tier_for(_f, point_distance(_f.pos_x, _f.pos_y, _rx, _ry)));
-                if (_f.tier == ActorTier.FAR) {
-                    _f.tick_abstract((_A.frame - _f.abstract_frame) * DT);
-                    _f.abstract_frame = _A.frame;
-                }
+                _f.tick_abstract((_A.frame - _f.abstract_frame) * DT);
+                _f.abstract_frame = _A.frame;
             }
             _A.far_cursor = _c;
         }
         // 3) Near: due every near_period frames, budget-sliced from the cursor
         if (_n > 0) {
-            var _budget_us = _C.budget_ms * 1000;
-            var _per = _C.near_period, _starve = _C.starve_frames, _every = _C.check_every, _maxs = _C.max_steps;
+            dev_prof_begin("sim.near");
+            var _tn = get_timer();
+            var _budget_us = sim_near_budget_us();
+            var _per = sim_near_period(), _starve = _C.starve_frames, _every = _C.check_every, _maxs = max(_C.max_steps, sim_near_period());
             var _c2 = _A.near_cursor mod _n;
             var _visited = 0;
             while (_visited < _n) {
@@ -87,18 +84,17 @@ function actor_update(_tick, _show) {
                     var _late = _A.frame - _b.last_tick;
                     if (_late >= _per) {
                         if (_late > _starve) { if (!_b.starved) { _b.starved = true; _A.starve += 1; } }
-                        actor__set_tier(_b, actor__tier_for(_b, point_distance(_b.pos_x, _b.pos_y, _rx, _ry)));
-                        if (_b.tier != ActorTier.FAR) {
-                            _b.tick_detailed(min(_late, _maxs));
-                            _b.last_tick = _A.frame;
-                            _b.starved = false;
-                            _A.ticked_near += 1;
-                        }
+                        _b.tick_detailed(min(_late, _maxs));
+                        _b.last_tick = _A.frame;
+                        _b.starved = false;
+                        _A.ticked_near += 1;
                     }
                 }
-                if ((_visited mod _every) == 0 && get_timer() - _t0 > _budget_us) break;
+                if ((_visited mod _every) == 0 && get_timer() - _tn > _budget_us) break;
             }
             _A.near_cursor = _c2;
+            _A.us_near = get_timer() - _tn;
+            dev_prof_end("sim.near");
         }
     }
     _A.in_solid = _A.in_solid_frame;
@@ -114,6 +110,21 @@ function actor_update(_tick, _show) {
         }
     }
     dev_prof_end("actors");
+}
+
+/// Reference point of the tiers: the player on this map, else the camera centre.
+function actor__refresh_ref() {
+    var _A = global.__actor;
+    var _pl = actor_player();
+    if (_pl != undefined && _pl.map_id == _A.cur_map) { _A.ref_x = _pl.pos_x; _A.ref_y = _pl.pos_y; }
+    else { _A.ref_x = cam_center_x(); _A.ref_y = cam_center_y(); }
+}
+
+/// Inside the view plus actors.view_margin.
+function actor__on_screen(_a) {
+    var _m = global.__actor.cfg.view_margin;
+    var _x = cam_view_x(), _y = cam_view_y();
+    return _a.pos_x >= _x - _m && _a.pos_x <= _x + VIEW_W + _m && _a.pos_y >= _y - _m && _a.pos_y <= _y + VIEW_H + _m;
 }
 
 /// `actor prof on`: tick_detailed with a timer around each phase (pf: 0 think + state, 1 separation (inside

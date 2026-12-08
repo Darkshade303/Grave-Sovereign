@@ -18,6 +18,9 @@
 #macro RAID_HIT_BANDIT 0.30        // share of a defender's health one bandit blow aims at (armour takes some off)
 #macro RAID_HIT_GUARD  0.35        // share of a bandit's health one defender blow takes
 #macro RAID_TURNED_HIT 0.06        // a surviving guard's blow on the hero, as a share of its health
+#macro RAID_SURVIVORS  3           // defenders left standing when the raid is over
+#macro RAID_HOLD_HP    0.85        // health the side that may not fall yet is kept at
+#macro RAID_SHOUT_S    4           // seconds between shouts of the guards chasing the hero
 // the village proper (tiles): leaving it on any side is where the wounded guard steps in
 #macro RAID_VIL_X0     351
 #macro RAID_VIL_X1     397
@@ -39,6 +42,7 @@ function story_raid_init() {
         volley: 0, volley_t: 0, fight_a: [], fight_b: [], ready: {}, walk: {}, burn_i: 0,
         key_on: false, key_x: 0, key_y: 0,
         carry: false, carried: [],
+        chasers: [], shout_t: 0, shout_n: 0,
         art: undefined
     };
     global.__raid = _R;
@@ -252,7 +256,9 @@ function story_raid_update(_tick) {
     }
     // the fighting
     story_raid__crowd(_stage, _active);
+    story_raid__shout();
     if (array_length(_R.fight_a) > 0) {
+        story_raid__hold(_R.fight_a, _R.fight_b);
         story_raid__melee(_R.fight_a, _R.fight_b, 1, RAID_HIT_GUARD);
         story_raid__melee(_R.fight_b, _R.fight_a, RAID_RUSH, RAID_HIT_BANDIT);
     }
@@ -341,6 +347,33 @@ function story_raid__melee(_mine, _theirs, _rush, _hit) {
     }
 }
 
+/// The raid ends with RAID_SURVIVORS defenders: while more than that stand, no bandit can fall; from then on no
+/// defender can, as long as a bandit is left.
+function story_raid__hold(_def, _band) {
+    var _d = story_raid__living(_def);
+    if (_d == 0 || story_raid__living(_band) == 0) return;
+    var _list = (_d > RAID_SURVIVORS) ? _band : _def;
+    for (var _i = 0; _i < array_length(_list); _i++) {
+        var _a = actor_get(_list[_i]);
+        var _min = ceil(actor_get_hp_max(_a) * RAID_HOLD_HP);
+        if (actor_get_hp(_a) < _min) actor_set_hp(_a, _min);
+    }
+}
+
+/// The guards who turned shout in turn: first the alarm and a threat close together, then one now and then.
+function story_raid__shout() {
+    var _R = global.__raid;
+    var _n = story_raid__living(_R.chasers);
+    if (_n == 0) return;
+    _R.shout_t -= DT;
+    if (_R.shout_t > 0) return;
+    var _aid = _R.chasers[_R.shout_n mod _n];
+    var _row = dlg_bark_pick(_aid, [((_R.shout_n mod 2) == 0) ? "raid_alarm" : "raid_taunt"]);
+    if (_row != undefined) dlg_bark_show(_aid, _row);
+    _R.shout_t = (_R.shout_n == 0) ? 1.4 : RAID_SHOUT_S;
+    _R.shout_n += 1;
+}
+
 /// Takes a scene actor over from the cutscene: it is not removed when the scene ends, it stays without a monster
 /// brain, it is never saved, and it cannot hurt the hero.
 function story_raid__op_carry(R, trk, c, st) {
@@ -359,12 +392,12 @@ function story_raid__op_carry(R, trk, c, st) {
     return true;
 }
 
-/// The carried fight lives through the raid and the escape. Nobody new joins: the fallen stay fallen (and a load
+/// The carried fight lives through the raid and the escape until the hero reaches the cairn (op `raid_end`). Nobody new joins: the fallen stay fallen (and a load
 /// leaves the village quiet, carried actors are not saved). If the bandits all die while the freed hero is still in
 /// the village, the surviving defenders turn on it.
 function story_raid__crowd(_stage, _active) {
     var _R = global.__raid;
-    if (!_active || (_stage != "prologue_raid" && _stage != "prologue_escape")) {
+    if (!_active || (_stage != "prologue_raid" && _stage != "prologue_escape" && _stage != "prologue_awakening")) {
         if (_R.carry) story_raid__crowd_end();
         return;
     }
@@ -396,7 +429,10 @@ function story_raid__turn(_list) {
         _m.fearless = true;
         _a.cb.base_ovr = max(1, floor(actor_get_hp_max(_h) * RAID_TURNED_HIT));
         ai_engage(_a, _h);
+        array_push(global.__raid.chasers, _a.aid);
     }
+    global.__raid.shout_t = 0;
+    global.__raid.shout_n = 0;
     ui_toast(T("prologue.guards_turn"), "warn");
     array_resize(_list, 0);                              // the scripted fight is over
 }
@@ -409,6 +445,7 @@ function story_raid__crowd_end() {
         if (_a != undefined && _a.alive) actor_destroy(_a);
     }
     _R.carried = [];
+    _R.chasers = [];
     _R.fight_a = [];
     _R.fight_b = [];
     _R.ready = {};
@@ -553,7 +590,7 @@ function story_raid__hack_chain(_I, _V, _hero) {
 
 // =====================================================================================
 // Scene ops
-//   raid_volley · raid_fight {a, b} · raid_carry {actors} · raid_strike {actor, target} · key_drop · spawn_ahead {slot, def, tiles} · hero_hidden {on} · side {actors, faction} · free_spots {on} · free_hero
+//   raid_volley · raid_fight {a, b} · raid_carry {actors} · raid_end · raid_strike {actor, target} · key_drop · spawn_ahead {slot, def, tiles} · hero_hidden {on} · side {actors, faction} · free_spots {on} · free_hero
 //   wound {actor, hp, frac, level, damage} · aggro {actors} · vitals {hp, mana}
 //   toast {text} (the text may use {0} = names on the Grudge List) · prologue_complete
 // =====================================================================================
@@ -575,6 +612,9 @@ function story_raid_ops_register() {
         skip: function(R, trk, c, st) { if (!R.headless) story_raid_all_lit(); return true; } });
     cut_op_register("raid_fight", { extra: true, args: { a: ["array", true, []], b: ["array", true, []] },
         start: story_raid__op_fight, skip: story_raid__op_fight });
+    cut_op_register("raid_end", { extra: true, args: {},
+        start: function(R, trk, c, st) { if (!R.headless) story_raid__crowd_end(); return true; },
+        skip: function(R, trk, c, st) { if (!R.headless) story_raid__crowd_end(); return true; } });
     cut_op_register("raid_carry", { extra: true, args: { actors: ["array", true, []] },
         start: story_raid__op_carry, skip: story_raid__op_carry });
     cut_op_register("hero_hidden", { extra: true, args: { on: ["bool", true, true] },
