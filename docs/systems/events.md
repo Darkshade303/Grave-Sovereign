@@ -134,3 +134,7 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 ## Step 43 (towns)
 `town_tier_changed` {town_id, old_tier, new_tier, points}; `town_plot_changed` {town_id, plot_id, old_state, new_state}.
 `bld_gen_add` / `bld_gen_remove` also emit `structure_placed` / `structure_removed`.
+
+## Step 44 (NPCs)
+- `npc_created {npc_id, town_id, tier}` — scr_npc, when a record is added.
+- `npc_removed {npc_id, reason}` — scr_npc, reason "killed".

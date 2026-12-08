@@ -184,6 +184,9 @@ ai_update();                          // Step 21: per-frame AI counters
 actor_update(_act_tick, _act_tick || state == GameState.PAUSED || state == GameState.PLAYING);
 spawn_update(_play && !story_prologue_calm());     // Step 21 B: zones, culling (Step 40: none during the opening)
 story_greymoor_update(_act_tick);     // Step 42: placements, boss moves
+dev_prof_begin("npcs");
+npc_update(_act_tick);                // Step 44: townspeople around the hero
+dev_prof_end("npcs");
 stats_update(_act_tick ? DT : 0);     // Step 18: stats clock (modifier expiry) + rebuild after `reload data`
 spell_update(_act_tick);              // Step 22: cooldowns, casts, channels, zones
 corpse_update(_act_tick);             // Step 24: decay, corpse targets

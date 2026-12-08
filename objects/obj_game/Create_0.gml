@@ -107,6 +107,7 @@ nav_init(data_bal("nav", {}));
 ai_register_brains();       // Step 21: the `monster` brain
 legion_register_brains();
 combat_register_brains();   // Step 19: dummy brains before the defs compile (combat_striker, combat_shooter)
+npc_register_brains();     // Step 44: before the defs compile
 actor_init(data_bal("actors", {}));
 actor_dev_init();
 dev_bestiary_init();     // Step 20: console `bestiary`
@@ -209,6 +210,9 @@ story_tutorial_init();
 story_prologue_init();
 story_prologue_dev_init();
 story_greymoor_init();            // Step 42: Greymoor places, NPCs, bosses
+npc_init();                       // Step 44: townspeople (save module `npcs`)
+npc_presence_init();
+npc_dev_init();
 dev_playlog_init();
 ui_menu_init();
 ui_demo_init();
@@ -231,6 +235,7 @@ if (DEBUG) {
     selftest_register_map();
     selftest_register_bld();
     selftest_register_town();    // Step 43
+    selftest_register_npc();     // Step 44
     selftest_register_world();   // Step 11 (the tests that need the loaded world run after the boot load)
     selftest_register_time();    // Step 12
     selftest_register_nav();     // Step 13

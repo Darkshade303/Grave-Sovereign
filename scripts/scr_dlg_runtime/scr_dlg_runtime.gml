@@ -36,10 +36,12 @@ function dlg_shutdown() {
 }
 
 /// @function dlg_actor_has_trait(aid, trait)
-/// @returns {Bool} TODO(step-44): read the NPC record's traits[] instead of the actor def
+/// @returns {Bool} The NPC record's traits (Step 44); actors without a record use their def
 function dlg_actor_has_trait(_aid, _trait) {
     var _a = (_aid < 0) ? undefined : actor_get(_aid);
     if (_a == undefined) return false;
+    var _rec = npc_has_trait(_aid, _a.def_id, _trait);
+    if (_rec != undefined) return _rec;
     var _def = actor_def(_a.def_id);
     return _def != undefined && array_contains(_def.traits, _trait);
 }

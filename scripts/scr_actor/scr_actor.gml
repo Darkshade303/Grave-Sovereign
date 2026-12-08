@@ -29,7 +29,7 @@ function Actor() constructor {
     aid = 0; kind = ActorKind.NPC; def_id = ""; def = undefined; map_id = "";
     pos_x = 0; pos_y = 0; vel_x = 0; vel_y = 0; kb_x = 0; kb_y = 0; sep_x = 0; sep_y = 0;
     facing = ActorFacing.DOWN; aim_angle = 270; radius = 6; hit_radius = 8;
-    state = ActorState.IDLE; state_time = 0; tier = ActorTier.FAR; alive = true; flags = 0; transient = false;
+    state = ActorState.IDLE; state_time = 0; tier = ActorTier.FAR; alive = true; flags = 0; transient = false; blocker = false;
     pending = false;                       // destroy requested (deferred to the end of the frame)
     chunk_key = -1; cell_key = -1; in_hash = false;
     ix_map = -1; ix_kind = -1; ix_chunk = -1; ix_cell = -1;
@@ -753,6 +753,7 @@ function actor__reinit(_a, _D, _aid, _map_id, _px, _py, _o) {
     _a.move_speed = _D.move_speed; _a.pushable = _D.pushable; _a.faction = _D.faction; _a.faction_override = "";
     _a.on_frame_event = undefined; _a.inventory = undefined; _a.invuln_t = 0; _a.face_ctl = false;
     _a.hitstop = 0; _a.clip_ovr = -1; _a.anim_rate = 1; _a.brawl = false;      // pooled: nothing carries over
+    _a.blocker = false;
     // stats: Step 18 record (scr_stats hook); the plain struct only when no stats system is installed
     if (_A.hook_stat_init != undefined) _A.hook_stat_init(_a, _D);
     else {

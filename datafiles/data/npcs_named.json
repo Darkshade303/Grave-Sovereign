@@ -1,0 +1,249 @@
+{
+ "schema": 1,
+ "notes": "Named cast. Guild masters are placeholders. TODO(step-56).",
+ "rows": [
+  {
+   "id": "brother_corwin",
+   "actor_def": "brother_corwin",
+   "name_key": "actor.brother_corwin",
+   "class": "cleric",
+   "job": "priest",
+   "level": 6,
+   "traits": [
+    "pious",
+    "kind",
+    "secretive"
+   ],
+   "tier": "notable",
+   "town": "halvern",
+   "bio_key": "npc.bio.named.brother_corwin",
+   "successor": ""
+  },
+  {
+   "id": "old_tobin",
+   "actor_def": "old_tobin",
+   "name_key": "actor.old_tobin",
+   "class": "farmer",
+   "job": "laborer",
+   "level": 3,
+   "traits": [
+    "kind",
+    "gossip",
+    "drunkard"
+   ],
+   "tier": "generic",
+   "town": "",
+   "bio_key": "npc.bio.named.old_tobin",
+   "successor": ""
+  },
+  {
+   "id": "inquisitor_vane",
+   "actor_def": "inquisitor_vane",
+   "name_key": "actor.inquisitor_vane",
+   "class": "cleric",
+   "job": "inquisitor",
+   "level": 30,
+   "traits": [
+    "cruel",
+    "pious",
+    "ambitious"
+   ],
+   "tier": "essential",
+   "town": "halvern",
+   "bio_key": "npc.bio.named.inquisitor_vane",
+   "successor": "",
+   "essential_until": "story.vane_fallen"
+  },
+  {
+   "id": "ser_haldane",
+   "actor_def": "ser_haldane",
+   "name_key": "actor.ser_haldane",
+   "class": "knight",
+   "job": "captain",
+   "level": 18,
+   "traits": [
+    "loyal",
+    "proud",
+    "brave"
+   ],
+   "tier": "notable",
+   "town": "halvern",
+   "bio_key": "npc.bio.named.ser_haldane",
+   "successor": ""
+  },
+  {
+   "id": "marek",
+   "actor_def": "marek",
+   "name_key": "actor.marek",
+   "class": "farmer",
+   "job": "laborer",
+   "level": 10,
+   "traits": [
+    "cruel",
+    "diligent",
+    "secretive"
+   ],
+   "tier": "notable",
+   "town": "halvern",
+   "bio_key": "npc.bio.named.marek",
+   "successor": ""
+  },
+  {
+   "id": "villager_first_rock",
+   "actor_def": "villager_first_rock",
+   "name_key": "actor.villager_first_rock",
+   "class": "farmer",
+   "job": "farmer",
+   "level": 2,
+   "traits": [
+    "cowardly",
+    "gossip",
+    "superstitious"
+   ],
+   "tier": "generic",
+   "town": "mournvale",
+   "bio_key": "npc.bio.named.villager_first_rock",
+   "successor": ""
+  },
+  {
+   "id": "villager_butcher",
+   "actor_def": "villager_butcher",
+   "name_key": "actor.villager_butcher",
+   "class": "farmer",
+   "job": "cook",
+   "level": 4,
+   "traits": [
+    "cruel",
+    "proud",
+    "diligent"
+   ],
+   "tier": "generic",
+   "town": "mournvale",
+   "bio_key": "npc.bio.named.villager_butcher",
+   "successor": ""
+  },
+  {
+   "id": "villager_bakers_wife",
+   "actor_def": "villager_bakers_wife",
+   "name_key": "actor.villager_bakers_wife",
+   "class": "farmer",
+   "job": "cook",
+   "level": 3,
+   "traits": [
+    "vengeful",
+    "pious",
+    "gossip"
+   ],
+   "tier": "generic",
+   "town": "mournvale",
+   "bio_key": "npc.bio.named.villager_bakers_wife",
+   "successor": ""
+  },
+  {
+   "id": "hermit_herbalist",
+   "actor_def": "hermit_herbalist",
+   "name_key": "actor.hermit_herbalist",
+   "class": "alchemist",
+   "job": "herbalist",
+   "level": 8,
+   "traits": [
+    "secretive",
+    "curious",
+    "kind"
+   ],
+   "tier": "notable",
+   "town": "",
+   "bio_key": "npc.bio.named.hermit_herbalist",
+   "successor": "",
+   "story": true
+  },
+  {
+   "id": "wounded_traveller",
+   "actor_def": "wounded_traveller",
+   "name_key": "actor.wounded_traveller",
+   "class": "merchant",
+   "job": "caravan_master",
+   "level": 4,
+   "traits": [
+    "honest",
+    "cowardly",
+    "generous"
+   ],
+   "tier": "generic",
+   "town": "",
+   "bio_key": "npc.bio.named.wounded_traveller",
+   "successor": "",
+   "story": true
+  },
+  {
+   "id": "frontier_trader",
+   "actor_def": "frontier_trader",
+   "name_key": "actor.frontier_trader",
+   "class": "merchant",
+   "job": "shopkeeper",
+   "level": 7,
+   "traits": [
+    "greedy",
+    "rational",
+    "gossip"
+   ],
+   "tier": "generic",
+   "town": "",
+   "bio_key": "npc.bio.named.frontier_trader",
+   "successor": "",
+   "story": true
+  },
+  {
+   "id": "maera",
+   "actor_def": "maera",
+   "name_key": "actor.maera",
+   "class": "mage",
+   "job": "scribe",
+   "level": 20,
+   "traits": [
+    "curious",
+    "rational",
+    "secretive"
+   ],
+   "tier": "essential",
+   "town": "",
+   "bio_key": "npc.bio.named.maera",
+   "successor": "",
+   "story": true
+  },
+  {
+   "id": "guildmaster_halvern",
+   "actor_def": "",
+   "name_key": "actor.guildmaster_halvern",
+   "class": "knight",
+   "job": "guildmaster",
+   "level": 25,
+   "traits": [
+    "brave",
+    "loyal",
+    "rational"
+   ],
+   "tier": "notable",
+   "town": "halvern",
+   "bio_key": "npc.bio.named.guildmaster",
+   "successor": "guildmaster"
+  },
+  {
+   "id": "guildmaster_solenne",
+   "actor_def": "",
+   "name_key": "actor.guildmaster_solenne",
+   "class": "knight",
+   "job": "guildmaster",
+   "level": 25,
+   "traits": [
+    "ambitious",
+    "proud",
+    "honest"
+   ],
+   "tier": "notable",
+   "town": "solenne",
+   "bio_key": "npc.bio.named.guildmaster",
+   "successor": "guildmaster"
+  }
+ ]
+}

@@ -65,6 +65,32 @@ def type_name(v: Any) -> str:
 # path -> (type, min, max). Later steps add their keys here (and in docs/schemas/balance.md).
 BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "schema": ("number", 1, None),
+    "npc.present_radius_chunks": ("number", 0, None),
+    "npc.max_present": ("number", 0, None),
+    "npc.spawns_per_frame": ("number", 0, None),
+    "npc.scan_frames": ("number", 0, None),
+    "npc.max_per_town": ("number", 0, None),
+    "npc.traits_per_npc": ("number", 0, None),
+    "npc.class_cap": ("number", 0, None),
+    "npc.notables_per_tier": ("array", None, None),
+    "npc.guard_min_by_tier": ("array", None, None),
+    "npc.guard_mix_by_tier": ("array", None, None),
+    "npc.level_ranges.trade": ("array", None, None),
+    "npc.level_ranges.guard": ("array", None, None),
+    "npc.level_ranges.adventurer": ("array", None, None),
+    "npc.level_ranges.elite": ("array", None, None),
+    "npc.spec_class_mult.farming.farmer": ("number", 0, None),
+    "npc.spec_class_mult.mining.blacksmith": ("number", 0, None),
+    "npc.spec_class_mult.trade.merchant": ("number", 0, None),
+    "npc.spec_class_mult.fishing.farmer": ("number", 0, None),
+    "npc.culture_class_mult.imperial.cleric": ("number", 0, None),
+    "npc.culture_class_mult.imperial.knight": ("number", 0, None),
+    "npc.culture_class_mult.frontier.ranger": ("number", 0, None),
+    "npc.culture_class_mult.frontier.bard": ("number", 0, None),
+    "npc.culture_class_mult.outlaw.rogue": ("number", 0, None),
+    "npc.culture_class_mult.outlaw.cleric": ("number", 0, None),
+    "npc.culture_class_mult.outlaw.knight": ("number", 0, None),
+    "npc.culture_class_mult.peasant.farmer": ("number", 0, None),
     "prologue.start_season": ("number", None, None),
     "prologue.start_day": ("number", None, None),
     "prologue.start_hm": ("string", None, None),
@@ -1534,7 +1560,7 @@ def schema_appearance(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]])
 
 ACTOR_KINDS = ("player", "npc", "monster", "animal", "minion")
 ACTOR_STATES = ("idle", "walk", "hurt", "cast", "death", "dodge", "attack")
-ACTOR_BRAINS = ("none", "dummy_wander", "combat_striker", "combat_shooter", "monster")   # brains registered in GML (actor_brain_register)
+ACTOR_BRAINS = ("none", "dummy_wander", "combat_striker", "combat_shooter", "monster", "npc_idle")   # brains registered in GML (actor_brain_register)
 ACTOR_FIELDS: dict[str, FieldRule] = {
     "id": ("id", True), "name_key": ("string", True), "kind": ("string", True), "art": ("object", True),
     "art_group": ("string", False), "level": ("number", False), "base_stats": ("object", True), "faction": ("string", True),
@@ -3865,7 +3891,85 @@ def schema_quests(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> 
             rep.error(rel, qid, "stages", "no path ends the quest")
 
 
+def _npc_schema(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """Step 44: the NPC files are cross-checked together (once, from npc_classes)."""
+    data = Path(__file__).resolve().parents[1] / "datafiles" / "data"
+
+    def load(name: str) -> Any:
+        return json.loads((data / name).read_text(encoding="utf-8-sig"))
+
+    if not rel.endswith("npc_classes.json"):
+        return
+    classes = {r["id"]: r for r in doc["rows"]}
+    jobs = {r["id"]: r for r in load("jobs.json")["rows"]}
+    traits = {r["id"]: r for r in load("traits.json")["rows"]}
+    abil = {r["id"] for r in load("npc_abilities.json")["rows"]}
+    spell_keys = set(load("spells.json")["rows"][0])
+    plots = {r["id"] for r in load("plot_types.json")["rows"]}
+    items = {r["id"] for f in ("items.json", "items_gear.json") for r in load(f)["rows"]}
+    towns = {r["id"] for r in load("towns.json")["rows"]}
+    actors = {r["id"] for r in load("actor_defs.json")["rows"]}
+    pools = load("name_pools.json")["cultures"]
+    if len(classes) != 10:
+        rep.error(rel, "-", "rows", f"10 classes required, found {len(classes)}")
+    if len(traits) != 24:
+        rep.error("data/traits.json", "-", "rows", f"24 traits required, found {len(traits)}")
+    for cid, c in classes.items():
+        for key, known in (("preferred_jobs", jobs), ("abilities", abil)):
+            for v in c[key]:
+                if v not in known:
+                    rep.error(rel, cid, key, f"unknown id '{v}'")
+        for v in c["trait_affinity"]:
+            if v not in traits:
+                rep.error(rel, cid, "trait_affinity", f"unknown trait '{v}'")
+        for tier in c["equipment_by_tier"]:
+            for v in tier:
+                if v not in items:
+                    rep.error(rel, cid, "equipment_by_tier", f"unknown item '{v}'")
+    for jid, j in jobs.items():
+        for v in j["classes"]:
+            if v not in classes:
+                rep.error("data/jobs.json", jid, "classes", f"unknown class '{v}'")
+        for v in j["plots"]:
+            if v not in plots:
+                rep.error("data/jobs.json", jid, "plots", f"unknown plot type '{v}'")
+    slots = {s for j in jobs.values() for s in j["slot_names"]}
+    for p in load("plot_types.json")["rows"]:
+        for chain in p["chain"].values():
+            for step in chain:
+                for w in step.get("work_slots", []):
+                    if w["job"] not in slots:
+                        rep.error("data/plot_types.json", p["id"], "work_slots", f"no job covers '{w['job']}'")
+    for tid, t in traits.items():
+        for v in t["conflicts"]:
+            if v not in traits or tid not in traits[v]["conflicts"]:
+                rep.error("data/traits.json", tid, "conflicts", f"'{v}' is not mutual")
+    for r in load("npc_abilities.json")["rows"]:
+        missing = spell_keys - set(r) - {"evolutions", "passives", "unlock"}
+        if missing or r.get("npc_only") is not True:
+            rep.error("data/npc_abilities.json", r["id"], "shape", f"spell fields missing {sorted(missing)} / npc_only")
+    for cul, p in pools.items():
+        if len(set(p["male"] + p["female"])) < 60 or len(set(p["family"])) < 60 or len(set(p["bynames"])) < 20:
+            rep.error("data/name_pools.json", cul, "pools", "need 60 given, 60 family, 20 bynames")
+    for cul in {r["culture"] for r in load("towns.json")["rows"]}:
+        if cul not in pools:
+            rep.error("data/name_pools.json", cul, "cultures", "town culture without names")
+    for n in load("npcs_named.json")["rows"]:
+        f = "data/npcs_named.json"
+        if n["class"] not in classes or n["job"] not in jobs:
+            rep.error(f, n["id"], "class/job", "unknown id")
+        if len(n["traits"]) != 3 or any(t not in traits for t in n["traits"]) or any(
+                b in traits.get(a, {}).get("conflicts", []) for a in n["traits"] for b in n["traits"]):
+            rep.error(f, n["id"], "traits", "3 known, non-conflicting traits required")
+        if n["town"] and n["town"] not in towns:
+            rep.error(f, n["id"], "town", f"unknown town '{n['town']}'")
+        if n["actor_def"] and n["actor_def"] not in actors:
+            rep.error(f, n["id"], "actor_def", f"unknown actor def '{n['actor_def']}'")
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
+    "npc_classes": _npc_schema, "npc_abilities": _npc_schema, "jobs": _npc_schema, "traits": _npc_schema,
+    "name_pools": _npc_schema, "npcs_named": _npc_schema,
     "flags": schema_flags,
     "dialogue": schema_dialogue,
     "quests": schema_quests,
@@ -3933,6 +4037,8 @@ def schema_for(rel: str) -> str | None:
         return "recipes"
     if p.name == "stations.json":
         return "stations"
+    if p.name in ("npc_classes.json", "npc_abilities.json", "jobs.json", "traits.json", "name_pools.json", "npcs_named.json"):
+        return p.stem
     if p.name == "balance.json":
         return "balance"
     if p.name == "input.json":

@@ -1,0 +1,245 @@
+{
+ "schema": 1,
+ "notes": "spells.json row shape, npc_only; not loaded into the hero's spell system. TODO(step-47).",
+ "rows": [
+  {
+   "id": "npc_shield_bash",
+   "npc_only": true,
+   "school": "martial",
+   "tier": 1,
+   "tags": [
+    "npc"
+   ],
+   "status": "planned",
+   "requires_system": "",
+   "cost": {
+    "mana": 0
+   },
+   "cooldown_s": 6,
+   "cast": {
+    "mode": "instant",
+    "time_s": 0,
+    "tick_s": 0,
+    "max_s": 0,
+    "move_mult": 0.6,
+    "interruptible": true,
+    "gcd": true
+   },
+   "target": "direction",
+   "range_px": 24,
+   "shape": {},
+   "effects": [
+    {
+     "kind": "damage",
+     "type": "physical",
+     "base": 8
+    }
+   ],
+   "taint": 0,
+   "name_key": "npc.ability.npc_shield_bash",
+   "desc_key": "npc.ability.npc_shield_bash_desc",
+   "icon": "",
+   "vfx": {},
+   "level_curve": false
+  },
+  {
+   "id": "npc_aimed_shot",
+   "npc_only": true,
+   "school": "martial",
+   "tier": 1,
+   "tags": [
+    "npc"
+   ],
+   "status": "planned",
+   "requires_system": "",
+   "cost": {
+    "mana": 0
+   },
+   "cooldown_s": 5,
+   "cast": {
+    "mode": "instant",
+    "time_s": 0,
+    "tick_s": 0,
+    "max_s": 0,
+    "move_mult": 0.6,
+    "interruptible": true,
+    "gcd": true
+   },
+   "target": "direction",
+   "range_px": 220,
+   "shape": {},
+   "effects": [
+    {
+     "kind": "damage",
+     "type": "physical",
+     "base": 14
+    }
+   ],
+   "taint": 0,
+   "name_key": "npc.ability.npc_aimed_shot",
+   "desc_key": "npc.ability.npc_aimed_shot_desc",
+   "icon": "",
+   "vfx": {},
+   "level_curve": false
+  },
+  {
+   "id": "npc_arcane_bolt",
+   "npc_only": true,
+   "school": "arcane",
+   "tier": 1,
+   "tags": [
+    "npc"
+   ],
+   "status": "planned",
+   "requires_system": "",
+   "cost": {
+    "mana": 0
+   },
+   "cooldown_s": 3,
+   "cast": {
+    "mode": "instant",
+    "time_s": 0,
+    "tick_s": 0,
+    "max_s": 0,
+    "move_mult": 0.6,
+    "interruptible": true,
+    "gcd": true
+   },
+   "target": "direction",
+   "range_px": 200,
+   "shape": {},
+   "effects": [
+    {
+     "kind": "damage",
+     "type": "arcane",
+     "base": 14
+    }
+   ],
+   "taint": 0,
+   "name_key": "npc.ability.npc_arcane_bolt",
+   "desc_key": "npc.ability.npc_arcane_bolt_desc",
+   "icon": "",
+   "vfx": {},
+   "level_curve": false
+  },
+  {
+   "id": "npc_mend",
+   "npc_only": true,
+   "school": "holy",
+   "tier": 1,
+   "tags": [
+    "npc"
+   ],
+   "status": "planned",
+   "requires_system": "",
+   "cost": {
+    "mana": 0
+   },
+   "cooldown_s": 8,
+   "cast": {
+    "mode": "instant",
+    "time_s": 0,
+    "tick_s": 0,
+    "max_s": 0,
+    "move_mult": 0.6,
+    "interruptible": true,
+    "gcd": true
+   },
+   "target": "direction",
+   "range_px": 120,
+   "shape": {},
+   "effects": [
+    {
+     "kind": "heal",
+     "base": 18
+    }
+   ],
+   "taint": 0,
+   "name_key": "npc.ability.npc_mend",
+   "desc_key": "npc.ability.npc_mend_desc",
+   "icon": "",
+   "vfx": {},
+   "level_curve": false
+  },
+  {
+   "id": "npc_smite",
+   "npc_only": true,
+   "school": "holy",
+   "tier": 1,
+   "tags": [
+    "npc"
+   ],
+   "status": "planned",
+   "requires_system": "",
+   "cost": {
+    "mana": 0
+   },
+   "cooldown_s": 4,
+   "cast": {
+    "mode": "instant",
+    "time_s": 0,
+    "tick_s": 0,
+    "max_s": 0,
+    "move_mult": 0.6,
+    "interruptible": true,
+    "gcd": true
+   },
+   "target": "direction",
+   "range_px": 140,
+   "shape": {},
+   "effects": [
+    {
+     "kind": "damage",
+     "type": "holy",
+     "base": 12
+    }
+   ],
+   "taint": 0,
+   "name_key": "npc.ability.npc_smite",
+   "desc_key": "npc.ability.npc_smite_desc",
+   "icon": "",
+   "vfx": {},
+   "level_curve": false
+  },
+  {
+   "id": "npc_backstab",
+   "npc_only": true,
+   "school": "martial",
+   "tier": 1,
+   "tags": [
+    "npc"
+   ],
+   "status": "planned",
+   "requires_system": "",
+   "cost": {
+    "mana": 0
+   },
+   "cooldown_s": 6,
+   "cast": {
+    "mode": "instant",
+    "time_s": 0,
+    "tick_s": 0,
+    "max_s": 0,
+    "move_mult": 0.6,
+    "interruptible": true,
+    "gcd": true
+   },
+   "target": "direction",
+   "range_px": 24,
+   "shape": {},
+   "effects": [
+    {
+     "kind": "damage",
+     "type": "physical",
+     "base": 18
+    }
+   ],
+   "taint": 0,
+   "name_key": "npc.ability.npc_backstab",
+   "desc_key": "npc.ability.npc_backstab_desc",
+   "icon": "",
+   "vfx": {},
+   "level_curve": false
+  }
+ ]
+}

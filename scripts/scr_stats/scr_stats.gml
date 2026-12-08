@@ -497,6 +497,21 @@ function stats_set_level_flat(_a, _lv) {
     _R.dirty = true;
 }
 
+/// @function stats_set_npc(actor, level, attributes)
+/// @description Step 44: level and the six attributes of an NPC actor (from its class), full health.
+function stats_set_npc(_a, _lv, _attrs) {
+    var _R = stats_record(_a);
+    if (_R == undefined || _R.profile != StatsProfile.ATTRIBUTE) return;
+    _R.level = clamp(floor(_lv), 1, 100);
+    for (var _i = 0; _i < STATS_ATTR_N; _i++) _R.inv[_i] = _attrs[_i];
+    _R.dirty = true;
+    stats__recompute(_R);
+    var _G = global.__stats.G;
+    _R.hp = _R.val[_G.ix_hp_max];
+    _R.mana = _R.val[_G.ix_mana_max];
+    _R.regen = false;
+}
+
 /// @function stats_record(actor)
 /// @returns {Struct|Undefined} The record (read only outside scr_stats*)
 function stats_record(_a) {

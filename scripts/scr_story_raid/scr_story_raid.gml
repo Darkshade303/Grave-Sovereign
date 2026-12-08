@@ -15,8 +15,8 @@
 #macro RAID_REACH      20          // px: close enough to swing
 #macro RAID_PAUSE_S    0.9         // from one swing to the next
 #macro RAID_RUSH       1.7         // bandits charge this much faster than they walk
-#macro RAID_HIT_BANDIT 0.55        // share of a defender's health one bandit blow aims at (armour takes some off)
-#macro RAID_HIT_GUARD  0.22        // share of a bandit's health one defender blow takes
+#macro RAID_HIT_BANDIT 0.40        // share of a defender's health one bandit blow aims at (armour takes some off)
+#macro RAID_HIT_GUARD  0.28        // share of a bandit's health one defender blow takes
 #macro RAID_TURNED_HIT 0.06        // a surviving guard's blow on the hero, as a share of its health
 // the village proper (tiles): leaving it on any side is where the wounded guard steps in
 #macro RAID_VIL_X0     351

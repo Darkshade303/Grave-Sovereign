@@ -308,6 +308,7 @@ function actor__move(_a, _steps, _separate) {
             if (_want > 0.01 && _res.moved < _want * 0.25) _a.ai.stall += _dt; else _a.ai.stall = 0;
         }
     }
+    if (_a.kind == ActorKind.PLAYER) actor__block(_a, _M);
     if (_a.kb_x != 0 || _a.kb_y != 0) {
         var _k = max(0, 1 - _A.cfg.kb_decay * _dt);
         _a.kb_x *= _k;
@@ -315,6 +316,23 @@ function actor__move(_a, _steps, _separate) {
         if (abs(_a.kb_x) + abs(_a.kb_y) < 0.5) { _a.kb_x = 0; _a.kb_y = 0; }
     }
     if (!_a.face_ctl) actor__face(_a, _a.vel_x, _a.vel_y);     // Step 16: the player controller faces the aim itself
+}
+
+/// Step 44: the hero cannot walk through `blocker` actors (townspeople). They stay put; the hero is moved back to the
+/// edge of the body (through nav_move, so never into a wall), which also lets it slide around them.
+function actor__block(_a, _M) {
+    static _q = [];
+    var _n = actor_query_radius(_a.map_id, _a.pos_x, _a.pos_y, _a.radius + global.__actor.max_radius, _q, 1 << ActorKind.NPC, _a.aid);
+    for (var _i = 0; _i < _n; _i++) {
+        var _o = _q[_i];
+        if (!_o.blocker) continue;
+        var _dx = _a.pos_x - _o.pos_x, _dy = _a.pos_y - _o.pos_y;
+        var _rr = _a.radius + _o.radius;
+        var _d = sqrt(_dx * _dx + _dy * _dy);
+        if (_d >= _rr) continue;
+        if (_d < 0.01) { _dx = 0; _dy = 1; _d = 1; }
+        actor__move_body(_a, _M, _dx / _d * (_rr - _d), _dy / _d * (_rr - _d));
+    }
 }
 
 /// @function actor__move_body(actor, map, mx, my)
