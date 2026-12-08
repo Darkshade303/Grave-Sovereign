@@ -184,6 +184,7 @@ cut_update(state == GameState.PLAYING && !ui_sim_paused);        // Step 37: bef
 dev_prof_end("cutscene");
 ai_update();                          // Step 21: per-frame AI counters
 sim_update(_act_tick);                // Step 45: tiers, materialise / dematerialise, Far queue
+if (_act_tick) npc_plan_update();     // Step 47: queued plans (budgeted)
 sim_inspect_update();
 actor_update(_act_tick, _act_tick || state == GameState.PAUSED || state == GameState.PLAYING);
 spawn_update(_play && !story_prologue_calm());     // Step 21 B: zones, culling (Step 40: none during the opening)

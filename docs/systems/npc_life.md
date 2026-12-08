@@ -27,6 +27,8 @@ Status: **Part A runs (owner: people walk). Part B written, not compiled or play
 - Activity scoring (`npc_life_score`): the schedule wins unless another activity scores 15 % higher.
 - `npc poi <town>`, F10 shows the activity and needs, events `workplace_staffed`, `npc_need_critical`.
 
+Step 47 part A takes some decisions over (free time; work hours of people without a station): `docs/systems/npc_ai.md`.
+
 ## Differences from the step text
 - No new animations or tool props: preloaded art is 93.4 of 96 MiB. TODO(step-46) needs a lazy townsfolk set for them.
 - No waiting queues or hold timers: a full place means standing nearby.

@@ -352,6 +352,7 @@ function npc_life_reset() {
     global.__npclife.roam = {};
     global.__npclife.locked = [];
     global.__npclife.lamp_town = "";
+    npc_goal_reset();                   // Step 47
     light_remove_owner(NPCPOI_LAMPS);
 }
 
@@ -472,6 +473,7 @@ function npc_life_think(_g, _n, _now) {
     var _min = _now mod 1440;
     var _b = npc_life_block(_n.job, _n.serial, _min, _day mod 7);
     var _id = npc_life_choose(_n.needs, _b[2], _L.critical, _n.traits);
+    var _chosen = _id;
     var _key = string(_n.npc_id);
     var _post = _n;                                                  // whose work place this is
     var _owner_id = _L.cover[$ _key];
@@ -483,7 +485,13 @@ function npc_life_think(_g, _n, _now) {
         }
     }
     if (_id == "work" && array_get_index(_L.outdoor, _n.job) >= 0 && npc_life__foul(_n.town, _now)) _id = "shelter";
-    if ((_L.absent[$ _key] ?? undefined) != undefined && _L.absent[$ _key].end_min > _now) _id = "shelter";
+    var _away = (_L.absent[$ _key] ?? undefined) != undefined && _L.absent[$ _key].end_min > _now;
+    if (_away) _id = "shelter";
+    // Step 47: in free time, and in the work hours of people without a station, a goal may take this decision
+    if (!_away && _post == _n && ai_action_think(_g, _n, _b, _chosen, _now)) {
+        if (_b[2] == "work") npc_life__pay(_n, _now);
+        return;
+    }
     var _A = _L.acts[$ _id] ?? _L.acts[$ "sit_rest"];
     if (_id == "work" || _id == "patrol") npc_life__pay(_n, _now);
     var _to = npc_life_place((_A.place == "work") ? _post : _n, _A.place, _now);
@@ -499,7 +507,7 @@ function npc_life_think(_g, _n, _now) {
     var _px = _g.px, _py = _g.py;
     if (_to != undefined) { _px = floor((_to[0] + 0.5) * TILE); _py = floor((_to[1] + 0.5) * TILE); }
     // one walk per decision: arriving, or giving up at a shut door, both lead to staying
-    if (_g.last_kind != "travel" && point_distance(_g.px, _g.py, _px, _py) > TILE * 1.5) {
+    if ((_g.last_kind != "travel" || _was == AIACT_WALK) && point_distance(_g.px, _g.py, _px, _py) > TILE * 1.5) {
         _n.act = (_A.id == "work" || _A.id == "patrol") ? NPCLIFE_WALK_WORK : NPCLIFE_WALK;
         npc_life__staffed(_n, _was);
         sim_action_set(_g, "travel", { x0: _g.px, y0: _g.py, x1: _px, y1: _py }, _now);

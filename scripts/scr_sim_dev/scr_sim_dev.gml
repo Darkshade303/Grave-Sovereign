@@ -52,6 +52,7 @@ function sim_dev__overlay_lines(_L, _C) {
         + string(sim_wheel_backlog(_S.wheel, clock_total())) + " | up/down per s " + string(_S.promo_rate) + "/" + string(_S.demo_rate)
         + " | degrade " + string(_S.degrade.level));
     array_push(_C, (_p95 > _S.cfg.total_ms) ? c_orange : c_aqua);
+    npc_goal_dev__overlay(_L, _C);                              // Step 47
 }
 
 function sim_dev__cmd_status(_args) {

@@ -578,6 +578,10 @@
   },
   "needs": {"decay": {"hunger": -4, "energy": -5, "social": -2, "safety": 1, "comfort": -1.5, "wealth": 0, "purpose": -1.5},
     "critical": 15, "start": 80, "target_gold_days": 10},
+  "goals": {"reeval_min": 30, "reeval_near_min": 10, "min_dwell_min": 60, "max_switches_per_day": 6, "fallback_min": 60, "unreachable_min": 1440,
+    "gold_floor": 60, "trade_capital": 40, "gear_price": [0, 40, 80, 140, 240, 400], "trade_margin": 1.25, "sell_margin": 1.1,
+    "need_floor": {"hunger": 30, "energy": 35, "social": 70, "comfort": 25}},
+  "planner": {"max_depth": 6, "max_nodes": 64, "budget_ms": {"active_near": 0.5, "far": 0.3}, "neg_cache_min": 30, "cache_cap": 2048},
   "schedule": {"rest_day": 6, "market_day": 2, "cover_after_min": 60, "max_stay_min": 60, "stub_tax_per_npc_day": 4},
   "economy": {
     "ilvl_exponent": 1.1,

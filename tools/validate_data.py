@@ -65,6 +65,27 @@ def type_name(v: Any) -> str:
 # path -> (type, min, max). Later steps add their keys here (and in docs/schemas/balance.md).
 BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "schema": ("number", 1, None),
+    "goals.reeval_min": ("number", 0, None),
+    "goals.reeval_near_min": ("number", 0, None),
+    "goals.min_dwell_min": ("number", 0, None),
+    "goals.max_switches_per_day": ("number", 0, None),
+    "goals.fallback_min": ("number", 0, None),
+    "goals.unreachable_min": ("number", 0, None),
+    "goals.gold_floor": ("number", 0, None),
+    "goals.trade_capital": ("number", 0, None),
+    "goals.trade_margin": ("number", 0, None),
+    "goals.sell_margin": ("number", 0, None),
+    "goals.need_floor.hunger": ("number", 0, None),
+    "goals.need_floor.energy": ("number", 0, None),
+    "goals.need_floor.social": ("number", 0, None),
+    "goals.need_floor.comfort": ("number", 0, None),
+    "planner.max_depth": ("number", 0, None),
+    "planner.max_nodes": ("number", 0, None),
+    "planner.budget_ms.active_near": ("number", 0, None),
+    "planner.budget_ms.far": ("number", 0, None),
+    "planner.neg_cache_min": ("number", 0, None),
+    "planner.cache_cap": ("number", 0, None),
+    "goals.gear_price": ("array", None, None),
     "npc.max_present": ("number", 0, None),
     "npc.max_per_town": ("number", 0, None),
     "npc.traits_per_npc": ("number", 0, None),
@@ -3721,8 +3742,8 @@ def schema_grudges(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) ->
 # ------------------------------------------------------------------------------------- Step 39: quests
 
 QUEST_TYPES = {"main", "side", "guild", "dynamic", "contract"}
-QUEST_KINDS = {"kill", "collect", "deliver", "talk", "reach", "survive", "raise", "craft", "level", "event"}
-QUEST_KINDS_PLANNED = {"escort": "Step 47", "burn": "Step 54", "fish": "Step 67", "cook": "Step 69"}
+QUEST_KINDS = {"kill", "collect", "deliver", "talk", "reach", "survive", "raise", "craft", "level", "event", "escort"}
+QUEST_KINDS_PLANNED = {"burn": "Step 54", "fish": "Step 67", "cook": "Step 69"}
 
 
 def _quest_ids() -> dict[str, dict]:
@@ -4030,7 +4051,59 @@ def schema_npc_life(rel: str, data: Any, rep: Report, ids: dict[str, set[str]]) 
                 rep.error(rel, row["id"], variant, "does not cover 24 hours")
 
 
+def schema_npc_ai(rel: str, data: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """Step 47: actions.json and goals.json are cross-checked together (once, from actions)."""
+    if Path(rel).name != "actions.json":
+        return
+    root = Path(__file__).resolve().parent.parent / "datafiles" / "data"
+
+    def load(name: str) -> dict:
+        return json.loads((root / name).read_text(encoding="utf-8-sig"))
+
+    facts = data.get("facts", [])
+    if len(facts) > 62 or len(set(facts)) != len(facts):
+        rep.error(rel, "-", "facts", "at most 62 unique fact names")
+    acts = {r["id"] for r in data["rows"]}
+    activities = {r["id"] for r in load("activities.json")["rows"]}
+    classes = {r["id"] for r in load("npc_classes.json")["rows"]}
+    places = {"work", "bed", "home", "social", "altar", "market", "post", "gate"}
+    resolvers = {"none", "work", "hunt", "fight", "gather", "forage", "sell_loot", "buy_gear", "buy_goods", "trade",
+                 "sell_goods", "craft", "farm", "perform", "deliver", "heal", "escort"}
+    for r in data["rows"]:
+        for key in ("pre", "no", "add", "del"):
+            for f in r.get(key, []):
+                if f not in facts:
+                    rep.error(rel, r["id"], key, f"unknown fact '{f}'")
+        if r.get("requires") not in places:
+            rep.error(rel, r["id"], "requires", "unknown place")
+        if r.get("detailed") not in activities:
+            rep.error(rel, r["id"], "detailed", "unknown activity")
+        if r.get("abstract") not in resolvers:
+            rep.error(rel, r["id"], "abstract", "unknown resolver")
+        if r.get("duration", 0) < 1 or r.get("cost", 0) <= 0:
+            rep.error(rel, r["id"], "duration/cost", "must be positive")
+        if any(c not in classes for c in r.get("classes", [])):
+            rep.error(rel, r["id"], "classes", "unknown class")
+    goals = load("goals.json")
+    g = "data/goals.json"
+    jobs = {r["id"] for r in load("jobs.json")["rows"]}
+    if len(goals["rows"]) > 8:
+        rep.error(g, "-", "rows", "at most 8 goals (NPCGOAL_SLOTS)")
+    if "maintain_life" not in {r["id"] for r in goals["rows"]}:
+        rep.error(g, "-", "rows", "needs maintain_life")
+    if any(j not in jobs for j in goals.get("autonomous_jobs", [])):
+        rep.error(g, "-", "autonomous_jobs", "unknown job")
+    if any(a not in activities for a in goals.get("free_activities", [])):
+        rep.error(g, "-", "free_activities", "unknown activity")
+    for r in goals["rows"]:
+        if any(a not in acts for a in r.get("actions", [])):
+            rep.error(g, r["id"], "actions", "unknown action")
+        if any(f not in facts for f in r.get("want", [])):
+            rep.error(g, r["id"], "want", "unknown fact")
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
+    "actions": schema_npc_ai, "goals": schema_npc_ai,
     "schedules": schema_npc_life,
     "npc_classes": _npc_schema, "npc_abilities": _npc_schema, "jobs": _npc_schema, "traits": _npc_schema,
     "name_pools": _npc_schema, "npcs_named": _npc_schema,
@@ -4105,6 +4178,8 @@ def schema_for(rel: str) -> str | None:
         return p.stem
     if p.name == "schedules.json":
         return "schedules"
+    if p.name in ("actions.json", "goals.json"):
+        return p.stem
     if p.name == "balance.json":
         return "balance"
     if p.name == "input.json":

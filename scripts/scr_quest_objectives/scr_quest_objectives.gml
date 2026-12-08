@@ -18,7 +18,7 @@ function quest_objectives_init() {
     quest_kind_register("craft", ["item_crafted"]);
     quest_kind_register("level", ["level_up"]);
     quest_kind_register("event", []);
-    quest_kind_register("escort", ["escort_arrived"], "Step 47");
+    quest_kind_register("escort", ["escort_arrived"]);                  // Step 47: scr_ai_action
     quest_kind_register("burn", ["structure_burned"], "Step 54");
     quest_kind_register("fish", ["fish_caught"], "Step 67");
     quest_kind_register("cook", ["item_cooked"], "Step 69");
@@ -319,6 +319,10 @@ function quest__amount(_o, _ev, _p) {
         case "craft": return (_o.item == "" || array_contains(_p.outputs, _o.item)) ? 1 : 0;
         case "raise": return (_o.tier <= 0 || (_p[$ "tier"] ?? 0) >= _o.tier) ? 1 : 0;
         case "level": return (_p.level >= _o.level) ? _o.count : 0;
+        case "escort":                                   // `npc` optionally names who must arrive
+            if (!_p.alive) return 0;
+            var _who = (_o.npc == "") ? undefined : npc_get(_p.escortee_id);
+            return (_o.npc == "" || (_who != undefined && _who.def_id == _o.npc)) ? 1 : 0;
         case "event":
             var _n = variable_struct_get_names(_o.match_on);
             for (var _i = 0; _i < array_length(_n); _i++) {

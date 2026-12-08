@@ -150,3 +150,8 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 ## NPC life (Step 46)
 - `workplace_staffed {town_id, plot_id (work tile key), npc_id, staffed}`: a work place is taken or left.
 - `npc_need_critical {npc_id, need}`: a need fell below `needs.critical`.
+
+## NPC goals (Step 47)
+- `npc_goal_changed {npc_id, old, new, reason}` — scr_npc_goal.
+- `npc_plan_failed {npc_id, goal, reason}` — scr_npc_goal ("no plan", "unreachable").
+- `escort_arrived {escortee_id, destination (town id), alive}` and `escort_failed {escortee_id, cause}` — scr_ai_action.

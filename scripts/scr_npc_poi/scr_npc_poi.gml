@@ -75,7 +75,9 @@ function npc_life_pose_clip(_act, _job) {
         case "pray": return "kneel";
         case "sit_rest": return "kneel";
         case "socialise":
-        case "browse_market": return "interact";
+        case "browse_market":
+        case "errand": return "interact";
+        case "study": return "kneel";
         case "work":
             if (_job == "smith" || _job == "armorer" || _job == "miner" || _job == "woodcutter" || _job == "builder") return "attack_melee";
             if (_job == "farmer" || _job == "herbalist" || _job == "cook" || _job == "fisher") return "pickup";
@@ -89,7 +91,7 @@ function npc_life_pose_clip(_act, _job) {
 function npc_life_pose(_a) {
     var _n = npc_get(_a.aid);
     var _g = sim_agent(_a.aid);
-    if (_n == undefined || _g == undefined || _g.act == undefined || _g.act.kind != "idle_at") { _a.clip_ovr = -1; return; }
+    if (_n == undefined || _g == undefined || _g.act == undefined || (_g.act.kind != "idle_at" && _g.act.kind != AIACT_KIND)) { _a.clip_ovr = -1; return; }
     var _key = (_n.act == "sleep") ? (npc_life_has_home(_n) ? _n.bed : -1) : _n.poi;
     if (_key >= 0) {
         var _px = (_key mod NPC_TILES) * TILE + 8, _py = (_key div NPC_TILES) * TILE + 8;

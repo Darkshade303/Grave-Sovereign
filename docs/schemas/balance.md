@@ -222,3 +222,9 @@ The crit multiplier is the `crit_mult` stat (`stats.defs.crit_mult.base` 1.5).
 | `fast_travel.free_under_tiles` / `gold_per_tile` / `gold_min` | 60 / 0.2 / 5 | crowns price |
 | `fast_travel.tiles_per_soul` / `soul_min` | 100 / 1 | souls price |
 | `fast_travel.minutes_per_tile` / `combat_s` | 0.1 / 10 | journey time; "in combat" window |
+
+## goals.* and planner.* (Step 47)
+`goals`: reeval_min 30, reeval_near_min 10, min_dwell_min 60, max_switches_per_day 6, fallback_min 60,
+unreachable_min 1440, gold_floor 60, trade_capital 40, gear_price [by current gear tier], trade_margin 1.25,
+sell_margin 1.1, need_floor {hunger, energy, social, comfort} (below it the routine wins).
+`planner`: max_depth 6, max_nodes 64, budget_ms {active_near 0.5, far 0.3}, neg_cache_min 30, cache_cap 2048.

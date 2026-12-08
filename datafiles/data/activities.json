@@ -81,6 +81,37 @@
    "effects": {
     "purpose": 4.5
    }
+  },
+  {
+   "id": "errand",
+   "place": "market",
+   "effects": {
+    "purpose": 4.5,
+    "social": 4
+   }
+  },
+  {
+   "id": "outing",
+   "place": "post",
+   "effects": {
+    "purpose": 4.5,
+    "social": 4
+   }
+  },
+  {
+   "id": "study",
+   "place": "home",
+   "effects": {
+    "purpose": 4.5,
+    "comfort": 2
+   }
+  },
+  {
+   "id": "walk_goal",
+   "place": "home",
+   "effects": {
+    "purpose": 1.5
+   }
   }
  ]
 }
