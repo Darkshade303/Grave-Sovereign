@@ -1,5 +1,5 @@
-// scr_spawn (IDE folder AI) — Step 21 part B: spawn zones from world_meta, filling and respawn, temporary culling to
-// records, zone counters and the `spawn` save module. Docs: docs/systems/spawning.md.
+// scr_spawn (IDE folder AI) — Step 21 part B: spawn zones from world_meta, filling and respawn, zone monsters as Sim
+// agents (Step 45), zone counters and the `spawn` save module. Docs: docs/systems/spawning.md.
 
 #macro SPAWN_OWNER   "spawn"
 #macro SPAWN_SLICE   32          // zones / members / records looked at per frame
@@ -13,8 +13,7 @@ function spawn_init(_c) {
             cap_max: data_get(_c, "cap_max", 24), activate_px: data_get(_c, "activate_px", 2000),
             interval_s: data_get(_c, "interval_s", 0.25), tries: data_get(_c, "tries", 8), retry_s: data_get(_c, "retry_s", 1),
             min_player_px: data_get(_c, "min_player_px", 300), cam_margin_px: data_get(_c, "cam_margin_px", 64),
-            cull_px: data_get(_c, "cull_px", 1600), materialise_px: data_get(_c, "materialise_px", 1400),
-            materialise_per_frame: data_get(_c, "materialise_per_frame", 4), respawn_s: data_get(_c, "respawn_s", 120),
+            respawn_s: data_get(_c, "respawn_s", 120),
             respawn_jitter: data_get(_c, "respawn_jitter", 0.25), respawn_gap_s: data_get(_c, "respawn_gap_s", 5),
             elite_chance: data_get(_c, "elite_chance", 0.05), art_wait_s: data_get(_c, "art_wait_s", 3),
             pack_min: data_get(_c, "pack_min", 2), pack_max: data_get(_c, "pack_max", 3),
@@ -22,15 +21,22 @@ function spawn_init(_c) {
             elite_xp: data_get(data_get(_bal, "elite", {}), "xp", 3)
         },
         ready: false, zones: [], zone_ix: {}, safe: [], species: [],
-        now: 0, active: [], scan_i: 0, cull_i: 0, rec_i: 0, next_pid: 1,
-        members: [], member_by: {}, records: [], packs: {},
+        now: 0, active: [], scan_i: 0, next_pid: 1,
+        members: [], member_by: {}, packs: {},      // members: zone monsters with an actor
         items: {},               // Step 21 leftovers in old saves (crowns moved to econ_, Step 35)
-        attempts: 0, rejected: {}, spawned: 0, culled_total: 0, us: 0,
+        attempts: 0, rejected: {}, spawned: 0, us: 0,
         ev_kill: { zone_id: "", def_id: "" }, pending: undefined, debug: false
     };
     evt_on("actor_killed", SPAWN_OWNER, spawn__on_killed);
     save_register("spawn", 1, spawn__save, spawn__load, undefined, 139, ["actors", "stats", "combat"]);
     save_register_fixup("spawn", spawn__fixup);
+}
+
+/// @function spawn_sim_register()
+/// @description After sim_init: zone monsters are the Sim source "spawn" (module `spawn` saves them).
+function spawn_sim_register() {
+    sim_source_register("spawn", { cap: -1, valid: spawn__sim_valid, allowed: spawn__sim_allowed,
+        materialise: spawn__sim_materialise, dematerialise: spawn__sim_dematerialise, gone: spawn__sim_gone });
 }
 
 /// @function spawn_shutdown()
@@ -280,8 +286,6 @@ function spawn_update(_tick) {
         spawn_zone_fire(_A, _S.now, _C);
         if (spawn_zone_deficit(_A) > 0) spawn__try(_S, _A, _h);
     }
-    spawn__cull(_S, _h);
-    spawn__materialise(_S, _h);
     _S.us = get_timer() - _t0;
 }
 
@@ -352,7 +356,7 @@ function spawn__try(_S, _Z, _h) {
         var _px = (_follow ? _Z.pack_x : _Z.x) + lengthdir_x(_dist, _ang);
         var _py = (_follow ? _Z.pack_y : _Z.y) + lengthdir_y(_dist, _ang);
         var _why = spawn_point_rules(_px, _py, _h.pos_x, _h.pos_y, cam_view_x(), cam_view_y(), _S.safe, _C.min_player_px, _C.cam_margin_px);
-        var _far = point_distance(_px, _py, _h.pos_x, _h.pos_y) > _C.cull_px;
+        var _far = point_distance(_px, _py, _h.pos_x, _h.pos_y) > data_bal("sim.radius.near", 1280);
         if (_why == "") _why = spawn__ground(_M, _px, _py, _D.radius, _far);
         if (_why == "" && !_far && actor_query_nearest(WMAPS_OVERWORLD, _px, _py, _D.radius * 2) != undefined) _why = "actor";
         if (_why != "") { spawn__reject(_S, _why); continue; }
@@ -362,19 +366,17 @@ function spawn__try(_S, _Z, _h) {
         var _def = _Z.pack_def;
         var _elite = rng_chance(_r, _Z.gm ? story_greymoor_knob("elite_chance", 0.03) : _C.elite_chance) && actor_def("elite_" + _def) != undefined;
         if (_elite) { _def = "elite_" + _def; _lv = min(100, _lv + 1); }
+        var _meta = { zone: _Z.id, pid: _Z.pack_id, elite: _elite };
         if (_far) {
-            // never a struct that would be culled at once
-            array_push(_S.records, { aid: util_idgen_next(global.idgen), def: _def, x: _px, y: _py, hx: _px, hy: _py, lv: _lv, hpf: 1,
-                zone: _Z.id, pid: _Z.pack_id, elite: _elite, fails: 0 });
+            // never a body that would be removed at once
+            sim_agent_add("spawn", 0, actor_def(_def).kind, _def, WMAPS_OVERWORLD, _px, _py, _lv, 1, { meta: _meta });
         } else {
-            var _a = actor_create(_def, WMAPS_OVERWORLD, _px, _py);
+            var _a = actor_create(_def, WMAPS_OVERWORLD, _px, _py, { transient: true });
             if (_a == undefined) { spawn__reject(_S, "create"); continue; }
             spawn__apply_level(_a, _lv);
-            if (_Z.gm && story_greymoor_knob("monster_hp_mult", 1) != 1) {
-                stats_mod_add(_a, "hp_max", "mul", story_greymoor_knob("monster_hp_mult", 1), "greymoor:hp");
-                stats_heal_full(_a);
-            }
-            spawn__member_add(_a, _Z.id, _Z.pack_id, _a.pos_x, _a.pos_y, _elite);
+            spawn__apply_zone_hp(_a, _Z);
+            sim_agent_add("spawn", _a.aid, _a.kind, _def, WMAPS_OVERWORLD, _a.pos_x, _a.pos_y, _lv, 1, { meta: _meta, body: true });
+            spawn__member_add(_a, _Z.id, _Z.pack_id, floor(_a.pos_x), floor(_a.pos_y), _elite);
         }
         _Z.living += 1;
         _S.spawned += 1;
@@ -388,76 +390,52 @@ function spawn__try(_S, _Z, _h) {
     _Z.pack_x = 0;
 }
 
-/// @function spawn_cull(actor, member)
-/// @description Turns a live member into a record (same id) and releases the actor.
-function spawn_cull(_a, _m) {
-    var _S = global.__spawn;
-    array_push(_S.records, { aid: _a.aid, def: _a.def_id, x: _a.pos_x, y: _a.pos_y, hx: _m.hx, hy: _m.hy, lv: stats_level(_a),
-        hpf: actor_get_hp(_a) / max(1, actor_get_hp_max(_a)), zone: _m.zone, pid: _m.pid, elite: _m.elite, fails: 0 });
-    _S.culled_total += 1;
-    actor_destroy(_a);
+/// Greymoor's HP knob (Step 42).
+function spawn__apply_zone_hp(_a, _Z) {
+    if (_Z == undefined || !_Z.gm || story_greymoor_knob("monster_hp_mult", 1) == 1) return;
+    stats_mod_add(_a, "hp_max", "mul", story_greymoor_knob("monster_hp_mult", 1), "greymoor:hp");
+    stats_heal_full(_a);
 }
 
-/// @function spawn_restore(record, map_id, [nudge])
-/// @returns {Struct|Undefined} The actor again, with the record's id, level and HP fraction
-function spawn_restore(_rec, _map, _nudge = true) {
-    var _a = actor_create(_rec.def, _map, _rec.x, _rec.y, { aid: _rec.aid, no_nudge: !_nudge });
+// ----- the Sim source: an agent's meta is {zone, pid, elite}, its home anchor the spawn point -----
+
+function spawn__sim_valid(_g) { return actor_def(_g.def_id) != undefined; }
+
+function spawn__sim_allowed(_g) { return actor_def(_g.def_id) != undefined && !story_prologue_calm(); }
+
+function spawn__sim_materialise(_g) {
+    var _px = _g.px, _py = _g.py;
+    if (_g.map_id == world_maps_current_id()) {
+        var _s = sim_spot(_g, _px, _py, _g.hx, _g.hy);
+        if (_s == undefined) return undefined;
+        _px = _s[0];
+        _py = _s[1];
+    }
+    var _a = actor_create(_g.def_id, _g.map_id, _px, _py, { aid: _g.aid, transient: true });
     if (_a == undefined) return undefined;
-    spawn__apply_level(_a, _rec.lv);
-    actor_set_hp(_a, max(1, actor_get_hp_max(_a) * _rec.hpf));
-    spawn__member_add(_a, _rec.zone, _rec.pid, _rec.hx, _rec.hy, _rec.elite);
+    spawn__apply_level(_a, _g.level);
+    spawn__apply_zone_hp(_a, spawn__zone(_g.meta.zone));
+    if (_g.hpf < 1) actor_set_hp(_a, max(1, actor_get_hp_max(_a) * _g.hpf));
+    spawn__member_add(_a, _g.meta.zone, _g.meta.pid, _g.hx, _g.hy, _g.meta.elite);
     return _a;
 }
 
-function spawn__cull(_S, _h) {
-    var _count = min(SPAWN_SLICE, array_length(_S.members));
-    repeat (_count) {
-        var _n = array_length(_S.members);
-        if (_n == 0) return;
-        _S.cull_i = _S.cull_i mod _n;
-        var _m = _S.members[_S.cull_i];
-        var _a = actor_get(_m.aid);
-        if (_a == undefined || !_a.alive) {                 // removed without a combat kill (console, scripts)
-            var _Z = spawn__zone(_m.zone);
-            if (_Z != undefined) spawn_zone_death(_Z, _m.pid, _S.now, global.rng.sim, _S.cfg);
-            spawn__member_remove(_S.cull_i);
-            continue;
-        }
-        if (point_distance(_a.pos_x, _a.pos_y, _h.pos_x, _h.pos_y) > _S.cfg.cull_px) {
-            var _ai = ai_component(_a);
-            var _busy = (_ai != undefined && ai_is_engaged(_ai)) || (_a.cb != undefined && _a.cb.in_combat_t < 5);
-            if (!_busy) {
-                spawn_cull(_a, _m);
-                spawn__member_remove(_S.cull_i);
-                continue;
-            }
-        }
-        _S.cull_i += 1;
-    }
+function spawn__sim_dematerialise(_g, _a) {
+    _g.level = stats_level(_a);
+    var _m = global.__spawn.member_by[$ string(_g.aid)];
+    var _ix = (_m == undefined) ? -1 : array_get_index(global.__spawn.members, _m);
+    if (_ix >= 0) spawn__member_remove(_ix);
 }
 
-function spawn__materialise(_S, _h) {
-    var _made = 0;
-    repeat (min(SPAWN_SLICE * 2, array_length(_S.records))) {
-        var _n = array_length(_S.records);
-        if (_n == 0 || _made >= _S.cfg.materialise_per_frame) return;
-        _S.rec_i = _S.rec_i mod _n;
-        var _rec = _S.records[_S.rec_i];
-        var _M = world_maps_map();
-        if (point_distance(_rec.x, _rec.y, _h.pos_x, _h.pos_y) < _S.cfg.materialise_px
-            && map_chunk_resident(_M, floor(_rec.x / TILE) div CHUNK_TILES, floor(_rec.y / TILE) div CHUNK_TILES)) {
-            var _a = (actor_def(_rec.def) != undefined) ? spawn_restore(_rec, WMAPS_OVERWORLD) : undefined;
-            if (_a != undefined) _made += 1;
-            else _rec.fails += 1;
-            if (_a != undefined || _rec.fails >= 3) {
-                if (_a == undefined) { var _Z = spawn__zone(_rec.zone); if (_Z != undefined) _Z.living = max(0, _Z.living - 1); }
-                _S.records[_S.rec_i] = _S.records[_n - 1];
-                array_pop(_S.records);
-                continue;
-            }
-        }
-        _S.rec_i += 1;
-    }
+/// A body vanished without a combat kill (console, scripts): the slot starts its respawn timer.
+function spawn__sim_gone(_g) {
+    var _S = global.__spawn;
+    var _m = _S.member_by[$ string(_g.aid)];
+    if (_m == undefined) return;
+    var _Z = spawn__zone(_m.zone);
+    if (_Z != undefined) spawn_zone_death(_Z, _m.pid, _S.now, global.rng.sim, _S.cfg);
+    var _ix = array_get_index(_S.members, _m);
+    if (_ix >= 0) spawn__member_remove(_ix);
 }
 
 // =====================================================================================
@@ -468,20 +446,25 @@ function spawn__on_killed(_p) {
     var _S = global.__spawn;
     if (_p.map_id == ACTOR_SELFTEST_MAP) return;
     var _m = _S.member_by[$ string(_p.victim_id)];
+    var _g = sim_agent(_p.victim_id);
+    var _own = (_g != undefined && _g.source == "spawn");
+    var _from = (_m != undefined) ? _m : (_own ? _g.meta : undefined);     // abstract kills have no member
+    if (_from == undefined) return;
+    var _Z = spawn__zone(_from.zone);
+    if (_Z != undefined) {
+        spawn_zone_death(_Z, _from.pid, _S.now, global.rng.sim, _S.cfg);
+        _Z.kills += 1;
+        _Z.by[$ _p.def_id] = (_Z.by[$ _p.def_id] ?? 0) + 1;
+        _Z.last_kill = _S.now;
+        var _e = _S.ev_kill;
+        _e.zone_id = _Z.id; _e.def_id = _p.def_id;
+        evt_emit("zone_kill", _e);
+    }
     if (_m != undefined) {
-        var _Z = spawn__zone(_m.zone);
-        if (_Z != undefined) {
-            spawn_zone_death(_Z, _m.pid, _S.now, global.rng.sim, _S.cfg);
-            _Z.kills += 1;
-            _Z.by[$ _p.def_id] = (_Z.by[$ _p.def_id] ?? 0) + 1;
-            _Z.last_kill = _S.now;
-            var _e = _S.ev_kill;
-            _e.zone_id = _Z.id; _e.def_id = _p.def_id;
-            evt_emit("zone_kill", _e);
-        }
         var _ix = array_get_index(_S.members, _m);
         if (_ix >= 0) spawn__member_remove(_ix);
     }
+    if (_own) sim_agent_remove(_p.victim_id, false);       // an abstract killer removes it again: harmless
 }
 
 /// @function spawn_leftovers()
@@ -514,21 +497,34 @@ function spawn__save() {
             array_push(_t, { left: max(0, _Z.timers[_j].at - _S.now), pid: _Z.timers[_j].pid, n: _Z.timers[_j].n });
         array_push(_zones, { id: _Z.id, kills: _Z.kills, by: util_struct_copy(_Z.by), last_ago: (_Z.last_kill < 0) ? -1 : _S.now - _Z.last_kill, timers: _t });
     }
-    var _mem = [];
-    for (var _k = 0; _k < array_length(_S.members); _k++) {
-        var _m = _S.members[_k];
-        array_push(_mem, { aid: _m.aid, zone: _m.zone, pid: _m.pid, hx: _m.hx, hy: _m.hy, elite: _m.elite });
+    var _mon = [];
+    var _L = sim_agents_of("spawn");                       // every zone monster, by id, body or not
+    var _at = [0, 0];
+    for (var _k = 0; _k < array_length(_L); _k++) {
+        var _g = _L[_k];
+        if (_g.dead || _g.map_id == ACTOR_SELFTEST_MAP) continue;
+        sim__where(_g, _at);
+        var _lv = _g.level, _hpf = _g.hpf, _ht = _g.hp_t, _hm = _g.hp_max, _rg = _g.regen;
+        var _a = _g.body ? actor_get(_g.aid) : undefined;
+        if (_a != undefined) {
+            _lv = stats_level(_a);
+            _hm = actor_get_hp_max(_a);
+            _hpf = round(actor_get_hp(_a) / max(1, _hm) * 1000) / 1000;
+            _ht = clock_total();
+            _rg = stats_get(_a, "hp_regen");
+        }
+        array_push(_mon, { aid: _g.aid, def: _g.def_id, x: _at[0], y: _at[1], hx: _g.hx, hy: _g.hy, lv: _lv, hpf: _hpf, ht: _ht,
+            hm: _hm, rg: _rg, zone: _g.meta.zone, pid: _g.meta.pid, elite: _g.meta.elite });
     }
-    return { format: 1, zones: _zones, members: _mem, records: util_deep_copy(_S.records), next_pid: _S.next_pid,
-             items: util_struct_copy(_S.items) };
+    return { format: 2, zones: _zones, monsters: _mon, next_pid: _S.next_pid, items: util_struct_copy(_S.items) };
 }
 
 /// Clears the runtime state; undefined = new game. The data is applied by the fix-up (after the actors exist).
 function spawn__load(_d, _bufs) {
     var _S = global.__spawn;
     for (var _i = 0; _i < array_length(_S.active); _i++) spawn__art_drop(_S.active[_i]);
-    _S.ready = false; _S.zones = []; _S.zone_ix = {}; _S.active = []; _S.scan_i = 0; _S.cull_i = 0; _S.rec_i = 0;
-    _S.members = []; _S.member_by = {}; _S.records = []; _S.packs = {}; _S.next_pid = 1; _S.now = 0;
+    _S.ready = false; _S.zones = []; _S.zone_ix = {}; _S.active = []; _S.scan_i = 0;
+    _S.members = []; _S.member_by = {}; _S.packs = {}; _S.next_pid = 1; _S.now = 0;
     _S.items = {};
     _S.pending = is_struct(_d) ? _d : undefined;
 }
@@ -552,22 +548,33 @@ function spawn__fixup() {
         for (var _j = 0; _j < array_length(_r.timers); _j++)
             array_push(_Z.timers, { at: _r.timers[_j].left, pid: _r.timers[_j].pid, n: _r.timers[_j].n });
     }
+    // format 1 (before Step 45 part B): live members were saved by `actors`, culled ones as `records`
     var _mem = _d[$ "members"] ?? [];
+    var _old = [];
     for (var _k = 0; _k < array_length(_mem); _k++) {
         var _m = _mem[_k];
         var _a = actor_get(_m.aid);
-        var _Zm = spawn__zone(_m.zone);
-        if (_a == undefined || _Zm == undefined) continue;
-        spawn__member_add(_a, _m.zone, _m.pid, _m.hx, _m.hy, _m.elite);
-        _Zm.living += 1;
+        if (_a == undefined) continue;
+        array_push(_old, { aid: _m.aid, def: _a.def_id, x: _a.pos_x, y: _a.pos_y, hx: _m.hx, hy: _m.hy, lv: stats_level(_a),
+            hpf: actor_get_hp(_a) / max(1, actor_get_hp_max(_a)), zone: _m.zone, pid: _m.pid, elite: _m.elite });
+        actor_destroy(_a);
     }
-    var _recs = _d[$ "records"] ?? [];
-    for (var _q = 0; _q < array_length(_recs); _q++) {
-        var _rec = util_deep_copy(_recs[_q]);
-        var _Zr = spawn__zone(_rec.zone);
-        if (_Zr == undefined) continue;
-        util_idgen_import(global.idgen, { next_id: _rec.aid + 1 });
-        array_push(_S.records, _rec);
-        _Zr.living += 1;
+    actor_flush_destroyed();
+    spawn__restore_list(_d[$ "monsters"] ?? []);
+    spawn__restore_list(_old);
+    spawn__restore_list(_d[$ "records"] ?? []);
+}
+
+/// Saved monsters become Far agents with their old ids.
+function spawn__restore_list(_list) {
+    for (var _q = 0; _q < array_length(_list); _q++) {
+        var _rec = _list[_q];
+        var _Z = spawn__zone(_rec.zone);
+        var _D = actor_def(_rec.def);
+        if (_Z == undefined || _D == undefined) continue;
+        var _g = sim_agent_add("spawn", _rec.aid, _D.kind, _rec.def, WMAPS_OVERWORLD, _rec.x, _rec.y, _rec.lv, _rec.hpf,
+            { hx: _rec.hx, hy: _rec.hy, meta: { zone: _rec.zone, pid: _rec.pid, elite: _rec.elite } });
+        if (_rec[$ "ht"] != undefined) { _g.hp_t = _rec.ht; _g.hp_max = _rec.hm; _g.regen = _rec.rg; }
+        _Z.living += 1;
     }
 }

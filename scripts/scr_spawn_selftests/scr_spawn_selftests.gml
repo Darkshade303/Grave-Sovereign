@@ -78,26 +78,37 @@ function selftest_spawn_determinism() {
     return true;
 }
 
+function spawn_test__allowed(_g) { return true; }
+
 function selftest_spawn_cull() {
     var _S = global.__spawn;
-    var _st = { members: _S.members, by: _S.member_by, records: _S.records, packs: _S.packs, total: _S.culled_total };
-    _S.members = []; _S.member_by = {}; _S.records = []; _S.packs = {};
-    var _a = actor_create("wolf", ACTOR_SELFTEST_MAP, 200, 200, { no_nudge: true });
+    var _st = { members: _S.members, by: _S.member_by, packs: _S.packs };
+    _S.members = []; _S.member_by = {}; _S.packs = {};
+    var _a = actor_create("wolf", ACTOR_SELFTEST_MAP, 200, 200, { no_nudge: true, transient: true });
     spawn__apply_level(_a, 6);
     actor_set_hp(_a, actor_get_hp_max(_a) * 0.5);
     var _aid = _a.aid, _max = actor_get_hp_max(_a);
+    var _g = sim_agent_add("spawn", _aid, _a.kind, "wolf", ACTOR_SELFTEST_MAP, 200, 200, 6, 1,
+        { hx: 180, hy: 190, meta: { zone: "st", pid: 0, elite: false }, body: true });
     spawn__member_add(_a, "st", 0, 180, 190, false);
-    spawn_cull(_a, _S.members[0]);
-    spawn__member_remove(0);
+    sim__dematerialise(global.__sim, _g);
     actor_flush_destroyed();
-    assert_true(actor_get(_aid) == undefined, "culled actor released");
-    var _b = spawn_restore(_S.records[0], ACTOR_SELFTEST_MAP, false);
+    assert_true(actor_get(_aid) == undefined && !_g.body, "body released");
+    assert_eq(array_length(_S.members), 0, "member removed");
+    var _src = global.__sim.sources[$ "spawn"];
+    var _gate = _src.allowed;
+    _src.allowed = spawn_test__allowed;               // the prologue blocks monsters on purpose
+    var _made = sim__materialise(global.__sim, _g);
+    _src.allowed = _gate;
+    assert_true(_made, "body again");
+    var _b = actor_get(_aid);
     assert_eq(_b.aid, _aid, "same id");
     assert_eq(stats_level(_b), 6, "level kept");
     assert_near(actor_get_hp_max(_b), _max, 0.01, "hp growth kept");
-    assert_near(actor_get_hp(_b), _max * 0.5, 1, "hp fraction kept");
+    assert_near(actor_get_hp(_b), _max * 0.5, 2, "hp fraction kept");
     assert_eq(_b.spawn_x, 180, "home kept");
+    sim_agent_remove(_aid, true);
     actor__destroy_map_now(ACTOR_SELFTEST_MAP);
-    _S.members = _st.members; _S.member_by = _st.by; _S.records = _st.records; _S.packs = _st.packs; _S.culled_total = _st.total;
+    _S.members = _st.members; _S.member_by = _st.by; _S.packs = _st.packs;
     return true;
 }

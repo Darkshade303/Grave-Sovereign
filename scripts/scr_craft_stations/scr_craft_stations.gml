@@ -315,7 +315,7 @@ function craft__hostile_near() {
 }
 
 /// @function craft_wait(station)
-/// @description "Wait until done": warps the clock to the end of the queue. TODO(step-45): sim catch-up.
+/// @description "Wait until done": the world catches up to the end of the queue (Step 45).
 /// @returns {String} "" | empty | hostile | full | busy
 function craft_wait(_st) {
     craft_sync(_st);
@@ -324,7 +324,7 @@ function craft_wait(_st) {
     if (craft__hostile_near()) return "hostile";
     var _min = ceil(craft_job_finish(_st.queue[_n - 1]) - craft__now());
     if (_min < 1) return "full";        // everything is done but the tray is full
-    return clock_warp_begin(_min) ? "" : "busy";
+    return sim_catch_up(_min, "craft") ? "" : "busy";
 }
 
 /// Scheduler callable: a job should be done.

@@ -14,6 +14,7 @@ dev_prof_end("sched");
 dev_prof_begin("clock");
 clock_update();
 dev_prof_end("clock");
+sim_catchup_update(state == GameState.PAUSED);     // Step 45: skipped time, fast speeds (free in normal play)
 
 // Step 05: art groups (game-minute clock, eviction, pending stats); lazy pages load inside sched_update's job queue.
 dev_prof_begin("asset");
@@ -169,6 +170,7 @@ if (state == GameState.WORLD_DEMO || state == GameState.PLAYING) town_update(); 
 // the world moved the focus / map and before the camera. Drawn while paused, ticked only where a map scene runs.
 var _play = (state == GameState.PLAYING && !ui_sim_paused && !dlg_world_paused());     // Step 38: a talk holds the world
 if (_play) _play = story_slowmo_gate();   // Step 41: slow motion skips whole sim steps (DT stays constant)
+if (sim_world_frozen()) _play = false;     // Step 45: time is passing, a fast speed or `simrun`
 var _act_tick = (state == GameState.WORLD_DEMO || state == GameState.MAP_DEMO || _play);
 dev_prof_begin("dialogue");
 dlg_update();                         // Step 38: box input, choices, shop hand-off (before cut_update)
@@ -182,6 +184,7 @@ cut_update(state == GameState.PLAYING && !ui_sim_paused);        // Step 37: bef
 dev_prof_end("cutscene");
 ai_update();                          // Step 21: per-frame AI counters
 sim_update(_act_tick);                // Step 45: tiers, materialise / dematerialise, Far queue
+sim_inspect_update();
 actor_update(_act_tick, _act_tick || state == GameState.PAUSED || state == GameState.PLAYING);
 spawn_update(_play && !story_prologue_calm());     // Step 21 B: zones, culling (Step 40: none during the opening)
 story_greymoor_update(_act_tick);     // Step 42: placements, boss moves

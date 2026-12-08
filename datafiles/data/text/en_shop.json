@@ -61,6 +61,7 @@
       "hint": "Hold Alt: price breakdown"
     },
     "reason": {
+      "closed": "Closed: nobody is at the counter.",
       "rep": "The shopkeeper will not trade with you.",
       "stock": "Sold out.",
       "crowns": "Not enough crowns.",

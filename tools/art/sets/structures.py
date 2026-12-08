@@ -254,6 +254,13 @@ def prop_set(defs: list[dict], family: str, pal, seed_fn) -> dict:
         frames.append(Frame(f"prop/{d['id']}/base", cv, ox, oy))
         fam = family if d["kind"] not in ("rubble", "beam", "doorway") else d["kind"]
         props[d["id"]] = _pmeta(fam, "", d["solid"], d["flammable"], d["footprint"])
+        if d["kind"] == "stall":
+            # the awning is drawn again over the characters, so a person behind the stall is behind it
+            px = cv.px.copy()
+            px[oy - 23:] = 255          # canvas.TRANSPARENT (0 is a colour)
+            frames.append(Frame(f"prop/{d['id']}/above", Canvas(cv.w, cv.h, px), ox, oy))
+            props[d["id"]]["above"] = True
+            props[d["id"]]["above_offset"] = [0, 0]
         if not d["states"]:
             continue
         r1 = GS.rng_of(seed_fn, f"prop/{d['id']}_ruin")

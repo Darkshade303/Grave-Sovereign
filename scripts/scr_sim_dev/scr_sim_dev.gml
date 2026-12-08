@@ -89,12 +89,9 @@ function sim_dev__cmd_budget(_args) {
 function sim_dev__cmd_agent(_args) {
     var _g = sim_agent(_args.id);
     if (_g == undefined) { con_error("no agent #" + string(_args.id)); return; }
-    var _a = _g.body ? actor_get(_g.aid) : undefined;
-    var _x = (_a == undefined) ? _g.px : _a.pos_x, _y = (_a == undefined) ? _g.py : _a.pos_y;
-    var _hpf = (_a == undefined) ? _g.hpf : actor_get_hp(_a) / max(1, actor_get_hp_max(_a));
-    con_print("#" + string(_g.aid) + " " + _g.source + " " + _g.def_id + " level " + string(_g.level) + " on " + _g.map_id
-        + " at tile " + string(floor(_x / TILE)) + "," + string(floor(_y / TILE)) + ", hp " + string(round(_hpf * 100)) + "%");
-    con_ok(((_a == undefined) ? "far, due at minute " + string(_g.due) : actor_tier_name(_a.tier)) + ", heartbeats " + string(_g.serial));
+    var _lines = sim_agent_describe(_g);
+    for (var _i = 0; _i < array_length(_lines) - 1; _i++) con_print(_lines[_i]);
+    con_ok(_lines[array_length(_lines) - 1]);
 }
 
 /// Test agents spread over the world (or one region), outside settlements. No bodies until the hero comes close.
@@ -333,7 +330,7 @@ function sim_test__save() {
         assert_true(_h.aid == _aid && _h.kind == ActorKind.ANIMAL && _h.def_id == "x" && _h.map_id == SIMDEV_MAP, "identity");
         assert_true(_h.px == 123 && _h.py == 456 && _h.level == 4 && _h.hpf == 0.25, "state");
         var _doc = sim__save();
-        assert_eq(_doc.format, 1, "module data");
+        assert_eq(_doc.format, 2, "module data");
         var _found = false;
         for (var _i = 0; _i < array_length(_doc.agents); _i++) _found = _found || (_doc.agents[_i][0] == _aid);
         assert_true(_found, "in the module data");

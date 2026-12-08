@@ -55,11 +55,15 @@ function spawn_dev__cmd_clear(_a) {
     var _Z = spawn_dev__zone(_a);
     if (_Z == undefined) return;
     var _S = global.__spawn;
-    for (var _i = 0; _i < array_length(_S.members); _i++) if (_S.members[_i].zone == _Z.id) actor_destroy(_S.members[_i].aid);
-    for (var _j = array_length(_S.records) - 1; _j >= 0; _j--) {
-        if (_S.records[_j].zone != _Z.id) continue;
-        spawn_zone_death(_Z, _S.records[_j].pid, _S.now, global.rng.sim, _S.cfg);
-        array_delete(_S.records, _j, 1);
+    var _L = sim_agents_of("spawn");
+    for (var _i = 0; _i < array_length(_L); _i++) {
+        var _g = _L[_i];
+        if (_g.meta.zone != _Z.id) continue;
+        spawn_zone_death(_Z, _g.meta.pid, _S.now, global.rng.sim, _S.cfg);
+        var _m = _S.member_by[$ string(_g.aid)];
+        var _ix = (_m == undefined) ? -1 : array_get_index(_S.members, _m);
+        if (_ix >= 0) spawn__member_remove(_ix);
+        sim_agent_remove(_g.aid, true);
     }
     con_ok(_Z.id + " cleared");
 }
@@ -92,7 +96,7 @@ function spawn_dev__overlay_lines(_L, _Cc) {
     var _k = variable_struct_get_names(_S.rejected);
     for (var _i = 0; _i < array_length(_k); _i++) _rej += " " + _k[_i] + " " + string(_S.rejected[$ _k[_i]]);
     array_push(_L, "spawn " + string_format(_S.us / 1000, 1, 3) + " ms  active " + string(array_length(_S.active)) + "  live "
-        + string(array_length(_S.members)) + "  records " + string(array_length(_S.records)));
+        + string(array_length(_S.members)) + "  without a body " + string(sim_source_count("spawn") - array_length(_S.members)));
     array_push(_Cc, (_S.us > 200) ? c_yellow : c_white);
     array_push(_L, "spawn attempts " + string(_S.attempts) + "  rejected" + _rej);
     array_push(_Cc, c_white);

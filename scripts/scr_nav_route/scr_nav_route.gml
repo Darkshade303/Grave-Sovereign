@@ -117,12 +117,12 @@ function nav__g_cells(_R, _c) { return buffer_peek(_R.g_buf, _R.o_comp + _c * 12
 function nav__g_island(_R, _c) { return buffer_peek(_R.g_buf, _R.o_comp + _c * 12 + 8, buffer_u32); }
 function nav__g_edge_first(_R, _c) { return buffer_peek(_R.g_buf, _R.o_ef + _c * 4, buffer_u32); }
 
-/// @function nav_graph_comp_at(x, y)
+/// @function nav_graph_comp_at(x, y, [static])
 /// @description Component of overworld tile (x, y): a 4-connected flood inside its chunk (live map data when the
 ///              chunk is resident) to a component's representative cell; otherwise (not resident / changed since the
 ///              graph was built) the component whose representative is nearest. -1 when the chunk has none / no graph.
 /// @returns {Real}
-function nav_graph_comp_at(_x, _y) {
+function nav_graph_comp_at(_x, _y, _static = false) {
     if (!nav_graph_ready()) return -1;
     var _R = global.__navr;
     if (_x < 0 || _y < 0 || _x >= WORLD_TILES || _y >= WORLD_TILES) return -1;
@@ -130,7 +130,7 @@ function nav_graph_comp_at(_x, _y) {
     var _c0 = nav__g_comp_first(_R, _ci), _c1 = nav__g_comp_first(_R, _ci + 1);
     if (_c1 <= _c0) return -1;
     if (_c1 - _c0 == 1) return _c0;
-    var _M = map_active();
+    var _M = _static ? undefined : map_active();
     var _b = (_M != undefined && _M.name == WMAPS_OVERWORLD) ? map_chunk_buffer(_M, _x >> 5, _y >> 5) : -1;
     if (_b != -1 && buffer_peek(_b, MAP_OFF_COST + (((_y & 31) << 5) | (_x & 31)), buffer_u8) < MAP_COST_BLOCKED) {
         // flood (local cells 0..1023) until a representative cell is reached
@@ -684,6 +684,71 @@ function nav__coarse_finish(_R, _r) {
     if (_r.coarse_only) { _r.state = NavRoute.DONE; return; }
     _r.state = NavRoute.LEG;
     nav__route_next_leg(_r);
+}
+
+/// @function nav_route_coarse_sync(sx, sy, gx, gy)
+/// @description Step 45: the chunk-graph search finished at once, for abstract travel. Uses the graph only (never the
+///              loaded map), so the answer depends on the two tiles alone; its own scratch space leaves a running
+///              route search alone.
+/// @returns {Array|Undefined} Flat [x0, y0, ...] tiles of the chunk crossings and then the goal; undefined = no path
+function nav_route_coarse_sync(_sx, _sy, _gx, _gy) {
+    var _s = nav_graph_comp_at(_sx, _sy, true), _t = nav_graph_comp_at(_gx, _gy, true);
+    if (_s < 0 || _t < 0) return undefined;
+    var _R = global.__navr;
+    if (nav__g_island(_R, _s) != nav__g_island(_R, _t)) return undefined;
+    static _H = undefined;
+    if (_H == undefined || array_length(_H.g) != _R.ncomp) {
+        _H = { g: array_create(_R.ncomp, 0), par: array_create(_R.ncomp, -1), pe: array_create(_R.ncomp, -1),
+            seen: array_create(_R.ncomp, 0), closed: array_create(_R.ncomp, 0), stamp: 0,
+            c_hn: array_create(max(16, _R.nedge + 16), 0), c_hk: array_create(max(16, _R.nedge + 16), 0), c_hsize: 0 };
+    }
+    var _N = global.__nav;
+    var _ho = 2 * _N.cmin, _hd = _N.diag[2 * _N.cmin];
+    var _tx = nav__g_rx(_R, _t), _ty = nav__g_ry(_R, _t);
+    _H.stamp += 1;
+    var _k = _H.stamp;
+    _H.c_hsize = 0;
+    _H.seen[_s] = _k;
+    _H.g[_s] = 0;
+    _H.par[_s] = -1;
+    nav__coarse_push(_H, _s, 0);
+    var _found = false;
+    var _b = _R.g_buf;
+    while (_H.c_hsize > 0) {
+        var _u = nav__coarse_pop(_H);
+        if (_H.closed[_u] == _k) continue;
+        _H.closed[_u] = _k;
+        if (_u == _t) { _found = true; break; }
+        var _gu = _H.g[_u];
+        var _e1 = nav__g_edge_first(_R, _u + 1);
+        for (var _e = nav__g_edge_first(_R, _u); _e < _e1; _e++) {
+            var _eo = _R.o_edge + _e * 12;
+            var _v = buffer_peek(_b, _eo, buffer_u32);
+            if (_H.closed[_v] == _k) continue;
+            var _ng = _gu + buffer_peek(_b, _eo + 4, buffer_u32);
+            if (_H.seen[_v] == _k && _ng >= _H.g[_v]) continue;
+            _H.seen[_v] = _k;
+            _H.g[_v] = _ng;
+            _H.par[_v] = _u;
+            _H.pe[_v] = _e;
+            var _dx = abs(nav__g_rx(_R, _v) - _tx), _dy = abs(nav__g_ry(_R, _v) - _ty);
+            nav__coarse_push(_H, _v, _ng + ((_dx > _dy) ? ((_dx - _dy) * _ho + _dy * _hd) : ((_dy - _dx) * _ho + _dx * _hd)));
+        }
+    }
+    if (!_found) return undefined;
+    var _n = 0;
+    for (var _c = _t; _c != _s && _c >= 0; _c = _H.par[_c]) _n += 1;
+    var _out = array_create((_n + 1) * 2, 0);
+    var _i = _n - 1;
+    for (var _d = _t; _d != _s && _d >= 0; _d = _H.par[_d]) {
+        var _po = _R.o_edge + _H.pe[_d] * 12;
+        _out[_i * 2] = buffer_peek(_b, _po + 8, buffer_u16);
+        _out[_i * 2 + 1] = buffer_peek(_b, _po + 10, buffer_u16);
+        _i -= 1;
+    }
+    _out[_n * 2] = _gx;
+    _out[_n * 2 + 1] = _gy;
+    return _out;
 }
 
 /// map_entered: routes waiting for this hop move on (plan on the next nav_route_update with the owner's position).

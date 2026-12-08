@@ -39,7 +39,7 @@ function world_maps_init() {
 function world_maps_shutdown() {
     if (!variable_global_exists("__wmaps") || global.__wmaps == undefined) return;
     var _W = global.__wmaps;
-    if (_W.fade.phase != 0) input_ctx_pop(WMAPS_FADE_CTX);
+    if (_W.fade.phase != 0) input_ctx_remove(WMAPS_FADE_CTX);
     world_maps__drop_current();
     if (_W.ow_jstash != -1) { map_journal_stash_free(_W.ow_jstash); _W.ow_jstash = -1; }
     map_journal_set_save_source(-1);
@@ -339,7 +339,7 @@ function world_maps__fade_step() {
     if (_F.t + 0.0001 < _d) return;
     _F.alpha = 0;
     _F.phase = 0;
-    input_ctx_pop(WMAPS_FADE_CTX);
+    input_ctx_remove(WMAPS_FADE_CTX);
     var _row = world_maps_current_row();
     var _p = evt_scratch();
     _p.map_id = _W.cur;
@@ -835,7 +835,7 @@ function world_maps__enter_current() {
 function world_suspend() {
     var _W = global.__wmaps;
     if (!_W.active || _W.suspended) return;
-    if (_W.fade.phase != 0) { input_ctx_pop(WMAPS_FADE_CTX); _W.fade.phase = 0; _W.fade.alpha = 0; }
+    if (_W.fade.phase != 0) { input_ctx_remove(WMAPS_FADE_CTX); _W.fade.phase = 0; _W.fade.alpha = 0; }
     world_maps__leave_current();
     if (_W.ow_jstash == -1) {               // left a small map: the overworld was already stashed
         _W.ow_jstash = map_journal_stash();
@@ -918,7 +918,7 @@ function world_maps__load(_d, _bufs) {
 function world_maps__after_load() {
     var _W = global.__wmaps;
     if (!world_loaded() || !_W.active) return;           // the boot load job adopts pending_load
-    if (_W.fade.phase != 0) { input_ctx_pop(WMAPS_FADE_CTX); _W.fade.phase = 0; _W.fade.alpha = 0; }
+    if (_W.fade.phase != 0) { input_ctx_remove(WMAPS_FADE_CTX); _W.fade.phase = 0; _W.fade.alpha = 0; }
     if (!_W.suspended) world_maps__drop_current();
     world_maps__adopt_loaded(_W.pending_load);
     _W.pending_load = undefined;

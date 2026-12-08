@@ -72,7 +72,7 @@ function time_dev__on_weather(_p) {
 
 /// GUI: warp progress box (centre top) while a warp runs.
 function time_dev__draw_warp() {
-    if (!variable_global_exists("__clock") || !clock_warp_active() || world_shrine_busy()) return;      // a shrine Rest draws its own overlay
+    if (!variable_global_exists("__clock") || !clock_warp_active() || world_shrine_busy() || sim_catch_up_active()) return;      // catch-up has its own box
     var _W = clock_warp_stats();
     var _p = clock_warp_progress();
     var _gw = render_gui_w();
@@ -106,26 +106,24 @@ function time_dev__cmd_set(_a) {
     if (_m < 0) { con_error("time set: expected HH:MM (00:00 .. 23:59), got '" + _a.hm + "'"); return; }
     var _d = clock_minutes_until_hm(_m div 60, _m mod 60);
     if (_d == 0) { con_print("already " + clock_string()); return; }
-    clock_add(_d);
-    con_ok("+" + string(_d) + " min -> " + clock_string());
+    if (!sim_catch_up(_d, "dev")) { con_error("time is already passing"); return; }
+    con_ok("passing " + string(_d) + " min -> " + clock_format(clock_total() + _d));
 }
 
 function time_dev__cmd_add(_a) {
     if (_a.min < 1) { con_error("time add: minutes must be >= 1"); return; }
     if (_a.min > 20160) { con_error("time add: more than 14 days at once - use time warp"); return; }
-    var _t0 = get_timer();
-    clock_add(_a.min);
-    con_ok("+" + string(_a.min) + " min -> " + clock_string() + " (" + string_format((get_timer() - _t0) / 1000, 1, 2) + " ms)");
+    if (!sim_catch_up(_a.min, "dev")) { con_error("time is already passing"); return; }
+    con_ok("passing " + string(_a.min) + " min -> " + clock_format(clock_total() + _a.min));
 }
 
 function time_dev__cmd_warp(_a) {
     if (_a.min <= 0) {
-        if (clock_warp_active()) { clock_warp_cancel(); con_ok("time warp stopped at " + clock_string()); } else con_print("no warp running");
+        if (sim_catch_up_active()) { sim_catch_up_cancel(); con_ok("time warp stopped at " + clock_string()); } else con_print("no warp running");
         return;
     }
-    if (!clock_warp_begin(_a.min)) { con_error("time warp: a warp is already running (time warp 0 stops it)"); return; }
-    con_ok("time warp " + string(_a.min) + " min started (" + string(global.__clock.slice_min) + "-min slices, "
-        + string_format(global.__clock.warp_us / 1000, 1, 0) + " ms per frame)");
+    if (!sim_catch_up(_a.min, "dev")) { con_error("time warp: a warp is already running (time warp 0 stops it)"); return; }
+    con_ok("time warp " + string(_a.min) + " min started");
 }
 
 function time_dev__cmd_scale(_a) {
@@ -143,7 +141,7 @@ function time_dev_jump_season(_name) {
     var _d = clock_minutes_until_season(_s);
     if (_d == 0) return "already " + _name + " (" + clock_string() + ")";
     if (clock_warp_active()) return "a time warp is running";
-    clock_warp_begin(_d);
+    if (!sim_catch_up(_d, "dev")) return "time is already passing";
     return "warping " + string(_d div CLOCK_DAY) + " days to " + _name + " day 1 - tiles re-bake progressively";
 }
 

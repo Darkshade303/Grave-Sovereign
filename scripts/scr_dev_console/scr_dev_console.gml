@@ -640,7 +640,7 @@ function con_close() {
     if (!_C.open) return;
     _C.open = false;
     keyboard_string = "";
-    input_ctx_pop(CON_OWNER);
+    input_ctx_remove(CON_OWNER);
 }
 
 /// @function con_update()

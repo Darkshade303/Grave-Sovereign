@@ -456,6 +456,87 @@ function save_attach_buffer(_name, _buf, _size = -1) {
 // Global migrations
 // =====================================================================================
 
+/// @function save_fnv1a(buffer, length, hash)
+/// @returns {Real} 32-bit FNV-1a of the first `length` bytes, continuing from `hash`
+function save_fnv1a(_buf, _len, _h) {
+    for (var _i = 0; _i < _len; _i++) _h = rng_mul32(_h ^ buffer_peek(_buf, _i, buffer_u8), RNG_FNV_PRIME);
+    return _h;
+}
+
+/// Writes a value as text with struct keys sorted, so equal data gives equal bytes.
+function save__canon(_buf, _v) {
+    if (is_struct(_v)) {
+        var _k = variable_struct_get_names(_v);
+        array_sort(_k, true);
+        buffer_write(_buf, buffer_text, "{");
+        for (var _i = 0; _i < array_length(_k); _i++) {
+            buffer_write(_buf, buffer_text, _k[_i] + ":");
+            save__canon(_buf, _v[$ _k[_i]]);
+        }
+        buffer_write(_buf, buffer_text, "}");
+    } else if (is_array(_v)) {
+        buffer_write(_buf, buffer_text, "[");
+        for (var _j = 0; _j < array_length(_v); _j++) save__canon(_buf, _v[_j]);
+        buffer_write(_buf, buffer_text, "]");
+    } else buffer_write(_buf, buffer_text, json_stringify([_v]));
+}
+
+/// Leaves out what depends on real time rather than on the game: real-clock timers and the cosmetic RNG stream.
+function save__hash_view(_module, _data) {
+    if (_module == "core_sched") {
+        var _t = [];
+        var _all = data_get(_data, "timers", []);
+        for (var _i = 0; _i < array_length(_all); _i++) {
+            var _e = _all[_i];
+            if (_e.clock == SchedClock.GAME) array_push(_t, { due: _e.due, interval: _e.interval, fn_name: _e.fn_name, args: _e.args, owner: _e.owner });
+        }
+        return { game_now: data_get(_data, "game_now", 0), timers: _t };
+    }
+    if (_module == "core_rng" && is_struct(_data[$ "streams"])) variable_struct_remove(_data.streams, "cosmetic");
+    return _data;
+}
+
+/// @function save_state_hash([parts])
+/// @description Step 45: FNV-1a over the key-sorted save data (attached buffers included) of every registered module,
+///              without header, playtime or settings. Same world, same number. `parts` (optional array) receives
+///              [module, hash] pairs to find a difference.
+/// @returns {Real}
+function save_state_hash(_parts = undefined) {
+    var _S = global.__save;
+    var _order = save__reg_order(_S.reg);
+    if (_order == undefined) return 0;
+    var _names = [];
+    var _mods = {};
+    for (var _i = 0; _i < array_length(_order); _i++) {
+        if (_order[_i].name == "test_state") continue;
+        array_push(_names, _order[_i].name);
+        _mods[$ _order[_i].name] = _order[_i];
+    }
+    array_sort(_names, true);
+    var _buf = buffer_create(65536, buffer_grow, 1);
+    var _total = RNG_FNV_OFFSET;
+    for (var _m = 0; _m < array_length(_names); _m++) {
+        var _name = _names[_m];
+        var _ctx = { module: _name, sections: [] };
+        _S.enc_ctx = _ctx;
+        var _data = _mods[$ _name].save_fn();
+        _S.enc_ctx = undefined;
+        buffer_seek(_buf, buffer_seek_start, 0);
+        buffer_write(_buf, buffer_text, _name);
+        save__canon(_buf, save__hash_view(_name, _data ?? {}));
+        var _h = save_fnv1a(_buf, buffer_tell(_buf), RNG_FNV_OFFSET);
+        for (var _s = 0; _s < array_length(_ctx.sections); _s++) {
+            var _c = _ctx.sections[_s].cbuf;
+            _h = save_fnv1a(_c, buffer_get_size(_c), _h);
+            save__buf_free(_c);
+        }
+        if (is_array(_parts)) array_push(_parts, [_name, _h]);
+        _total = rng_mul32(_total ^ _h, RNG_FNV_PRIME);
+    }
+    buffer_delete(_buf);
+    return _total;
+}
+
 /// @function save_register_migration(from_version, fn)
 /// @description Global content migration from SAVE_VERSION from_version to from_version + 1:
 ///              fn(file) mutates file = {header, mods: {name: {version, data}}} (module data already parsed).

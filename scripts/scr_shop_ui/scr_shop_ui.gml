@@ -13,6 +13,7 @@
 function ui_shop_open(_id) {
     if (shop_def(_id) == undefined || actor_player_hero() == undefined) return;
     if (shop_refuses(_id)) { ui_toast(T("shop.reason.rep"), "bad", 3); return; }
+    if (!shop_is_open(_id)) { ui_toast(T("shop.reason.closed"), "bad", 3); return; }
     var _old = ui_find_screen("shop");
     if (_old != undefined) ui_pop(_old);
     shop_open(_id);

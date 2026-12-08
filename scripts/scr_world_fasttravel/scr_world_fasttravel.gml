@@ -286,13 +286,12 @@ function world_travel_update() {
             _T.t += DT;
             _T.alpha = clamp(_T.t / WTRAVEL_FADE_S, 0, 1);
             if (_T.t + 0.0001 < WTRAVEL_FADE_S) break;
-            // TODO(step-45): sim catch-up for the elapsed minutes
-            if (_T.minutes > 0 && !clock_warp_begin(_T.minutes)) log_warn("travel", "the clock warp did not start");
+            if (_T.minutes > 0 && !sim_catch_up(_T.minutes, "travel")) log_warn("travel", "the catch-up did not start");
             _T.phase = TravelPhase.WARP;
             break;
         case TravelPhase.WARP:
             _T.alpha = 1;
-            if (!clock_warp_active()) _T.phase = TravelPhase.MOVE;
+            if (!sim_catch_up_active()) _T.phase = TravelPhase.MOVE;
             break;
         case TravelPhase.MOVE:
             world_travel__move(_h);
@@ -337,8 +336,8 @@ function world_travel__move(_h) {
 
 function world_travel__end(_arrived) {
     var _T = global.__wtravel;
-    if (_T.ctx) { input_ctx_pop(WTRAVEL_OWNER); _T.ctx = false; }
-    if (!_arrived && clock_warp_active()) clock_warp_cancel();
+    if (_T.ctx) { input_ctx_remove(WTRAVEL_OWNER); _T.ctx = false; }
+    if (!_arrived) sim_catch_up_cancel();
     _T.phase = TravelPhase.OFF;
     _T.alpha = 0;
     var _h = actor_player_hero();
@@ -355,7 +354,7 @@ function world_travel__end(_arrived) {
 function world_travel__on_reset(_p) {
     var _T = global.__wtravel;
     if (_T.phase == TravelPhase.OFF) return;
-    if (_T.ctx) { input_ctx_pop(WTRAVEL_OWNER); _T.ctx = false; }
+    if (_T.ctx) { input_ctx_remove(WTRAVEL_OWNER); _T.ctx = false; }
     _T.phase = TravelPhase.OFF;
     _T.alpha = 0;
 }

@@ -1,0 +1,310 @@
+{
+ "schema": 1,
+ "jobs": {
+  "innkeeper": "innkeeper",
+  "barmaid": "innkeeper"
+ },
+ "rows": [
+  {
+   "id": "day_worker",
+   "blocks": [
+    {
+     "from": "00:00",
+     "to": "06:00",
+     "activity": "sleep"
+    },
+    {
+     "from": "06:00",
+     "to": "07:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "07:00",
+     "to": "12:00",
+     "activity": "work"
+    },
+    {
+     "from": "12:00",
+     "to": "13:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "13:00",
+     "to": "18:00",
+     "activity": "work"
+    },
+    {
+     "from": "18:00",
+     "to": "19:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "19:00",
+     "to": "22:00",
+     "activity": "socialise"
+    },
+    {
+     "from": "22:00",
+     "to": "24:00",
+     "activity": "sleep"
+    }
+   ],
+   "rest_day": [
+    {
+     "from": "00:00",
+     "to": "07:00",
+     "activity": "sleep"
+    },
+    {
+     "from": "07:00",
+     "to": "08:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "08:00",
+     "to": "10:00",
+     "activity": "pray"
+    },
+    {
+     "from": "10:00",
+     "to": "12:00",
+     "activity": "socialise"
+    },
+    {
+     "from": "12:00",
+     "to": "13:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "13:00",
+     "to": "18:00",
+     "activity": "sit_rest"
+    },
+    {
+     "from": "18:00",
+     "to": "19:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "19:00",
+     "to": "22:00",
+     "activity": "socialise"
+    },
+    {
+     "from": "22:00",
+     "to": "24:00",
+     "activity": "sleep"
+    }
+   ],
+   "market_day": [
+    {
+     "from": "00:00",
+     "to": "06:00",
+     "activity": "sleep"
+    },
+    {
+     "from": "06:00",
+     "to": "07:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "07:00",
+     "to": "11:00",
+     "activity": "work"
+    },
+    {
+     "from": "11:00",
+     "to": "13:00",
+     "activity": "browse_market"
+    },
+    {
+     "from": "13:00",
+     "to": "14:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "14:00",
+     "to": "18:00",
+     "activity": "work"
+    },
+    {
+     "from": "18:00",
+     "to": "19:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "19:00",
+     "to": "22:00",
+     "activity": "socialise"
+    },
+    {
+     "from": "22:00",
+     "to": "24:00",
+     "activity": "sleep"
+    }
+   ],
+   "festival": [
+    {
+     "from": "00:00",
+     "to": "07:00",
+     "activity": "sleep"
+    },
+    {
+     "from": "07:00",
+     "to": "08:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "08:00",
+     "to": "10:00",
+     "activity": "pray"
+    },
+    {
+     "from": "10:00",
+     "to": "18:00",
+     "activity": "browse_market"
+    },
+    {
+     "from": "18:00",
+     "to": "19:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "19:00",
+     "to": "23:00",
+     "activity": "socialise"
+    },
+    {
+     "from": "23:00",
+     "to": "24:00",
+     "activity": "sleep"
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "blocks": [
+    {
+     "from": "00:00",
+     "to": "05:00",
+     "activity": "sleep"
+    },
+    {
+     "from": "05:00",
+     "to": "05:50",
+     "activity": "eat_home"
+    },
+    {
+     "from": "05:50",
+     "to": "12:00",
+     "activity": "patrol"
+    },
+    {
+     "from": "12:00",
+     "to": "13:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "13:00",
+     "to": "18:10",
+     "activity": "patrol"
+    },
+    {
+     "from": "18:10",
+     "to": "19:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "19:00",
+     "to": "21:30",
+     "activity": "socialise"
+    },
+    {
+     "from": "21:30",
+     "to": "24:00",
+     "activity": "sleep"
+    }
+   ],
+   "night_shift": [
+    {
+     "from": "00:00",
+     "to": "06:10",
+     "activity": "patrol"
+    },
+    {
+     "from": "06:10",
+     "to": "07:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "07:00",
+     "to": "14:30",
+     "activity": "sleep"
+    },
+    {
+     "from": "14:30",
+     "to": "15:15",
+     "activity": "eat_home"
+    },
+    {
+     "from": "15:15",
+     "to": "17:50",
+     "activity": "socialise"
+    },
+    {
+     "from": "17:50",
+     "to": "24:00",
+     "activity": "patrol"
+    }
+   ]
+  },
+  {
+   "id": "innkeeper",
+   "blocks": [
+    {
+     "from": "00:00",
+     "to": "08:00",
+     "activity": "sleep"
+    },
+    {
+     "from": "08:00",
+     "to": "09:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "09:00",
+     "to": "12:00",
+     "activity": "socialise"
+    },
+    {
+     "from": "12:00",
+     "to": "15:00",
+     "activity": "work"
+    },
+    {
+     "from": "15:00",
+     "to": "16:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "16:00",
+     "to": "24:00",
+     "activity": "work"
+    }
+   ]
+  }
+ ],
+ "outdoor_jobs": [
+  "farmer",
+  "fisher",
+  "miner",
+  "woodcutter",
+  "hunter",
+  "forester",
+  "scout",
+  "courier",
+  "builder",
+  "laborer",
+  "herbalist"
+ ]
+}

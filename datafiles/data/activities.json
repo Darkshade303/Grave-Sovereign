@@ -1,0 +1,86 @@
+{
+ "schema": 1,
+ "rows": [
+  {
+   "id": "work",
+   "place": "work",
+   "effects": {
+    "purpose": 4.5
+   }
+  },
+  {
+   "id": "eat_home",
+   "place": "home",
+   "effects": {
+    "hunger": 64
+   }
+  },
+  {
+   "id": "sleep",
+   "place": "bed",
+   "effects": {
+    "energy": 17,
+    "comfort": 4
+   }
+  },
+  {
+   "id": "sit_rest",
+   "place": "home",
+   "effects": {
+    "energy": 9,
+    "comfort": 8
+   }
+  },
+  {
+   "id": "socialise",
+   "place": "social",
+   "effects": {
+    "social": 22,
+    "comfort": 3
+   }
+  },
+  {
+   "id": "pray",
+   "place": "altar",
+   "effects": {
+    "purpose": 6
+   }
+  },
+  {
+   "id": "patrol",
+   "place": "post",
+   "effects": {
+    "purpose": 4.5
+   }
+  },
+  {
+   "id": "browse_market",
+   "place": "market",
+   "effects": {
+    "social": 10
+   }
+  },
+  {
+   "id": "shelter",
+   "place": "home",
+   "effects": {
+    "comfort": 4,
+    "purpose": 4.5
+   }
+  },
+  {
+   "id": "walk",
+   "place": "home",
+   "effects": {
+    "purpose": 1.5
+   }
+  },
+  {
+   "id": "walk_work",
+   "place": "work",
+   "effects": {
+    "purpose": 4.5
+   }
+  }
+ ]
+}

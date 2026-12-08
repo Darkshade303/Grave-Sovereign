@@ -236,6 +236,15 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "sim.far.max": ("number", 1, 126),
     "sim.materialise_per_frame": ("number", 1, 64),
     "sim.dematerialise_per_frame": ("number", 1, 64),
+    "sim.catchup.step_min": ("number", 10, 10),
+    "sim.catchup.ms_per_frame": ("number", 1, 100),
+    "sim.fight.exponent": ("number", 1, 6),
+    "sim.fight.rounds": ("number", 1, 10),
+    "sim.road_speed": ("number", 0.1, 4),
+    "sim.short_hop_tiles": ("number", 1, 64),
+    "sim.route_cache": ("number", 8, 4096),
+    "sim.wander_px": ("number", 0, 1000),
+    "sim.chronicle_cap": ("number", 1, 100000),
     "actors.near_hz": ("number", 1, 60),
     "actors.starve_frames": ("number", 2, 600),
     "actors.check_every": ("number", 1, 256),
@@ -455,9 +464,6 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "spawn.retry_s": ("number", 0, 10000),
     "spawn.min_player_px": ("number", 0, 10000),
     "spawn.cam_margin_px": ("number", 0, 10000),
-    "spawn.cull_px": ("number", 0, 10000),
-    "spawn.materialise_px": ("number", 0, 10000),
-    "spawn.materialise_per_frame": ("number", 0, 10000),
     "spawn.respawn_s": ("number", 0, 10000),
     "spawn.respawn_jitter": ("number", 0, 10000),
     "spawn.respawn_gap_s": ("number", 0, 10000),
@@ -4004,7 +4010,28 @@ def _npc_schema(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> No
             rep.error(f, n["id"], "actor_def", f"unknown actor def '{n['actor_def']}'")
 
 
+def schema_npc_life(rel: str, data: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    if Path(rel).name != "schedules.json":
+        return
+    root = Path(__file__).resolve().parent.parent / "datafiles" / "data"
+    acts = {r["id"] for r in json.loads((root / "activities.json").read_text(encoding="utf-8-sig"))["rows"]}
+    for row in data["rows"]:
+        for variant, blocks in row.items():
+            if variant == "id":
+                continue
+            at = "00:00"
+            for b in blocks:
+                if b["from"] != at:
+                    rep.error(rel, row["id"], variant, f"gap or overlap at {b['from']}")
+                if b["activity"] not in acts:
+                    rep.error(rel, row["id"], variant, f"unknown activity '{b['activity']}'")
+                at = b["to"]
+            if at != "24:00":
+                rep.error(rel, row["id"], variant, "does not cover 24 hours")
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
+    "schedules": schema_npc_life,
     "npc_classes": _npc_schema, "npc_abilities": _npc_schema, "jobs": _npc_schema, "traits": _npc_schema,
     "name_pools": _npc_schema, "npcs_named": _npc_schema,
     "flags": schema_flags,
@@ -4076,6 +4103,8 @@ def schema_for(rel: str) -> str | None:
         return "stations"
     if p.name in ("npc_classes.json", "npc_abilities.json", "jobs.json", "traits.json", "name_pools.json", "npcs_named.json"):
         return p.stem
+    if p.name == "schedules.json":
+        return "schedules"
     if p.name == "balance.json":
         return "balance"
     if p.name == "input.json":

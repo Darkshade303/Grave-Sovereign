@@ -95,11 +95,15 @@ function sim_tier_pass(_forced) {
         var _src = _S.sources[$ _g.source];
         var _b = actor_get(_g.aid);
         if (_b == undefined || !_b.alive) {
-            if (_g.dead || !_src.valid(_g)) sim_agent_remove(_g.aid, false);
+            if (_src[$ "gone"] != undefined) { _src.gone(_g); sim_agent_remove(_g.aid, false); }
+            else if (_g.dead || !_src.valid(_g)) sim_agent_remove(_g.aid, false);
             else { sim__body_drop(_S, _g); sim__far_schedule(_S, _g, clock_total()); }
         } else if (_b.map_id != _A.cur_map || !_src.allowed(_g)) {
             array_push(_S.demat_q, _g);
-        } else sim__agent_move(_g, _b.map_id, _b.pos_x, _b.pos_y);
+        } else {
+            sim__agent_move(_g, _b.map_id, floor(_b.pos_x), floor(_b.pos_y));
+            sim__body_action(_g, _b, clock_total());
+        }
     }
 
     // 2) tiers of every actor on the current map
@@ -168,12 +172,20 @@ function sim_tier_pass(_forced) {
                     if (_c.body || _c.dead || _c.stamp == _S.pass_no) continue;
                     _c.stamp = _S.pass_no;
                     if (!_forced && _frame - _c.t_frame < _C.dwell) continue;
-                    _c.d = point_distance(_c.px, _c.py, _rx, _ry);
-                    if (_c.d <= _limit) array_push(_cand, _c);
+                    array_push(_cand, _c);
                 }
             }
         }
     }
+    // distances after the buckets have been read (syncing a traveller moves it to another bucket)
+    var _keep = 0, _now = clock_total();
+    for (var _m2 = 0; _m2 < array_length(_cand); _m2++) {
+        var _e2 = _cand[_m2];
+        sim_agent_sync_pos(_e2, _now);
+        _e2.d = point_distance(_e2.px, _e2.py, _rx, _ry);
+        if (_e2.d <= _limit) { _cand[_keep] = _e2; _keep += 1; }
+    }
+    array_resize(_cand, _keep);
     array_sort(_cand, _by_d);
 
     // 5) sources with a body cap: the nearest keep or get the places (holders are favoured)

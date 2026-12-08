@@ -47,7 +47,7 @@ function npc_init() {
     _G.appearance = data_load_json("data/appearance.json");
     _G.wardrobe = data_load_json("data/wardrobe.json");
     if (!is_struct(_G.wardrobe)) log_error("npc", "data/wardrobe.json is missing: townsfolk keep the default look");
-    save_register("npcs", 1, npc__save, npc__load, undefined, 128, ["towns"]);
+    save_register("npcs", 2, npc__save, npc__load, npc__migrate, 128, ["towns"]);
     evt_on("save_new_game_started", NPC_OWNER, npc__on_new_game);
     evt_on("actor_died", NPC_OWNER, npc__on_died);
     log_info("npc", string(array_length(_G.classes)) + " classes, " + string(array_length(_G.jobs)) + " jobs");
@@ -207,7 +207,8 @@ function npc__blank(_town) {
     return {
         npc_id: 0, serial: 0, def_id: "", name: "", town: _town, age: 30, sex: 0, body: 1, app: array_create(8, 0),
         traits: [], cls: "farmer", job: "laborer", level: 1, xp: 0, tier: NpcTier.GENERIC, gold: 0, inv: [],
-        home: -1, work: -1, bed: -1, hh: -1, bio: 0, dead: false
+        home: -1, work: -1, bed: -1, hh: -1, bio: 0, dead: false,
+        needs: [80, 80, 80, 80, 80, 80, 80], act: "", act_min: -1, wage_day: -1, poi: -1      // Step 46
     };
 }
 
@@ -278,8 +279,22 @@ function npc_build_town(_T, _slots, _seed, _existing, _target) {
         _tries += 1;
         npc__make(_B, "", "");
     }
-    if (_B.short_beds > 0) log_warn("npc", _T.id + ": " + string(_B.short_beds) + " people without a bed");
+    if (_B.short_beds > 0) {
+        var _msg = _T.id + ": " + string(_B.short_beds) + " people without a bed";
+        // a burnt town has no beds by design (the prologue raid): only an intact one is a data fault
+        if (npc__homes_lost(_T)) log_info("npc", _msg + " (houses burnt or ruined)");
+        else log_warn("npc", _msg);
+    }
     return _B.out;
+}
+
+/// True when any plot of the town is burnt or ruined.
+function npc__homes_lost(_T) {
+    for (var _i = 0; _i < array_length(_T.plots); _i++) {
+        var _s = _T.plots[_i].state;
+        if (_s == PlotState.BURNT || _s == PlotState.RUINED) return true;
+    }
+    return false;
 }
 
 /// Adds one record to the builder's tallies.
@@ -492,6 +507,7 @@ function npc_spawn(_cls, _town) {
 // =====================================================================================
 
 function npc__on_new_game(_pl) {
+    npc_life_reset();
     npc_generate_all(_pl.world_seed);
 }
 
@@ -512,7 +528,8 @@ function npc__on_died(_pl) {
 /// One record as a compact array (the saved form).
 function npc__pack(_n) {
     return [_n.npc_id, _n.serial, _n.def_id, _n.name, _n.age, _n.sex, _n.body, _n.app, _n.traits, _n.cls, _n.job,
-            _n.level, _n.xp, _n.tier, _n.gold, _n.inv, _n.home, _n.work, _n.bed, _n.hh, _n.bio, _n.dead ? 1 : 0];
+            _n.level, _n.xp, _n.tier, _n.gold, _n.inv, _n.home, _n.work, _n.bed, _n.hh, _n.bio, _n.dead ? 1 : 0,
+            _n.needs, _n.act, _n.act_min, _n.wage_day, _n.poi];
 }
 
 function npc__unpack(_a, _town) {
@@ -521,6 +538,10 @@ function npc__unpack(_a, _town) {
     _n.body = _a[6]; _n.app = util_deep_copy(_a[7]); _n.traits = util_deep_copy(_a[8]); _n.cls = _a[9]; _n.job = _a[10];
     _n.level = _a[11]; _n.xp = _a[12]; _n.tier = _a[13]; _n.gold = _a[14]; _n.inv = util_deep_copy(_a[15]);
     _n.home = _a[16]; _n.work = _a[17]; _n.bed = _a[18]; _n.hh = _a[19]; _n.bio = _a[20]; _n.dead = (_a[21] == 1);
+    if (array_length(_a) > 25) {                       // version 1 records keep the defaults
+        _n.needs = util_deep_copy(_a[22]); _n.act = _a[23]; _n.act_min = _a[24]; _n.wage_day = _a[25];
+        if (array_length(_a) > 26) _n.poi = _a[26];
+    }
     return _n;
 }
 
@@ -550,6 +571,9 @@ function npc_hash() {
     return string_copy(md5_string_utf8(_s), 1, 12);
 }
 
+/// Version 1 -> 2 (Step 46): the new fields are optional in npc__unpack, so the data passes unchanged.
+function npc__migrate(_data, _from, _bufs) { return _data; }
+
 function npc__save() {
     var _G = global.__npc;
     var _out = {};
@@ -571,6 +595,7 @@ function npc__load(_data, _bufs) {
     _G.by_id = {};
     _G.generated = false;
     npc_presence_reset();
+    npc_life_reset();
     if (_data == undefined) return;
     var _keys = variable_struct_get_names(_data.towns);
     for (var _i = 0; _i < array_length(_keys); _i++) {

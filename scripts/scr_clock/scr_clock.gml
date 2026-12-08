@@ -248,15 +248,15 @@ function clock__warp_begin(_C, _minutes, _auto) {
     return true;
 }
 
-/// @function clock__warp_slice(C)
+/// @function clock__warp_slice(C, [max_min])
 /// @description One warp slice: at most slice_min minutes and never across a full hour (it ends exactly on it), so
 ///              hourly / daily hooks of a caller always run on whole hours. Ends the warp at its target.
 /// @returns {Real} Minutes advanced (0 = no warp running)
-function clock__warp_slice(_C) {
+function clock__warp_slice(_C, _max_min = undefined) {
     var _W = _C.warp;
     if (!_W.active) return 0;
     var _t0 = _C.total;
-    var _end = min(_t0 + _C.slice_min, (_t0 div 60 + 1) * 60, _W.target);
+    var _end = min(_t0 + (_max_min ?? _C.slice_min), (_t0 div 60 + 1) * 60, _W.target);
     clock__advance_to(_C, _end);
     _W.slices += 1;
     if (_C.total >= _W.target) _W.active = false;
@@ -420,9 +420,13 @@ function clock_minutes_until_season(_s) {
 /// @returns {Bool}
 function clock_warp_begin(_minutes, _auto = true) { return clock__warp_begin(global.__clock, _minutes, _auto); }
 
-/// @function clock_warp_slice()
+/// @function clock_warp_slice([max_min])
 /// @returns {Real} Minutes advanced by one slice (0 = no warp)
-function clock_warp_slice() { return clock__warp_slice(global.__clock); }
+function clock_warp_slice(_max_min = undefined) { return clock__warp_slice(global.__clock, _max_min); }
+
+/// @function clock_scale_default()
+/// @returns {Real} Game minutes per real second of `time.scale`, ignoring the `timescale` override
+function clock_scale_default() { return (global.__clock.scale_def > 0) ? global.__clock.scale_def : 1; }
 
 /// @function clock_warp_cancel()
 function clock_warp_cancel() { clock__warp_cancel(global.__clock); }

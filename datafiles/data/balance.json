@@ -151,7 +151,9 @@
   },
   "sim": {"radius": {"active": 400, "near": 1280}, "hyst": 1.15, "dwell_frames": 120, "cap_active": 250, "view_margin": 64, "tier_every": 6,
     "budget_ms": {"total": 3.5, "manager": 0.3, "active": 1.5, "near": 0.8, "far": 0.9, "far_floor": 0.3},
-    "far": {"min": 1, "max": 60}, "materialise_per_frame": 8, "dematerialise_per_frame": 16},
+    "far": {"min": 1, "max": 60}, "materialise_per_frame": 8, "dematerialise_per_frame": 16,
+    "catchup": {"step_min": 10, "ms_per_frame": 12}, "fight": {"exponent": 2, "rounds": 3}, "road_speed": 1.25,
+    "short_hop_tiles": 20, "route_cache": 512, "wander_px": 96, "chronicle_cap": 2000, "dev_brain": true},
   "actors": {
     "budget_ms": 2.0,
     "hash_cell": 64,
@@ -299,7 +301,7 @@
     "known_systems": ["spells", "legion", "corpses", "stats", "crafting", "soul_vessel", "disguise", "dominion_raise_fallen", "guild", "stealth", "pickpocket", "lockpicking", "shadow_cloak", "mining", "woodcutting", "herbalism", "gravedigging", "fishing", "hunting", "cooking", "smithing", "alchemy", "enchanting", "bonecraft", "tailoring", "jewelry", "necropolis", "possess", "siege_legion", "apotheosis", "minion_lines", "soul_sight"]
   },
   "ai": {"think_frames": 6, "cone_half_deg": 70, "near_aware_px": 24, "los_per_frame": 100, "leash_px": 224, "leash_max_px": 288, "return_ignore_s": 3, "home_regen_s": 5, "home_px": 12, "investigate_look_s": 2, "lost_sight_s": 5, "repath_s": 0.5, "travel_ray_s": 0.25, "repath_move_px": 48, "alert_hop_s": 0.5, "howl_radius_px": 320, "howl_s": 0.8, "morale_ally_death": 0.15, "morale_penalty": 0.25, "morale_flee": 0.25, "morale_radius_px": 160, "outnumber_radius_px": 128, "flee_min_s": 3, "flee_max_s": 6, "no_initiate_level_gap": 8, "ranged_px": 128, "ranged_min_px": 56, "charge_min_px": 64, "charge_pause_s": 0.4, "charge_speed_mult": 3, "charge_damage_mult": 1.5, "charge_cooldown_s": 6},
-  "spawn": {"cap_max": 24, "activate_px": 2000, "interval_s": 0.25, "tries": 8, "retry_s": 1, "min_player_px": 300, "cam_margin_px": 64, "cull_px": 1600, "materialise_px": 1400, "materialise_per_frame": 4, "respawn_s": 120, "respawn_jitter": 0.25, "respawn_gap_s": 5, "elite_chance": 0.05, "art_wait_s": 3, "pack_min": 2, "pack_max": 3, "gold_per_level": 0.1},
+  "spawn": {"cap_max": 24, "activate_px": 2000, "interval_s": 0.25, "tries": 8, "retry_s": 1, "min_player_px": 300, "cam_margin_px": 64, "respawn_s": 120, "respawn_jitter": 0.25, "respawn_gap_s": 5, "elite_chance": 0.05, "art_wait_s": 3, "pack_min": 2, "pack_max": 3, "gold_per_level": 0.1},
   "corpses": {
     "life_days": {"tiny": 1, "small": 2, "medium": 3, "large": 4.5, "huge": 6},
     "fresh_below": 0.25, "rotting_below": 0.65, "fade_from": 0.965, "per_chunk": 8, "draw_max": 64, "interact_px": 96,
@@ -574,6 +576,9 @@
       }
     }
   },
+  "needs": {"decay": {"hunger": -4, "energy": -5, "social": -2, "safety": 1, "comfort": -1.5, "wealth": 0, "purpose": -1.5},
+    "critical": 15, "start": 80, "target_gold_days": 10},
+  "schedule": {"rest_day": 6, "market_day": 2, "cover_after_min": 60, "max_stay_min": 60, "stub_tax_per_npc_day": 4},
   "economy": {
     "ilvl_exponent": 1.1,
     "sell_ratio": 0.3,

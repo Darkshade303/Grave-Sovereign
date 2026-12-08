@@ -748,6 +748,7 @@ function combat__die(_t) {
         else { _c.actor_id = -1; _c.kind = "none"; _c.owner_id = -1; _c.damage = 0; _c.share = 0; }
     }
     _p.spell_id = spell_exists(_B.last_src) ? _B.last_src : "";     // Step 22
+    _p[$ "abstract"] = false;                                      // Step 45
     evt_emit("actor_killed", _p);
 }
 
@@ -861,6 +862,16 @@ function combat__corpse_add(_t, _lv) {
     corpse__make_room(_t.map_id, _t.pos_x, _t.pos_y);
     var _uid = _C.c_next_uid;
     combat__corpse_put(_t.def_id, _lv, _t.pos_x, _t.pos_y, _t.map_id, clock_total(), _B.last_kind, _B.last_aid, _t.aid, _layers, _tints, _t.facing);
+    evt_emit("corpse_created", { corpse_id: _uid });
+}
+
+/// @function combat_corpse_add_abstract(victim_id, def_id, level, px, py, map_id, credit_kind, killer_id)
+/// @description Step 45: the corpse of a creature that died without a body (an off-screen fight).
+function combat_corpse_add_abstract(_victim, _def, _lv, _px, _py, _map, _kind, _killer) {
+    var _C = global.__combat;
+    corpse__make_room(_map, _px, _py);
+    var _uid = _C.c_next_uid;
+    combat__corpse_put(_def, _lv, _px, _py, _map, clock_total(), _kind, _killer, _victim, undefined, undefined, ActorFacing.DOWN);
     evt_emit("corpse_created", { corpse_id: _uid });
 }
 

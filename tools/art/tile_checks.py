@@ -251,7 +251,7 @@ STRUCT_PROP_FIELDS = {
     "footprint": (list, lambda v: len(v) == 2 and all(isinstance(i, int) and 1 <= i <= 8 for i in v)),
     "solid": (bool, None), "walkable": (bool, None), "flammable": ((int, float), lambda v: 0 <= v <= 1),
     "state": (str, lambda v: v in ("base", "ruin", "burnt")), "base_of": (str, None),
-    "above": (bool, lambda v: v is False), "frames": (int, lambda v: v == 1),
+    "above": (bool, None), "frames": (int, lambda v: v == 1),
 }
 STRUCT_FLOOR_FIELDS = {
     "variants": (int, lambda v: v >= 1), "weights": (list, None), "interior": (bool, None), "solid": (bool, None),

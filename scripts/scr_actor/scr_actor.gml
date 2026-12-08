@@ -903,6 +903,7 @@ function actor_kill(_x) {
     _p.map_id = _a.map_id;
     _p.pos_x = _a.pos_x;
     _p.pos_y = _a.pos_y;
+    _p[$ "abstract"] = false;                       // Step 45: true for deaths off screen (scr_sim_fight)
     evt_emit("actor_died", _p);
     if (_a.def.clip[ActorState.DEAD] < 0) { actor_destroy(_a); return; }
     actor__set_state(_a, ActorState.DEAD);

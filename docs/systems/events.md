@@ -142,3 +142,11 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 ## Step 45 (simulation LOD)
 - `sim_agent_materialised {id}` — scr_sim, an agent got an Actor (reused payload).
 - `sim_agent_dematerialised {id}` — scr_sim, an agent's Actor was removed (reused payload).
+- `sim_fight_resolved {sides, winner, casualties [{id, killer_id, side}]}` — scr_sim_fight, once per abstract fight.
+- `sim_catchup_started {minutes, reason}`, `sim_catchup_finished {minutes, hash}` — scr_sim_catchup (reused payloads).
+- `chron_entry_added {entry_id, type, town_id}` — scr_chron (reused payload).
+- `actor_died` and `actor_killed` carry `abstract` (false for real deaths, true for off-screen ones: no actor exists).
+
+## NPC life (Step 46)
+- `workplace_staffed {town_id, plot_id (work tile key), npc_id, staffed}`: a work place is taken or left.
+- `npc_need_critical {npc_id, need}`: a need fell below `needs.critical`.

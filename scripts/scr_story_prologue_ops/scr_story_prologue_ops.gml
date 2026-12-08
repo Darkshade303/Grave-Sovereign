@@ -251,16 +251,17 @@ function story_prologue__op_warp(R, trk, c, st) {
     if (R.headless) return true;
     var _m = story_prologue__warp_left(c);
     if (_m <= 0) return true;
-    if (R.skipping || !clock_warp_begin(_m)) {
-        clock_add(_m);
+    if (R.skipping) {
+        sim_catch_up_now(_m, "march");
         return true;
     }
-    return false;
+    return !sim_catch_up(_m, "march");
 }
 
 function story_prologue__op_warp_skip(R, trk, c, st) {
     if (R.headless) return true;
-    if (st.begun && clock_warp_active()) clock_warp_cancel();
-    clock_add(story_prologue__warp_left(c));
+    if (st.begun) sim_catch_up_cancel();
+    var _m = story_prologue__warp_left(c);
+    if (_m > 0) sim_catch_up_now(_m, "march");
     return true;
 }

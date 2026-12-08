@@ -40,6 +40,14 @@ function npc_update(_run) {
     var _P = global.__npc_pres;
     npc__pick_key();
     if (!_run || !world_maps_active() || world_maps_current_id() != WMAPS_OVERWORLD) return;
+    npc_presence_register_all();
+    npc_life_lamps();                   // Step 46
+}
+
+/// @function npc_presence_register_all()
+/// @description Registers every living person as a Sim agent if that is still to be done (also used by `simrun`).
+function npc_presence_register_all() {
+    var _P = global.__npc_pres;
     if (!global.__npc.generated) npc_generate_all(save_session().world_seed);
     if (!_P.dirty) return;
     _P.dirty = false;
@@ -87,6 +95,7 @@ function npc__sim_allowed(_g) {
     if (_n == undefined || _n.dead) return false;
     var _calm = story_prologue_active();
     if (_n.def_id != "" && (_calm || data_get(global.__npc.named_by[$ _n.def_id], "story", false))) return false;
+    if (npc_life_indoors(_n)) return false;             // Step 46: sheltering at home
     return !(_calm && _n.town == "mournvale");
 }
 
@@ -94,19 +103,35 @@ function npc__sim_dematerialise(_g, _a) {
     _g.hpf = actor_get_hp(_a) / max(1, actor_get_hp_max(_a));
 }
 
+/// Where the body appears [px, py]: on the route, at the activity's spot, else at the person's own anchor.
+function npc__body_pos(_g, _n) {
+    var _own = npc__spot(_n);                                     // asked again: buildings change
+    if (_own == undefined) return undefined;
+    var _hx = (_own[0] + 0.5) * TILE, _hy = (_own[1] + 0.5) * TILE;
+    var _act = _g.act;
+    if (_act != undefined && _act.kind == "idle_at") {
+        var _key = (_n.act == "sleep" && npc_life_has_home(_n)) ? _n.bed : _n.poi;
+        if (_key >= 0) return [(_key mod NPC_TILES) * TILE + 8, (_key div NPC_TILES) * TILE + 8];
+    }
+    if (_act == undefined || (_act.kind == "idle_at" && data_get(_act.params, "home", 0) == 1)) return [_hx, _hy];
+    return sim_spot(_g, _g.px, _g.py, _hx, _hy);
+}
+
 /// Creates the actor of one record, or undefined when not possible yet.
 function npc__sim_materialise(_g) {
     var _n = npc_get(_g.aid);
-    var _s = (_n == undefined) ? undefined : npc__spot(_n);       // asked again: buildings change
+    var _s = (_n == undefined) ? undefined : npc__body_pos(_g, _n);
     if (_s == undefined) return undefined;
-    if (!map_chunk_resident(world_maps_map(), _s[0] >> 5, _s[1] >> 5)) return undefined;
+    if (!map_chunk_resident(world_maps_map(), floor(_s[0] / CHUNK_PX), floor(_s[1] / CHUNK_PX))) return undefined;
     var _def = NPC_DEF;
     var _opts = { aid: _g.aid, transient: true };
     if (_n.def_id != "" && actor_def(_n.def_id) != undefined) _def = _n.def_id;
     else _opts.look = npc_look(_n);
-    var _a = actor_create(_def, WMAPS_OVERWORLD, (_s[0] + 0.5) * TILE, (_s[1] + 0.5) * TILE, _opts);
+    var _a = actor_create(_def, WMAPS_OVERWORLD, _s[0], _s[1], _opts);
     if (_a == undefined) return undefined;
     _a.blocker = true;                  // solid to the hero
+    // Step 46: named people's own defs have no brain; their town bodies walk like anyone's (cutscene actors do not)
+    if (_def != NPC_DEF) _a.ai = { brain: npc__brain_idle, mode: 0, tx: 0, ty: 0, wait: 0, stall: 0 };
     stats_set_npc(_a, _n.level, npc_attributes(_n));
     var _gear = npc_equipment(_n);
     if (_def == NPC_DEF && global.__npc.job_by[$ _n.job].guard && array_length(_gear) > 0) gear_visual_apply(_a, gear_visual_loadout(_gear));
@@ -138,6 +163,9 @@ function npc_stand_tile(_n) {
 ///              floor except the tile just inside the door.
 /// @returns {Array} [[x, y], ...] (may be empty)
 function npc_room_tiles(_row) {
+    static _cache = {};                                              // shared result: read only
+    var _id = data_get(_row, "id", "");
+    if (_id != "" && _cache[$ _id] != undefined) return _cache[$ _id];
     var _foot = data_get(_row, "footprint", []);
     var _doors = data_get(_row, "doors", []);
     if (array_length(_doors) == 0) return [];
@@ -158,6 +186,7 @@ function npc_room_tiles(_row) {
         if (_a[2] != _b[2]) return sign(_b[2] - _a[2]);
         return (_a[1] != _b[1]) ? sign(_a[1] - _b[1]) : sign(_a[0] - _b[0]);
     });
+    if (_id != "") _cache[$ _id] = _out;
     return _out;
 }
 
@@ -256,14 +285,21 @@ function npc_look_for(_n, _tier, _culture) {
     return { layers: _layers, tints: _tints };
 }
 
-/// Stand still; look at the hero when close.
+/// Walk the current trip; stand still otherwise. Anyone stops and looks at the hero when close.
 function npc__brain_idle(_a, _steps) {
+    var _h = actor_player();
+    var _close = false;
+    var _dx = 0, _dy = 0;
+    if (_h != undefined && _h.map_id == _a.map_id) {
+        _dx = _h.pos_x - _a.pos_x;
+        _dy = _h.pos_y - _a.pos_y;
+        _close = _dx * _dx + _dy * _dy <= 48 * 48;
+    }
+    if (!_close && sim_walk_brain(_a)) { _a.clip_ovr = -1; return; }
     _a.vel_x = 0;
     _a.vel_y = 0;
-    var _h = actor_player();
-    if (_h == undefined || _h.map_id != _a.map_id) return;
-    var _dx = _h.pos_x - _a.pos_x, _dy = _h.pos_y - _a.pos_y;
-    if (_dx * _dx + _dy * _dy > 48 * 48) return;
+    if (!_close) { npc_life_pose(_a); return; }       // Step 46: sit, sleep, work
+    _a.clip_ovr = -1;
     var _f = (abs(_dx) > abs(_dy)) ? ((_dx > 0) ? ActorFacing.RIGHT : ActorFacing.LEFT) : ((_dy > 0) ? ActorFacing.DOWN : ActorFacing.UP);
     if (_f != _a.facing) actor_turn(_a, _f);
 }
@@ -292,7 +328,28 @@ function npc_describe(_n) {
         "Home plot " + string(_n.home) + "   bed " + _tile(_n.bed) + "   work " + _tile(_n.work),
         "Crowns " + string(_n.gold) + "   inventory " + string(array_length(_n.inv)) + "/12   gear " + string(array_length(_gear))
     ];
+    array_push(_out, "Workplace: " + npc__workplace_name(_n));
+    array_push(_out, "Doing " + ((_n.act == "") ? "nothing" : _n.act));
+    var _needs = "";
+    for (var _q = 0; _q < NPCLIFE_NEEDS; _q++) _needs += global.__npclife.names[_q] + " " + string(round(_n.needs[_q])) + "  ";
+    array_push(_out, _needs);
     return _out;
+}
+
+/// "none", or the kind of plot the work tile belongs to.
+function npc__workplace_name(_n) {
+    if (_n.work < 0) return "none (does rounds in town)";
+    var _T = town_get(_n.town);
+    var _x = _n.work mod NPC_TILES, _y = _n.work div NPC_TILES;
+    if (_T != undefined) {
+        for (var _i = 0; _i < array_length(_T.plots); _i++) {
+            var _d = _T.plots[_i].def;
+            if (_x >= _d.pos[0] && _y >= _d.pos[1] && _x < _d.pos[0] + _d.w && _y <= _d.pos[1] + _d.h) {
+                return string_replace_all(_d.type, "_", " ") + " at " + string(_x) + "," + string(_y);
+            }
+        }
+    }
+    return "at " + string(_x) + "," + string(_y);
 }
 
 function npc__pick_key() {

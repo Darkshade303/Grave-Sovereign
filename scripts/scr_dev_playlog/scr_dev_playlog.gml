@@ -9,7 +9,7 @@
 function dev_playlog_init() {
     global.__playlog = { on: false, t0: 0, rows: 0 };
     evt_on("level_up", PLAYLOG_OWNER, function(_p) { dev_playlog_add("level", string(_p.level)); });
-    evt_on("actor_killed", PLAYLOG_OWNER, function(_p) { dev_playlog_add("kill", _p.def_id); });
+    evt_on("actor_killed", PLAYLOG_OWNER, function(_p) { if (_p[$ "abstract"] != true) dev_playlog_add("kill", _p.def_id); });
     evt_on("hero_died", PLAYLOG_OWNER, function(_p) { dev_playlog_add("death", _p.map_id); });
     evt_on("ui_screen_opened", PLAYLOG_OWNER, function(_p) { dev_playlog_add("screen", _p.screen); });
     evt_on("item_picked_up", PLAYLOG_OWNER, function(_p) { dev_playlog_add("pickup", string(_p[$ "item"] ?? "")); });

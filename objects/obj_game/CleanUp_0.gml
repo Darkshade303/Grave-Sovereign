@@ -40,6 +40,7 @@ if (!is_duplicate) {
     stats_shutdown();       // Step 18: listeners, stats hook back to the default (before actor_shutdown)
     actor_dev_shutdown();   // Step 15: churn / inspect highlight pass
     sim_dev_shutdown();     // Step 45: overlay pass
+    sim_inspect_shutdown();
     sim_shutdown();         // Step 45: listeners, agent map (before actor_shutdown)
     actor_shutdown();       // Step 15: every actor, registries (ds_maps), shadow sprite (before nav / world / map / anim / asset)
     nav_shutdown();         // Step 13: contexts, clearance, fields, cache, graph, overlay (before world / map)

@@ -1,4 +1,7 @@
-# System: spawn zones, culling, loot placeholder (Step 21 part B)
+# System: spawn zones, loot placeholder (Step 21 part B)
+
+> Step 45 part B: culling and records are gone. Every zone monster is a Sim agent of source `spawn`
+> (`docs/systems/sim.md`); the `spawn.cull_px` / `materialise_*` keys no longer exist.
 
 Code: `scr_spawn`, `scr_spawn_dev`, `scr_spawn_selftests`. Runs in PLAYING on the overworld only.
 

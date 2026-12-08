@@ -943,11 +943,14 @@ function selftest_text_lookup() {
     assert_eq(T("debug.selftest.plain"), "Plain text", "plain key");
     var _w0 = log_count(LogLevel.WARN);
     log_set_expected(true);
-    var _m1 = T("missing.key");
-    var _m2 = T("missing.key");
+    static _run = 0;                                  // a key is only logged once per session
+    _run += 1;
+    var _key = "missing.key" + string(_run);
+    var _m1 = T(_key);
+    var _m2 = T(_key);
     log_set_expected(false);
-    assert_eq(_m1, "[missing.key]", "missing key -> [key]");
-    assert_eq(_m2, "[missing.key]", "missing key again");
+    assert_eq(_m1, "[" + _key + "]", "missing key -> [key]");
+    assert_eq(_m2, "[" + _key + "]", "missing key again");
     assert_eq(log_count(LogLevel.WARN) - _w0, 1, "missing key logged once");
     assert_true(data_text_has("debug.boot.title"), "nested key flattened");
     return true;

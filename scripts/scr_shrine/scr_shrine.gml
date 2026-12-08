@@ -376,13 +376,13 @@ function world_shrine__rest_step() {
             _R.t += DT;
             _R.alpha = clamp(_R.t / 0.35, 0, 1);
             if (_R.t + 0.0001 >= 0.35) {
-                if (!clock_warp_begin(_R.minutes)) { world_shrine__rest_end(false); return; }
+                if (!sim_catch_up(_R.minutes, "rest")) { world_shrine__rest_end(false); return; }
                 _R.phase = 2;
             }
             break;
-        case 2:                                                // the clock warps (Step 12: slices, events in order)
+        case 2:                                                // the world catches up (Step 45)
             _R.alpha = 1;
-            if (!clock_warp_active()) world_shrine__rest_finish(_h);
+            if (!sim_catch_up_active()) world_shrine__rest_finish(_h);
             break;
         case 3:                                                // fade in
             _R.t += DT;
@@ -399,8 +399,6 @@ function world_shrine__rest_finish(_h) {
     stats_heal_full(_h);
     combat_status_clear_debuffs(_h);
     legion_rest_heal();
-    spawn_fast_forward(_R.minutes / max(0.0001, clock_scale()));
-    // TODO(step-45): sim catch-up for the elapsed minutes runs here: sim_catch_up(_R.minutes, "rest")
     var _p = evt_scratch();
     _p.hours = _R.hours; _p.minutes = _R.minutes; _p.shrine_id = _R.id;
     evt_emit("shrine_rested", _p);
@@ -412,8 +410,8 @@ function world_shrine__rest_finish(_h) {
 
 function world_shrine__rest_end(_done) {
     var _R = global.__shrine.rest;
-    if (_R.ctx) { input_ctx_pop("shrine_rest"); _R.ctx = false; }
-    if (!_done && clock_warp_active()) clock_warp_cancel();
+    if (_R.ctx) { input_ctx_remove("shrine_rest"); _R.ctx = false; }
+    if (!_done) sim_catch_up_cancel();
     _R.phase = 0;
     _R.alpha = 0;
     var _h = actor_player_hero();

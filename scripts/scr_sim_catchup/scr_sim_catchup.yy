@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_sim_catchup",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_sim_catchup",
+  "parent":{
+    "name":"Sim",
+    "path":"folders/Scripts/Sim.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

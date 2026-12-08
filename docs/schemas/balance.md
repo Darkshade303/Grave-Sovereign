@@ -116,6 +116,10 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `sim.budget_ms.{total, manager, active, near, far, far_floor}` | number | 3.5 / 0.3 / 1.5 / 0.8 / 0.9 / 0.3 | 0.05–16 | `sim_init` | frame budget slices |
 | `sim.far.min` / `sim.far.max` | number | 1 / 60 | 1–60 / 1–126 | `sim_init` | game minutes between Far updates of one agent |
 | `sim.materialise_per_frame` / `sim.dematerialise_per_frame` | number | 8 / 16 | 1–64 | `sim_init` | bodies made / removed per frame |
+| `sim.catchup.step_min` / `ms_per_frame` | number | 10 / 12 | 10 / 1–100 | `sim_catchup_init` | catch-up slice and frame budget |
+| `sim.fight.exponent` / `rounds` | number | 2 / 3 | 1–6 / 1–10 | `sim_fight_resolve` | abstract fight odds and attrition rounds |
+| `sim.road_speed` / `short_hop_tiles` / `route_cache` | number | 1.25 / 20 / 512 | see validator | `sim_action_init` | abstract travel |
+| `sim.wander_px` / `chronicle_cap` / `dev_brain` | number, number, bool | 96 / 2000 / true | — | sim / chron | dev brain range, chronicle ring, temporary brain |
 | `actors.near_hz` | number | 10 | 1–60 | `actor_init` | Near tick rate (phased by id) |
 | `actors.starve_frames` | number | 30 | 2–600 | `actor_init` | a Near actor later than this counts as starved (F3) |
 | `actors.check_every` | number | 8 | 1–256 | `actor_init` | budget clock check interval (actors) |
@@ -193,7 +197,7 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `combat.aim_assist.strength/cone_deg/bias_deg/reach_mult` | number | 1.0 / 20 / 15 / 1.5 | — | gamepad aim assist |
 | `combat.hero.weapon_base/per_level` | number | 8 / 0.1 | — | hero swing base by level (until gear, Step 33) |
 | `combat.hero.combo` | [attack id] | hero_staff_1..3 | ids in attacks.json | the `primary` chain |
-| `spawn.*` | numbers | see balance.json | >= 0 | Step 21 B: capacity cap, activation, attempt timing, distances, cull / materialise, respawn, elite, packs, loot |
+| `spawn.*` | numbers | see balance.json | >= 0 | Step 21 B: capacity cap, activation, attempt timing, distances, respawn, elite, packs, loot |
 | `ai.*` | numbers | see balance.json | >= 0 | Step 21 monster AI: think rate, senses, LOS cap, leash, return, pathing, packs, morale / flee, ranged, charge, howl |
 | `combat.hero.buffer_s/chain_reset_s/move_mult` | number | 0.2 / 0.5 / 0.35 | — | input buffer, chain reset, move speed while attacking |
 The crit multiplier is the `crit_mult` stat (`stats.defs.crit_mult.base` 1.5).
