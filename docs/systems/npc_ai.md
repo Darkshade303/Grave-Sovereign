@@ -1,6 +1,6 @@
 # NPC goals and planner (Step 47)
 
-Status: **Part A runs (owner 2026-12-08): selftest 453/453; `simrun 10`: critical needs 0.1 %, worst 6 goal switches per person-day, plans failed 2.5 %, 258 searches = 6 ms, 196 s (slice avg 129 ms). Not yet watched on screen. Part B not started.**
+Status: **Part A runs (owner 2026-12-08): selftest 453/453; `simrun 10`: critical needs 0.1 %, worst 6 goal switches per person-day, plans failed 2.5 %, 258 searches = 6 ms, 196 s (slice avg 129 ms). Knight watched on screen: sold, bought gear, hunted, resumed after a meal. Merchant `npc why` checked (shopkeeper keeps the shift). Part B not started.**
 
 ## Design (part A)
 1. **Facts:** 32 bits (`actions.json` `facts`), derived by `npc_goal_facts(record)` when needed, never stored.
@@ -8,6 +8,7 @@ Status: **Part A runs (owner 2026-12-08): selftest 453/453; `simrun 10`: critica
 3. **Stack:** 1 active + 2 queued. Looked at when the person decides and 30 (with a body: 10) game minutes have passed.
    Switch: 60 min dwell and 15 % better, unless critical need / threat; at most 6 a day (never exceeded).
 4. **Planner:** forward cheapest-first search, depth 6, 64 nodes, ties by action id. A goal's `actions` list is its method set.
+   A plan that brings loot home gets `sell_loot` at its end.
 5. **Cache:** key (class, goal, facts the goal reads, blocked action), version stamp, failures remembered 30 min.
    The plan is a pure function of the key, so cache and queue never change results.
 6. **Slicing:** a plan asked for in one decision is used in the next; queue worked off at 0.5 ms (near) + 0.3 ms (far).
@@ -36,8 +37,11 @@ action in rain or snow. Station workers keep their shifts.
   `ai_action_place`, `ai_action_kick(record)`, `ai_escort_start(escort, escortee, town)`, `ai_escort_think`.
 
 ## Save, events, budget
-- `npcs` v3: field 28 = goal state or 0 (goal, queue, plan ids, step, minutes done, switch counters, cooldowns, gear
-  tier, loot / goods / materials, block, escort). Autosave stays about 200 ms (over its 50 ms budget since before this step). Cache, queue, threats and grudges are not saved.
+- `npcs` v4: field 28 = goal state or 0, trailing defaults cut: goal, running cooldowns, today's switch count, plan,
+  step, minutes done, gear tier, loot / goods / materials, block, escort. Expired timers, the queued goals (recomputed)
+  and the last reason are not saved, nor are cache, threats and grudges. Reads the first v3 layout.
+  The first layout added ~280 KB (autosave ~260 ms); the autosave was ~200 ms before this step, over its 50 ms budget.
+  Owner run of v4: 848 KB, 233 ms (one sample); the rest of the gap is not explained by size.
 - Events: `npc_goal_changed`, `npc_plan_failed`, `escort_arrived`, `escort_failed`; listens `town_tier_changed`.
 - Budget: planner <= 0.5 + 0.3 ms/frame (F3 `npc ai:`, `npc stats`). Per frame unmeasured.
 

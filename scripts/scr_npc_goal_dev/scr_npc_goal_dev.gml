@@ -317,6 +317,8 @@ function npc_goal_test__knight() {
         assert_true(array_length(_s.q) <= 2, "at most two goals queued");
         assert_true(ai_action_plan(_n, global.__npcgoal.by[$ _s.g], _now, false, true), "a plan");
         assert_eq(npc_goal_test__text(_s.plan), "hunt,sell_loot,buy_gear", "hunt, sell, buy");
+        var _rank = npc_plan_get("knight", global.__npcgoal.by.rank_up, npc_goal_facts(_n), "", _now);
+        assert_eq(npc_goal_test__text(_rank), "hunt,sell_loot", "a rank-up hunt sells its loot");
     });
 }
 
@@ -429,16 +431,25 @@ function npc_goal_test__thrash() {
 function npc_goal_test__save() {
     var _n = npc_goal_test__person("knight", "fighter", 20);
     var _s = npc_goal_state(_n);
+    var _now = clock_total();
+    assert_true(!is_array(npc_goal_pack(_n)), "nothing to remember is saved as 0");
+    _s.cd[1] = _now - 5;
+    _s.why = "console only";
+    assert_true(!is_array(npc_goal_pack(_n)), "expired timers and the reason are left out");
     _s.g = "buy_gear";
-    _s.q = ["rank_up"];
     _s.plan = ["hunt", "sell_loot", "buy_gear"];
     _s.at = 1;
     _s.done = 12;
+    _s.day = _now div 1440;
     _s.sw = 3;
-    _s.cd[2] = 900;
+    _s.since = _now;
+    _s.cd[2] = _now + 900;
     var _h = npc__unpack(json_parse(json_stringify(npc__pack(_n))), "halvern").goal;
-    assert_true(_h.g == "buy_gear" && _h.plan[1] == "sell_loot" && _h.at == 1 && _h.done == 12 && _h.sw == 3 && _h.cd[2] == 900,
-        "a plan resumes where it was");
+    assert_true(_h.g == "buy_gear" && _h.plan[1] == "sell_loot" && _h.at == 1 && _h.done == 12 && _h.sw == 3
+        && _h.cd[2] == _now + 900 && _h.since == _now, "a plan resumes where it was");
+    var _full = ["rank_up", [], 5, 1, 2, 5, ["hunt"], 0, 7, 0, 0, "", 0, 0, 2, 30, 0, 0, [0, 0, 0, 0, 0, 0, 0, 0], "", 0, 0, "", -1];
+    var _f = npc_goal_unpack(_full);
+    assert_true(_f.g == "rank_up" && _f.done == 7 && _f.gear == 2 && _f.loot == 30, "the first v3 layout still loads");
     var _old = npc__pack(_n);
     array_resize(_old, 27);
     assert_true(npc__unpack(_old, "halvern").goal == undefined, "a version 2 record has no goal yet");

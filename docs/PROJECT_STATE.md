@@ -73,7 +73,7 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `45 sim (Part B)` | `Written, lint-clean, not compiled or played` | 2026-12-08 | Actions and travel, catch-up (all warp sites), fights, dev brain, zone monsters as Sim agents (`spawn` data format 2), inspector, `simrun` / `simload` / `simhash`, chronicle. New: `scr_sim_action`, `scr_sim_catchup`, `scr_sim_fight`, `scr_chron` (Sim), `scr_sim_inspect`, `scr_sim_selftests` (Debug); `.yy` / `.yyp` written by Claude |
 | `46 npc-life (Part A)` | `Runs; owner sees people walking (2026-12-08)` | 2026-12-08 | Needs, schedules, activities, wages; `scr_npc_life`, `scr_npc_life_dev`; save `npcs` v2; 3 selftests. Part B open. `docs/systems/npc_life.md` |
 | `46 npc-life (Part B)` | `Written, not compiled or played` | 2026-12-08 | Doors, named townspeople, market day, weather, substitutes, closed shops, seats and beds, poses, locks, lamps, scoring. Gaps and `simrun 100`: `docs/systems/npc_life.md` |
-| `47 npc-goals (Part A)` | `Runs: selftest 453/453, simrun 10 OK (owner 2026-12-08); watching a plan carried out still unchecked` | 2026-12-08 | Step 47 part A done: `scr_npc_goal` (Society), `scr_npc_plan`, `scr_ai_action` (AI), `scr_npc_goal_dev` (Debug); `goals.json`, `actions.json` (39), balance `goals.*`, `planner.*`; save `npcs` v3; escort objective live; `npc why` etc.; 9 `npcai.*` selftests. Part B (classes, parties, combat) not started. `docs/systems/npc_ai.md` |
+| `47 npc-goals (Part A)` | `Runs: selftest 453/453, simrun 10 OK (owner 2026-12-08); knight watched: sold loot, bought gear, hunted and resumed after a meal; merchant `npc why` OK` | 2026-12-08 | Step 47 part A done: `scr_npc_goal` (Society), `scr_npc_plan`, `scr_ai_action` (AI), `scr_npc_goal_dev` (Debug); `goals.json`, `actions.json` (39), balance `goals.*`, `planner.*`; save `npcs` v4 (compact goal data; loot trips end with selling; owner selftest 453/453, autosave 233 ms); escort objective live; `npc why` etc.; 9 `npcai.*` selftests. Part B (classes, parties, combat) not started. `docs/systems/npc_ai.md` |
 
 ## 4. File inventory
 | Path | Purpose | Owner step |
@@ -855,7 +855,7 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 - Step 43: town tiles are derived from plot states at chunk load (not journaled), instead of `bld_place` at new game: saves stay small and a damaged log cannot break a town.
 
 ## 17. Next step
-F5, `selftest` and the Step 47 part A checks (also `simrun 100`: critical needs, plan failures, time). Then Step 47 part B in a new chat. Other open play checks: KI-034 to KI-042, KI-046.
+Step 47 part A is confirmed by the owner (`simrun 100` not run). Next: Step 47 part B in a new chat. Other open play checks: KI-034 to KI-042, KI-046.
 
 ## Play-test fixes after Steps 41-43 (2026-12-08, owner has not retested)
 - Camp crash: bosses no longer swap `ai.brain`; `ai_brain` asks `story_greymoor_boss_hold(actor)`.

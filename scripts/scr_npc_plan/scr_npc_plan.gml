@@ -168,9 +168,23 @@ function npc_plan_get(_cls, _G, _facts, _blocked, _now) {
     _P.misses += 1;
     _P.last_hit = false;
     var _plan = npc_plan_search(_facts & _G.reads, _G.want, npc_plan__usable(_cls, _G, _blocked), _P.max_depth, _P.max_nodes);
+    if (_plan != undefined) npc_plan__sell_after(_plan, _blocked);
     if (ds_map_size(_P.cache) >= _P.cap) ds_map_clear(_P.cache);
     ds_map_set(_P.cache, _key, { ver: _P.version, plan: _plan, neg_until: _now + _P.neg_min });
     return _plan;
+}
+
+/// A trip that brings loot home ends by selling it, whatever the goal was (nobody hoards).
+function npc_plan__sell_after(_plan, _blocked) {
+    var _P = global.__npcplan;
+    var _count = array_length(_plan);
+    if (_count == 0 || _count >= _P.max_depth || _blocked == "sell_loot") return;
+    var _loot = false;
+    for (var _i = 0; _i < _count; _i++) {
+        if (_plan[_i] == "sell_loot") return;
+        if ((_P.act_by[$ _plan[_i]].add & _P.bit.has_loot) != 0) _loot = true;
+    }
+    if (_loot) array_push(_plan, "sell_loot");
 }
 
 /// @function npc_plan_request(class, goal_row, facts, blocked, near)

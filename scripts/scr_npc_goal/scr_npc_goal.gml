@@ -92,18 +92,80 @@ function npc_goal_state(_n) {
 }
 
 /// @function npc_goal_pack(record)
-/// @returns {Array|Real} Saved form, 0 for nobody-has-asked-yet
+/// @description Saved form. Only what can still change a decision is written: expired timers, yesterday's counter, the
+///              queue (recomputed) and the console's last reason are left out, and trailing defaults are cut.
+/// @returns {Array|Real} 0 when there is nothing to remember
 function npc_goal_pack(_n) {
     var _s = _n.goal;
     if (_s == undefined) return 0;
-    return [_s.g, _s.q, _s.since, _s.day, _s.sw, _s.eval, _s.plan, _s.at, _s.done, _s.pend ? 1 : 0, _s.hold, _s.blk,
-            _s.blk_until, _s.forced ? 1 : 0, _s.gear, _s.loot, _s.goods, _s.mats, _s.cd, _s.why, _s.esc, _s.lead, _s.dest, _s.to];
+    static _def = [0, 0, -1, 0, -100000, 0, 0, 0, 0, -100000, -1, 0, 0, 0, 0, "", 0, 0, -1, 0, 0, ""];
+    var _now = clock_total();
+    var _rest = _s.g == NPCGOAL_REST;
+    var _cd = 0;
+    for (var _i = 0; _i < NPCGOAL_SLOTS; _i++) {
+        if (_s.cd[_i] <= _now) continue;
+        if (!is_array(_cd)) _cd = [];
+        array_push(_cd, _i, _s.cd[_i]);
+    }
+    var _today = _s.sw > 0 && _s.day == _now div 1440;
+    var _blocked = _now < _s.blk_until;
+    var _out = [
+        _rest ? 0 : _s.g, _cd, _today ? _s.day : -1, _today ? _s.sw : 0,
+        (_now - _s.eval < global.__npcgoal.reeval) ? _s.eval : -100000,
+        (array_length(_s.plan) > 0) ? _s.plan : 0, _s.at, _s.done, _s.pend ? 1 : 0,
+        _rest ? -100000 : _s.since,                       // the dwell only holds a real goal
+        _s.gear, _s.loot, _s.goods, _s.mats, (_now < _s.hold) ? _s.hold : 0,
+        _blocked ? _s.blk : "", _blocked ? _s.blk_until : 0, _s.forced ? 1 : 0,
+        (_n.act == AIACT_WALK) ? _s.to : -1, _s.esc, _s.lead, _s.dest
+    ];
+    var _len = array_length(_out);
+    while (_len > 0) {
+        var _v = _out[_len - 1], _d = _def[_len - 1];
+        if (is_array(_v) || is_string(_v) != is_string(_d) || _v != _d) break;
+        _len -= 1;
+    }
+    if (_len == 0) return 0;
+    array_resize(_out, _len);
+    return _out;
 }
 
 /// @function npc_goal_unpack(value)
 /// @returns {Struct|Undefined}
 function npc_goal_unpack(_a) {
-    if (!is_array(_a) || array_length(_a) < 24) return undefined;
+    if (!is_array(_a)) return undefined;
+    var _c = array_length(_a);
+    if (_c >= 24) return npc_goal__unpack_v3(_a);
+    var _s = npc_goal_new_state();
+    if (_c > 0 && is_string(_a[0])) _s.g = _a[0];
+    if (_c > 1 && is_array(_a[1])) {
+        var _cd = _a[1];
+        for (var _i = 0; _i + 1 < array_length(_cd); _i += 2) _s.cd[_cd[_i]] = _cd[_i + 1];
+    }
+    if (_c > 2) _s.day = _a[2];
+    if (_c > 3) _s.sw = _a[3];
+    if (_c > 4) _s.eval = _a[4];
+    if (_c > 5 && is_array(_a[5])) _s.plan = util_deep_copy(_a[5]);
+    if (_c > 6) _s.at = _a[6];
+    if (_c > 7) _s.done = _a[7];
+    if (_c > 8) _s.pend = (_a[8] == 1);
+    if (_c > 9) _s.since = _a[9];
+    if (_c > 10) _s.gear = _a[10];
+    if (_c > 11) _s.loot = _a[11];
+    if (_c > 12) _s.goods = _a[12];
+    if (_c > 13) _s.mats = _a[13];
+    if (_c > 14) _s.hold = _a[14];
+    if (_c > 15) _s.blk = _a[15];
+    if (_c > 16) _s.blk_until = _a[16];
+    if (_c > 17) _s.forced = (_a[17] == 1);
+    if (_c > 18) _s.to = _a[18];
+    if (_c > 19) _s.esc = _a[19];
+    if (_c > 20) _s.lead = _a[20];
+    if (_c > 21) _s.dest = _a[21];
+    return _s;
+}
+
+/// The first `npcs` v3 layout: every field, 24 of them.
+function npc_goal__unpack_v3(_a) {
     var _s = npc_goal_new_state();
     _s.g = _a[0]; _s.q = util_deep_copy(_a[1]); _s.since = _a[2]; _s.day = _a[3]; _s.sw = _a[4]; _s.eval = _a[5];
     _s.plan = util_deep_copy(_a[6]); _s.at = _a[7]; _s.done = _a[8]; _s.pend = (_a[9] == 1); _s.hold = _a[10]; _s.blk = _a[11];
