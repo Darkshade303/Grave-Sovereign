@@ -203,6 +203,11 @@ def _fits(W, baker: Baker, sid: str, mirror: bool, x0: int, y0: int, ok: np.ndar
 
 def place_buildings(W, D: dict, baker: Baker) -> None:
     cfg = D["buildings"]
+    if not cfg.get("bake", True):          # Step 43: town buildings come from the town plans at run time
+        for s in W.settlements:
+            s["buildings"] = 0
+        W.stats["buildings"] = 0
+        return
     rng = W.rng("buildings")
     S = W.size
     road1 = _dilate(W.road, 1)
@@ -272,7 +277,7 @@ def build_walls(W, D: dict) -> None:
     road = _dilate(W.road, int(cfg.get("gate_clear", 1)))
     n_tiles = 0
     for s in W.settlements:
-        cul = cfg["culture"].get(s["walls"])
+        cul = cfg["culture"].get(s["walls"]) if cfg.get("bake", True) else None
         if not cul:
             s["wall_tiles"] = 0
             continue

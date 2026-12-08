@@ -161,6 +161,22 @@
    "type": "bool",
    "default": false,
    "note": "background: Cunning Liar (unlocks `lie` replies)"
-  }
+  },
+    {"id": "prologue.gauntlet_done", "scope": "global", "type": "bool", "default": false, "note": "Step 41: walked through Mournvale"},
+    {"id": "prologue.gallows_done", "scope": "global", "type": "bool", "default": false, "note": "Step 41: the blade rose"},
+    {"id": "prologue.villager_turned_away", "scope": "global", "type": "bool", "default": false, "note": "Step 41: one villager did not throw"},
+    {"id": "prologue.raid_done", "scope": "global", "type": "bool", "default": false, "note": "Step 41: out of the shackles"},
+    {"id": "prologue.escape_done", "scope": "global", "type": "bool", "default": false, "note": "Step 41: out of Mournvale"},
+    {"id": "prologue.mournvale_burned", "scope": "global", "type": "bool", "default": false, "note": "Step 41: the village is burnt (kept after the prologue)"},
+    {"id": "prologue.first_kill", "scope": "global", "type": "bool", "default": false, "note": "Step 41: first blood"},
+    {"id": "prologue.first_choice", "scope": "global", "type": "bool", "default": false, "note": "The bonus skill point of the first spell choice (level 2) was paid"},
+    {"id": "prologue.looted", "scope": "global", "type": "bool", "default": false, "note": "Step 41: the dead guard's dagger and bandages taken"},
+  {"id": "greymoor.camp_cleared", "scope": "global", "type": "bool", "default": false, "note": "Step 42"},
+  {"id": "greymoor.warden_dead", "scope": "global", "type": "bool", "default": false, "note": "Step 42"},
+  {"id": "greymoor.barrow_gate_open", "scope": "global", "type": "bool", "default": false, "note": "Step 42"},
+  {"id": "greymoor.legion_stored", "scope": "global", "type": "bool", "default": false, "note": "Step 42"},
+  {"id": "greymoor.legion_summoned", "scope": "global", "type": "bool", "default": false, "note": "Step 42"},
+  {"id": "greymoor.inventory_seen", "scope": "global", "type": "bool", "default": false, "note": "Step 42"},
+  {"id": "act1.crypt_hideout", "scope": "global", "type": "bool", "default": false, "note": "Step 42"}
  ]
 }

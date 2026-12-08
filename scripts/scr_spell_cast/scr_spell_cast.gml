@@ -171,6 +171,7 @@ function spell_can_cast(_a, _id, _aim, _level = 0) {
         if (_no != "") return _no;
     }
     var _scale = (_R.mode == "channel") ? _R.tick_s : 1;
+    if (_first == "raise_dead") _scale = spell__raise_scale(_R, _uid);
     if (actor_get_mana(_a) < _R.cost.mana * _scale - 0.001) return "mana";
     if (actor_get_stamina(_a) < _R.cost.stamina * _scale - 0.001) return "stamina";
     if (_R.cost.hp > 0 && actor_get_hp(_a) <= 1) return "hp";
@@ -247,6 +248,17 @@ function spell_souls(_a) { return soul_count(); }
 // Cast pipeline
 // =====================================================================================
 
+/// @function spell_raise_mana(resolved_spell, corpse_level)
+/// @returns {Real} Mana to raise: the spell's cost plus raise.mana_per_level for every level of the corpse above 1
+function spell_raise_mana(_R, _lv) {
+    return _R.cost.mana + data_bal("raise.mana_per_level", 3) * max(0, _lv - 1);
+}
+
+/// The same as a multiple of the spell's cost (what spell__pay takes).
+function spell__raise_scale(_R, _uid) {
+    return spell_raise_mana(_R, combat_corpse_level(_uid)) / max(1, _R.cost.mana);
+}
+
 /// Spends one cost multiple; returns the mana spent. HP costs never kill.
 function spell__pay(_a, _R, _scale) {
     var _spent = _R.cost.mana * _scale;
@@ -287,7 +299,8 @@ function spell_cast(_a, _id, _aim, _level = 0) {
     if (_book && _R.gcd) _G.book.gcd = _G.cfg.gcd;
     if (_R.target == "corpse") _c.tid = spell__corpse_of(_a, _R, _aim);
     _c.base_add = 0;
-    if (_R.mode != "channel") _c.paid_mana = spell__pay(_a, _R, 1);
+    var _raise = array_length(_R.effects) > 0 && _R.effects[0][$ "kind"] == "raise_dead";
+    if (_R.mode != "channel") _c.paid_mana = spell__pay(_a, _R, _raise ? spell__raise_scale(_R, _c.tid) : 1);
     var _circle = spell__vfx(_R, "cast");
     if (_circle != undefined) {
         var _life = (_R.mode == "channel") ? _R.max_s * _R.duration : max(0.35, _R.time_s);
@@ -830,7 +843,10 @@ function spell__fx_raise(_c, _e, _a, _t, _x, _y) {
     if (_c.map == actor_current_map_id()) for (var _w = -1; _w <= 1; _w++) combat_vfx_spawn(_end, _x + _w * 9, _y - abs(_w) * 3, 0, 1, -1, 1.2);
     if (_c.book) {
         spell_add_xp(_c.R[$ "id"], (_out == "raised") ? 3 : 1);
-        if (global.__spell.book_aid < 0) hud_feed(T((_out == "raised") ? "corpse.msg.raised" : "corpse.msg.failed"), (_out == "raised") ? "good" : "warn");
+        if (global.__spell.book_aid < 0) {
+            if (_out == "raised") hud_feed(T("corpse.msg.raised"), "good");
+            else ui_toast((legion_tries_left() > 0) ? T("corpse.msg.failed", [legion_tries_left(), legion_last_pct()]) : T("corpse.msg.lost"), "warn");
+        }
     }
     _c.book = false;
 }

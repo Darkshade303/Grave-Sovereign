@@ -1,0 +1,103 @@
+{
+ "schema": 1,
+ "id": "greymoor_maera",
+ "speaker": "$npc",
+ "entry": "hub",
+ "situations": {
+  "first_meeting": [
+   {
+    "node": "first",
+    "priority": 0
+   }
+  ],
+  "greeting_neutral": [
+   {
+    "node": "hub",
+    "priority": 0
+   }
+  ]
+ },
+ "nodes": [
+  {
+   "id": "first",
+   "text": "dlg.greymoor_maera.first",
+   "next": "hub"
+  },
+  {
+   "id": "hint",
+   "text": "dlg.greymoor_maera.hint",
+   "variants": [
+    {
+     "if": "quest_stage('whispers') == 'slimes'",
+     "text": "dlg.greymoor_maera.hint_slimes"
+    },
+    {
+     "if": "quest_stage('whispers') == 'grow'",
+     "text": "dlg.greymoor_maera.hint_grow"
+    },
+    {
+     "if": "quest_stage('whispers') == 'learn'",
+     "text": "dlg.greymoor_maera.hint_learn"
+    },
+    {
+     "if": "quest_stage('whispers') == 'first'",
+     "text": "dlg.greymoor_maera.hint_first"
+    },
+    {
+     "if": "quest_stage('whispers') == 'legion'",
+     "text": "dlg.greymoor_maera.hint_legion"
+    },
+    {
+     "if": "quest_stage('whispers') == 'shape'",
+     "text": "dlg.greymoor_maera.hint_shape"
+    },
+    {
+     "if": "quest_stage('whispers') == 'torch'",
+     "text": "dlg.greymoor_maera.hint_torch"
+    },
+    {
+     "if": "quest_stage('whispers') == 'warden'",
+     "text": "dlg.greymoor_maera.hint_warden"
+    }
+   ],
+   "next": "hub"
+  },
+  {
+   "id": "hub",
+   "text": "dlg.greymoor_maera.hub",
+   "choices": [
+    {
+     "text": "dlg.greymoor_maera.rumour_q",
+     "next": "rumour"
+    },
+    {
+     "text": "dlg.greymoor_maera.job_q",
+     "next": "job"
+    },
+    {
+     "text": "dlg.greymoor_maera.hint_q",
+     "next": "hint"
+    },
+    {
+     "text": "dlg.greymoor_maera.bye_q",
+     "next": "bye"
+    }
+   ]
+  },
+  {
+   "id": "rumour",
+   "text": "dlg.greymoor_maera.rumour",
+   "next": "hub"
+  },
+  {
+   "id": "job",
+   "text": "dlg.greymoor_maera.job",
+   "next": "hub"
+  },
+  {
+   "id": "bye",
+   "text": "dlg.greymoor_maera.bye",
+   "end": true
+  }
+ ]
+}

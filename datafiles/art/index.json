@@ -269,7 +269,7 @@
   {
    "group": "monsters_start",
    "manifest": "art/monsters_undead_manifest.json",
-   "mib": 4.0,
+   "mib": 8.0,
    "pages": [
     "art/monsters_undead_atlas_0.png"
    ],
@@ -339,7 +339,7 @@
   {
    "group": "props_outdoor",
    "manifest": "art/props_outdoor_manifest.json",
-   "mib": 0.125,
+   "mib": 0.25,
    "pages": [
     "art/props_outdoor_atlas_0.png"
    ],
@@ -409,7 +409,7 @@
   {
    "group": "structures_imperial",
    "manifest": "art/structures_imperial_manifest.json",
-   "mib": 0.5,
+   "mib": 4.0,
    "pages": [
     "art/structures_imperial_atlas_0.png"
    ],
@@ -419,7 +419,7 @@
   {
    "group": "structures_peasant",
    "manifest": "art/structures_peasant_manifest.json",
-   "mib": 0.5,
+   "mib": 4.0,
    "pages": [
     "art/structures_peasant_atlas_0.png"
    ],

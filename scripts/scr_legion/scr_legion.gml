@@ -21,7 +21,7 @@ function legion_init() {
             cap: data_get(_s, "cap", 9999), per_level: data_get(_s, "per_level", 0.15), blocks: data_get(_s, "harvest_blocks_raise", true),
             rarity: { normal: data_get(_rm, "normal", 1), elite: data_get(_rm, "elite", 3), champion: data_get(_rm, "champion", 6), boss: data_get(_rm, "boss", 20) },
             stage: [data_get(_sm, "fresh", 1), data_get(_sm, "rotting", 0.5), data_get(_sm, "bones", 0)],
-            fail_base: data_get(_r, "fail_base", 0.25), fail_step: data_get(_r, "fail_per_level", 0.03), fail_decay: data_get(_r, "fail_decay", 0.15),
+            fail_base: data_get(_r, "fail_base", 0.35), fail_step: data_get(_r, "fail_per_level", 0.039), fail_decay: data_get(_r, "fail_decay", 0.15),
             lv_base: data_get(_r, "level_pct", 60), lv_step: data_get(_r, "level_pct_per_spell_level", 4),
             q_floor: data_get(_r, "quality_floor", 0.6), protect: data_get(_r, "spawn_protect_s", 0.6),
             tier_cost: data_get(_l, "tier_cost", [1, 1, 1, 2, 2, 2, 2, 2, 2, 2]), soul_table: data_get(_l, "soul_cost", [1, 2, 3, 5, 8, 12, 18, 26, 38, 55]),
@@ -134,11 +134,20 @@ function legion_raise_level(_cl, _sl, _hl) {
     return clamp((floor(_cl) * (_C.lv_base + _C.lv_step * floor(_sl))) div 100, 1, max(1, _hl));
 }
 
-/// @function legion_fail_chance(spell_level, reduction)
+/// @function legion_fail_chance(spell_level, reduction, [level_gap])
+/// @description Falls with the spell level; every level the corpse is above the hero adds raise.fail_per_gap.
 /// @returns {Real}
-function legion_fail_chance(_sl, _red) {
+function legion_fail_chance(_sl, _red, _gap = 0) {
     var _C = global.__legion.cfg;
-    return clamp(_C.fail_base - _C.fail_step * (_sl - 1) - _red, 0, 1);
+    var _base = clamp(_C.fail_base - _C.fail_step * (_sl - 1) - _red, 0, 1);
+    if (_gap <= 0) return _base;
+    return min(data_bal("raise.fail_max", 0.99), _base + _gap * data_bal("raise.fail_per_gap", 0.15));
+}
+
+/// @function legion_success_pct(caster, corpse_level, spell_level)
+/// @returns {Real} Chance (whole per cent) that raising this corpse works
+function legion_success_pct(_a, _lv, _sl) {
+    return round((1 - legion_fail_chance(_sl, actor_get_stat(_a, "raise_fail_reduction"), _lv - stats_level(_a))) * 100);
 }
 
 /// @function legion_tier_cost(tier)
@@ -333,6 +342,14 @@ function legion__soul_cost(_tier, _row) {
     return (_own > 0) ? _own : _T[clamp(_tier, 1, array_length(_T)) - 1];
 }
 
+/// @function legion_last_pct()
+/// @returns {Real} Success chance of the last raising
+function legion_last_pct() { return global.__legion[$ "last_pct"] ?? 0; }
+
+/// @function legion_tries_left()
+/// @returns {Real} Raisings left on the corpse of the last failure (0: the body is gone)
+function legion_tries_left() { return global.__legion[$ "tries_left"] ?? 0; }
+
 /// @function legion_reason_args()
 /// @returns {Array} Arguments of the capacity / souls messages
 function legion_reason_args() { return [global.__legion.need, global.__legion.free]; }
@@ -347,8 +364,12 @@ function legion_raise(_a, _uid, _sl) {
     if (_why != "") return _why;
     var _c = corpse_info(_uid);
     evt_emit("raise_started", _G.ev_raise);
-    if (rng_real01(global.rng.raise) < legion_fail_chance(_sl, actor_get_stat(_a, "raise_fail_reduction"))) {
-        corpse_add_decay(_uid, _G.cfg.fail_decay);
+    _G.last_pct = legion_success_pct(_a, _c.level, _sl);
+    if (rng_real01(global.rng.raise) < legion_fail_chance(_sl, actor_get_stat(_a, "raise_fail_reduction"), _c.level - stats_level(_a))) {
+        var _max = clamp(data_bal("raise.max_tries", 3), 1, 3);
+        _G.tries_left = max(0, _max - corpse_fail_add(_uid));
+        if (_G.tries_left == 0) combat_corpse_remove(_uid, "failed");       // the third failure: the body is lost
+        else corpse_add_decay(_uid, _G.cfg.fail_decay);
         evt_emit("raise_failed", _G.ev_raise);
         return "failed";
     }

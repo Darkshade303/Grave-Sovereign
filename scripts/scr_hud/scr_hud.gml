@@ -34,7 +34,7 @@ function hud_init() {
             t_after: data_get(_tg, "fade_after_s", 4), t_fade: data_get(_tg, "fade_s", 0.5),
             s_min: data_get(_si, "min_s", 1.0), s_done: data_get(_si, "done_s", 1.5)
         },
-        on: true, hide: {}, test: false, test_t: 0, shown: false, dt: 0,
+        on: true, hide: {}, hp_label: undefined, test: false, test_t: 0, shown: false, dt: 0,
         providers: {}, order: ["vitals", "xp", "buffs", "target", "hotbar", "minions", "taint", "death", "cast"],
         V: hud_values_create(),
         L: hud_layout_create(), lw: -1, lh: -1,
@@ -139,6 +139,14 @@ function hud_set_hidden(_elements) {
     var _h = {};
     for (var _i = 0; _i < array_length(_elements); _i++) _h[$ _elements[_i]] = true;
     global.__hud.hide = _h;
+}
+
+/// @function hud_set_hp_label(text_key)
+/// @description Step 41: while set, the vitals show only the health bar, labelled with this text ("Dignity"), below
+///              the letterbox. "" restores.
+function hud_set_hp_label(_key) {
+    var _H = global.__hud;
+    if (_H != undefined) _H.hp_label = (_key == "") ? undefined : ui_text_build(T(_key), FontSize.BODY, 0);
 }
 
 /// @function hud_test(on)
@@ -639,12 +647,18 @@ function hud_draw() {
     // --- vitals (top-left)
     if (_hide[$ "vitals"] == undefined) {
         var _x = _L.vitals[0], _y = _L.vitals[1], _bw = _L.vitals[2];
+        if (_H.hp_label != undefined) {                     // Step 41: "Dignity"
+            _y = max(_y, cut_view_bar() + 4);
+            ui_text_draw_run(_H.hp_label, _x, _y, _tx, 1, 0, 0, UiFx.OUTLINE, _sh);
+            hud__bar(_x, _y + font_line_h(FontSize.BODY) + 2, _bw, _V.hp, _V.hp_max, "hp", undefined, 1);
+        } else {
         if (_H.name_run != undefined) ui_text_draw_run(_H.name_run, _x, _y, _tx, 1, 0, 0, UiFx.SHADOW, _sh);
         _y += 12;
         hud__bar(_x, _y, _bw, _V.hp, _V.hp_max, "hp", ui_text_num_set2(_H.nc_hp, _V.hp, _V.hp_max), 1);
         hud__bar(_x, _y + 12, _bw, _V.mana, _V.mana_max, "mana", ui_text_num_set2(_H.nc_mana, _V.mana, _V.mana_max), 1);
         var _fl = (_H.flash_st > 0 && (floor(_H.flash_st * 10) mod 2 == 0)) ? 0.45 : 1;
         hud__bar(_x, _y + 24, _bw, _V.st, _V.st_max, "stamina", ui_text_num_set2(_H.nc_st, _V.st, _V.st_max), _fl);
+        }
     }
     // --- taint meter (hidden at 0, coloured by band) + Disguise mask (dim / lit) + Soul Fractures + the Remains arrow (Step 29)
     if (_hide[$ "taint"] == undefined) {

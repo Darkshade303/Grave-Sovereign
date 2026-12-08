@@ -3,14 +3,47 @@
  "frames": [
   {
    "flip": false,
+   "h": 20,
+   "key": "prop/axe_stump/base",
+   "ox": 6,
+   "oy": 20,
+   "page": 0,
+   "w": 14,
+   "x": 113,
+   "y": 82
+  },
+  {
+   "flip": false,
+   "h": 20,
+   "key": "prop/axe_stump_burnt/base",
+   "ox": 6,
+   "oy": 20,
+   "page": 0,
+   "w": 14,
+   "x": 128,
+   "y": 82
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/axe_stump_ruin/base",
+   "ox": 6,
+   "oy": 12,
+   "page": 0,
+   "w": 13,
+   "x": 213,
+   "y": 106
+  },
+  {
+   "flip": false,
    "h": 31,
    "key": "prop/banner/base",
    "ox": 7,
    "oy": 31,
    "page": 0,
    "w": 14,
-   "x": 177,
-   "y": 1
+   "x": 30,
+   "y": 49
   },
   {
    "flip": false,
@@ -20,8 +53,107 @@
    "oy": 31,
    "page": 0,
    "w": 14,
-   "x": 192,
-   "y": 1
+   "x": 45,
+   "y": 49
+  },
+  {
+   "flip": false,
+   "h": 31,
+   "key": "prop/banner_commoners/base",
+   "ox": 7,
+   "oy": 31,
+   "page": 0,
+   "w": 14,
+   "x": 60,
+   "y": 49
+  },
+  {
+   "flip": false,
+   "h": 31,
+   "key": "prop/banner_commoners_burnt/base",
+   "ox": 7,
+   "oy": 31,
+   "page": 0,
+   "w": 14,
+   "x": 75,
+   "y": 49
+  },
+  {
+   "flip": false,
+   "h": 19,
+   "key": "prop/banner_commoners_ruin/base",
+   "ox": 6,
+   "oy": 19,
+   "page": 0,
+   "w": 12,
+   "x": 191,
+   "y": 82
+  },
+  {
+   "flip": false,
+   "h": 31,
+   "key": "prop/banner_holy/base",
+   "ox": 7,
+   "oy": 31,
+   "page": 0,
+   "w": 14,
+   "x": 90,
+   "y": 49
+  },
+  {
+   "flip": false,
+   "h": 31,
+   "key": "prop/banner_holy_burnt/base",
+   "ox": 7,
+   "oy": 31,
+   "page": 0,
+   "w": 14,
+   "x": 105,
+   "y": 49
+  },
+  {
+   "flip": false,
+   "h": 19,
+   "key": "prop/banner_holy_ruin/base",
+   "ox": 6,
+   "oy": 19,
+   "page": 0,
+   "w": 12,
+   "x": 204,
+   "y": 82
+  },
+  {
+   "flip": false,
+   "h": 31,
+   "key": "prop/banner_outlaws/base",
+   "ox": 7,
+   "oy": 31,
+   "page": 0,
+   "w": 14,
+   "x": 120,
+   "y": 49
+  },
+  {
+   "flip": false,
+   "h": 31,
+   "key": "prop/banner_outlaws_burnt/base",
+   "ox": 7,
+   "oy": 31,
+   "page": 0,
+   "w": 14,
+   "x": 135,
+   "y": 49
+  },
+  {
+   "flip": false,
+   "h": 19,
+   "key": "prop/banner_outlaws_ruin/base",
+   "ox": 6,
+   "oy": 19,
+   "page": 0,
+   "w": 12,
+   "x": 217,
+   "y": 82
   },
   {
    "flip": false,
@@ -31,8 +163,8 @@
    "oy": 19,
    "page": 0,
    "w": 12,
-   "x": 161,
-   "y": 35
+   "x": 230,
+   "y": 82
   },
   {
    "flip": false,
@@ -42,8 +174,8 @@
    "oy": 10,
    "page": 0,
    "w": 16,
-   "x": 123,
-   "y": 59
+   "x": 1,
+   "y": 125
   },
   {
    "flip": false,
@@ -53,8 +185,8 @@
    "oy": 9,
    "page": 0,
    "w": 16,
-   "x": 177,
-   "y": 59
+   "x": 55,
+   "y": 125
   },
   {
    "flip": false,
@@ -64,8 +196,8 @@
    "oy": 8,
    "page": 0,
    "w": 16,
-   "x": 224,
-   "y": 59
+   "x": 102,
+   "y": 125
   },
   {
    "flip": false,
@@ -75,8 +207,8 @@
    "oy": 8,
    "page": 0,
    "w": 16,
-   "x": 1,
-   "y": 76
+   "x": 119,
+   "y": 125
   },
   {
    "flip": false,
@@ -86,8 +218,8 @@
    "oy": 13,
    "page": 0,
    "w": 16,
-   "x": 28,
-   "y": 59
+   "x": 101,
+   "y": 106
   },
   {
    "flip": false,
@@ -97,8 +229,8 @@
    "oy": 13,
    "page": 0,
    "w": 16,
-   "x": 45,
-   "y": 59
+   "x": 118,
+   "y": 106
   },
   {
    "flip": false,
@@ -108,8 +240,8 @@
    "oy": 8,
    "page": 0,
    "w": 16,
-   "x": 18,
-   "y": 76
+   "x": 136,
+   "y": 125
   },
   {
    "flip": false,
@@ -119,8 +251,8 @@
    "oy": 16,
    "page": 0,
    "w": 8,
-   "x": 1,
-   "y": 59
+   "x": 74,
+   "y": 106
   },
   {
    "flip": false,
@@ -130,8 +262,8 @@
    "oy": 16,
    "page": 0,
    "w": 8,
-   "x": 10,
-   "y": 59
+   "x": 83,
+   "y": 106
   },
   {
    "flip": false,
@@ -141,8 +273,41 @@
    "oy": 10,
    "page": 0,
    "w": 8,
-   "x": 168,
-   "y": 59
+   "x": 46,
+   "y": 125
+  },
+  {
+   "flip": false,
+   "h": 47,
+   "key": "prop/gallows_frame/base",
+   "ox": 24,
+   "oy": 47,
+   "page": 0,
+   "w": 48,
+   "x": 1,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 47,
+   "key": "prop/gallows_frame_burnt/base",
+   "ox": 24,
+   "oy": 47,
+   "page": 0,
+   "w": 48,
+   "x": 50,
+   "y": 1
+  },
+  {
+   "flip": false,
+   "h": 29,
+   "key": "prop/gallows_frame_ruin/base",
+   "ox": 23,
+   "oy": 29,
+   "page": 0,
+   "w": 46,
+   "x": 150,
+   "y": 49
   },
   {
    "flip": false,
@@ -152,8 +317,8 @@
    "oy": 18,
    "page": 0,
    "w": 14,
-   "x": 183,
-   "y": 35
+   "x": 1,
+   "y": 106
   },
   {
    "flip": false,
@@ -163,8 +328,8 @@
    "oy": 18,
    "page": 0,
    "w": 14,
-   "x": 198,
-   "y": 35
+   "x": 16,
+   "y": 106
   },
   {
    "flip": false,
@@ -174,8 +339,8 @@
    "oy": 12,
    "page": 0,
    "w": 14,
-   "x": 95,
-   "y": 59
+   "x": 168,
+   "y": 106
   },
   {
    "flip": false,
@@ -186,7 +351,7 @@
    "page": 0,
    "w": 32,
    "x": 18,
-   "y": 35
+   "y": 82
   },
   {
    "flip": false,
@@ -197,7 +362,7 @@
    "page": 0,
    "w": 32,
    "x": 51,
-   "y": 35
+   "y": 82
   },
   {
    "flip": false,
@@ -207,8 +372,41 @@
    "oy": 12,
    "page": 0,
    "w": 32,
-   "x": 62,
-   "y": 59
+   "x": 135,
+   "y": 106
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/headsman_block/base",
+   "ox": 7,
+   "oy": 12,
+   "page": 0,
+   "w": 14,
+   "x": 183,
+   "y": 106
+  },
+  {
+   "flip": false,
+   "h": 12,
+   "key": "prop/headsman_block_burnt/base",
+   "ox": 7,
+   "oy": 12,
+   "page": 0,
+   "w": 14,
+   "x": 198,
+   "y": 106
+  },
+  {
+   "flip": false,
+   "h": 8,
+   "key": "prop/headsman_block_ruin/base",
+   "ox": 7,
+   "oy": 8,
+   "page": 0,
+   "w": 14,
+   "x": 153,
+   "y": 125
   },
   {
    "flip": false,
@@ -218,7 +416,7 @@
    "oy": 33,
    "page": 0,
    "w": 10,
-   "x": 97,
+   "x": 195,
    "y": 1
   },
   {
@@ -229,7 +427,7 @@
    "oy": 33,
    "page": 0,
    "w": 10,
-   "x": 108,
+   "x": 206,
    "y": 1
   },
   {
@@ -240,8 +438,8 @@
    "oy": 19,
    "page": 0,
    "w": 8,
-   "x": 174,
-   "y": 35
+   "x": 243,
+   "y": 82
   },
   {
    "flip": false,
@@ -251,8 +449,8 @@
    "oy": 10,
    "page": 0,
    "w": 11,
-   "x": 156,
-   "y": 59
+   "x": 34,
+   "y": 125
   },
   {
    "flip": false,
@@ -262,8 +460,8 @@
    "oy": 10,
    "page": 0,
    "w": 15,
-   "x": 140,
-   "y": 59
+   "x": 18,
+   "y": 125
   },
   {
    "flip": false,
@@ -273,8 +471,8 @@
    "oy": 8,
    "page": 0,
    "w": 13,
-   "x": 35,
-   "y": 76
+   "x": 168,
+   "y": 125
   },
   {
    "flip": false,
@@ -284,8 +482,8 @@
    "oy": 9,
    "page": 0,
    "w": 14,
-   "x": 194,
-   "y": 59
+   "x": 72,
+   "y": 125
   },
   {
    "flip": false,
@@ -295,8 +493,8 @@
    "oy": 9,
    "page": 0,
    "w": 14,
-   "x": 209,
-   "y": 59
+   "x": 87,
+   "y": 125
   },
   {
    "flip": false,
@@ -306,7 +504,7 @@
    "oy": 33,
    "page": 0,
    "w": 14,
-   "x": 67,
+   "x": 165,
    "y": 1
   },
   {
@@ -317,7 +515,7 @@
    "oy": 33,
    "page": 0,
    "w": 14,
-   "x": 82,
+   "x": 180,
    "y": 1
   },
   {
@@ -328,8 +526,19 @@
    "oy": 20,
    "page": 0,
    "w": 14,
-   "x": 113,
-   "y": 35
+   "x": 143,
+   "y": 82
+  },
+  {
+   "flip": false,
+   "h": 29,
+   "key": "prop/scaffold/base",
+   "ox": 8,
+   "oy": 29,
+   "page": 0,
+   "w": 16,
+   "x": 197,
+   "y": 49
   },
   {
    "flip": false,
@@ -339,8 +548,8 @@
    "oy": 23,
    "page": 0,
    "w": 16,
-   "x": 225,
-   "y": 1
+   "x": 232,
+   "y": 49
   },
   {
    "flip": false,
@@ -351,7 +560,7 @@
    "page": 0,
    "w": 16,
    "x": 1,
-   "y": 35
+   "y": 82
   },
   {
    "flip": false,
@@ -361,8 +570,8 @@
    "oy": 14,
    "page": 0,
    "w": 8,
-   "x": 19,
-   "y": 59
+   "x": 92,
+   "y": 106
   },
   {
    "flip": false,
@@ -372,8 +581,8 @@
    "oy": 16,
    "page": 0,
    "w": 16,
-   "x": 222,
-   "y": 35
+   "x": 40,
+   "y": 106
   },
   {
    "flip": false,
@@ -383,8 +592,8 @@
    "oy": 16,
    "page": 0,
    "w": 16,
-   "x": 239,
-   "y": 35
+   "x": 57,
+   "y": 106
   },
   {
    "flip": false,
@@ -394,8 +603,8 @@
    "oy": 11,
    "page": 0,
    "w": 12,
-   "x": 110,
-   "y": 59
+   "x": 227,
+   "y": 106
   },
   {
    "flip": false,
@@ -405,7 +614,7 @@
    "oy": 33,
    "page": 0,
    "w": 32,
-   "x": 1,
+   "x": 99,
    "y": 1
   },
   {
@@ -416,7 +625,7 @@
    "oy": 33,
    "page": 0,
    "w": 32,
-   "x": 34,
+   "x": 132,
    "y": 1
   },
   {
@@ -427,8 +636,8 @@
    "oy": 19,
    "page": 0,
    "w": 32,
-   "x": 128,
-   "y": 35
+   "x": 158,
+   "y": 82
   },
   {
    "flip": false,
@@ -438,8 +647,8 @@
    "oy": 28,
    "page": 0,
    "w": 8,
-   "x": 207,
-   "y": 1
+   "x": 214,
+   "y": 49
   },
   {
    "flip": false,
@@ -449,8 +658,8 @@
    "oy": 28,
    "page": 0,
    "w": 8,
-   "x": 216,
-   "y": 1
+   "x": 223,
+   "y": 49
   },
   {
    "flip": false,
@@ -460,8 +669,8 @@
    "oy": 17,
    "page": 0,
    "w": 8,
-   "x": 213,
-   "y": 35
+   "x": 31,
+   "y": 106
   },
   {
    "flip": false,
@@ -471,7 +680,7 @@
    "oy": 32,
    "page": 0,
    "w": 28,
-   "x": 119,
+   "x": 217,
    "y": 1
   },
   {
@@ -482,8 +691,8 @@
    "oy": 32,
    "page": 0,
    "w": 28,
-   "x": 148,
-   "y": 1
+   "x": 1,
+   "y": 49
   },
   {
    "flip": false,
@@ -494,14 +703,14 @@
    "page": 0,
    "w": 28,
    "x": 84,
-   "y": 35
+   "y": 82
   }
  ],
  "group": "props_outdoor",
  "pages": [
   {
    "file": "art/props_outdoor_atlas_0.png",
-   "h": 128,
+   "h": 256,
    "w": 256
   }
  ],
@@ -517,6 +726,63 @@
   "kind": "structures",
   "origin": "props: base point = bottom centre of the footprint",
   "props": {
+   "axe_stump": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "axe_stump_burnt": {
+    "above": false,
+    "base_of": "axe_stump",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "axe_stump_ruin": {
+    "above": false,
+    "base_of": "axe_stump",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.25,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
    "banner": {
     "above": false,
     "base_of": "",
@@ -550,6 +816,177 @@
     "frames": 1,
     "solid": true,
     "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "banner_commoners": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "banner_commoners_burnt": {
+    "above": false,
+    "base_of": "banner_commoners",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "banner_commoners_ruin": {
+    "above": false,
+    "base_of": "banner_commoners",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.25,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "banner_holy": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "banner_holy_burnt": {
+    "above": false,
+    "base_of": "banner_holy",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "banner_holy_ruin": {
+    "above": false,
+    "base_of": "banner_holy",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.25,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "banner_outlaws": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "banner_outlaws_burnt": {
+    "above": false,
+    "base_of": "banner_outlaws",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "banner_outlaws_ruin": {
+    "above": false,
+    "base_of": "banner_outlaws",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.25,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
     "states": [
      "base"
     ],
@@ -764,6 +1201,63 @@
     ],
     "walkable": false
    },
+   "gallows_frame": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.7,
+    "footprint": [
+     3,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "gallows_frame_burnt": {
+    "above": false,
+    "base_of": "gallows_frame",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     3,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "gallows_frame_ruin": {
+    "above": false,
+    "base_of": "gallows_frame",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.35,
+    "footprint": [
+     3,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
    "grave_plot": {
     "above": false,
     "base_of": "",
@@ -867,6 +1361,63 @@
     "flammable": 0.5,
     "footprint": [
      2,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "headsman_block": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.5,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "headsman_block_burnt": {
+    "above": false,
+    "base_of": "headsman_block",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.0,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "burnt",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "headsman_block_ruin": {
+    "above": false,
+    "base_of": "headsman_block",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.25,
+    "footprint": [
+     1,
      1
     ],
     "fps": 0,
@@ -1082,6 +1633,25 @@
     "frames": 1,
     "solid": true,
     "state": "ruin",
+    "states": [
+     "base"
+    ],
+    "walkable": false
+   },
+   "scaffold": {
+    "above": false,
+    "base_of": "",
+    "culture": "",
+    "family": "outdoor",
+    "flammable": 0.9,
+    "footprint": [
+     1,
+     1
+    ],
+    "fps": 0,
+    "frames": 1,
+    "solid": true,
+    "state": "base",
     "states": [
      "base"
     ],

@@ -11,6 +11,7 @@
 #macro PELT_ARC_PX     18         // height of the throw at its middle
 #macro PELT_RELEASE_S  0.143      // attack_melee: hit frame 2 at 14 fps
 #macro PELT_SWING_S    0.286      // 4 frames at 14 fps
+#macro PELT_ROCK       2          // kind: 0 cabbage, 1 turnip, 2 rock
 
 /// @function story_pelt_init()
 /// @description Boot, after combat_init and render_init.
@@ -25,6 +26,7 @@ function story_pelt_init() {
         fx_kind: array_create(_cap, 0), fx_next: 0,
         live_n: 0, fx_n: 0, map_id: "", frames: undefined, anims: [-1, -1],
         snap: combat__snap_new(), hits: 0, thrown: 0,
+        gauntlet: false, gap_t: 0, named: {},           // Step 41: Mournvale's damage numbers and named throwers
         drawer: -1
     };
     _P.snap.dot = true;                 // fixed damage: no variance or crit draws, no i-frames
@@ -47,6 +49,27 @@ function story_pelt_clear() {
     _P.fx_n = 0;
     _P.have_last = false;
     _P.jeer_t = 0;
+    _P.gauntlet = false;
+    _P.gap_t = 0;
+    _P.named = {};
+}
+
+/// @function story_pelt_gauntlet(on)
+/// @description Step 41: vegetables and rocks hurt differently and at most one lands per prologue.pelt_hit_gap_s.
+function story_pelt_gauntlet(_on) { global.__pelt.gauntlet = _on; }
+
+/// @function story_pelt_named(aid, grudge_id)
+/// @description Damage from this thrower is counted on that Grudge List entry.
+function story_pelt_named(_aid, _entry) {
+    global.__pelt.gauntlet = true;
+    global.__pelt.named[$ string(_aid)] = _entry;
+}
+
+/// @function story_pelt_fraction(gauntlet, kind)
+/// @returns {Real} Share of maximum health one hit takes
+function story_pelt_fraction(_gauntlet, _kind) {
+    if (!_gauntlet) return data_bal("prologue.pelt_damage", 0.015);
+    return (_kind == PELT_ROCK) ? data_bal("prologue.pelt_rock_damage", 0.03) : data_bal("prologue.pelt_veg_damage", 0.02);
 }
 
 /// @function story_pelt_add(aid)
@@ -67,10 +90,10 @@ function story_pelt_should_throw(_in_range, _travelled, _need, _cd) {
     return _in_range && _travelled >= _need && _cd <= 0;
 }
 
-/// @function story_pelt_throw(thrower_aid, hero, [force])
+/// @function story_pelt_throw(thrower_aid, hero, [force], [kind])
 /// @description Puts one thing in the air from the thrower to where the hero is. force = it always hits (dev).
 /// @returns {Bool} False when the pool is full
-function story_pelt_throw(_aid, _hero, _force = false) {
+function story_pelt_throw(_aid, _hero, _force = false, _kind = -1) {
     var _P = global.__pelt;
     var _slot = -1;
     for (var _i = 0; _i < _P.cap; _i++) if (!_P.live[_i]) { _slot = _i; break; }
@@ -86,7 +109,7 @@ function story_pelt_throw(_aid, _hero, _force = false) {
     _P.y1[_slot] = _hero.pos_y - 8 + rng_int(_r, -4, 4);
     _P.dur[_slot] = clamp(point_distance(_sx, _sy, _P.x1[_slot], _P.y1[_slot]) / PELT_SPEED, 0.2, 0.8);
     _P.t[_slot] = 0;
-    _P.kind[_slot] = rng_int(_r, 0, 2);
+    _P.kind[_slot] = (_kind < 0) ? rng_int(_r, 0, 2) : _kind;
     _P.from[_slot] = _aid;
     _P.force[_slot] = _force;
     _P.live[_slot] = true;
@@ -96,20 +119,22 @@ function story_pelt_throw(_aid, _hero, _force = false) {
     return true;
 }
 
-/// @function story_pelt_hit(thrower_aid, hero)
-/// @description One hit: ceil(pelt_damage x max hp), never below pelt_floor of max hp.
+/// @function story_pelt_hit(thrower_aid, hero, [kind])
+/// @description One hit: ceil(fraction x max hp), never below pelt_floor of max hp.
 /// @returns {Real} hp removed
-function story_pelt_hit(_aid, _hero) {
+function story_pelt_hit(_aid, _hero, _kind = 0) {
     var _P = global.__pelt;
     var _S = _P.snap;
     _S.att = _aid;
-    _S.base = ceil(actor_get_hp_max(_hero) * data_bal("prologue.pelt_damage", 0.015));
+    _S.base = ceil(actor_get_hp_max(_hero) * story_pelt_fraction(_P.gauntlet, _kind));
     _S.floor_frac = data_bal("prologue.pelt_floor", 0.25);
     _S.map = _hero.map_id;
     var _R = combat_deal(_S, _hero);
     var _done = _R.hp;
     actor_set_state(_hero, ActorState.HURT);
     _P.hits += 1;
+    var _entry = _P.named[$ string(_aid)];
+    if (_entry != undefined) story_grudge_damage(_entry, _done);
     var _p = evt_scratch();
     _p.thrower = _aid;
     _p.damage = _done;
@@ -150,6 +175,7 @@ function story_pelt_update(_tick) {
     var _P = global.__pelt;
     if (!_tick) return;
     _P.jeer_t = max(0, _P.jeer_t - DT);
+    _P.gap_t = max(0, _P.gap_t - DT);
     var _n = array_length(_P.throwers);
     if (_n == 0 && _P.live_n == 0 && _P.fx_n == 0) { _P.have_last = false; return; }
     var _h = actor_player_hero();
@@ -192,8 +218,10 @@ function story_pelt_update(_tick) {
             if (_P.t[_k] >= _P.dur[_k]) {
                 _P.live[_k] = false;
                 _P.live_n -= 1;
-                if (_h.alive && _h.map_id == _P.map_id && (_P.force[_k] || point_distance(_h.pos_x, _h.pos_y - 8, _P.x1[_k], _P.y1[_k]) <= PELT_HIT_PX)) {
-                    story_pelt_hit(_P.from[_k], _h);
+                var _held = _P.gauntlet && _P.gap_t > 0 && !_P.force[_k];       // Step 41: one hit per gap
+                if (!_held && _h.alive && _h.map_id == _P.map_id && (_P.force[_k] || point_distance(_h.pos_x, _h.pos_y - 8, _P.x1[_k], _P.y1[_k]) <= PELT_HIT_PX)) {
+                    story_pelt_hit(_P.from[_k], _h, _P.kind[_k]);
+                    if (_P.gauntlet) _P.gap_t = data_bal("prologue.pelt_hit_gap_s", 0.6);
                     story_pelt__splat(_h.pos_x, _h.pos_y - 10, _P.kind[_k]);
                 } else story_pelt__splat(_P.x1[_k], _P.y1[_k] + 6, _P.kind[_k]);
             }

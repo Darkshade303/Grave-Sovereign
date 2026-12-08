@@ -20,6 +20,11 @@
    "location_hint_key": "prologue.grudge.vane.where",
    "reward_hint_key": "prologue.grudge.vane.reward",
    "source_step": 40
-  }
- ]
+  },
+    {"id": "grudge_first_rock", "name_key": "actor.villager_first_rock", "role_key": "prologue.grudge.first_rock.role", "reason_key": "prologue.grudge.first_rock.reason", "status": "alive", "location_hint_key": "prologue.grudge.first_rock.where", "reward_hint_key": "prologue.grudge.first_rock.reward", "source_step": 41},
+    {"id": "grudge_butcher", "name_key": "actor.villager_butcher", "role_key": "prologue.grudge.butcher.role", "reason_key": "prologue.grudge.butcher.reason", "status": "alive", "location_hint_key": "prologue.grudge.butcher.where", "reward_hint_key": "prologue.grudge.butcher.reward", "source_step": 41},
+    {"id": "grudge_bakers_wife", "name_key": "actor.villager_bakers_wife", "role_key": "prologue.grudge.bakers_wife.role", "reason_key": "prologue.grudge.bakers_wife.reason", "status": "alive", "location_hint_key": "prologue.grudge.bakers_wife.where", "reward_hint_key": "prologue.grudge.bakers_wife.reward", "source_step": 41},
+    {"id": "grudge_haldane", "name_key": "actor.ser_haldane", "role_key": "prologue.grudge.haldane.role", "reason_key": "prologue.grudge.haldane.reason", "status": "alive", "location_hint_key": "prologue.grudge.haldane.where", "reward_hint_key": "prologue.grudge.haldane.reward", "source_step": 41},
+    {"id": "grudge_marek", "name_key": "actor.marek", "role_key": "prologue.grudge.marek.role", "reason_key": "prologue.grudge.marek.reason", "status": "alive", "location_hint_key": "prologue.grudge.marek.where", "reward_hint_key": "prologue.grudge.marek.reward", "source_step": 41}
+  ]
 }

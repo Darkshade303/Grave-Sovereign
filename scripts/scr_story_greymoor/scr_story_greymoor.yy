@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_story_greymoor",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_story_greymoor",
+  "parent":{
+    "name":"Story",
+    "path":"folders/Scripts/Story.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

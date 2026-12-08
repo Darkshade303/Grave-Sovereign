@@ -355,6 +355,13 @@ function loot_on_death(_t, _uid) {
     if (_t_row == undefined) return;
     var _ctx = loot_kill_ctx(_t);
     var _res = loot_roll(_tid, _ctx);
+    if (story_greymoor_in_region()) {                       // Step 42 knobs
+        _res.gold = round(_res.gold * story_greymoor_knob("crowns_mult", 1));
+        if (story_greymoor_knob("drop_rate_mult", 1) > 1 && rng_real01(rng_get("loot")) < story_greymoor_knob("drop_rate_mult", 1) - 1) {
+            var _more = loot_roll(_tid, _ctx);
+            for (var _gm = 0; _gm < array_length(_more.stacks); _gm++) array_push(_res.stacks, _more.stacks[_gm]);
+        }
+    }
     // monster crowns scale with level
     _res.gold = floor(_res.gold * (1 + data_bal("loot.gold_per_level", 0.1) * _ctx.level) + 0.5);
     var _count = array_length(_res.stacks) + ((_res.gold > 0) ? 1 : 0);

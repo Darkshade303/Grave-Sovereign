@@ -84,7 +84,7 @@ function cut_ops_register() {
         start: function(R, trk, c, st) { return cut_op__defeated(R, c); },
         update: cut_op__defeat_update, skip: cut_op__defeat_skip });
     cut_op_register("wait_until", { interactive: true,
-        args: { cond: ["expr", true, ""], hint: ["string", false, ""], timeout: ["number", false, 0], on_timeout: ["cmds", false, []], skippable: ["bool", false, true] },
+        args: { cond: ["expr", true, ""], hint: ["string", false, ""], timeout: ["number", false, 0], on_timeout: ["cmds", false, []], skippable: ["bool", false, true], must_play: ["bool", false, false] },
         start: function(R, trk, c, st) { return story_expr_test(c.a.cond, cut__vars(R, trk), c.label); },
         update: cut_op__until_update, skip: cut_op__nothing });
     story_prologue_ops_register();          // Step 40: goto, card, escort, ... (scr_story_prologue_ops)

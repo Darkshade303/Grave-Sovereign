@@ -867,6 +867,14 @@ def draw_prop(d: dict, pal: Palette, rng) -> Canvas:
         cv.px[H - 12, 5:13:2] = cloth[1]
         cv.px[H - 24:H - 18, 8:10] = gold[3]
         cv.px[H - 22:H - 20, 7:11] = gold[3]
+    elif k == "scaffold":                         # two poles, planks and a brace
+        for x in (2, 12):
+            cv.px[H - 28:H, x:x + 2] = wood[1]
+            cv.px[H - 28:H, x] = wood[3]
+        for y in (H - 22, H - 11):
+            cv.px[y:y + 2, 0:16] = wood[2]
+            cv.px[y, 0:16] = wood[3]
+        line(cv, 3, H - 11, 12, H - 22, wood[1])
     elif k == "stairs_down":
         for i in range(5):
             y = H - 15 + i * 3
@@ -889,6 +897,32 @@ def draw_prop(d: dict, pal: Palette, rng) -> Canvas:
         for t in range(3):
             line(cv, x0, y0 + t, x1, y1 + t, ch[1 + (t == 0)])
         cv.set(int(W * 0.6), int((y0 + y1) / 2), fire[2])
+    elif k == "gallows":                          # two posts, the beam, braces and one empty noose
+        for x in (4, W - 7):
+            cv.px[H - 42:H, x:x + 3] = wood[1]
+            cv.px[H - 42:H, x] = wood[3]
+            cv.px[H - 2:H, x - 2:x + 5] = wood[0]
+        cv.px[H - 46:H - 41, 1:W - 1] = wood[2]
+        cv.px[H - 46, 1:W - 1] = wood[3]
+        cv.px[H - 42, 1:W - 1] = wood[0]
+        line(cv, 7, H - 33, 15, H - 41, wood[1])
+        line(cv, W - 8, H - 33, W - 16, H - 41, wood[1])
+        cv.px[H - 41:H - 29, W // 2] = linen[1]
+        ring = ellipse_mask(W, H, W / 2, H - 25, 3.2, 4.2) & ~ellipse_mask(W, H, W / 2, H - 25, 1.9, 2.9)
+        cv.px[ring] = linen[1]
+    elif k == "block":                            # a scarred stump with a hollow for the neck
+        _box(cv, 2, H - 11, 12, 11, 5, wood, wood)
+        cv.px[H - 10:H - 8, 6:10] = wood[0]
+        cv.px[H - 5:H - 1, 5] = wood[0]
+        cv.px[H - 4:H - 1, 11] = wood[0]
+    elif k == "axe_stump":                        # a woodsman's axe left in a chopping stump
+        _box(cv, 3, H - 9, 11, 9, 4, wood, wood)
+        cv.px[H - 8:H - 6, 6:11] = wood[3]
+        line(cv, 9, H - 9, 14, H - 19, wood[2])
+        line(cv, 10, H - 9, 15, H - 19, wood[1])
+        cv.px[H - 13:H - 8, 6:9] = iron[3]
+        cv.px[H - 12:H - 8, 5] = iron[2]
+        cv.px[H - 13, 6:10] = iron[2]
     elif k == "doorway":                          # threshold sill under the door leaf (leaf drawn by bld)
         cv.px[H - 3:H, 0:16] = stone[1]
         cv.px[H - 3, 0:16] = stone[3]

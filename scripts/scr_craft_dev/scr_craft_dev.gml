@@ -210,6 +210,7 @@ function selftest__craft_begin() {
     var _k = { inv: selftest__inv_begin(), craft: global.__craft.S, book: global.__skill.book,
         rng: rng_state_get(rng_get("loot")) };
     global.__craft.S = craft__state_new();
+    global.__craft.S.known = { minor_healing_draught: true, leather_scrap_armor: true };   // taught in Greymoor (Step 42)
     global.__craft.test_now = 1000;
     global.__skill.book = {};
     return _k;

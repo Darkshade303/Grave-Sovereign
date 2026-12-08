@@ -120,10 +120,17 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 `item_crafted` {recipe, outputs, quality, actor}, `recipe_learned` {recipe}, `skill_level_up` {skill, level, hero, actor_id}, `item_salvaged` {def_id, outputs}, `item_repaired` {def_id, units, dur}. Details: crafting.md.
 
 ## Step 37 (cutscenes)
-`cutscene_started` {id}, `cutscene_checkpoint` {id, cp}, `cutscene_ended` {id, skipped, aborted}, `flag_changed` {key, old, new}, `cut_sfx` / `cut_music` {name}, `cut_quest_requested` {quest}; consumes `actor_died`, `map_leaving`, `save_new_game_started`, `save_failed`. Details: cutscenes.md.
+`cutscene_started` {id}, `cutscene_checkpoint` {id, cp}, `cutscene_ended` {id, skipped, aborted}, `cutscene_retry` {id} (Step 41), `flag_changed` {key, old, new}, `cut_sfx` / `cut_music` {name}, `cut_quest_requested` {quest}; consumes `actor_died`, `map_leaving`, `save_new_game_started`, `save_failed`. Details: cutscenes.md.
 
 ## Step 35 (shops)
 `currency_changed` {delta, total, reason}, `shop_opened` {shop}, `shop_restocked` {shop, index}, `shop_transaction` {seq, day, shop, town, region, def, qty, unit_price, side}. Details: shops.md.
 
 ## Step 40 (prologue)
 `prologue_beat_done` {beat}, `pelt_hit` {thrower, damage}, `grudge_added` {id}; consumes `cutscene_ended`, `save_new_game_started`. Details: prologue.md.
+
+## Step 42
+`boss_defeated` {id} (`scr_story_greymoor`, when the Barrow Warden dies).
+
+## Step 43 (towns)
+`town_tier_changed` {town_id, old_tier, new_tier, points}; `town_plot_changed` {town_id, plot_id, old_state, new_state}.
+`bld_gen_add` / `bld_gen_remove` also emit `structure_placed` / `structure_removed`.

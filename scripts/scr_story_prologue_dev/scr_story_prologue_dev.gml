@@ -1,34 +1,40 @@
 // scr_story_prologue_dev (IDE folder Debug) — Step 40 console (`prologue play|skip|state`, `grudges`, `pelt`,
-// `unshackle`) and selftests (`selftest prologue`).
+// `unshackle`) and selftests (`selftest prologue`). Step 41 part B adds `raid`, `fire`, `burn mournvale`, `tutreset`.
 
 /// @function story_prologue_dev_init()
 /// @description Boot, after story_prologue_init.
 function story_prologue_dev_init() {
-    con_register("prologue play", "prologue play <rebirth|creation|cell|interrogation|sentence|march|all>", story_prologue_dev__play,
+    con_register("prologue play", "prologue play <rebirth|creation|cell|interrogation|sentence|march|gauntlet|gallows|raid|escape|awakening|all>", story_prologue_dev__play,
         [{ name: "beat", type: "string" }]);
-    con_register("prologue skip", "prologue skip: the end state of Prologue I with defaults", story_prologue_dev__skip);
+    con_register("prologue skip", "prologue skip: the end state of the whole opening with defaults", story_prologue_dev__skip);
     con_register("prologue state", "prologue state: flags, trait, background, date", story_prologue_dev__state);
     con_register("grudges", "grudges: the Grudge List", story_prologue_dev__grudges);
     con_register("pelt", "pelt <n>: n things thrown at the hero (they all hit)", story_prologue_dev__pelt,
         [{ name: "n", type: "string", optional: true, def: "10" }]);
     con_register("unshackle", "unshackle: take the shackles off", story_prologue_dev__unshackle);
+    con_register("raid", "raid: play the bandit raid (replays the opening up to it)", story_prologue_dev__raid);
+    con_register("fire", "fire <n>: n fires around the hero, 0 puts them out", story_prologue_dev__fire,
+        [{ name: "n", type: "string", optional: true, def: "6" }]);
+    con_register("burn mournvale", "burn mournvale: Mournvale's buildings burn down", story_prologue_dev__burn);
+    con_register("tutreset", "tutreset: show the prologue prompts again, one after another", story_prologue_dev__tutreset);
 }
 
 function story_prologue_dev__play(_a) {
     if (_a.beat == "creation") { ui_push(ui_charcreate_screen()); con_ok("character creation opened (Begin starts a new game)"); return; }
     var _beat = (_a.beat == "all") ? "rebirth" : _a.beat;
     if (story_prologue_play(_beat)) con_ok("prologue " + _beat + " (close the console to start it)");
-    else con_error("prologue play: rebirth, creation, cell, interrogation, sentence, march or all (needs a hero)");
+    else con_error("prologue play: rebirth, creation, cell, interrogation, sentence, march, gauntlet, gallows, raid, escape, awakening or all (needs a hero)");
 }
 
 function story_prologue_dev__skip(_a) {
-    if (story_prologue_skip_all()) con_ok("Prologue I applied: at the Mournvale road gate");
+    if (story_prologue_skip_all()) con_ok("prologue complete: at the awakening, with dagger, bandages and Bone Shard");
     else con_error("prologue skip needs a hero in the world");
 }
 
 function story_prologue_dev__state(_a) {
     var _keys = ["started", "active", "stage", "background", "tobin_met", "corwin_met", "beat_1", "beat_2", "beat_3", "trait",
-        "sentenced", "injured", "shackled", "march_done"];
+        "sentenced", "injured", "shackled", "march_done", "gauntlet_done", "gallows_done", "villager_turned_away",
+        "raid_done", "escape_done", "first_kill", "mournvale_burned", "complete"];
     for (var _i = 0; _i < array_length(_keys); _i++) con_print("prologue." + _keys[_i] + " = " + string(story_flag_get("prologue." + _keys[_i])));
     var _h = actor_player_hero();
     if (_h != undefined) con_print("hp " + string(ceil(actor_get_hp(_h))) + " / " + string(actor_get_hp_max(_h)));
@@ -40,7 +46,8 @@ function story_prologue_dev__grudges(_a) {
     if (array_length(_l) == 0) { con_print("no grudges"); return; }
     for (var _i = 0; _i < array_length(_l); _i++) {
         var _e = _l[_i];
-        con_print(T(_e.name) + " - " + T(_e.role) + " [" + _e.status + "]: " + T(_e.reason));
+        con_print(T(_e.name) + " - " + T(_e.role) + " [" + _e.status + "]: " + T(_e.reason)
+            + ((_e.damage_dealt > 0) ? " (" + string(_e.damage_dealt) + " hp)" : ""));
     }
 }
 
@@ -64,6 +71,30 @@ function story_prologue_dev__unshackle(_a) {
     con_ok("shackles off");
 }
 
+function story_prologue_dev__raid(_a) {
+    if (story_prologue_play("raid")) con_ok("the raid (close the console to start it)");
+    else con_error("raid needs a hero in the world");
+}
+
+function story_prologue_dev__fire(_a) {
+    var _n = clamp(floor(real("0" + string_digits(_a.n))), 0, RAID_ROOFS);
+    if (_n == 0) { story_raid_reset(); con_ok("fires out"); return; }
+    con_ok(string(story_raid_extra_fires(_n)) + " fires burning (overworld only)");
+}
+
+function story_prologue_dev__burn(_a) {
+    story_flag_set("prologue.mournvale_burned", true);
+    con_ok("Mournvale burns (buildings change as their ground is loaded)");
+}
+
+function story_prologue_dev__tutreset(_a) {
+    static _steps = ["equip", "move", "dodge", "attack", "cast"];
+    static _next = 0;
+    story_tutorial_show(_steps[_next]);
+    con_ok("prompt '" + _steps[_next] + "' (run again for the next one)");
+    _next = (_next + 1) mod array_length(_steps);
+}
+
 // =====================================================================================
 // Selftests (headless: flags, variables and grudges are restored)
 // =====================================================================================
@@ -77,10 +108,13 @@ function selftest_register_prologue() {
     selftest_register("prologue.modifiers", selftest_prologue_mods);
     selftest_register("prologue.grudge_save", selftest_prologue_grudge);
     selftest_register("prologue.replay", selftest_prologue_replay);
+    selftest_register("prologue.gauntlet_rules", selftest_prologue_gauntlet);
+    selftest_register("prologue.raid_rules", selftest_prologue_raid);
 }
 
 function selftest__prologue_scripts() {
-    return ["prologue_rebirth", "prologue_cell", "prologue_interrogation", "prologue_sentence", "prologue_march"];
+    return ["prologue_rebirth", "prologue_cell", "prologue_interrogation", "prologue_sentence", "prologue_march",
+        "prologue_gauntlet", "prologue_gallows", "prologue_raid", "prologue_escape", "prologue_awakening"];
 }
 
 function selftest__prologue_begin() {
@@ -97,7 +131,9 @@ function selftest__prologue_end(_st) {
 
 /// Every flag and grudge a run can leave behind, as one string.
 function selftest__prologue_result() {
-    var _keys = ["stage", "tobin_met", "corwin_met", "beat_1", "beat_2", "beat_3", "trait", "sentenced", "injured", "shackled", "march_done"];
+    var _keys = ["stage", "tobin_met", "corwin_met", "beat_1", "beat_2", "beat_3", "trait", "sentenced", "injured", "shackled", "march_done",
+        "gauntlet_done", "gallows_done", "villager_turned_away",
+        "raid_done", "escape_done", "first_kill", "mournvale_burned", "complete", "active"];
     var _out = [];
     for (var _i = 0; _i < array_length(_keys); _i++) array_push(_out, string(story_flag_get("prologue." + _keys[_i])));
     var _g = story_grudge_list();
@@ -127,6 +163,11 @@ function selftest_prologue_data() {
     for (var _d = 0; _d < array_length(_defs); _d++) assert_true(actor_def(_defs[_d]) != undefined, "actor def " + _defs[_d]);
     assert_true(world_marker("overworld", "mournvale_road_gate") != undefined, "the arrival marker");
     for (var _m = 1; _m <= 4; _m++) assert_true(world_marker("overworld", "march_stop_" + string(_m)) != undefined, "march stop " + string(_m));
+    var _mv = ["mournvale_gate_w", "gauntlet_1", "gauntlet_6", "gallows_steps", "gallows_platform", "block", "raid_ridge",
+        "key_guard", "key_drop", "axe_stump", "escape_west", "cairn", "awakening"];
+    for (var _k = 0; _k < array_length(_mv); _k++) assert_true(world_marker("overworld", _mv[_k]) != undefined, "marker " + _mv[_k]);
+    var _who = ["marek", "villager_butcher", "villager_bakers_wife", "villager_first_rock", "mournvale_villager_a", "mournvale_villager_h"];
+    for (var _w = 0; _w < array_length(_who); _w++) assert_true(actor_def(_who[_w]) != undefined, "actor def " + _who[_w]);
     assert_true(world_marker("halvern_cells", "cell_wake") != undefined && world_marker("halvern_streets", "street_gate") != undefined, "scene markers");
     return true;
 }
@@ -136,7 +177,8 @@ function selftest_prologue_data() {
 function selftest_prologue_graph() {
     var _st = selftest__prologue_begin();
     var _s = selftest__prologue_scripts();
-    var _next = ["prologue_cell", "prologue_interrogation", "prologue_sentence", "prologue_march", ""];
+    var _next = ["prologue_cell", "prologue_interrogation", "prologue_sentence", "prologue_march", "prologue_gauntlet",
+        "prologue_gallows", "prologue_raid", "prologue_escape", "prologue_awakening", ""];
     for (var _i = 0; _i < array_length(_s); _i++) {
         story_flag_set("prologue.stage", _s[_i]);
         selftest__prologue_run(_s[_i], false);
@@ -145,6 +187,10 @@ function selftest_prologue_graph() {
     assert_true(story_flag_get("prologue.corwin_met") && story_flag_get("prologue.sentenced") && story_flag_get("prologue.march_done"), "the beats set their flags");
     assert_eq(string(story_flag_get("prologue.trait")), "unbroken", "default replies are defiant");
     assert_true(story_grudge_get("brother_corwin") != undefined && story_grudge_get("inquisitor_vane") != undefined, "both grudges");
+    assert_true(story_flag_get("prologue.gauntlet_done") && story_flag_get("prologue.gallows_done"), "Mournvale sets its flags");
+    assert_eq(array_length(story_grudge_list()), 7, "seven names");
+    assert_true(story_flag_get("prologue.raid_done") && story_flag_get("prologue.escape_done") && story_flag_get("prologue.first_kill"), "part B flags");
+    assert_true(story_flag_get("prologue.complete") && !story_flag_get("prologue.active") && story_flag_get("prologue.mournvale_burned"), "the opening ends");
     selftest__prologue_end(_st);
     return true;
 }
@@ -246,6 +292,69 @@ function selftest_prologue_replay() {
     }
     assert_eq(array_length(story_grudge_list()), 1, "one grudge after three replays");
     assert_eq(inv_count_def(inv_backpack(), CUTST_ITEM), _items, "no items appear");
+    selftest__prologue_end(_st);
+    return true;
+}
+
+/// @function selftest_prologue_gauntlet()
+/// @returns {Bool}
+function selftest_prologue_gauntlet() {
+    var _veg = ceil(100 * story_pelt_fraction(true, 0));
+    var _rock = ceil(100 * story_pelt_fraction(true, PELT_ROCK));
+    assert_eq(_veg, 2, "a vegetable takes 2 percent");
+    assert_eq(_rock, 3, "a rock takes 3 percent");
+    var _hp = 100;
+    for (var _i = 0; _i < 100; _i++) _hp -= combat_nonlethal_amount(_hp, 100, _rock, 0.25);
+    assert_eq(_hp, 25, "Mournvale stops at 25 percent too");
+    var _acc = 0, _steps = 0;
+    for (var _f = 0; _f < 120; _f++) { var _r = story_slowmo_step(_acc, 0.5); _acc = _r[1]; if (_r[0]) _steps += 1; }
+    assert_eq(_steps, 60, "half speed steps every other frame");
+    assert_true(!story_slowmo_step(0, 0)[0], "speed 0 freezes");
+    var _st = selftest__prologue_begin();
+    story_grudge_add("grudge_butcher");
+    story_grudge_damage("grudge_butcher", 3);
+    story_grudge_damage("grudge_butcher", 2);
+    story_grudge__load(json_parse(json_stringify(story_grudge__save())), {});
+    assert_eq(story_grudge_get("grudge_butcher").damage_dealt, 5, "damage survives a save");
+    story_grudge__load({ entries: [{ status: "alive" }] }, {});
+    assert_eq(array_length(story_grudge_list()), 0, "a row without an id is dropped");
+    selftest__prologue_end(_st);
+    return true;
+}
+
+/// @function selftest_prologue_raid()
+/// @returns {Bool}
+function selftest_prologue_raid() {
+    assert_eq(story_raid_village_side(369, 1615), "", "the block is inside the village");
+    assert_eq(story_raid_village_side(340, 1636), "west", "west of the gate");
+    assert_eq(story_raid_village_side(405, 1630), "east", "beyond the east lane");
+    assert_eq(story_raid_village_side(370, 1600), "north", "over the hill");
+    assert_eq(story_raid_village_side(370, 1650), "south", "past the barns");
+    assert_eq(story_raid_fire_mode("prologue_raid", true, false), 1, "the raid burns");
+    assert_eq(story_raid_fire_mode("prologue_escape", true, true), 1, "still burning on the way out");
+    assert_eq(story_raid_fire_mode("", false, true), 2, "smoke afterwards");
+    assert_eq(story_raid_fire_mode("prologue_gallows", true, false), 0, "nothing before the arrows");
+    var _acts = ["inventory", "move", "dodge", "primary", "hotbar_1", "hotbar_5"];
+    var _steps = ["equip", "move", "dodge", "attack", "cast", "bandage"];
+    for (var _i = 0; _i < array_length(_steps); _i++) {
+        assert_eq(story_tutorial_action(_steps[_i]), _acts[_i], "binding of " + _steps[_i]);
+        assert_true(input_action_label(_acts[_i], "kbm") != "", _acts[_i] + " has a key");
+    }
+    var _items = ["rusty_dagger", "bandage"];
+    for (var _k = 0; _k < 2; _k++) assert_true(item_def(_items[_k]) != undefined, "item " + _items[_k]);
+    var _defs = ["raid_guard", "raid_militia", "bandit_thug", "bandit_archer", "bandit_cutthroat"];
+    for (var _d = 0; _d < array_length(_defs); _d++) assert_true(actor_def(_defs[_d]) != undefined, "actor def " + _defs[_d]);
+    var _st = selftest__prologue_begin();
+    story_flag_set("prologue.march_done", true);
+    var _flags = ["gauntlet_done", "gallows_done", "raid_done", "escape_done"];
+    var _owed = ["prologue_gauntlet", "prologue_gallows", "prologue_raid", "prologue_escape"];
+    for (var _f = 0; _f < array_length(_flags); _f++) {
+        assert_eq(story_prologue__owed(), _owed[_f], "a load restarts " + _owed[_f]);
+        story_flag_set("prologue." + _flags[_f], true);
+    }
+    assert_eq(story_prologue__owed(), "prologue_awakening", "the last beat");
+    story_flag_set("prologue.complete", true);
+    assert_eq(story_prologue__owed(), "", "nothing after the end");
     selftest__prologue_end(_st);
     return true;
 }

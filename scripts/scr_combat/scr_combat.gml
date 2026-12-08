@@ -54,7 +54,7 @@ function combat_init(_cfg) {
             noise_hit: data_get(_no, "hit", 160), noise_impact: data_get(_no, "impact", 120), noise_death: data_get(_no, "death", 240),
             aa_strength: clamp(data_get(_aa, "strength", 1.0), 0, 1), aa_cone: data_get(_aa, "cone_deg", 20), aa_bias: data_get(_aa, "bias_deg", 15),
             aa_reach: data_get(_aa, "reach_mult", 1.5),
-            weapon_base: data_get(_he, "weapon_base", 8), weapon_per_level: data_get(_he, "per_level", 0.1),
+            weapon_base: data_get(_he, "weapon_base", 5), weapon_per_level: data_get(_he, "per_level", 0.16),
             combo: data_get(_he, "combo", ["hero_staff_1", "hero_staff_2", "hero_staff_3"]), buffer_s: data_get(_he, "buffer_s", 0.2),
             chain_reset_s: data_get(_he, "chain_reset_s", 0.5), hero_move_mult: data_get(_he, "move_mult", 0.35)
         },
@@ -767,11 +767,12 @@ function combat__award_xp(_t, _B, _lv) {
     if (_hero == undefined || !_hero.alive) return;
     var _rc = combat_xp_recipient(_B.last_kind, _B.last_aid, _B.last_owner, _hero.aid);
     if (_rc[0] < 0 || _rc[1] <= 0) return;
-    if (actor_relation(_hero, _t) != ActorRel.HOSTILE) return;
+    if (_t.kind != ActorKind.ANIMAL && actor_relation(_hero, _t) != ActorRel.HOSTILE) return;      // hunting pays too
     // Step 25 B: the kill's XP is one pool. The hero and the summons that fought share it (legion_kill_xp); the hero
     // never gets less than a third. The old xp_share.minion factor no longer applies.
-    var _pool = max(1, floor(stats_kill_xp(_lv, stats_level(_hero), (_t.def != undefined) ? _t.def.xp_mult : 1) + 0.5));
-    var _xp = legion_kill_xp(_hero, _pool, _B);
+    var _mult = ((_t.def != undefined) ? _t.def.xp_mult : 1) * ((_t.kind == ActorKind.ANIMAL) ? data_bal("progression.animal_xp_mult", 0.2) : 1);
+    var _pool = max(1, floor(stats_kill_xp(_lv, stats_level(_hero), _mult) + 0.5));
+    var _xp = story_greymoor_xp(legion_kill_xp(_hero, _pool, _B));          // Step 42 knob
     stats_add_xp(_hero, _xp, "kill:" + _t.def_id);
     global.__combat.xp_awarded += _xp;
 }

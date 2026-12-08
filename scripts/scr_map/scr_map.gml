@@ -111,7 +111,7 @@ function map_create(_w, _h, _name = "map", _alloc = true) {
         c_objs: array_create(_n, 0), c_roll: array_create(_n, -1), c_roll_ok: array_create(_n, false),
         c_flat: array_create(_n, c_black), c_flat_stamp: array_create(_n, -1),
         c_jk: array_create(_n, undefined),
-        res_epoch: 0, ver_total: 0, resident: 0, rolls: 0, log_deltas: false, alive: true
+        res_epoch: 0, ver_total: 0, resident: 0, rolls: 0, log_deltas: false, alive: true, overlay: undefined
     };
     if (_alloc) {
         var _tpl = map__tpl_create(_M);
@@ -288,6 +288,7 @@ function map_chunk_install(_M, _cx, _cy, _b) {
     _M.c_buf[_ci] = _b;
     _M.resident += 1;
     _M.res_epoch += 1;
+    if (_M.overlay != undefined) _M.overlay(_cx, _cy, _b);             // Step 43: towns, under the journal
     var _nd = (global.__map.active == _M) ? map__journal_apply_chunk(_M, _ci) : 0;
     map__derive_chunk(_M, _ci);
     map__derive_overhang(_M, _ci);
@@ -295,6 +296,37 @@ function map_chunk_install(_M, _cx, _cy, _b) {
     { _M.c_ver[_ci] += 1; _M.ver_total += 1; }
     _M.c_rstamp[_ci] += 1;
     return _nd;
+}
+
+/// @function map_chunk_reinstall(map, cx, cy)
+/// @description Step 43: a resident chunk whose buffer was just re-filled with base data: overlay, journal, derived
+///              grids, version and render stamps. The old surface stays on screen until the re-bake.
+function map_chunk_reinstall(_M, _cx, _cy) {
+    var _ci = _cy * _M.cw + _cx;
+    var _b = _M.c_buf[_ci];
+    if (_b == -1) return;
+    if (_M.overlay != undefined) _M.overlay(_cx, _cy, _b);
+    if (global.__map.active == _M) map__journal_apply_chunk(_M, _ci);
+    map__derive_chunk(_M, _ci);
+    map__derive_overhang(_M, _ci);
+    _M.c_roll_ok[_ci] = false;
+    { _M.c_ver[_ci] += 1; _M.ver_total += 1; }
+    map__dirty_area(_M, _cx * 32 - 1, _cy * 32 - 1, _cx * 32 + 32, _cy * 32 + 32);
+    map__changed(_M, _ci);
+}
+
+/// @function map_journal_erase_rect(map, x0, y0, x1, y1)
+/// @description Step 43: forgets edits inside a tile rect (a town building was replaced: its door edits are stale).
+function map_journal_erase_rect(_M, _x0, _y0, _x1, _y1) {
+    var _J = global.__map.journal;
+    for (var _y = _y0; _y <= _y1; _y++) {
+        for (var _x = _x0; _x <= _x1; _x++) {
+            for (var _l = 0; _l < 4; _l++) {
+                var _k = _l * MAP_KEY_LAYER + _y * 65536 + _x;
+                if (ds_map_exists(_J, _k)) ds_map_delete(_J, _k);
+            }
+        }
+    }
 }
 
 /// @function map_chunk_resident(map, cx, cy)

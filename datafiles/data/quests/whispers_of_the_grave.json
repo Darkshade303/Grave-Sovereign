@@ -1,0 +1,246 @@
+{
+ "schema": 1,
+ "line": "whispers_of_the_grave",
+ "quests": [
+  {
+   "id": "whispers",
+   "type": "main",
+   "name": "quest.whispers.name",
+   "summary": "quest.whispers.summary",
+   "level_hint": 1,
+   "giver": "auto",
+   "turn_in": "auto",
+   "prereq": {
+    "expr": "flag('prologue.complete')"
+   },
+   "stages": [
+    {
+     "id": "crypt",
+     "title": "quest.whispers.crypt.title",
+     "text": "quest.whispers.crypt.text",
+     "objectives": [
+      {
+       "id": "reach",
+       "kind": "reach",
+       "at": {
+        "map": "hollow_crypt",
+        "tile": [
+         24,
+         30
+        ]
+       },
+       "radius": 8,
+       "marker": {
+        "map": "overworld",
+        "marker": "gm_crypt"
+       },
+       "text": "quest.whispers.crypt.reach"
+      }
+     ]
+    },
+    {
+     "id": "slimes",
+     "title": "quest.whispers.slimes.title",
+     "text": "quest.whispers.slimes.text",
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "slime",
+       "count": 5,
+       "text": "quest.whispers.slimes.kill"
+      }
+     ]
+    },
+    {
+     "id": "grow",
+     "title": "quest.whispers.grow.title",
+     "text": "quest.whispers.grow.text",
+     "objectives": [
+      {
+       "id": "level",
+       "kind": "level",
+       "level": 3,
+       "text": "quest.whispers.grow.level"
+      }
+     ]
+    },
+    {
+     "id": "learn",
+     "title": "quest.whispers.learn.title",
+     "text": "quest.whispers.learn.text",
+     "objectives": [
+      {
+       "id": "tree",
+       "kind": "event",
+       "event": "greymoor_never",
+       "done_if": "spell_known('raise_dead')",
+       "text": "quest.whispers.learn.tree"
+      },
+      {
+       "id": "bar",
+       "kind": "event",
+       "event": "greymoor_never",
+       "done_if": "spell_on_hotbar('raise_dead')",
+       "text": "quest.whispers.learn.bar"
+      }
+     ],
+     "on_enter": [
+      {
+       "type": "tutorial",
+       "step": "gm_tree"
+      }
+     ]
+    },
+    {
+     "id": "first",
+     "title": "quest.whispers.first.title",
+     "text": "quest.whispers.first.text",
+     "objectives": [
+      {
+       "id": "raise",
+       "kind": "raise",
+       "done_if": "legion_count() > 0",
+       "text": "quest.whispers.first.raise"
+      }
+     ],
+     "on_enter": [
+      {
+       "type": "tutorial",
+       "step": "gm_book"
+      }
+     ]
+    },
+    {
+     "id": "legion",
+     "title": "quest.whispers.legion.title",
+     "text": "quest.whispers.legion.text",
+     "objectives": [
+      {
+       "id": "store",
+       "kind": "event",
+       "event": "legion_stored",
+       "done_if": "flag('greymoor.legion_stored')",
+       "text": "quest.whispers.legion.store"
+      },
+      {
+       "id": "summon",
+       "kind": "event",
+       "event": "legion_summoned",
+       "done_if": "flag('greymoor.legion_summoned')",
+       "text": "quest.whispers.legion.summon"
+      }
+     ],
+     "on_enter": [
+      {
+       "type": "tutorial",
+       "step": "gm_legion"
+      }
+     ]
+    },
+    {
+     "id": "shape",
+     "title": "quest.whispers.shape.title",
+     "text": "quest.whispers.shape.text",
+     "objectives": [
+      {
+       "id": "points",
+       "kind": "event",
+       "event": "greymoor_never",
+       "done_if": "unspent_points() == 0",
+       "text": "quest.whispers.shape.points"
+      }
+     ],
+     "on_enter": [
+      {
+       "type": "tutorial",
+       "step": "gm_character"
+      }
+     ]
+    },
+    {
+     "id": "torch",
+     "title": "quest.whispers.torch.title",
+     "text": "quest.whispers.torch.text",
+     "objectives": [
+      {
+       "id": "craft",
+       "kind": "craft",
+       "item": "torch",
+       "text": "quest.whispers.torch.craft"
+      },
+      {
+       "id": "pack",
+       "kind": "event",
+       "event": "ui_screen_opened",
+       "match": {
+        "screen": "inventory"
+       },
+       "text": "quest.whispers.torch.pack"
+      }
+     ],
+     "on_enter": [
+      {
+       "type": "give_item",
+       "item": "wood",
+       "count": 1
+      },
+      {
+       "type": "give_item",
+       "item": "animal_fat",
+       "count": 1
+      },
+      {
+       "type": "give_item",
+       "item": "linen_cloth",
+       "count": 1
+      },
+      {
+       "type": "tutorial",
+       "step": "gm_inventory"
+      }
+     ]
+    },
+    {
+     "id": "warden",
+     "title": "quest.whispers.warden.title",
+     "text": "quest.whispers.warden.text",
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "def": "barrow_warden",
+       "done_if": "flag('greymoor.warden_dead')",
+       "marker": {
+        "map": "overworld",
+        "marker": "gm_barrow"
+       },
+       "text": "quest.whispers.warden.kill"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 400
+     },
+     {
+      "type": "give_item",
+      "item": "soul_shard",
+      "count": 2
+     },
+     {
+      "type": "learn_recipe",
+      "recipe": "bone_charm"
+     },
+     {
+      "type": "flag",
+      "key": "act1.crypt_hideout"
+     }
+    ]
+   }
+  }
+ ]
+}

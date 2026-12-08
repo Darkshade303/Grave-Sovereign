@@ -1,0 +1,85 @@
+{
+ "schema": 1,
+ "id": "greymoor_traveller",
+ "speaker": "$npc",
+ "entry": "hub",
+ "situations": {
+  "first_meeting": [
+   {
+    "node": "first",
+    "priority": 0
+   }
+  ],
+  "greeting_neutral": [
+   {
+    "node": "hub",
+    "priority": 0
+   }
+  ]
+ },
+ "nodes": [
+  {
+   "id": "first",
+   "text": "dlg.greymoor_traveller.first",
+   "next": "hub"
+  },
+  {
+   "id": "hub",
+   "text": "dlg.greymoor_traveller.hub",
+   "choices": [
+    {
+     "text": "dlg.greymoor_traveller.ask",
+     "if": "quest_state('gm_bandage') == 'available'",
+     "next": "offer"
+    },
+    {
+     "text": "dlg.greymoor_traveller.rumour_q",
+     "next": "rumour"
+    },
+    {
+     "text": "dlg.greymoor_traveller.job_q",
+     "next": "job"
+    },
+    {
+     "text": "dlg.greymoor_traveller.bye_q",
+     "next": "bye"
+    }
+   ]
+  },
+  {
+   "id": "rumour",
+   "text": "dlg.greymoor_traveller.rumour",
+   "next": "hub"
+  },
+  {
+   "id": "job",
+   "text": "dlg.greymoor_traveller.job",
+   "next": "hub"
+  },
+  {
+   "id": "bye",
+   "text": "dlg.greymoor_traveller.bye",
+   "end": true
+  },
+  {
+   "id": "offer",
+   "text": "dlg.greymoor_traveller.offer",
+   "choices": [
+    {
+     "text": "dlg.greymoor_traveller.yes",
+     "effects": [
+      {
+       "type": "start_quest",
+       "quest": "gm_bandage"
+      }
+     ],
+     "next": "hub"
+    },
+    {
+     "text": "dlg.greymoor_traveller.no",
+     "next": "hub"
+    }
+   ]
+  }
+ ]
+}

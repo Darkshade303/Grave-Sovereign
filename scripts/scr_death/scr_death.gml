@@ -215,12 +215,16 @@ function actor_death__begin(_h) {
 // =====================================================================================
 
 /// @function actor_death_target()
-/// @description Where Respawn leads: the activated respawn shrine, else the new-game start (TODO(step-42)).
+/// @description Where Respawn leads: the activated respawn shrine, else the awakening / the start.
 /// @returns {Struct} {shrine_id, name, map_id, x, y (px, where the hero stands), new_game}
 function actor_death_target() {
     var _s = world_shrine_respawn_point();
     if (_s != undefined) return { shrine_id: _s.id, name: _s.name, map_id: _s.map_id, x: _s.x, y: _s.y + 16, new_game: false };
     var _st = world_maps_start_point();
+    if (story_flag_get("prologue.complete") == true) {             // Step 42: until a shrine is active, the awakening
+        var _m = world_marker(WMAPS_OVERWORLD, "awakening");
+        if (_m != undefined) _st = { x: (_m.x + 0.5) * TILE, y: (_m.y + 0.5) * TILE };
+    }
     return { shrine_id: "", name: T("death.shrine_none"), map_id: WMAPS_OVERWORLD, x: _st.x, y: _st.y, new_game: true };
 }
 

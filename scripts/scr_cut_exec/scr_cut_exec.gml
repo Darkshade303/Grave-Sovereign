@@ -2,7 +2,8 @@
 // each a CutsceneRun advanced once per sim Step: no threads, no GML execution from data.
 //   start -> tick (frames) -> wait -> skip / abort / end -> ONE restore path (cut__finish).
 // Save module `cutscene` (checkpoint resume), the save veto, the hero-death intercept and the map-change abort.
-// Events: cutscene_started {id}, cutscene_checkpoint {id, cp}, cutscene_ended {id, skipped, aborted}.
+// Events: cutscene_started {id}, cutscene_checkpoint {id, cp}, cutscene_ended {id, skipped, aborted},
+// cutscene_retry {id} (back at the checkpoint after the hero fell).
 // Docs: docs/systems/cutscenes.md.
 
 #macro CUT_OWNER        "cutscene"
@@ -340,7 +341,8 @@ function cut__drain(_R, _trk) {
             _s = { t: 0, begun: false, px: 0, py: 0 };
             if (_c.spec.mutates) _R.save_ok = false;
         }
-        if (_c.spec.interactive && !_c.a.skippable) {
+        // must_play: a skip in the real game stops here (headless checks run through)
+        if (_c.spec.interactive && (!_c.a.skippable || (!_R.headless && _c.a[$ "must_play"] == true))) {
             if (!_s.begun) { _s.begun = true; if (_c.spec.start(_R, _trk, _c, _s)) { _trk.cur = undefined; continue; } }
             _trk.cur = _c;
             _trk.st = _s;
@@ -498,7 +500,7 @@ function cut__cast_add(_R, _slot, _aid, _def, _spawned, _keep, _ai) {
 function cut__spawn(_R, _slot, _def, _px, _py, _facing, _keep, _ai) {
     var _old = _R.cast[$ _slot];
     if (_old != undefined && _old.spawned && _old.aid >= 0) { var _o = actor_get(_old.aid); if (_o != undefined) actor_destroy(_o); }
-    var _opts = { transient: true, no_nudge: _R.headless };
+    var _opts = { transient: true, no_nudge: _R.headless || _R.skipping };
     var _f = cut__facing_from_name(_facing);
     if (_f >= 0) _opts.facing = _f;
     var _a = actor_create(_def, _R.map_id, _px, _py, _opts);
@@ -884,6 +886,9 @@ function cut__death_step(_R) {
     cut_view_fade(1, 0);
     cut_view_fade(0, 0.5);
     _R.death = undefined;
+    var _e = evt_scratch();                       // Step 41: the story reacts (refill, hint)
+    _e[$ "id"] = _R.name;
+    evt_emit("cutscene_retry", _e);
 }
 
 function cut__on_map_leaving(_p) {

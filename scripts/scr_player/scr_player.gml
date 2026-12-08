@@ -396,6 +396,7 @@ function actor_player_post_update() {
     if (_P == undefined || !world_maps_active() || world_job_active()) return;
     var _a = actor_get(_P.aid);
     if (_a == undefined || _a.map_id != world_maps_current_id()) return;
+    actor_pc__follow_world(_a);      // a teleport while the sim holds (console open): follow it, do not undo it
     actor_pc__unstick(_a);
     world_set_focus(_a.pos_x, _a.pos_y, actor_facing_name(_a.facing));
     _P.last_fx = world_focus_x();

@@ -23,6 +23,7 @@ function data_text_init(_lang = "en") {
     // Step 31: inventory, equipment and stash (<lang>_inv.json)
     if (file_exists(data_path("data/text/" + _lang + "_inv.json"))) array_push(_files, "data/text/" + _lang + "_inv.json");
     // Step 33: generated gear names (tools/items/gen_gear.py writes <lang>_gear.json)
+    if (file_exists(data_path("data/text/" + _lang + "_greymoor.json"))) array_push(_files, "data/text/" + _lang + "_greymoor.json");   // Step 42
     if (file_exists(data_path("data/text/" + _lang + "_gear.json"))) array_push(_files, "data/text/" + _lang + "_gear.json");
     // Step 34: crafting (<lang>_craft.json)
     if (file_exists(data_path("data/text/" + _lang + "_craft.json"))) array_push(_files, "data/text/" + _lang + "_craft.json");

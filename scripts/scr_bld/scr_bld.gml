@@ -474,6 +474,9 @@ function bld__add_gen(_R, _e, _meta) {
     var _under = { ut: array_create(_C.n, -1), uo: array_create(_C.n, 0), ua: array_create(_C.n, 0) };
     var _I = bld__new_instance(_R, _id, _x, _y, _C.mirror, _uid, _under);
     _I.gen = true;
+    _I.town = data_get(_e, "town", false);
+    var _st = floor(data_get(_e, "state", BLD_INTACT));     // Step 43: burnt / ruined town plots
+    if (_st != BLD_INTACT) { _I.state = _st; _I.hp = 0; }
     var _m = (_meta != undefined) ? _meta[$ string(_uid)] : undefined;
     if (is_struct(_m)) bld__apply_meta(_I, _m);
     bld__reg_add(_R, _I);
@@ -642,6 +645,7 @@ function bld_furniture(_out) {
     for (var _i = 0; _i < array_length(_list); _i++) {
         var _I = _list[_i];
         if (_I.state != BLD_INTACT) continue;
+        if (_I.town && string_pos("house", _I.def_id) > 0) continue;     // Step 43: not every town stove is a station
         var _C = _I.C;
         for (var _j = 0; _j < _C.n; _j++) {
             if (_C.furn[_j] == "") continue;
@@ -807,7 +811,7 @@ function bld__new_instance(_R, _id, _x, _y, _mir, _uid, _under) {
     var _C = bld__compiled(_id, _mir);
     var _n = _C.n;
     var _I = {
-        uid: _uid, def_id: _id, x: _x, y: _y, w: _C.w, h: _C.h, mirror: _mir, C: _C, hp: _C.hp, state: BLD_INTACT, gen: false,
+        uid: _uid, def_id: _id, x: _x, y: _y, w: _C.w, h: _C.h, mirror: _mir, C: _C, hp: _C.hp, state: BLD_INTACT, gen: false, town: false,
         doors: array_create(array_length(_C.doors), undefined), roof_alpha: 1, inside: false, seen: -1,
         ut: array_create(_n, -1), uo: array_create(_n, 0), ua: array_create(_n, 0), lights: []
     };
@@ -835,9 +839,54 @@ function bld__new_instance(_R, _id, _x, _y, _mir, _uid, _under) {
 
 /// Writes the instance's tiles for a state (intact / ruin / burnt) through map_set_* (journaled, idempotent).
 function bld__stamp(_R, _I, _state) {
+    bld__compose(_I, _state);
+    var _G = global.__bld;
+    map_set_block(_R.M, _I.x, _I.y, _I.C.w, _I.C.h, _G.scr_ter, _G.scr_obj);
+    _I.state = _state;
+    _I.inside = false;
+    _I.roof_alpha = 1;
+}
+
+/// @function bld_compose(def_id, x, y, state)
+/// @description Step 43: the tiles a structure would stamp at (x, y) over bare ground, without touching a map.
+///              ter / obj are -1 = keep. The arrays are shared scratch: read them before the next bld call.
+/// @returns {Struct|Undefined} {w, h, culture, occ, ter, obj}
+function bld_compose(_id, _x, _y, _state) {
+    var _C = bld__compiled(_id, false);
+    if (_C == undefined) return undefined;
+    var _G = global.__bld;
+    var _I = { C: _C, x: _x, y: _y, def_id: _id, doors: array_create(array_length(_C.doors), undefined),
+               ut: array_create(_C.n, -1), uo: array_create(_C.n, 0) };
+    bld__compose(_I, _state);
+    return { w: _C.w, h: _C.h, culture: _C.culture, occ: _C.occ, ter: _G.scr_ter, obj: _G.scr_obj };
+}
+
+/// @function bld_gen_add(entry)
+/// @description Step 43: registers one town building whose tiles come from the town overlay {id, x, y, mirror, state}.
+/// @returns {Bool}
+function bld_gen_add(_e) {
+    var _R = global.__bld.R;
+    if (_R == undefined || !bld__add_gen(_R, _e, undefined)) return false;
+    bld__emit_struct("structure_placed", _R.list[array_length(_R.list) - 1]);      // nav closes its doors
+    return true;
+}
+
+/// @function bld_gen_remove(uid)
+/// @description Step 43: unregisters a town building (the tiles are refreshed by the town system).
+/// @returns {Bool}
+function bld_gen_remove(_uid) {
+    var _I = bld_instance(_uid);
+    if (_I == undefined || !_I.gen) return false;
+    bld__anim_drop(_I);
+    bld__reg_remove(global.__bld.R, _I);
+    bld__emit_struct("structure_removed", _I);
+    return true;
+}
+
+/// Fills scr_ter / scr_obj with the instance's tiles for a state.
+function bld__compose(_I, _state) {
     var _G = global.__bld;
     var _C = _I.C;
-    var _M = _R.M;
     var _obj = _G.scr_obj;
     var _st = undefined;
     var _op = "";
@@ -890,10 +939,6 @@ function bld__stamp(_R, _I, _state) {
         _ter[_j] = _t;                                                        // -1 = keep
         if (_obj[_j] == 0) _obj[_j] = bld__clearable(_I.uo[_j]) ? 0 : _I.uo[_j];   // flowers / grass under the footprint go
     }
-    map_set_block(_M, _I.x, _I.y, _C.w, _C.h, _ter, _obj);
-    _I.state = _state;
-    _I.inside = false;
-    _I.roof_alpha = 1;
 }
 
 /// @function bld_remove(uid)
@@ -1266,7 +1311,10 @@ function bld__snapshot(_R) {
             array_push(_out.records, { def: _I.def_id, uid: _I.uid, x: _I.x, y: _I.y, mirror: _I.mirror, state: _I.state,
                 w: _I.w, h: _I.h, ut: util_deep_copy(_I.ut), uo: util_deep_copy(_I.uo), ua: util_deep_copy(_I.ua) });
         }
-        _out.meta[$ string(_I.uid)] = { hp: _I.hp, doors: _ds, state: _I.state };
+        // Step 43: an untouched generated structure needs no entry (hundreds of town buildings)
+        var _plain = _I.gen && _I.state == BLD_INTACT && _I.hp == _I.C.hp;
+        for (var _q = 0; _plain && _q < array_length(_ds); _q++) _plain = (_ds[_q] == (_I.C.doors[_q].locked ? BLD_DOOR_LOCKED : BLD_DOOR_CLOSED));
+        if (!_plain) _out.meta[$ string(_I.uid)] = { hp: _I.hp, doors: _ds, state: _I.state };
     }
     return _out;
 }

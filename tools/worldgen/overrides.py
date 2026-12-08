@@ -102,7 +102,7 @@ def apply(W, doc: dict) -> list[str]:
             x, y = _xy(i, "at", o.get("at"), S)
             # Step 11: baked into the bin like settlement buildings (the runtime registers it as an instance)
             try:
-                W.baker.bake(sid, x, y, bool(o.get("mirror", False)), f"override {i}")
+                W.baker.bake(sid, x, y, bool(o.get("mirror", False)), str(o.get("source", f"override {i}")))
             except WorldGenError as ex:
                 raise _err(i, "at", str(ex)) from ex
             out.append(f"[{i}] structure {sid} at ({x}, {y})")
@@ -133,6 +133,15 @@ def apply(W, doc: dict) -> list[str]:
                    "level": int(p.get("level", W.regions[int(W.region[y, x]) - 1]["levels"][0]))}
             (W.shrines if p["kind"] == "shrine" else W.pois).append(rec)
             out.append(f"[{i}] added {p['kind']} {p['id']} at ({x}, {y})")
+        elif "structures_remove" in o:
+            # Step 41: drop the generated buildings of one source (a hand-built village replaces them). Their tiles
+            # must be repainted by a terrain override, which also clears the pieces.
+            src = o["structures_remove"]
+            keep = [r for r in W.structures if r.get("source") != src]
+            if len(keep) == len(W.structures):
+                raise _err(i, "structures_remove", f"no structure has the source '{src}'")
+            out.append(f"[{i}] removed {len(W.structures) - len(keep)} structures of '{src}'")
+            W.structures[:] = keep
         elif "poi_remove" in o:
             lst, j = _find_poi(W, o["poi_remove"])
             if lst is None:
@@ -143,5 +152,5 @@ def apply(W, doc: dict) -> list[str]:
             out.append(f"[{i}] removed {o['poi_remove']}")
         else:
             raise _err(i, "-", "unknown override kind (terrain+rect/tiles, object, structure, region, poi, "
-                                "poi_add, poi_remove)")
+                                "poi_add, poi_remove, structures_remove)")
     return out

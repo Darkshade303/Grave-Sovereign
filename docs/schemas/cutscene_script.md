@@ -50,6 +50,8 @@
 
 Step 40 adds `goto`, `card`, `set_prop`, `pose`, `escort`, `throwers`, `jeer`, `road_walk`, `warp`, `grudge`, `trait`, `injure`, `march_end` (fields: header of `scr_story_prologue_ops`).
 
+Step 41 removes `march_end` and adds `named_hit`, `slowmo`, `greywash`, `freeze_pose`, `fire_arrow`, `hud_label` and `throwers.gauntlet` (fields: header of `scr_story_gauntlet`). Part B adds `raid_volley`, `raid_fight`, `raid_strike {actor, target}`, `key_drop`, `spawn_ahead {slot, def, tiles}`, the condition `village_left()`, `hero_hidden`, `side`, `free_spots`, `free_hero`, `wound`, `aggro`, `vitals`, `toast`, `prologue_complete` (`scr_story_raid`), `tutorial`, `chevron` and the expression `tut_done()` (`scr_story_tutorial`).
+
 ## Expressions
 Numbers, `'text'` / `"text"`, `true`, `false`, `$var`, `! - * / + < <= > >= == != && ||`, parentheses. Max 256 characters, depth 16. Functions: `flag(k)`, `var(k)`, `has_item(id[, n])`, `level()`, `stat(id)`, `time_hour()`, `quest_state(id)`, `rep(faction)`, `disguised()`, `talking()`. Add more with `story_expr_register(name, min, max, fn)`.
 

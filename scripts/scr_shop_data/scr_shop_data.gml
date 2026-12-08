@@ -113,7 +113,7 @@ function shop_price_factors(_s, _d, _rep = 0, _haggle = -1) {
     _f.condition = item_quality_mult(_s.quality, "value");
     if (_def.dur_max > 0) _f.condition *= 0.25 + 0.75 * clamp(_s.dur / _def.dur_max, 0, 1);
     _f.region = data_bal("economy.region_index." + shop_region(_d), 1);
-    _f.prosperity = shop_prosperity_mult(data_get(_d, "town_tier", 3));
+    _f.prosperity = shop_prosperity_mult(town_shop_tier(_d));
     _f.reputation = shop_rep_mult(_rep);
     _f.haggle = (_haggle < 0) ? econ_haggle_mult() : _haggle;
     _f.price = _f.base * _f.rarity * _f.condition * _f.region * _f.prosperity * _f.reputation * _f.haggle;
@@ -202,7 +202,7 @@ function shop_roll_stock(_id, _index) {
     var _out = [];
     if (_d == undefined) return _out;
     var _stream = shop__stream(_id, _index);
-    var _cap = shop_rarity_cap(_d.town_tier);
+    var _cap = shop_rarity_cap(town_shop_tier(_d));
     var _chosen = [], _pool = [], _w = [];
     for (var _i = 0; _i < array_length(_d.stock); _i++) {
         if (data_get(_d.stock[_i], "always", false)) array_push(_chosen, _i);
@@ -260,7 +260,7 @@ function shop_roll_rares(_id, _index) {
     var _r = (_d == undefined) ? undefined : _d[$ "rares"];
     if (!is_struct(_r)) return _out;
     var _stream = shop__stream(_id + ":rare", _index);
-    var _rar = loot_rarity_ids()[shop_rarity_cap(_d.town_tier)];
+    var _rar = loot_rarity_ids()[shop_rarity_cap(town_shop_tier(_d))];
     var _slots = clamp(data_get(_r, "slots", 0), 0, 2);
     for (var _k = 0; _k < _slots; _k++) {
         repeat (8) {
@@ -288,7 +288,7 @@ function shop_budget_base(_d) {
 /// @returns {Real} base + per_tier x town_tier
 function shop_budget_max(_d) {
     var _per = data_get(data_get(_d, "gold_budget", {}), "per_tier", data_bal("economy.budget.per_tier", 200));
-    return floor(shop_budget_base(_d) + _per * _d.town_tier);
+    return floor(shop_budget_base(_d) + _per * town_shop_tier(_d));
 }
 
 /// @function shop_state(shop_id)

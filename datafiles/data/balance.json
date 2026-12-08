@@ -1,4 +1,19 @@
 {
+  "town": {
+    "tiers": [
+      {"tier": 1, "name": "hamlet", "points": 0, "band_max": 199, "population": [6, 12], "guards": 2, "gear_tier": 1, "guard_posts": 2},
+      {"tier": 2, "name": "village", "points": 200, "band_max": 599, "population": [14, 30], "guards": 6, "gear_tier": 2, "guard_posts": 6},
+      {"tier": 3, "name": "town", "points": 600, "band_max": 1399, "population": [35, 70], "guards": 16, "gear_tier": 3, "guard_posts": 17},
+      {"tier": 4, "name": "city", "points": 1400, "band_max": 2999, "population": [80, 160], "guards": 40, "gear_tier": 4, "guard_posts": 48},
+      {"tier": 5, "name": "metropolis", "points": 3000, "band_max": 4500, "population": [180, 250], "guards": 56, "gear_tier": 5, "guard_posts": 60}
+    ],
+    "start_progress": 0.4,
+    "apply_budget_ms": 3,
+    "reload_per_frame": 2,
+    "event_log_cap": 32,
+    "shelter_fraction": 0.25
+  },
+  "greymoor": {"xp_mult": 1.0, "monster_hp_mult": 1.0, "monster_dmg_mult": 1.0, "spawn_density_mult": 1.0, "respawn_mult": 1.0, "drop_rate_mult": 1.0, "crowns_mult": 1.0, "warden_hp_mult": 1.0, "elite_chance": 0.03, "hint_delay_s": 180, "tutorial_enabled": true, "level_max": 10, "slam_every_s": 6.0, "slam_telegraph_s": 0.8, "adds_every_s": 20.0, "adds_cap": 4, "nova_every_s": 8.0, "nova_telegraph_s": 1.2, "phase2_speed": 1.25, "charge_every_s": 7.0, "charge_telegraph_s": 0.8, "charge_speed": 220, "charge_s": 0.45, "rally_every_s": 15.0, "rally_mult": 1.15, "rally_s": 8.0, "rally_px": 128},
   "quests": {"track_max": 3, "toast_queue": 3, "reach_hz": 4, "advance_delay_s": 0.8, "repeat_cooldown_h": 24},
   "spells": {"mana_regen_pause_s": 0.8, "gcd_s": 0.5, "cooldown_floor_s": 0.25, "move_mult_cast": 0.6, "move_mult_channel": 0.4,
     "interrupt_min_cast_s": 1.0, "interrupt_hit_frac": 0.08, "interrupt_cd_cap_s": 1.0, "cancel_refund": 0.5, "channel_range_slack": 1.25,
@@ -189,7 +204,7 @@
     "milestone_every": 10,
     "milestone_mult": 2,
     "defs": {
-      "hp_max":              {"base": 100,  "min": 1, "max": 1000000, "group": "resources", "order": 1,  "fmt": "int"},
+      "hp_max":              {"base": 75,   "min": 1, "max": 1000000, "group": "resources", "order": 1,  "fmt": "int"},
       "mana_max":            {"base": 50,   "min": 0, "max": 1000000, "group": "resources", "order": 2,  "fmt": "int"},
       "stamina_max":         {"base": 100,  "min": 1, "max": 100000,  "group": "resources", "order": 3,  "fmt": "int"},
       "hp_regen":            {"base": 1,    "min": 0, "max": 10000,   "group": "resources", "order": 4,  "fmt": "per_s"},
@@ -272,7 +287,8 @@
     "spell_tier_max": 10,
     "respec_free_until": 10,
     "respec_souls_div": 5,
-    "kill_xp_kinds": ["monster", "animal"]
+    "kill_xp_kinds": ["monster", "animal"],
+    "animal_xp_mult": 0.2
   },
   "tree": {
     "respec_free_until": 10,
@@ -290,7 +306,7 @@
   },
   "souls": {"cap": 9999, "per_level": 0.15, "harvest_blocks_raise": true,
     "rarity": {"normal": 1, "elite": 3, "champion": 6, "boss": 20}, "stage": {"fresh": 1, "rotting": 0.5, "bones": 0}},
-  "raise": {"fail_base": 0.25, "fail_per_level": 0.03, "fail_decay": 0.15, "level_pct": 60, "level_pct_per_spell_level": 4,
+  "raise": {"fail_base": 0.35, "fail_per_level": 0.039, "fail_decay": 0.15, "max_tries": 3, "mana_per_level": 3, "fail_per_gap": 0.15, "fail_max": 0.99, "level_pct": 60, "level_pct_per_spell_level": 4,
     "quality_floor": 0.6, "spawn_protect_s": 0.6, "souls_from_tier": 4},
   "legion": {"tier_cost": [1, 1, 1, 2, 2, 2, 2, 2, 2, 2], "soul_cost": [1, 2, 3, 5, 8, 12, 18, 26, 38, 55],
     "limit_steps": [[10, 1], [25, 1], [50, 2], [75, 2], [100, 2]], "limit_max": 12, "hall_cap": 500,
@@ -303,7 +319,7 @@
     "bond_max": 100, "bond_per_s": 0.02, "bond_range_px": 400, "bond_per_kill": 0.5, "bond_stat": 0.001,
     "trait_first_base": 0.15, "trait_first_q": 0.5, "trait_second_q": 0.1, "trait_negative_below": 0.4, "trait_max": 3,
     "name_max": 16, "dismantle_pct": 0.5, "dismantle_min_tier": 3, "evolve_s": 1.0, "hud_compact_above": 6},
-  "combat": {
+  "combat": {"hero_attack_speed": 0.85, 
     "variance": 0.1,
     "mitigation_k": 100,
     "mitigation_min_x": -50,
@@ -328,7 +344,7 @@
     "shake": { "scale": 1.0, "max": 0.6 },
     "noise": { "hit": 160, "impact": 120, "death": 240 },
     "aim_assist": { "strength": 1.0, "cone_deg": 20, "bias_deg": 15, "reach_mult": 1.5 },
-    "hero": { "weapon_base": 8, "per_level": 0.1, "combo": ["hero_staff_1", "hero_staff_2", "hero_staff_3"],
+    "hero": { "weapon_base": 5, "per_level": 0.16, "combo": ["hero_staff_1", "hero_staff_2", "hero_staff_3"],
               "buffer_s": 0.2, "chain_reset_s": 0.5, "move_mult": 0.35 }
   },
   "death": {
@@ -583,7 +599,7 @@
     "start_season": 2, "start_day": 18, "start_hm": "05:30",
     "march_speed": 28,
     "injured_hp": 0.7,
-    "pelt_damage": 0.015, "pelt_floor": 0.25, "pelt_cap": 24, "pelt_range_tiles": 6, "pelt_travel_px": 56,
+    "first_choice_points": 1, "pelt_veg_damage": 0.02, "pelt_rock_damage": 0.03, "pelt_hit_gap_s": 0.6, "pelt_damage": 0.015, "pelt_floor": 0.25, "pelt_cap": 24, "pelt_range_tiles": 6, "pelt_travel_px": 56,
     "pelt_cooldown_s": 1.2, "jeer_gap_s": 2.5,
     "bg_scholar_xp": 1.1, "bg_survivor_hp": 20, "bg_liar_haggle": 0.95,
     "trait_unbroken_cc": 0.85, "trait_cold_regen": 1.1, "trait_cold_taint": 0.9, "trait_survivor_dodge": 0.9

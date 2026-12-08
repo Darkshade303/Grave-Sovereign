@@ -1,7 +1,7 @@
 # PROJECT STATE — Grave Sovereign (project `GraveSovereign`, pack name "NM")
 > **Claude: keep this file under ~600 lines.** One line per fact; details go to `docs/systems/<system>.md`; update at the end of every step, part, fix and content pack; chat mode = output the complete file in one code block.
 
-Last updated: `2026-12-07` · after `Step 40` (selftest 402/402) · written by `Claude Code`
+Last updated: `2026-12-08` · after `Step 42` parts A + B (written, not run; Step 41 re-test pending) · written by `Claude Code`
 
 ## 1. Project meta
 | Item | Value |
@@ -13,7 +13,7 @@ Last updated: `2026-12-07` · after `Step 40` (selftest 402/402) · written by `
 | Tooling | Windows 10 Pro 22H2 (build 19045.6466) · Python 3.15.2 · pillow 13.0.0 · numpy 2.5.5 · git 2.32 |
 | Paths | project `D:\Dev\Necro\Necro Project creation space\GraveSovereign` · prompt pack `D:\Dev\Necro` · git yes, branch `main`, remote `origin` = `https://github.com/Darkshade303/Grave-Sovereign` · save/log directory `C:\Users\Theo\AppData\Local\GraveSovereign\` |
 | Pipeline | Step 01 Included Files probe: `datafiles/data/boot_probe.json` written on disk, not via IDE → OK: the IDE auto-registers files found in `datafiles/` as Included Files when the project is opened (it rewrites the `.yyp`; commit that change). No extra IDE steps needed. · regenerate/reload workflow: `docs/DEV_GUIDE.md` |
-| Versions | `SAVE_VERSION` 2 (content) · `SAVE_FORMAT` 1 (container, `scr_save`) · runtime `world_seed` per game (Step 06; DEBUG boot = `rng.master_seed`) · terrain seed 1337 (`design/world_blueprint.json`) · world baseline `overworld.bin` SHA-256 `43a3d8aa…` / SHA-1 `76268c96…` (Step 11 build with dressing; format NMWB 1, generator 1; save `terrain_id` `1337:743f73c7d8deede4`) · art manifest `version` 1 (index + per set), art seed 1009, terrain/nature `tiles` version 1 (Step 07), structures `tiles` (Step 09) · `structures.json` schema 1 · `world_delta.buildings` format 1 · data manifest versions n/a |
+| Versions | `SAVE_VERSION` 2 (content) · `SAVE_FORMAT` 1 (container, `scr_save`) · runtime `world_seed` per game (Step 06; DEBUG boot = `rng.master_seed`) · terrain seed 1337 (`design/world_blueprint.json`) · world baseline `overworld.bin` SHA-256 `615c7636…` / SHA-1 `a82904b2…` (Step 41 build: Mournvale overrides; format NMWB 1, generator 1; save `terrain_id` `1337:743f73c7d8deede4`) · art manifest `version` 1 (index + per set), art seed 1009, terrain/nature `tiles` version 1 (Step 07), structures `tiles` (Step 09) · `structures.json` schema 1 · `world_delta.buildings` format 1 · data manifest versions n/a |
 
 ## 2. Locked decisions
 Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the project name). Approved changes since Step 01: project/asset name `GraveSovereign` instead of `NM` (§16). Extra GM objects or rooms beyond `obj_boot`, `obj_game`, `rm_boot`, `rm_game`: none.
@@ -64,6 +64,9 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `38 dialogue-flags-barks` | `Done (owner: all works; check_all ALL OK)` | 2026-12-07 | `scr_dlg_data / _runtime / _ui / _barks / _selftests`, `scr_story_effects` (Story), `scr_dlg_dev` (Debug); `dialogue/test_talker.json`, `test_cut.json`, `barks.json`, `flags.json`, `en_dlg.json`, balance `dialogue`, actor `test_talker`; save `flags` v2; console `talk`, `dlg`, `bark`, `flag get/set/list/clear`, `dlgspeed`, `dlgdebug`; 8 selftests. `docs/systems/dialogue.md`, `docs/schemas/dialogue.md` |
 | `39 quest-system-and-journal` | `Runs; selftest 402/402 (owner 2026-12-07); play checks open (KI-037)` | 2026-12-07 | `scr_quest_core / _objectives / _ui / _selftests` (Quests), `scr_quest_dev` (Debug); `quests/test_chain.json`, `test_side.json`, `en_quest.json`; Journal (J), tracker (H), markers; save `quest`; 7 selftests. `docs/systems/quests.md` |
 | `40 prologue-1-cell-and-march` | `Runs; selftest 402/402; summoning intro approved by the owner 2026-12-07; rest of the acceptance tests open (KI-038)` | 2026-12-07 | `scr_story_prologue / _prologue_ops / _pelting / _grudge` (Story), `scr_story_prologue_dev` (Debug); 5 `cutscenes/prologue_*.json`; maps `halvern_cells`, `halvern_streets`; art set `prologue` + 9 rig layers; save `grudge`; console `prologue play/skip/state`, `grudges`, `pelt`, `unshackle`; 7 selftests. `docs/systems/prologue.md` |
+| `41 prologue-2-mournvale-and-escape` | `Written; not run in GameMaker (check_all ALL OK)` | 2026-12-07 | Mournvale rebuilt via `world_overrides.json` (`build_mournvale.py`), `cutscenes/prologue_gauntlet.json`, `prologue_gallows.json`, `scr_story_gauntlet`, 5 grudges, 12 actor defs; Part B: `scr_story_raid`, `scr_story_tutorial`, `cutscenes/prologue_{raid,escape,awakening}.json`; 2 new selftests (expected 404). `docs/systems/prologue.md` |
+| `42 starting-region-greymoor` | `Written; not run in GameMaker (check_all ALL OK, check_greymoor OK)` | 2026-12-08 | `scr_story_greymoor`, `scr_story_greymoor_boss` (Story), `scr_dev_playlog` (Debug); `data/greymoor.json`, maps `hollow_crypt` / `weeping_barrow`, quests `whispers` + 3 side, 4 NPCs, 2 shops, 2 bosses; save `greymoor` (175); no overworld rebuild, no new art; 3 selftests. Public hooks added: `spawn_apply_level`, `world_shrine_add_fixed`. Content is generated by `tools/worldgen/scenes/build_greymoor.py`; `tools/check_greymoor.py`, `tools/playtest_report.py`; `docs/systems/greymoor.md`, `docs/playtests/M3_report_template.md` |
+| `43 towns` | `Written; not run in GameMaker (check_all ALL OK, check_greymoor OK)` | 2026-12-08 | `scr_town` (Society), `scr_town_dev` (Debug); `towns.json`, `plot_types.json`, 35 plans in `world/town_plans/`; `town_catalogue.py`, `town_planner.py`; 40 `tw_*` buildings; world rebuilt without baked town buildings (unchanged outside settlements, `terrain_id` unchanged); save `towns` (50); 7 selftests. Also registered 49 files in the .yyp, including Step 42 data that was missing. `docs/systems/towns.md` |
 
 ## 4. File inventory
 | Path | Purpose | Owner step |
@@ -612,10 +615,16 @@ Created in the IDE by the user: the blank project (Blank Game, GML Code) and its
 - Step 38 hooks: `TODO(step-44)` NPC traits, job, per-NPC ids · `TODO(step-52)` rep effect and `rep()` · `TODO(step-56)` open_guild · dialogue speed / auto not in settings (Step 79)
 - Step 39 hooks: `TODO(step-49)` Journal tabs Rumours / Chronicle / Grudges (55) · `TODO(step-55)` essential NPC rules (quests opt in with `failure.giver_dies`) · `TODO(step-78)` toast sounds · planned objective kinds escort / burn / fish / cook (47, 54, 67, 69)
 
+- Step 43: `TODO(step-44)` NPCs use `town_slots`; `TODO(step-50)` stock; `TODO(step-51)` hysteresis and builders; `TODO(step-54)` fire, and migrate `mournvale_burned` to plot states.
+- Step 43 art left out: seasonal crops, per-town banner tint, "rebuilt" timber tint, gate doors, tier GIF and per-culture mosaics; big halls look empty inside.
+- Step 43: a crafting station made from town furniture stays after that building is removed by a tier drop. The long-distance route graph (`nav_graph.bin`) does not see town walls. Plot outlines show no id labels (ids are listed in the console).
+
 ## 15. Known issues
 Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 | ID | Sev | System / step | Symptom (one line) | Status | Workaround |
 |---|---|---|---|---|---|
+| `KI-041` | S2 | towns / 43 | Not compiled or played. Unverified: load time with ~35 towns, apply and re-bake cost, building art in game, prologue in Mournvale | Open | run the combined 41-43 checklist; `docs/systems/towns.md` |
+| `KI-039` | S2 | prologue / 41 | Selftest 404/404 in GameMaker. After 2nd play-test: escort 1 + 3, raid melee in open ground, no fade after the guard, no fight at the cairn, no free Bone Shard (level 2 pays 1 + 1 bonus point; differs from the design's awakening gift). To re-test those, plus both shackle paths, checkpoint load, FPS | Open | play from `prologue play gauntlet` |
 | `KI-038` | S3 | prologue / 40 | Not yet confirmed in play: escorted march, road montage, save / load at checkpoints, `prologue skip`, courtyard FPS | Open | play from New Game to Mournvale |
 | `KI-037` | S3 | quests / 39 | Compiles and selftests pass; acceptance tests 1-9 not played, event cost unmeasured | Open | Journal (J) with the test villager |
 | `KI-036` | S3 | cutscenes / 37 | Not yet confirmed in play: scene ending (HUD back), skip, save / load at the checkpoint, death retry, `cutscene hot`, F3 cost | Open | run the checks in the Step 37 hand-off |
@@ -823,8 +832,24 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 | 2026-12-06 | Step 29: dying again forfeits the old Remains even with no gold to leave; hardcore = any rules with `fractures_max > 0` (the Hardcore preset), the sliders lock only for the Hardcore difficulty; the New Game panel edits a plain rules struct handed to `save_new_game` through `data_rules_set_pending` | one Remains at a time (acceptance 4); the rules module is the single truth, the save header just mirrors difficulty / mode |
 | 2026-12-06 | Step 29: Taint decays from the clock minutes elapsed (not hourly events); disguise / taint are saved with the game; `taint_gain_mult` / `taint_decay_mult` are two new stats (group legion); spell `taint` is read at finish (`spell_cast_completed`, hero only) and a first table of values was added to `spells.json` | `time add` / warps / rests decay exactly; Raise Dead +4 (acceptance 8) |
 | 2026-12-06 | Step 29: saving is refused while the death sequence or a Rest runs (`world__save_blocker`); the death screen and the Rest choice pause the game (`pauses_game`) | a dead hero is never written; the clock and monsters hold while a screen is open |
+- Step 43: town tiles are derived from plot states at chunk load (not journaled), instead of `bld_place` at new game: saves stay small and a damaged log cannot break a town.
 
 ## 17. Next step
-Finish the play checks of Steps 39 and 40 (KI-037, KI-038), then Step 41 (Prologue II: Mournvale, the raid and the escape). Step 36 and 37 play checks are open (KI-035, KI-036).
+Owner play-tests Steps 41, 42 and 43 together (KI-039, KI-040, KI-041). Then Step 44 (NPC model, 10 classes and NPC art). Older open play checks: KI-034 to KI-038.
 
-Deferred by the owner (2026-12-07): test Step 35 (shops and trading) once NPCs and shops exist in the world, i.e. after Step 42 (hermit and frontier trader shops); town NPCs follow in Step 44. Compile and selftests are confirmed; the play checks are still open (KI-034).
+## Play-test fixes after Steps 41-43 (2026-12-08, owner has not retested)
+- Camp crash: bosses no longer swap `ai.brain`; `ai_brain` asks `story_greymoor_boss_hold(actor)`.
+- 9 selftests: quest words and the `tutorial` effect now register before `quest_init`; town tests return true; creature art test follows `art_from`. The 3 `greymoor.*` tests now run (`selftest_register_greymoor`).
+- Raid: fighters carry on after the scene (op `raid_carry`, reinforcements, never saved, neutral to the hero); fades between raid and escape removed.
+- The hero's attacks and shots now hit animals (hunting).
+- `greymoor <place>` now uses `world_teleport`. To check on retest: the log warned that the 4 camp tents did not fit.
+- Retest 1: `Actor.brawl` is reset in `actor_create` (actors are pooled; the flag leaked to the wounded guard). Actor def field `limp` (wounded_guard). Escape dodge lesson ends 5 tiles outside the village (`village_far()`).
+- Owner rule (2026-12-08): a corpse allows 3 failed raisings (`raise.max_tries`), then it is removed. Count in corpse flags bits 6-7. Cairn arrow now shows at once.
+- Owner tuning (2026-12-08): hero swings 15% slower (`combat.hero_attack_speed` 0.85), hero knockback halved (hero_staff_1-3, hero_shot). Teleports from the console no longer snap back (`actor_player_post_update` follows first).
+- Owner rule (2026-12-08): all 9 animals can be raised as weak minions (`animals.json` `raise.minion`: damage 2-5; 100% of living hp). Undead art + rise clips generated by `gen_monsters.py` (`undead: true` in creature_species.json); preload budget now 85/96 MiB.
+- Skipping the raid now stops at the shackles (`wait_until` `must_play`): guard down, key dropped, fighting and fire on. raid_volley / raid_fight / key_drop / side / free_spots / chevron apply on skip.
+- Owner rules (2026-12-08): animals give kill XP at 20% (`progression.animal_xp_mult`); raise failure +15% per corpse level above the hero (`raise.fail_per_gap`, success never below 1%; 65% at same level and spell level 1, 100% at spell level 10); success % shown on the Raise prompt and failure message.
+- Owner tuning (2026-12-08): weaker START, no hidden level penalty: hero hp_max base 100 -> 75, combat.hero weapon_base 8 -> 5 (per_level 0.16 keeps +0.8 per level). Differs from earlier design numbers on purpose.
+- Owner tuning (2026-12-08): equipment drop odds halved in loot_tables.json (25 monster / chest tables; other drops unchanged; boss rewards and guaranteed items untouched). A held torch is lit on equip and put out on unequip (`craft__torch_on_equip`).
+- Owner rule (2026-12-08): Raise Dead mana = spell cost + 3 per corpse level above 1 (`raise.mana_per_level`); shown on the Raise prompt. Summoning stored minions is unchanged.
+- Raid retune (2026-12-08): no reinforcements; bandits hit harder than defenders; if all bandits die while the freed hero is in the village, survivors attack it. Wounded guard now comes from the village side, behind the hero.

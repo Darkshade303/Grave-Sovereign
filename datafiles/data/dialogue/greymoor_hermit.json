@@ -1,0 +1,111 @@
+{
+ "schema": 1,
+ "id": "greymoor_hermit",
+ "speaker": "$npc",
+ "entry": "hub",
+ "situations": {
+  "first_meeting": [
+   {
+    "node": "first",
+    "priority": 0
+   }
+  ],
+  "greeting_neutral": [
+   {
+    "node": "hub",
+    "priority": 0
+   }
+  ]
+ },
+ "nodes": [
+  {
+   "id": "first",
+   "text": "dlg.greymoor_hermit.first",
+   "next": "hub"
+  },
+  {
+   "id": "teach",
+   "text": "dlg.greymoor_hermit.teach",
+   "next": "hub"
+  },
+  {
+   "id": "hub",
+   "text": "dlg.greymoor_hermit.hub",
+   "choices": [
+    {
+     "text": "dlg.greymoor_hermit.ask",
+     "if": "quest_state('gm_herbs') == 'available'",
+     "next": "offer"
+    },
+    {
+     "text": "dlg.greymoor_hermit.trade",
+     "effects": [
+      {
+       "type": "open_shop",
+       "shop": "shop_hermit",
+       "after_shop": "hub"
+      }
+     ]
+    },
+    {
+     "text": "dlg.greymoor_hermit.rumour_q",
+     "next": "rumour"
+    },
+    {
+     "text": "dlg.greymoor_hermit.job_q",
+     "next": "job"
+    },
+    {
+     "text": "dlg.greymoor_hermit.teach_q",
+     "once": true,
+     "effects": [
+      {
+       "type": "learn_recipe",
+       "recipe": "minor_healing_draught"
+      }
+     ],
+     "next": "teach"
+    },
+    {
+     "text": "dlg.greymoor_hermit.bye_q",
+     "next": "bye"
+    }
+   ]
+  },
+  {
+   "id": "rumour",
+   "text": "dlg.greymoor_hermit.rumour",
+   "next": "hub"
+  },
+  {
+   "id": "job",
+   "text": "dlg.greymoor_hermit.job",
+   "next": "hub"
+  },
+  {
+   "id": "bye",
+   "text": "dlg.greymoor_hermit.bye",
+   "end": true
+  },
+  {
+   "id": "offer",
+   "text": "dlg.greymoor_hermit.offer",
+   "choices": [
+    {
+     "text": "dlg.greymoor_hermit.yes",
+     "effects": [
+      {
+       "type": "start_quest",
+       "quest": "gm_herbs"
+      }
+     ],
+     "next": "hub"
+    },
+    {
+     "text": "dlg.greymoor_hermit.no",
+     "next": "hub"
+    }
+   ]
+  }
+ ]
+}

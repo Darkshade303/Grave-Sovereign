@@ -17,6 +17,7 @@ function craft_world_init() {
     actor_interact_handler_register("craft_use", craft__do_use);
     inv_effect_register("place_station", craft__fx_place);
     inv_effect_register("toggle_light", craft__fx_torch);
+    evt_on("equip_changed", CRAFT_TORCH_OWNER, craft__torch_on_equip);
     sched_register("craft.expire", craft__on_expire);
     render_register(RenderPass.ENTITIES, CRAFTW_OWNER, craft__submit, 24);
     evt_on("load_finished", CRAFTW_OWNER, craft__on_reset);
@@ -320,6 +321,21 @@ function craft__fx_torch(_h, _e, _q, _s) {
     }
     inv_touch(inv_backpack());
     return true;
+}
+
+/// Holding a torch lights it; taking it off puts it out (using it still toggles the flame).
+function craft__torch_on_equip(_p) {
+    for (var _e = 0; _e < EQUIP_N; _e++) {
+        var _q = equip_get(_e);
+        if (_q == undefined || _q.def_id != _p.new_def || (_q.meta[$ "lit"] ?? false)) continue;
+        var _D = item_def(_q.def_id);
+        if (_D != undefined && (_D[$ "subtype"] ?? "") == "torch") craft__fx_torch(undefined, undefined, undefined, _q);
+    }
+    var _t = craft__torch_find();
+    if (_t != undefined && _t.equip < 0 && _t.stack.def_id == _p.old_def) {
+        craft__torch_off(_t.stack);
+        inv_touch(inv_backpack());
+    }
 }
 
 /// Destroys a torch that has burnt down. The lookup only runs again after the inventory changed.

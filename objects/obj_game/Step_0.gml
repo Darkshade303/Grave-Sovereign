@@ -163,10 +163,12 @@ if (_ui_hold != ui_sim_paused) {
 // Step 11: world runtime (fade, portals, streaming, tracking) after the state logic moved the focus, before the
 // camera. Only where the world is live (WORLD_DEMO now; PLAYING from Step 16).
 if (state == GameState.WORLD_DEMO || state == GameState.PLAYING) world_update();
+if (state == GameState.WORLD_DEMO || state == GameState.PLAYING) town_update();     // Step 43: apply queue (idle = free)
 
 // Step 15: actors (tiers, budget-sliced ticks, movement, animation, deferred destroys; profiled as "actors"), after
 // the world moved the focus / map and before the camera. Drawn while paused, ticked only where a map scene runs.
 var _play = (state == GameState.PLAYING && !ui_sim_paused && !dlg_world_paused());     // Step 38: a talk holds the world
+if (_play) _play = story_slowmo_gate();   // Step 41: slow motion skips whole sim steps (DT stays constant)
 var _act_tick = (state == GameState.WORLD_DEMO || state == GameState.MAP_DEMO || _play);
 dev_prof_begin("dialogue");
 dlg_update();                         // Step 38: box input, choices, shop hand-off (before cut_update)
@@ -181,6 +183,7 @@ dev_prof_end("cutscene");
 ai_update();                          // Step 21: per-frame AI counters
 actor_update(_act_tick, _act_tick || state == GameState.PAUSED || state == GameState.PLAYING);
 spawn_update(_play && !story_prologue_calm());     // Step 21 B: zones, culling (Step 40: none during the opening)
+story_greymoor_update(_act_tick);     // Step 42: placements, boss moves
 stats_update(_act_tick ? DT : 0);     // Step 18: stats clock (modifier expiry) + rebuild after `reload data`
 spell_update(_act_tick);              // Step 22: cooldowns, casts, channels, zones
 corpse_update(_act_tick);             // Step 24: decay, corpse targets

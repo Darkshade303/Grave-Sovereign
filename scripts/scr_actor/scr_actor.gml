@@ -35,6 +35,7 @@ function Actor() constructor {
     ix_map = -1; ix_kind = -1; ix_chunk = -1; ix_cell = -1;
     last_tick = 0; starved = false; abstract_calls = 0; abstract_frame = 0; spawn_x = 0; spawn_y = 0;
     move_speed = 0; pushable = true; faction_override = ""; on_frame_event = undefined;
+    brawl = false;                         // Step 41: raid fighter, neutral to the hero
     invuln_t = 0;                          // Step 16: seconds of damage immunity left (actor_set_invuln; Step 19 respects it)
     face_ctl = false;                      // Step 16: true = a controller sets facing / aim_angle (movement does not)
     hitstop = 0;                           // Step 19: frames frozen by hit-stop (the whole tick is skipped)
@@ -299,7 +300,7 @@ function actor__def_compile(_row) {
         layered: (_art.type == "layered"), rig: _art[$ "rig"] ?? "", layers: [], tints: {}, random_look: _art[$ "random_look"] ?? false,
         clip: array_create(ActorState.COUNT, -1), clip_name: array_create(ActorState.COUNT, ""),
         corpse: -1, corpse_key: "", combat_row: _row[$ "combat"], creature: "", variant: "", damage: 0,   // Step 20
-        ai_row: _row[$ "ai"], attacks: _row[$ "attacks"] ?? [],             // Step 21
+        ai_row: _row[$ "ai"], attacks: _row[$ "attacks"] ?? [], limp: _row[$ "limp"] ?? false,             // Step 21
         equipment: _row[$ "equipment"] ?? [],                              // Step 33: item ids this actor wears
         shop: _row[$ "shop"] ?? "",                                       // Step 35: shopkeeper
         dialogue: data_get(_row[$ "dialogue"] ?? {}, "set", ""),           // Step 38: Talk verb + barks
@@ -397,9 +398,16 @@ function actor__creature_variants(_id) {
     return _out;
 }
 
+/// The `raise.minion` block (damage, attacks) of an animal's undead form; undefined for every other def.
+function actor__creature_minion(_row, _prefix) {
+    if (_prefix != "undead_" || !is_struct(_row[$ "raise"])) return undefined;
+    return _row.raise[$ "minion"];
+}
+
 /// The actor-def row of one species variant (elite: balance monsters.elite multipliers).
 function actor__creature_row(_row, _kind, _prefix, _elite) {
     var _id = _prefix + _row.id;
+    var _mm = actor__creature_minion(_row, _prefix);           // raised animal: it can fight, but only weakly
     var _base = "creature/" + _prefix + (_row[$ "art_from"] ?? _row.id) + "/";       // Step 25 part B: evolved forms reuse a species' art
     var _bs = _row.base_stats;
     var _hp = _bs.hp * ((_prefix == "elite_") ? (_elite[$ "hp"] ?? 2) : 1);
@@ -412,7 +420,8 @@ function actor__creature_row(_row, _kind, _prefix, _elite) {
         pushable: _row[$ "pushable"] ?? true,
         anim_map: { idle: _base + "idle_{dir}", walk: _base + "move_{dir}", hurt: _base + "hurt_{dir}",
                     death: _base + "death_{dir}", attack: _base + "attack_{dir}", cast: _base + "attack_{dir}" },
-        brain: "monster", ai: _row.ai, attacks: _row[$ "attacks"] ?? [],     // Step 21 (scr_ai)
+        brain: "monster", attacks: (_mm != undefined) ? _mm.attacks : (_row[$ "attacks"] ?? []),     // Step 21 (scr_ai)
+        ai: (_mm == undefined) ? _row.ai : { profile: "melee", sight: 160, hearing: 140, home_range: 64, leash: 288, aggro: "on_sight", flee_hp_pct: 0 },
         combat: { resists: _row[$ "resists"] ?? {}, immune: _row[$ "immune"] ?? [], tags: _tags,
                   ichor: (_prefix == "undead_") ? "bone" : (_row[$ "ichor"] ?? "ichor") }
     };
@@ -427,6 +436,7 @@ function actor__creatures_build(_A, _type, _kind) {
         var _mo = (_row[$ "minion_only"] == true);       // evolved minion form: only the undead variant, art of art_from
         var _vars = _mo ? ["undead_"] : actor__creature_variants(_row.id);
         for (var _v = 0; _v < array_length(_vars); _v++) {
+            var _mm = actor__creature_minion(_row, _vars[_v]);
             var _r = actor__creature_row(_row, _kind, _vars[_v], _elite);
             if (variable_struct_exists(_A.defs, _r.id)) { log_error("actor", "data/" + _type + ".json :: " + _row.id + " :: id :: '" + _r.id + "' already defined"); _A.def_errors += 1; continue; }
             var _D = actor__def_compile(_r);
@@ -434,6 +444,7 @@ function actor__creatures_build(_A, _type, _kind) {
             _D.creature = _row.id;
             _D.variant = _vars[_v];
             _D.damage = _row.base_stats.damage * ((_vars[_v] == "elite_") ? (_elite[$ "damage"] ?? 1.3) : 1);   // Step 21: monster attack base
+            if (_mm != undefined) _D.damage = _mm.damage;
             var _gr = _row[$ "growth"] ?? {};
             _D.growth_hp = _gr[$ "hp"] ?? 0;
             _D.growth_dmg = _gr[$ "damage"] ?? 0;
@@ -537,6 +548,7 @@ function actor_faction_relation(_fa, _fb) {
 }
 
 function actor__relation_default(_a, _b) {
+    if (_b.kind == ActorKind.PLAYER && _a[$ "brawl"] == true) return ActorRel.NEUTRAL;      // Step 41: raid fighters ignore the hero
     return actor_faction_relation(actor_faction_of(_a), actor_faction_of(_b));
 }
 
@@ -740,7 +752,7 @@ function actor__reinit(_a, _D, _aid, _map_id, _px, _py, _o) {
     _a.spawn_x = _px; _a.spawn_y = _py;
     _a.move_speed = _D.move_speed; _a.pushable = _D.pushable; _a.faction = _D.faction; _a.faction_override = "";
     _a.on_frame_event = undefined; _a.inventory = undefined; _a.invuln_t = 0; _a.face_ctl = false;
-    _a.hitstop = 0; _a.clip_ovr = -1; _a.anim_rate = 1;
+    _a.hitstop = 0; _a.clip_ovr = -1; _a.anim_rate = 1; _a.brawl = false;      // pooled: nothing carries over
     // stats: Step 18 record (scr_stats hook); the plain struct only when no stats system is installed
     if (_A.hook_stat_init != undefined) _A.hook_stat_init(_a, _D);
     else {

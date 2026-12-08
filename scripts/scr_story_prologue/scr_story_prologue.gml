@@ -3,7 +3,8 @@
 // controller plays whatever stage is set while no scene runs (so a skip, a load or an abort all recover). It also owns
 // the cell's examine spots, the escort, the prisoner look and the shackled walk. The scene ops those scripts use are
 // in scr_story_prologue_ops. Saved state is flags (`prologue.*`), story variables and stat modifiers (sources
-// `background`, `trait`). Events: prologue_beat_done {beat}. Docs: docs/systems/prologue.md.
+// `background`, `trait`). Events: prologue_beat_done {beat}. Step 41 adds the Mournvale scenes (scr_story_gauntlet,
+// scr_story_raid, scr_story_tutorial). Docs: docs/systems/prologue.md.
 
 #macro PROLOGUE_OWNER    "prologue"
 #macro PROLOGUE_CELLS    "halvern_cells"
@@ -14,7 +15,7 @@
 /// @description Boot, after cut_init, dlg_init, story_grudge_init, story_pelt_init, actor_interact_init.
 function story_prologue_init() {
     global.__prologue = {
-        pending: undefined, wait: 0, fails: 0, warm: false, escort: [], dir_x: 0, dir_y: 1, spots: false,
+        pending: undefined, wait: 0, fails: 0, warm: false, escort: [], trail: [], dir_x: 0, dir_y: 1, spots: false,
         card: undefined, card_token: 0, look_key: "", look_aid: -1, backgrounds: [], traits: []
     };
     var _doc = data_load_json("data/backgrounds.json");
@@ -25,6 +26,8 @@ function story_prologue_init() {
     actor_interact_handler_register(PROLOGUE_EXAMINE, story_prologue__examine);
     evt_on("cutscene_ended", PROLOGUE_OWNER, story_prologue__on_scene_ended);
     evt_on("save_new_game_started", PROLOGUE_OWNER, story_prologue__on_new_game);
+    evt_on("cutscene_retry", PROLOGUE_OWNER, story_prologue__on_retry);
+    evt_on("level_up", PROLOGUE_OWNER, story_prologue__on_level_up);
     render_register(RenderPass.GUI, PROLOGUE_OWNER, story_prologue__draw, 457);
 }
 
@@ -104,7 +107,7 @@ function story_prologue__injure(_headless) {
 // =====================================================================================
 
 /// @function story_prologue_active()
-/// @returns {Bool} The opening runs, or has run and Step 41 has not finished it
+/// @returns {Bool} The opening runs (false once `prologue.complete` is reached)
 function story_prologue_active() {
     return variable_global_exists("__story") && global.__story != undefined && story_flag_get("prologue.active") == true;
 }
@@ -133,6 +136,7 @@ function story_prologue__on_new_game(_p) {
     var _S = global.__prologue;
     _S.pending = undefined;
     story_prologue__clear_scene();
+    story_raid_reset();
     _S.fails = 0;
     _S.wait = 0;
     _S.warm = false;
@@ -142,7 +146,9 @@ function story_prologue__on_new_game(_p) {
 /// @function story_prologue_reset_flags()
 /// @description Every prologue flag and grudge back to nothing (start and replay).
 function story_prologue_reset_flags() {
-    var _bools = ["started", "active", "complete", "tobin_met", "corwin_met", "sentenced", "march_done", "injured", "shackled"];
+    var _bools = ["started", "active", "complete", "tobin_met", "corwin_met", "sentenced", "march_done", "injured", "shackled",
+        "gauntlet_done", "gallows_done", "villager_turned_away",
+        "raid_done", "escape_done", "mournvale_burned", "first_kill", "looted", "first_choice"];
     for (var _i = 0; _i < array_length(_bools); _i++) story_flag_set("prologue." + _bools[_i], false);
     var _strings = ["background", "trait", "beat_1", "beat_2", "beat_3", "stage"];
     for (var _k = 0; _k < array_length(_strings); _k++) story_flag_set("prologue." + _strings[_k], "");
@@ -172,6 +178,8 @@ function story_prologue_begin(_bg, _new_game = false) {
     stats_mod_remove(_h, "trait");
     story_prologue_apply_background(_h, _bg);
     inv_strip();
+    tree_learn_free("bone_shard_node", 0);          // a replay starts with no spells
+    tree_learn_free("death_attunement", 0);
     for (var _i = 0; _i < SPELL_SLOTS; _i++) spell_hotbar_set(_i, "");
     stats_heal_full(_h);
     world_travel_lock_add(PROLOGUE_OWNER, "prologue.travel_lock");
@@ -184,10 +192,11 @@ function story_prologue_begin(_bg, _new_game = false) {
 
 /// @function story_prologue_play(beat)
 /// @description Dev replay: prepares what the beat needs from the earlier ones, then sets it as the stage.
-/// @param {String} _beat rebirth | cell | interrogation | sentence | march
+/// @param {String} _beat rebirth | cell | interrogation | sentence | march | gauntlet | gallows | raid | escape | awakening
 /// @returns {Bool}
 function story_prologue_play(_beat) {
-    static _order = ["rebirth", "cell", "interrogation", "sentence", "march"];
+    static _order = ["rebirth", "cell", "interrogation", "sentence", "march", "gauntlet", "gallows",
+        "raid", "escape", "awakening"];
     var _n = array_get_index(_order, _beat);
     if (_n < 0) return false;
     var _bg = string(story_flag_get("prologue.background"));
@@ -206,12 +215,39 @@ function story_prologue_play(_beat) {
         story_flag_set("prologue.sentenced", true);
         story_grudge_add("inquisitor_vane");
     }
+    if (_n >= 5) {
+        story_flag_set("prologue.march_done", true);
+        story_flag_set("prologue.shackled", true);
+    }
+    if (_n >= 6) story_prologue__gauntlet_state();
+    if (_n >= 7) story_flag_set("prologue.gallows_done", true);
+    if (_n >= 8) {
+        story_flag_set("prologue.raid_done", true);
+        story_raid_free();
+    }
+    if (_n >= 9) {
+        story_flag_set("prologue.escape_done", true);
+        story_flag_set("prologue.first_kill", true);
+        story_flag_set("prologue.mournvale_burned", true);
+    }
+    if (_n >= 7) {
+        var _at = world_marker("overworld", (_n == 7) ? "block" : ((_n == 8) ? "key_guard" : "escape_west"));
+        if (_at != undefined) story_prologue__place("overworld", _at.x * TILE + TILE / 2, _at.y * TILE + TILE / 2, _at.facing, false);
+    }
     story_flag_set("prologue.stage", "prologue_" + _beat);
     return true;
 }
 
+/// What the gauntlet leaves behind (dev replay and skip).
+function story_prologue__gauntlet_state() {
+    static _g = ["grudge_first_rock", "grudge_butcher", "grudge_bakers_wife", "grudge_haldane", "grudge_marek"];
+    for (var _i = 0; _i < array_length(_g); _i++) story_grudge_add(_g[_i]);
+    story_flag_set("prologue.villager_turned_away", true);
+    story_flag_set("prologue.gauntlet_done", true);
+}
+
 /// @function story_prologue_skip_all()
-/// @description The end state of Prologue I with defaults (your background, defiant replies), from anywhere.
+/// @description The end state of the whole prologue with defaults (your background, defiant replies), from anywhere.
 /// @returns {Bool}
 function story_prologue_skip_all() {
     var _S = global.__prologue;
@@ -236,22 +272,65 @@ function story_prologue_skip_all() {
     story_flag_set("prologue.sentenced", true);
     story_grudge_add("brother_corwin");
     story_grudge_add("inquisitor_vane");
-    var _target = (story_var_get("prologue.day0") + 4) * CLOCK_DAY + clock_parse_hm("18:30", 1110);
+    var _target = (story_var_get("prologue.day0") + 5) * CLOCK_DAY + clock_parse_hm("06:30", 390);
     if (_target > clock_total()) clock_add(_target - clock_total());
     weather_clear_force();
-    var _m = world_marker("overworld", "mournvale_road_gate");
+    var _m = world_marker("overworld", "awakening");
     if (_m != undefined) story_prologue__place("overworld", _m.x * TILE + TILE / 2, _m.y * TILE + TILE / 2, _m.facing, false);
     story_flag_set("prologue.march_done", true);
-    story_prologue__march_end();
+    story_prologue__gauntlet_state();
+    static _done = ["gallows_done", "raid_done", "escape_done", "first_kill", "mournvale_burned"];
+    for (var _d = 0; _d < array_length(_done); _d++) story_flag_set("prologue." + _done[_d], true);
+    story_raid_free();
+    actor_set_hp(_h, ceil(actor_get_hp_max(_h) * 0.5));
+    actor_set_mana(_h, actor_get_mana_max(_h));
+    story_prologue__complete();
     return true;
 }
 
-/// What the end of the march does besides moving there. TODO(step-41): start `prologue_gauntlet` instead.
-function story_prologue__march_end() {
+/// No spell is given. Level 2 pays one point and most spells need two (the branch, then the spell), so the first
+/// choice comes with a bonus point, once (balance prologue.first_choice_points).
+function story_prologue__first_choice() {
+    if (story_flag_get("prologue.complete") != true || story_flag_get("prologue.first_choice") == true) return;
+    var _h = actor_player_hero();
+    if (_h == undefined || stats_level(_h) < 2) return;
+    story_flag_set("prologue.first_choice", true);
+    tree_grant(data_bal("prologue.first_choice_points", 1));
+    ui_toast(T("tree.msg.unspent", [tree_points_available(), input_action_label("skill_tree", "kbm")]), "accent", 6);
+}
+
+function story_prologue__on_level_up(_p) {
+    if (_p.actor_id == actor_player_aid()) story_prologue__first_choice();
+}
+
+/// The end of the opening: free to travel, the world is yours. TODO(step-42): Greymoor's quest starts on the flag.
+function story_prologue__complete() {
     story_flag_set("prologue.shackled", false);
     story_flag_set("prologue.stage", "");
-    ui_toast(T("prologue.next_step"), "text");
+    story_flag_set("prologue.active", false);
+    story_flag_set("prologue.complete", true);
+    world_travel_lock_remove(PROLOGUE_OWNER);
+    var _h = actor_player_hero();
+    if (_h != undefined) actor_set_faction_override(_h, "");
+    story_prologue__first_choice();
     save_autosave_request("checkpoint");
+}
+
+/// The Mournvale beat still owed when no stage is set ("" = none): a load or an abort between two scenes recovers.
+function story_prologue__owed() {
+    if (story_flag_get("prologue.march_done") != true || story_flag_get("prologue.complete") == true) return "";
+    if (story_flag_get("prologue.gauntlet_done") != true) return "prologue_gauntlet";
+    if (story_flag_get("prologue.gallows_done") != true) return "prologue_gallows";
+    if (story_flag_get("prologue.raid_done") != true) return "prologue_raid";
+    return (story_flag_get("prologue.escape_done") != true) ? "prologue_escape" : "prologue_awakening";
+}
+
+/// A fall inside a prologue scene: back at the checkpoint, mana full. No death screen, no penalty.
+function story_prologue__on_retry(_p) {
+    var _h = actor_player_hero();
+    if (_h == undefined || string_pos("prologue_", _p[$ "id"]) != 1) return;
+    actor_set_mana(_h, actor_get_mana_max(_h));
+    ui_toast(T("prologue.cannot_die"), "text");
 }
 
 // =====================================================================================
@@ -264,6 +343,9 @@ function story_prologue__clear_scene() {
     _S.escort = [];
     _S.card = undefined;
     story_pelt_clear();
+    story_gauntlet_clear();
+    story_raid_clear_scene();
+    story_tutorial_clear();
 }
 
 /// @function story_prologue_update(playing, tick)
@@ -280,6 +362,8 @@ function story_prologue_update(_playing, _tick) {
         story_prologue_begin(_bg, true);
         return;
     }
+    story_raid_update(_tick);                       // also after the opening: the village keeps smoking
+    story_tutorial_update(_tick);                   // also after it: Step 42 reuses the prompts
     var _on = story_prologue_active();
     if (_S.spots && (!_on || world_maps_current_id() != PROLOGUE_CELLS)) story_prologue__spots(false);
     if (!_on) {
@@ -291,9 +375,14 @@ function story_prologue_update(_playing, _tick) {
         world_teleport(_h.pos_x / TILE, _h.pos_y / TILE);
         return;
     }
+    story_gauntlet_update(_playing);
     var _stage = string(story_flag_get("prologue.stage"));
     var _R = cut_active();
     if (_R == undefined && !cut_resuming()) {
+        if (_stage == "") {
+            _stage = story_prologue__owed();
+            if (_stage != "") story_flag_set("prologue.stage", _stage);
+        }
         if (array_length(_S.escort) > 0 || _S.card != undefined) story_prologue__clear_scene();
         if (_stage != "" && _h.alive && !world_maps_busy() && _S.fails < PROLOGUE_FAILS && !con_is_open()) {
             if (_S.wait > 0) _S.wait -= 1;
@@ -332,6 +421,15 @@ function story_prologue__escort_step(_h) {
         _S.dir_x = lerp(_S.dir_x, _h.vel_x / _v, 0.05);
         _S.dir_y = lerp(_S.dir_y, _h.vel_y / _v, 0.05);
     }
+    // breadcrumbs, newest first, 4 px apart: the rear guards keep to the street round every bend
+    var _T = _S.trail;
+    var _tn = array_length(_T);
+    if (_tn == 0 || point_distance(_h.pos_x, _h.pos_y, _T[0][0], _T[0][1]) >= 4) {
+        array_insert(_T, 0, [_h.pos_x, _h.pos_y]);
+        if (_tn >= 12) array_pop(_T);
+    }
+    var _len = max(0.01, point_distance(0, 0, _S.dir_x, _S.dir_y));
+    var _fx = _S.dir_x / _len, _fy = _S.dir_y / _len;
     var _speed = data_bal("prologue.march_speed", 28) * 1.6;
     for (var _i = _n - 1; _i >= 0; _i--) {
         var _e = _S.escort[_i];
@@ -340,8 +438,14 @@ function story_prologue__escort_step(_h) {
             array_delete(_S.escort, _i, 1);
             continue;
         }
-        var _tx = _h.pos_x + (_e.lead ? _S.dir_x * 40 : _e.ox);
-        var _ty = _h.pos_y + (_e.lead ? _S.dir_y * 40 : _e.oy);
+        var _tx = _h.pos_x + _fx * 26, _ty = _h.pos_y + _fy * 26;
+        if (!_e.lead) {
+            var _k = _e.back div 4;
+            if (_k < array_length(_T)) { _tx = _T[_k][0]; _ty = _T[_k][1]; }
+            else { _tx = _h.pos_x - _fx * _e.back; _ty = _h.pos_y - _fy * _e.back; }
+            _tx -= _fy * _e.side;
+            _ty += _fx * _e.side;
+        }
         var _d = point_distance(_a.pos_x, _a.pos_y, _tx, _ty);
         if (_d > 96) {
             actor_set_pos(_a, _tx, _ty);
@@ -451,6 +555,7 @@ function story_prologue__draw() {
     var _gw = render_gui_w(), _gh = render_gui_h();
     if (_S.pending != undefined || (story_prologue_calm() && cut_active() == undefined && _S.fails < PROLOGUE_FAILS))
         render_rect(0, 0, _gw, _gh, c_black, 1);
+    story_gauntlet_draw_wash(_gw, _gh);
     if (_S.card == undefined) return;
     var _run = _S.card.run;
     var _h = _run.lines * font_line_h(FontSize.TITLE);

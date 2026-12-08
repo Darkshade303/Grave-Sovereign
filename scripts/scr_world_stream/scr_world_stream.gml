@@ -121,6 +121,18 @@ function world_stream_load_chunk(_cx, _cy) {
     return true;
 }
 
+/// @function world_stream_refresh_chunk(cx, cy)
+/// @description Step 43: re-decodes a resident chunk in place (a town changed). False if it is not resident.
+/// @returns {Bool}
+function world_stream_refresh_chunk(_cx, _cy) {
+    var _M = global.__wstream.M;
+    if (_M == undefined || !map_chunk_resident(_M, _cx, _cy)) return false;
+    var _b = map_chunk_buffer(_M, _cx, _cy);
+    if (!world_chunk_decode(_cx, _cy, _b)) return false;
+    map_chunk_reinstall(_M, _cx, _cy);
+    return true;
+}
+
 /// Unloads res[i] (swap-remove; no allocation).
 function world_stream__unload_at(_S, _i) {
     var _M = _S.M;

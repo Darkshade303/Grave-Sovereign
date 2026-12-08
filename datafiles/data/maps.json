@@ -60,6 +60,8 @@
       "indoor": false,
       "season": "none",
       "persistent": true
-    }
-  ]
+    },
+  {"id": "hollow_crypt", "kind": "dungeon", "source": "world/maps/hollow_crypt.json", "size": [48, 36], "indoor": true, "season": "none", "persistent": true},
+  {"id": "weeping_barrow", "kind": "dungeon", "source": "world/maps/weeping_barrow.json", "size": [72, 62], "indoor": true, "season": "none", "persistent": true}
+ ]
 }

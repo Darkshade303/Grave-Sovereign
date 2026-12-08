@@ -84,6 +84,11 @@ world_init({
     discover_radius: data_bal("world.discover_radius", 1), warm_radius: data_bal("world.warm_radius", 2)
 });
 
+// ---------- Towns (Step 43) ----------
+// After map_init + bld_init (piece ids), save_init (module `towns`) and world_init. The towns are compiled in LOADING.
+town_init();
+town_dev_init();
+
 // ---------- Weather + lighting (Step 12) ----------
 // After world_init (region tracking), map_init (season resolver) and bld_init (structure lights), and after the clock
 // (light curves read dawn / dusk). Commands: time, timescale, season, weather, light (scr_time_dev).
@@ -185,6 +190,7 @@ shop_dev_init();
 story_init();
 story_expr_init();
 story_effects_init();   // Step 38: the effect registry (cutscenes, dialogue, quests)
+story_greymoor_words();             // Step 42: quest words, before quest_init validates the quest files
 world_markers_init();
 cut_init();
 cut_dev_init();
@@ -197,8 +203,13 @@ quest_dev_init();
 // Step 40: Grudge List (module `grudge`), pelting, Prologue I (after cut_init, dlg_init, combat_init, actor_interact_init).
 story_grudge_init();
 story_pelt_init();
+story_gauntlet_init();          // Step 41
+story_raid_init();
+story_tutorial_init();
 story_prologue_init();
 story_prologue_dev_init();
+story_greymoor_init();            // Step 42: Greymoor places, NPCs, bosses
+dev_playlog_init();
 ui_menu_init();
 ui_demo_init();
 ui_character_init();     // Step 18: Character screen (C)
@@ -219,6 +230,7 @@ if (DEBUG) {
     selftest_register_save();
     selftest_register_map();
     selftest_register_bld();
+    selftest_register_town();    // Step 43
     selftest_register_world();   // Step 11 (the tests that need the loaded world run after the boot load)
     selftest_register_time();    // Step 12
     selftest_register_nav();     // Step 13
@@ -248,6 +260,7 @@ if (DEBUG) {
     selftest_register_dlg();       // Step 38: dialogue, flags, barks
     selftest_register_quest();     // Step 39: objectives, branches, failure, save, templates, validator
     selftest_register_prologue();  // Step 40: scripts, flag graph, skip, pelt floor, modifiers, grudges
+    selftest_register_greymoor();  // Step 42
     selftest_run();          // one PASS/FAIL line each + "SELFTEST: N passed, M failed (x s)"; dev/selftest_last.txt
     dev_bench_core();
     dev_bench_render();

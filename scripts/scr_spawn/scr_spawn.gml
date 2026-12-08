@@ -89,9 +89,16 @@ function spawn_zone_create(_id, _tx, _ty, _tr, _lo, _hi, _cap, _cand, _sx, _sy) 
         ax: _x + lengthdir_x(_r, _ang), ay: _y + lengthdir_y(_r, _ang),
         living: 0, timers: [], next_fire: 0, next_try: 0, group: 0,
         kills: 0, by: {}, last_kill: -1, active: false,
-        pack_left: 0, pack_def: "", pack_id: 0, pack_x: 0, pack_y: 0,
+        pack_left: 0, pack_def: "", pack_id: 0, pack_x: 0, pack_y: 0, gm: false,
         art: "", art_t: 0
     };
+}
+
+/// The species rows named by a zone override.
+function spawn__listed(_species, _names) {
+    var _out = [];
+    for (var _i = 0; _i < array_length(_species); _i++) if (array_get_index(_names, _species[_i][$ "id"]) >= 0) array_push(_out, _species[_i]);
+    return _out;
 }
 
 /// Built on the first update with a world.
@@ -107,6 +114,14 @@ function spawn__build(_S) {
         var _z = _zl[_i];
         var _Z = spawn_zone_create(_z.id, _z.x, _z.y, _z.r, _z.levels[0], _z.levels[1], spawn_capacity(_z.r, _z.density, _S.cfg.cap_max),
             spawn_candidates(_S.species, _z.families, _z.levels[0], _z.levels[1]), _st.x, _st.y);
+        var _gm = story_greymoor_zone(_z.id);                // Step 42: Greymoor species, bands, density, elites
+        if (_gm != undefined) {
+            _Z.lo = _gm.levels[0];
+            _Z.hi = _gm.levels[1];
+            _Z.cap = max(1, round(_gm.cap * story_greymoor_knob("spawn_density_mult", 1)));
+            _Z.cand = spawn__listed(_S.species, _gm.species);
+            _Z.gm = true;
+        }
         _S.zone_ix[$ _Z.id] = array_length(_S.zones);
         array_push(_S.zones, _Z);
     }
@@ -189,6 +204,12 @@ function spawn_zone_fire(_Z, _now, _cfg) {
 // =====================================================================================
 // Actors <-> members
 // =====================================================================================
+
+/// @function spawn_apply_level(actor, level)
+/// @description Level and HP growth of a creature placed outside a zone (Step 42).
+function spawn_apply_level(_a, _lv) {
+    spawn__apply_level(_a, _lv);
+}
 
 /// Level, HP growth (elite art already carries its x2).
 function spawn__apply_level(_a, _lv) {
@@ -339,7 +360,7 @@ function spawn__try(_S, _Z, _h) {
         var _sp = data_row("monsters", _Z.pack_def);
         _lv = clamp(_lv, _sp.level_min, _sp.level_max);
         var _def = _Z.pack_def;
-        var _elite = rng_chance(_r, _C.elite_chance) && actor_def("elite_" + _def) != undefined;
+        var _elite = rng_chance(_r, _Z.gm ? story_greymoor_knob("elite_chance", 0.03) : _C.elite_chance) && actor_def("elite_" + _def) != undefined;
         if (_elite) { _def = "elite_" + _def; _lv = min(100, _lv + 1); }
         if (_far) {
             // never a struct that would be culled at once
@@ -349,6 +370,10 @@ function spawn__try(_S, _Z, _h) {
             var _a = actor_create(_def, WMAPS_OVERWORLD, _px, _py);
             if (_a == undefined) { spawn__reject(_S, "create"); continue; }
             spawn__apply_level(_a, _lv);
+            if (_Z.gm && story_greymoor_knob("monster_hp_mult", 1) != 1) {
+                stats_mod_add(_a, "hp_max", "mul", story_greymoor_knob("monster_hp_mult", 1), "greymoor:hp");
+                stats_heal_full(_a);
+            }
             spawn__member_add(_a, _Z.id, _Z.pack_id, _a.pos_x, _a.pos_y, _elite);
         }
         _Z.living += 1;

@@ -61,6 +61,15 @@ def hat() -> list[dict]:
     return _tpl(rows, (4, 6))
 
 
+def hood() -> list[dict]:
+    """Step 41: the headsman's hood, closed over the face but for the eye slits."""
+    front = ["..mmmm..", ".mllmmm.", ".lmmmmm.", "mmmmmmmm", "mmmmmmmm", "mmdmmdmm", "mmmmmmmm", ".mmmmmm."]
+    rows = {"down": front,
+            "up": [r.replace("d", "m") for r in front],
+            "right": ["..mmm...", ".mllmm..", ".lmmmmm.", "mmmmmmmm", "mmmmmmmm", "mmmmmdmm", "mmmmmmmm", ".mmmmm.."]}
+    return _tpl(rows, (4, 6))
+
+
 def prologue_layers() -> list[dict]:
     out = []
     for lid, fn in (("outfit_prisoner_rags", rags), ("outfit_cassock", cassock), ("outfit_inquisitor", inquisitor)):
@@ -70,4 +79,5 @@ def prologue_layers() -> list[dict]:
     out.append(_layer("outfit_injured_bruise", "outfit", bruise(), "dye_a", 3, outline=False, despeckle=False))
     out.append(_layer("outfit_injured_bandage", "outfit", bandage(), "dye_b", 4, outline=False, despeckle=False))
     out.append(_layer("headgear_inquisitor_hat", "headgear", hat(), "dye_a", hides=["hair"]))
+    out.append(_layer("headgear_executioner_hood", "headgear", hood(), "dye_a", hides=["hair"]))
     return out

@@ -535,7 +535,7 @@ function actor_interact__prompt_update(_I) {
     var _sig = _I.iid * 4096 + _G.verb_ix * 512;
     for (var _v = 0; _v < _nv; _v++) {
         actor_interact__verb_state(_I, _I.verbs[_v]);
-        _sig += (_G.vs.available ? 0 : (1 << _v)) * 8 + (_G.vs.reason_arg mod 8) + string_length(_G.vs.label_key) * 64;
+        _sig += (_G.vs.available ? 0 : (1 << _v)) * 8 + _G.vs.reason_arg * (_v + 1) + string_length(_G.vs.label_key) * 64;
     }
     if (_sig == _G.sig && !_G.dirty) return;
     _G.sig = _sig;

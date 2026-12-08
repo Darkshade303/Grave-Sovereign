@@ -1,0 +1,191 @@
+{
+ "quest": {
+  "whispers": {
+   "crypt": {
+    "reach": "Reach the Hollow Crypt",
+    "title": "The Cairn on the Moor",
+    "text": "Maera's voice pulls you north-west, to a cairn on the moor."
+   },
+   "slimes": {
+    "kill": "Destroy slimes",
+    "title": "Practice",
+    "text": "Even the weakest thing on the moor will teach you something."
+   },
+   "grow": {
+    "level": "Reach level 3",
+    "title": "Strength Enough",
+    "text": "The art asks for more than you have. Keep fighting."
+   },
+   "learn": {
+    "tree": "Learn Raise Dead (Skill Tree)",
+    "bar": "Put Raise Dead on the hotbar (Skill Book)",
+    "title": "Raise Dead",
+    "text": "Learn the first art in the Skill Tree, then put it on your hotbar."
+   },
+   "first": {
+    "raise": "Raise a minion",
+    "title": "The First Servant",
+    "text": "Kill a beast and call it back while the body is fresh."
+   },
+   "legion": {
+    "store": "Store a minion",
+    "summon": "Summon it again",
+    "title": "Keeping Them",
+    "text": "A servant can wait in the dark until you need it. Open the Legion screen."
+   },
+   "shape": {
+    "points": "Spend your attribute points",
+    "title": "Shape Yourself",
+    "text": "Spend what you have learned on the Character screen."
+   },
+   "torch": {
+    "craft": "Craft a torch",
+    "pack": "Open the Inventory",
+    "title": "A Light Below",
+    "text": "Make a torch at the workbench in the Crypt, then look through your pack."
+   },
+   "warden": {
+    "kill": "Defeat the Barrow Warden",
+    "title": "The Weeping Barrow",
+    "text": "Something old keeps the barrow to the south-west. Take its watch from it."
+   },
+   "name": "Whispers of the Grave",
+   "summary": "Maera, who burned before you, teaches what the Empire killed her for."
+  },
+  "gm_herbs": {
+   "name": "Leaves for the Hermit",
+   "summary": "Ansa's knees will not take the moor any more.",
+   "pick": {
+    "have": "Gather marsh leaf",
+    "hand": "Bring it to Ansa",
+    "title": "Marsh Leaf",
+    "text": "Beasts of the moor carry it in their fur and bellies."
+   }
+  },
+  "gm_bandage": {
+   "name": "Bandages for a Stranger",
+   "summary": "A traveller bleeds by the road and does not care what you are.",
+   "bring": {
+    "hand": "Give the traveller a bandage",
+    "title": "A Clean Bandage",
+    "text": "The Crypt workbench can make one."
+   }
+  },
+  "gm_camp": {
+   "name": "Crowfoot",
+   "summary": "The outlaws take a toll Brannoc is tired of paying.",
+   "clear": {
+    "kill": "Kill the Crowfoot captain",
+    "title": "Break the Camp",
+    "text": "Their captain keeps the camp together."
+   }
+  }
+ },
+ "dlg": {
+  "greymoor_hermit": {
+   "teach_q": "Teach me to brew a healing draught.",
+   "teach": "Two herbs, one vial, a slow flame. Do not let it boil.",
+   "ask": "Do you need anything?",
+   "trade": "Show me what you have.",
+   "rumour_q": "Heard anything?",
+   "job_q": "What do you do out here?",
+   "first": "I know what you are. I smelled the grave on you before you reached my door. Sit. I have buried two husbands; you do not frighten me.",
+   "bye_q": "Farewell.",
+   "hub": "Well?",
+   "rumour": "Lights move on the Cairn Downs at night. Old shrines wake for those who ask.",
+   "job": "Leaves, roots, vials. The villagers pretend they never come here.",
+   "bye": "Walk quietly.",
+   "offer": "Five marsh leaves. The beasts roll in it, and my knees are finished with the moor.",
+   "yes": "I will do it.",
+   "no": "Not now."
+  },
+  "greymoor_traveller": {
+   "ask": "You are hurt.",
+   "rumour_q": "Heard anything?",
+   "job_q": "What do you do out here?",
+   "first": "Please... whoever you are. I do not care about your eyes.",
+   "bye_q": "Farewell.",
+   "hub": "Still breathing. Barely.",
+   "rumour": "I saw a stall and a cookfire out on the Cairn Downs. A trader who asks no questions.",
+   "job": "I was a drover. The outlaws took the herd and left me this.",
+   "bye": "Walk quietly.",
+   "offer": "A clean bandage and I might walk again. Have you one?",
+   "yes": "I will do it.",
+   "no": "Not now."
+  },
+  "greymoor_trader": {
+   "ask": "Any work?",
+   "trade": "Show me what you have.",
+   "rumour_q": "Heard anything?",
+   "job_q": "What do you do out here?",
+   "first": "Coin is coin. I have sold to worse than you, and been paid slower.",
+   "bye_q": "Farewell.",
+   "hub": "Looking or buying?",
+   "rumour": "The barrow south-west of here weeps at night. Nobody who went for the grave goods came back with any.",
+   "job": "I buy what the dead leave behind and sell what the living need.",
+   "bye": "Walk quietly.",
+   "offer": "Crowfoot outlaws, north-west. Put their captain down and I will pay you properly.",
+   "yes": "I will do it.",
+   "no": "Not now."
+  },
+  "greymoor_maera": {
+   "hint_q": "What should I do now?",
+   "hint": "Do what I have asked, one thing at a time.",
+   "hint_slimes": "Kill five of the little oozes. Strike, step back, strike.",
+   "hint_grow": "You are not ready. Hunt until you reach your third level.",
+   "hint_learn": "Open the Skill Tree and learn Raise Dead. Then open the Skill Book and set it on your hotbar.",
+   "hint_first": "Kill a beast, stand over it and cast before it cools.",
+   "hint_legion": "Open the Legion screen. Put your servant away, then call it back.",
+   "hint_shape": "Open the Character screen and spend every point.",
+   "hint_torch": "The workbench is in the west chamber. Make a torch, then open your Inventory.",
+   "hint_warden": "The Warden waits in the barrow. When he lifts the blade, move.",
+   "rumour_q": "Heard anything?",
+   "job_q": "What do you do out here?",
+   "first": "So you found the cairn. This was my house, after the first one burned. The shrine will remember you if you touch it.",
+   "bye_q": "Farewell.",
+   "hub": "Ask, little heir.",
+   "rumour": "The Inquisitor writes down every grave that opens. Let him run out of ink.",
+   "job": "I am what is left when a lesson refuses to die.",
+   "bye": "Walk quietly."
+  }
+ },
+ "greymoor": {
+  "warden": {
+   "0": "Nothing leaves. Nothing rises. Not while I keep watch.",
+   "name": "The Barrow Warden"
+  },
+  "verb": {
+   "crypt": "Enter the cairn",
+   "barrow": "Enter the barrow",
+   "unlock": "Unlock the gate",
+   "stash": "Open the stash"
+  },
+  "gate": {
+   "locked": "Locked. It needs a key.",
+   "opened": "The gate grinds open."
+  },
+  "barrow_sign": "The Weeping Barrow - for level 5 and above",
+  "shrine": {
+   "crypt": "Hollow Crypt Shrine"
+  },
+  "camp_cleared": "The Crowfoot camp is broken.",
+  "warden_dead": "The Barrow Warden falls to dust.",
+  "rally": "To me, Crowfoot!",
+  "rat_hint": "Something skitters nearby."
+ },
+ "shop": {
+  "name": {
+   "shop_hermit": "Ansa's Shelves",
+   "shop_frontier_trader": "Brannoc's Stall"
+  }
+ },
+ "prologue": {
+  "tut": {
+   "gm_tree": "Open the Skill Tree and learn Raise Dead",
+   "gm_book": "Open the Skill Book to check your hotbar",
+   "gm_legion": "Open the Legion screen",
+   "gm_character": "Open the Character screen and spend your points",
+   "gm_inventory": "Craft a torch, then open the Inventory"
+  }
+ }
+}

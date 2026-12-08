@@ -28,12 +28,15 @@ function selftest_necro_raise() {
     assert_eq(legion_raise_level(10, 10, 50), 10, "L10");
     assert_eq(legion_raise_level(40, 1, 12), 12, "capped by the hero");
     assert_eq(legion_raise_level(1, 1, 5), 1, "at least 1");
-    assert_near(legion_fail_chance(1, 0), 0.25, 0.0001, "fail L1");
+    assert_near(legion_fail_chance(1, 0), 0.35, 0.0001, "fail L1");
     assert_near(legion_fail_chance(10, 0), 0, 0.0001, "fail L10");
+    assert_near(legion_fail_chance(1, 0, 4), 0.95, 0.0001, "4 levels above: 15 % each");
+    assert_near(legion_fail_chance(1, 0, 50), 0.99, 0.0001, "never hopeless");
+    assert_near(legion_fail_chance(1, 0, -5), 0.35, 0.0001, "weaker corpses: no bonus");
     var _r = rng_stream_create("raise", 99);
     var _n = 0, _p = legion_fail_chance(1, 0);
     for (var _i = 0; _i < 1000; _i++) if (rng_real01(_r) < _p) _n += 1;
-    assert_true(abs(_n / 10 - 25) <= 3, "failures " + string(_n / 10) + " %");
+    assert_true(abs(_n / 10 - 35) <= 4, "failures " + string(_n / 10) + " %");
     return true;
 }
 

@@ -1,6 +1,14 @@
 {
   "schema": 1,
+  "town": {"load": "Raising the towns..."},
   "item": {
+    "barrow_key": {"name": "Barrow Key", "flavor": "Green with age. It turns more than one lock."},
+    "tome_leather_scrap": {"name": "Tanner's Notes", "flavor": "Teaches: leather scrap armour."},
+    "lore_page_1": {"name": "Torn Page: The Marches", "flavor": "'We carry our dead past the last milestone, so the holy soil stays clean.'"},
+    "lore_page_2": {"name": "Torn Page: The Warden", "flavor": "'He swore to hold the barrow shut. Nobody asked what he would do when it held him too.'"},
+    "lore_page_3": {"name": "Torn Page: Maera", "flavor": "'The Inquisitor burned the woman. He could not burn what she had taught the stones.'"},
+    "crowfoot_cleaver": {"name": "Crowfoot Cleaver", "flavor": "Hesk never cleaned it. It never mattered."},
+    "wardens_vigil": {"name": "Warden's Vigil", "flavor": "It still wants to keep watch."},
     "name_pattern": "{prefix} {base} {suffix}",
     "widows_needle": {"name": "The Widow's Needle", "flavor": "She mended nothing with it afterwards."},
     "gravewardens_stave": {"name": "Gravewarden's Stave", "flavor": "It knows every plot by its number."},
@@ -381,6 +389,8 @@
     }
   },
   "monster": {
+    "crowfoot_captain": "Red Hesk, Crowfoot Captain",
+    "barrow_warden": "The Barrow Warden",
     "skeleton": "Skeleton",
     "skeleton_warrior": "Skeleton Warrior",
     "bone_knight": "Bone Knight",
@@ -412,6 +422,8 @@
     "frog": "Frog"
   },
   "bestiary": {
+    "crowfoot_captain": "Leads the Crowfoot outlaws. Lowers a shoulder before he charges.",
+    "barrow_warden": "A knight who was buried to keep others from rising. He failed at it.",
     "skeleton": "Old soldiers who were never told the war had ended.",
     "skeleton_warrior": "A skeleton hardened by your service. It stands straighter now.",
     "bone_knight": "A knight of bone. Even the dead salute it.",
@@ -443,6 +455,10 @@
     "frog": "It croaks by the fen pools at dusk."
   },
   "actor": {
+    "hermit_herbalist": "Ansa the Hermit",
+    "wounded_traveller": "Wounded Traveller",
+    "frontier_trader": "Brannoc the Trader",
+    "maera": "Maera's Echo",
     "hero": "Necromancer",
     "dummy_humanoid": "Wandering dummy",
     "test_shopkeeper": "Test shopkeeper",
@@ -876,10 +892,10 @@
     "curse": "Curse"
   },
   "corpse": {
-    "verb": {"raise": "Raise", "harvest": "Harvest Soul", "inspect": "Inspect", "loot": "Loot"},
+    "verb": {"raise": "Raise", "raise_pct": "Raise ({0}% chance, {1} mana)", "harvest": "Harvest Soul", "inspect": "Inspect", "loot": "Loot"},
     "stage": {"fresh": "fresh", "rotting": "rotting", "bones": "bones", "gone": "gone"},
     "msg": {"loot": "Nothing to take yet", "inspect": "{0}, level {1}, {2}, {3}", "raisable": "can be raised",
-      "not_raisable": "cannot be raised", "raised": "The dead rise", "failed": "The raising fails", "souls": "+{0} Souls"}
+      "not_raisable": "cannot be raised", "raised": "The dead rise", "failed": "Raising failed ({1}% chance). Tries left: {0}", "lost": "Raising failed. The body crumbles away.", "souls": "+{0} Souls"}
   },
   "legion": {
     "msg": {

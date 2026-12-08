@@ -10,7 +10,8 @@
 //   jeer {actors}             one of them shouts
 //   road_walk {stop, speed}   walk the hero along march_stop_<stop>_1..
 //   warp {day, hm}            clock forward to day (counted from the prologue's first) at hm
-//   grudge {entry} · trait · injure · march_end
+//   grudge {entry} · trait · injure
+//   throwers {..., gauntlet}  Step 41: the Mournvale damage numbers (more ops: header of scr_story_gauntlet)
 
 /// @function story_prologue_ops_register()
 function story_prologue_ops_register() {
@@ -30,7 +31,10 @@ function story_prologue_ops_register() {
         start: story_prologue__op_pose, skip: story_prologue__op_pose });
     cut_op_register("escort", { extra: true, args: { actors: ["array", true, []], on: ["bool", false, true] },
         start: story_prologue__op_escort, skip: story_prologue__op_escort });
-    cut_op_register("throwers", { extra: true, args: { actors: ["array", true, []], on: ["bool", false, true] },
+    story_gauntlet_ops_register();          // Step 41
+    story_raid_ops_register();
+    story_tutorial_ops_register();
+    cut_op_register("throwers", { extra: true, args: { actors: ["array", true, []], on: ["bool", false, true], gauntlet: ["bool", false, false] },
         start: story_prologue__op_throwers, skip: story_prologue__op_throwers });
     cut_op_register("jeer", { extra: true, args: { actors: ["array", true, []] },
         start: story_prologue__op_jeer, skip: cut_op__nothing });
@@ -49,9 +53,6 @@ function story_prologue_ops_register() {
     cut_op_register("injure", { extra: true, mutates: true, args: {},
         start: function(R, trk, c, st) { story_prologue__injure(R.headless); return true; },
         skip: function(R, trk, c, st) { story_prologue__injure(R.headless); return true; } });
-    cut_op_register("march_end", { extra: true, mutates: true, args: {},
-        start: function(R, trk, c, st) { if (!R.headless) story_prologue__march_end(); return true; },
-        skip: function(R, trk, c, st) { if (!R.headless) story_prologue__march_end(); return true; } });
 }
 
 /// Moves world, hero and camera. Returns true when a chunk warm-up job started.
@@ -99,7 +100,11 @@ function story_prologue__op_goto(R, trk, c, st) {
         cut__missing(R, c, "position '" + c.a.at + "'");
         return true;
     }
-    if (R.headless) return true;
+    if (R.headless) {                       // selftests: the stand-in hero travels too, or later walks never arrive
+        var _h = cut_actor(R, "$hero");
+        if (_h != undefined) actor_set_pos(_h, st.px, st.py);
+        return true;
+    }
     R.map_id = c.a.map;
     return !story_prologue__place(c.a.map, st.px, st.py, cut__marker_facing(R, c.a.at), R.skipping);
 }
@@ -145,7 +150,8 @@ function story_prologue__op_escort(R, trk, c, st) {
     var _S = global.__prologue;
     _S.escort = [];
     if (!c.a.on) return true;
-    static _off = [[-20, -4], [20, -4], [-20, 18], [20, 18], [-10, 34], [10, 34]];
+    static _off = [[18, 0], [30, -8], [30, 8]];     // [px behind the prisoner, px to the side]
+    _S.trail = [];
     var _g = 0;
     for (var _i = 0; _i < array_length(c.a.actors); _i++) {
         var _a = cut_actor(R, c.a.actors[_i]);
@@ -153,7 +159,7 @@ function story_prologue__op_escort(R, trk, c, st) {
         var _lead = (c.a.actors[_i] == "haldane");
         var _o = _off[_g mod array_length(_off)];
         if (!_lead) _g += 1;
-        array_push(_S.escort, { aid: _a.aid, lead: _lead, ox: _o[0], oy: _o[1] });
+        array_push(_S.escort, { aid: _a.aid, lead: _lead, back: _o[0], side: _o[1] });
     }
     var _h = actor_player_hero();
     if (_h != undefined) {
@@ -169,6 +175,7 @@ function story_prologue__op_throwers(R, trk, c, st) {
         story_pelt_clear();
         return true;
     }
+    story_pelt_gauntlet(c.a.gauntlet);
     for (var _i = 0; _i < array_length(c.a.actors); _i++) {
         var _a = cut_actor(R, c.a.actors[_i]);
         if (_a != undefined) story_pelt_add(_a.aid);

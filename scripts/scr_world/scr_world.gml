@@ -770,6 +770,7 @@ function world_job_step(_budget_ms) {
         return false;
     }
     if (_J.phase == 2) {                                     // overworld map + structures (focus = saved or start)
+        if (!town_boot_step(_budget_ms)) { _J.label = T("town.load"); return false; }    // Step 43
         var _tw2 = get_timer();
         world_maps_boot_enter();                             // enters the overworld: warms radius warm_r itself
         _W.warm_ms += (get_timer() - _tw2) / 1000;

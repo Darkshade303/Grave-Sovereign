@@ -71,6 +71,8 @@ BALANCE_KEYS: dict[str, tuple[str, float | None, float | None]] = {
     "prologue.march_speed": ("number", None, None),
     "prologue.injured_hp": ("number", None, None),
     "prologue.pelt_damage": ("number", None, None),
+    "prologue.pelt_veg_damage": ("number", 0, 1), "prologue.pelt_rock_damage": ("number", 0, 1),
+    "prologue.pelt_hit_gap_s": ("number", 0, None),
     "prologue.pelt_floor": ("number", None, None),
     "prologue.pelt_cap": ("number", None, None),
     "prologue.pelt_range_tiles": ("number", None, None),
@@ -1532,7 +1534,7 @@ def schema_appearance(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]])
 
 ACTOR_KINDS = ("player", "npc", "monster", "animal", "minion")
 ACTOR_STATES = ("idle", "walk", "hurt", "cast", "death", "dodge", "attack")
-ACTOR_BRAINS = ("none", "dummy_wander", "combat_striker", "combat_shooter")   # brains registered in GML (actor_brain_register)
+ACTOR_BRAINS = ("none", "dummy_wander", "combat_striker", "combat_shooter", "monster")   # brains registered in GML (actor_brain_register)
 ACTOR_FIELDS: dict[str, FieldRule] = {
     "id": ("id", True), "name_key": ("string", True), "kind": ("string", True), "art": ("object", True),
     "art_group": ("string", False), "level": ("number", False), "base_stats": ("object", True), "faction": ("string", True),
@@ -1544,6 +1546,7 @@ ACTOR_FIELDS: dict[str, FieldRule] = {
     "dialogue": ("object", False),                # Step 38: {set}
     "traits": ("array", False),
     "job": ("string", False),
+    "ai": ("object", False), "attacks": ("array", False),      # Step 41: a humanoid with the monster brain
 }
 COMBAT_DEF_FIELDS = {"armor": "number", "resists": "object", "immune": "array", "tags": "array", "poise": "number",
                      "super_armor": "bool", "training": "bool", "ichor": "string", "attack": "string", "aggro_px": "number"}
@@ -2164,6 +2167,10 @@ def schema_creatures(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) 
         if not 1 <= rb.get("tier", 0) <= 10:
             rep2.error(rel2, rid, "raise.tier", "1..10")
         ud = rb.get("undead_def")
+        mm = rb.get("minion")      # animals do not attack while alive: their undead form gets damage and attacks here
+        if mm is not None:
+            if ud != f"undead_{rid}" or not isinstance(mm.get("damage"), (int, float)) or mm["damage"] <= 0                     or not mm.get("attacks") or any(x not in attacks for x in mm["attacks"]):
+                rep2.error(rel2, rid, "raise.minion", "needs undead_def undead_<id>, damage > 0 and known attacks")
         if ud is not None and (not str(ud).startswith("undead_") or str(ud)[7:] not in species
                                or f"creature/{ud}/rise_down" not in anims):
             rep2.error(rel2, rid, "raise.undead_def", f"'{ud}' is not an undead def")
@@ -3215,12 +3222,22 @@ CUT_OPS: dict[str, tuple[set[str], set[str]]] = {
     "checkpoint": (set(), {"autosave"}), "end": (set(), set()),
     "wait_reach": ({"marker", "hint"}, {"actor", "radius", "skippable"}),
     "wait_defeat": ({"targets", "hint"}, {"skippable"}),
-    "wait_until": ({"cond", "hint"}, {"timeout", "on_timeout", "skippable"}),
+    "wait_until": ({"cond", "hint"}, {"timeout", "on_timeout", "skippable", "must_play"}),
     # Step 40 (scr_story_prologue_ops)
     "goto": ({"map", "at"}, set()), "card": ({"text"}, {"s"}), "set_prop": ({"at"}, {"prop"}),
-    "pose": ({"actor"}, {"anim"}), "escort": ({"actors"}, {"on"}), "throwers": ({"actors"}, {"on"}),
+    "pose": ({"actor"}, {"anim"}), "escort": ({"actors"}, {"on"}), "throwers": ({"actors"}, {"on", "gauntlet"}),
     "jeer": ({"actors"}, set()), "road_walk": ({"stop"}, {"speed"}), "warp": ({"day", "hm"}, set()),
-    "grudge": ({"entry"}, set()), "trait": (set(), set()), "injure": (set(), set()), "march_end": (set(), set()),
+    "grudge": ({"entry"}, set()), "trait": (set(), set()), "injure": (set(), set()),
+    # Step 41 (scr_story_gauntlet)
+    "named_hit": ({"actor", "entry"}, set()), "slowmo": ({"scale"}, {"s"}), "greywash": ({"on"}, {"s"}),
+    "freeze_pose": ({"actor", "anim"}, {"s"}), "fire_arrow": ({"at"}, {"s"}), "hud_label": (set(), {"text"}),
+    # Step 41 part B (scr_story_raid, scr_story_tutorial)
+    "raid_volley": (set(), set()), "raid_carry": ({"actors"}, set()), "raid_fight": ({"a", "b"}, set()), "raid_strike": ({"actor", "target"}, set()),
+    "key_drop": (set(), set()), "spawn_ahead": ({"slot", "def"}, {"tiles"}), "hero_hidden": ({"on"}, set()),
+    "side": ({"actors", "faction"}, set()), "free_spots": ({"on"}, set()), "free_hero": (set(), set()),
+    "wound": ({"actor"}, {"hp", "frac", "level", "damage"}), "aggro": ({"actors"}, set()), "vitals": (set(), {"hp", "mana"}),
+    "toast": ({"text"}, set()), "prologue_complete": (set(), set()),
+    "tutorial": (set(), {"step"}), "chevron": (set(), {"at", "after"}),
 }
 
 
@@ -3294,9 +3311,9 @@ def schema_cutscene(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -
                 pos(f"{at}.{f}", c.get(f))
             if "hint" in c:
                 key(f"{at}.hint", c["hint"])
-            if op in ("say", "card"):
+            if op in ("say", "card", "toast"):
                 key(f"{at}.text", c.get("text"))
-            if op == "grudge" and c.get("entry") not in {r.get("id") for r in _json_of("grudges.json").get("rows", [])}:
+            if op in ("grudge", "named_hit") and c.get("entry") not in {r.get("id") for r in _json_of("grudges.json").get("rows", [])}:
                 rep.error(rel, sid, at, f"unknown grudge '{c.get('entry')}'")
             if op == "goto" and c.get("map") not in {r.get("id") for r in _json_of("maps.json").get("rows", [])}:
                 rep.error(rel, sid, at, f"unknown map '{c.get('map')}'")
@@ -3345,11 +3362,13 @@ def schema_cutscene(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -
 # ------------------------------------------------------------------------------------- Step 38: flags, dialogue, barks
 
 EXPR_FUNCTIONS = {"flag", "var", "has_item", "level", "stat", "time_hour", "quest_state", "quest_stage", "quest_ready",
-                  "quest_outcome", "rep", "disguised", "trait", "talking"}
+                  "quest_outcome", "rep", "disguised", "trait", "talking", "tut_done", "village_left", "village_far",
+                  "spell_known", "spell_on_hotbar", "unspent_points", "legion_count"}
 EXPR_PLANNED = {"rep"}                          # stub until Step 52
 EFFECTS = {"flag": {"key"}, "var": {"key"}, "give_item": {"item"}, "take_item": {"item"}, "grant_xp": {"amount"},
            "learn_recipe": {"recipe"}, "open_shop": {"shop"}, "start_quest": {"quest"},
-           "quest_event": {"quest", "name"}, "gold": {"amount"}, "rep": {"faction", "amount"}, "open_guild": set()}
+           "quest_event": {"quest", "name"}, "gold": {"amount"}, "rep": {"faction", "amount"}, "open_guild": set(),
+           "tutorial": {"step"}}
 EMOTES = {"neutral", "happy", "angry", "sad", "afraid", "smirk", "suspicious", "pained"}
 BARK_TRIGGERS = {"idle", "see_player", "rain", "night", "combat_start", "low_hp", "pelting"}
 _TOKEN = re.compile(r"\s*(\d+(?:\.\d+)?|\"[^\"]*\"|'[^']*'|\$\w+|\w+|&&|\|\||==|!=|<=|>=|[!<>+\-*/(),])")

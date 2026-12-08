@@ -56,7 +56,7 @@ Edit, then run `python tools\worldgen\generate.py`. Every problem is reported as
 `{"tiles": [[x, y], …], "terrain": id}`, `{"object": prop | "none", "at": [x, y]}`,
 `{"structure": id, "at": [x, y], "mirror"?: bool}` (id from `structures.json`; recorded in meta for Step 11),
 `{"region": id, "rect": […]}`, `{"poi": id, "move_to": [x, y]}`, `{"poi_add": {id, kind, at, subkind?, level?,
-isolated?}}`, `{"poi_remove": id}` (start POIs cannot be removed). Terrain/object overrides clear the tile's object.
+isolated?}}`, `{"poi_remove": id}` (start POIs cannot be removed), `{"structures_remove": source}` (drops generated buildings of that source; repaint their tiles). A `structure` entry takes an optional `source`. Terrain/object overrides clear the tile's object.
 Try one without touching the design file: `generate.py --overrides path\to\test.json --out tools\out\try`.
 
 ## Changelog

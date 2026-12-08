@@ -1503,6 +1503,37 @@
    "sub": 0,
    "tint": "dye_a"
   },
+  "headgear_executioner_hood": {
+   "clips": [
+    "attack_melee",
+    "attack_melee_2",
+    "attack_melee_3",
+    "cast",
+    "channel",
+    "death",
+    "dodge_roll",
+    "fishing_cast",
+    "fishing_reel",
+    "fishing_wait",
+    "gather_swing",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "shackled_walk",
+    "walk"
+   ],
+   "hides": [
+    "hair"
+   ],
+   "native_left": false,
+   "set": "gear_layers",
+   "slot": "headgear",
+   "sub": 0,
+   "tint": "dye_a"
+  },
   "headgear_great_helm": {
    "clips": [
     "attack_melee",

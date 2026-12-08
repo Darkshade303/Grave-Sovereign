@@ -5,19 +5,19 @@
   {
    "id": "hero_staff_1", "type": "physical", "base": 8, "base_from": "hero_weapon", "mult": 1.0, "scale": "physical",
    "shape": {"kind": "arc", "range": 28, "angle": 90}, "clip": "attack_melee", "max_targets": 3,
-   "knockback": 4, "poise_damage": 8, "hitstop": "normal", "crit": true, "friendly_fire": "hostile",
+   "knockback": 2, "poise_damage": 8, "hitstop": "normal", "crit": true, "friendly_fire": "hostile",
    "vfx": "slash_s", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": []
   },
   {
    "id": "hero_staff_2", "type": "physical", "base": 8, "base_from": "hero_weapon", "mult": 1.0, "scale": "physical",
    "shape": {"kind": "arc", "range": 28, "angle": 120}, "clip": "attack_melee_2", "max_targets": 3,
-   "knockback": 4, "poise_damage": 8, "hitstop": "normal", "crit": true, "friendly_fire": "hostile",
+   "knockback": 2, "poise_damage": 8, "hitstop": "normal", "crit": true, "friendly_fire": "hostile",
    "vfx": "slash_m", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": []
   },
   {
    "id": "hero_staff_3", "type": "physical", "base": 8, "base_from": "hero_weapon", "mult": 1.5, "scale": "physical",
    "shape": {"kind": "arc", "range": 28, "angle": 100}, "clip": "attack_melee_3", "max_targets": 4,
-   "knockback": 12, "poise_damage": 20, "hitstop": "heavy", "crit": true, "friendly_fire": "hostile",
+   "knockback": 6, "poise_damage": 20, "hitstop": "heavy", "crit": true, "friendly_fire": "hostile",
    "vfx": "slash_l", "impact_vfx": "impact_spark", "shake": 0.25, "status_on_hit": []
   },
   {
@@ -39,7 +39,7 @@
    "vfx": "", "impact_vfx": "", "shake": 0, "status_on_hit": [],
    "note": "console `dmg`: base = the typed amount, type from the command; hero as the attacker"
   },
-  {"id": "hero_shot", "type": "physical", "base": 8, "base_from": "hero_weapon", "mult": 1.0, "scale": "physical", "shape": {"kind": "projectile"}, "projectile": "bolt", "max_targets": 1, "knockback": 3, "poise_damage": 6, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.1, "status_on_hit": []},
+  {"id": "hero_shot", "type": "physical", "base": 8, "base_from": "hero_weapon", "mult": 1.0, "scale": "physical", "shape": {"kind": "projectile"}, "projectile": "bolt", "max_targets": 1, "knockback": 2, "poise_damage": 6, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.1, "status_on_hit": []},
   {"id": "gear_proc", "type": "necrotic", "base": 0, "mult": 1.0, "scale": "none", "shape": {"kind": "circle", "radius": 0}, "max_targets": 8, "knockback": 2, "poise_damage": 4, "hitstop": "none", "crit": false, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0, "status_on_hit": []},
   {"id": "bite", "telegraph_s": 0.4, "type": "physical", "base": 5, "mult": 1.0, "scale": "none", "shape": {"kind": "arc", "range": 18, "angle": 90}, "window_s": 0.15, "cooldown_s": 1.5, "max_targets": 1, "knockback": 4, "poise_damage": 8, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": []},
   {"id": "claw", "telegraph_s": 0.45, "type": "physical", "base": 6, "mult": 1.0, "scale": "none", "shape": {"kind": "arc", "range": 22, "angle": 120}, "window_s": 0.15, "cooldown_s": 1.5, "max_targets": 1, "knockback": 5, "poise_damage": 8, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": []},
@@ -52,6 +52,9 @@
   {"id": "stab", "telegraph_s": 0.4, "type": "physical", "base": 8, "mult": 1.0, "scale": "none", "shape": {"kind": "arc", "range": 18, "angle": 60}, "window_s": 0.15, "cooldown_s": 1.0, "max_targets": 1, "knockback": 3, "poise_damage": 6, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": []},
   {"id": "arrow", "telegraph_s": 0.6, "type": "physical", "base": 6, "mult": 1.0, "scale": "none", "shape": {"kind": "projectile"}, "window_s": 0.15, "cooldown_s": 2.5, "max_targets": 1, "knockback": 3, "poise_damage": 6, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": [], "projectile": "bolt"},
   {"id": "hex", "telegraph_s": 0.7, "type": "necrotic", "base": 8, "mult": 1.0, "scale": "none", "shape": {"kind": "projectile"}, "window_s": 0.15, "cooldown_s": 3.0, "max_targets": 1, "knockback": 2, "poise_damage": 4, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": [], "projectile": "bolt"},
-  {"id": "wail", "telegraph_s": 0.8, "type": "necrotic", "base": 9, "mult": 1.0, "scale": "none", "shape": {"kind": "circle", "radius": 32}, "window_s": 0.15, "cooldown_s": 4.0, "max_targets": 4, "knockback": 4, "poise_damage": 10, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": []}
+  {"id": "wail", "telegraph_s": 0.8, "type": "necrotic", "base": 9, "mult": 1.0, "scale": "none", "shape": {"kind": "circle", "radius": 32}, "window_s": 0.15, "cooldown_s": 4.0, "max_targets": 4, "knockback": 4, "poise_damage": 10, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.12, "status_on_hit": []},
+  {"id": "warden_slam", "telegraph_s": 0.55, "type": "physical", "base": 30, "mult": 1.0, "scale": "none", "shape": {"kind": "circle", "radius": 30, "offset": 0}, "window_s": 0.15, "cooldown_s": 1.5, "max_targets": 8, "knockback": 12, "poise_damage": 30, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.3, "status_on_hit": []},
+  {"id": "warden_nova", "telegraph_s": 0.55, "type": "physical", "base": 26, "mult": 1.0, "scale": "none", "shape": {"kind": "circle", "radius": 68, "offset": 0}, "window_s": 0.15, "cooldown_s": 1.5, "max_targets": 8, "knockback": 12, "poise_damage": 30, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.3, "status_on_hit": []},
+  {"id": "captain_charge", "telegraph_s": 0.55, "type": "physical", "base": 24, "mult": 1.0, "scale": "none", "shape": {"kind": "circle", "radius": 14, "offset": 0}, "window_s": 0.15, "cooldown_s": 1.5, "max_targets": 8, "knockback": 12, "poise_damage": 30, "hitstop": "normal", "crit": true, "friendly_fire": "hostile", "vfx": "", "impact_vfx": "impact_spark", "shake": 0.3, "status_on_hit": []}
  ]
 }

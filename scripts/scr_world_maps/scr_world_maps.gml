@@ -481,7 +481,10 @@ function world_maps__enter_overworld(_px, _py, _facing) {
     _W.cur = WMAPS_OVERWORLD;
     _W.M = _W.ow;
     map_set_active(_W.ow);
-    bld_attach(_W.ow, world_gen_structures());
+    town_ensure_all();                                   // Step 43: towns are drawn over the world file
+    _W.ow.overlay = town_overlay_chunk;
+    bld_attach(_W.ow, town_gen_structures(world_gen_structures()));
+    town_adopt_pinned();
     world_stream_attach(_W.ow);
     world_set_focus(_px, _py, _facing);
     world_maps__place_camera();

@@ -21,6 +21,7 @@
   }
  },
  "buildings": {
+  "bake": false,
   "inner_margin": 6,
   "spacing": 2,
   "attempts_per_building": 60,
@@ -34,6 +35,7 @@
   }
  },
  "walls": {
+  "bake": false,
   "inset": 2,
   "gate_clear": 1,
   "culture": {"palisade": "frontier", "stone": "imperial"}

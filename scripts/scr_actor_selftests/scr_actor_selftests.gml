@@ -424,6 +424,7 @@ function selftest_actor_creature_art() {
             for (var _v = 0; _v < array_length(_vars); _v++) {
                 var _id = _vars[_v] + _row.id;
                 assert_true(actor_def(_id) != undefined, "def " + _id);
+                _id = _vars[_v] + (_row[$ "art_from"] ?? _row.id);      // Step 42: bosses reuse a species' art
                 var _clips = _row.art.clips;
                 for (var _c = 0; _c < array_length(_clips); _c++)
                     for (var _d = 0; _d < 3; _d++)

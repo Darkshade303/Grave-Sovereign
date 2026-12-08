@@ -119,7 +119,8 @@ function ai__reset(_a, _m) {
     _m.alert = is_struct(_pk) ? (_pk[$ "alert_radius"] ?? 0) : 0;
     _m.howls = _row[$ "howl"] ?? false;
     _m.charges = (_m.profile == "charger");
-    _m.fearless = (array_get_index(_tags, "fearless") >= 0);
+    _m.fearless = (array_get_index(_tags, "fearless") >= 0) || _D.limp;     // a limping fighter cannot run
+    _m.limp_t = 0;
     _m.morale = 1; _m.fled = false; _m.howled = false; _m.charge_cd = 0;
     _m.pack = undefined; _m.alert_t = -1; _m.seen_dmg = 0;
     _m.los = false; _m.lost_t = 0; _m.ignore_t = 0; _m.home_t = -1; _m.flee_s = 0;
@@ -128,7 +129,8 @@ function ai__reset(_a, _m) {
     _m.special = ""; _m.phase = 0; _m.dx = 0; _m.dy = 0; _m.hit_done = false;
     for (var _i = 0; _i < AI_ATK_CAP; _i++) _m.cd[_i] = 0;
     nav_stuck_reset(_m.stuck, _a.pos_x, _a.pos_y);
-    _a.cb.base_ovr = (_D.damage > 0) ? actor_creature_stat(_D.damage, _D.growth_dmg, stats_level(_a), _D.level) : -1;
+    _a.cb.base_ovr = (_D.damage > 0) ? actor_creature_stat(_D.damage, _D.growth_dmg, stats_level(_a), _D.level)
+        * ((stats_level(_a) <= 10) ? story_greymoor_knob("monster_dmg_mult", 1) : 1) : -1;     // Step 42 knob
 }
 
 // =====================================================================================
@@ -233,6 +235,7 @@ function ai_brain(_a, _steps) {
     var _G = global.__ai;
     if (_G == undefined) return;
     var _m = ai_component(_a);
+    if (_m == undefined || story_greymoor_boss_hold(_a)) return;       // Step 42: boss special moves
     var _t0 = get_timer();
     var _dt = _steps * DT;
     _a.vel_x = 0;
@@ -273,6 +276,13 @@ function ai_brain(_a, _steps) {
         ai__think(_a, _m);
     }
     ai__steer(_a, _m, _dt);
+    if (_a.def.limp) {                                   // a lurch on the good leg, then a drag
+        _m.limp_t += _dt;
+        var _gait = (frac(_m.limp_t / 0.8) < 0.55) ? 1.35 : 0.3;
+        _a.vel_x *= _gait;
+        _a.vel_y *= _gait;
+        if (_a.clip_ovr < 0) _a.anim_rate = _gait;
+    }
     if ((_a.flags & ACTOR_F_ROOTED) != 0) { _a.vel_x = 0; _a.vel_y = 0; }
     _G.us += get_timer() - _t0;
 }

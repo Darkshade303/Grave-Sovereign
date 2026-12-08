@@ -1,0 +1,95 @@
+{
+ "schema": 1,
+ "id": "greymoor_trader",
+ "speaker": "$npc",
+ "entry": "hub",
+ "situations": {
+  "first_meeting": [
+   {
+    "node": "first",
+    "priority": 0
+   }
+  ],
+  "greeting_neutral": [
+   {
+    "node": "hub",
+    "priority": 0
+   }
+  ]
+ },
+ "nodes": [
+  {
+   "id": "first",
+   "text": "dlg.greymoor_trader.first",
+   "next": "hub"
+  },
+  {
+   "id": "hub",
+   "text": "dlg.greymoor_trader.hub",
+   "choices": [
+    {
+     "text": "dlg.greymoor_trader.ask",
+     "if": "quest_state('gm_camp') == 'available'",
+     "next": "offer"
+    },
+    {
+     "text": "dlg.greymoor_trader.trade",
+     "effects": [
+      {
+       "type": "open_shop",
+       "shop": "shop_frontier_trader",
+       "after_shop": "hub"
+      }
+     ]
+    },
+    {
+     "text": "dlg.greymoor_trader.rumour_q",
+     "next": "rumour"
+    },
+    {
+     "text": "dlg.greymoor_trader.job_q",
+     "next": "job"
+    },
+    {
+     "text": "dlg.greymoor_trader.bye_q",
+     "next": "bye"
+    }
+   ]
+  },
+  {
+   "id": "rumour",
+   "text": "dlg.greymoor_trader.rumour",
+   "next": "hub"
+  },
+  {
+   "id": "job",
+   "text": "dlg.greymoor_trader.job",
+   "next": "hub"
+  },
+  {
+   "id": "bye",
+   "text": "dlg.greymoor_trader.bye",
+   "end": true
+  },
+  {
+   "id": "offer",
+   "text": "dlg.greymoor_trader.offer",
+   "choices": [
+    {
+     "text": "dlg.greymoor_trader.yes",
+     "effects": [
+      {
+       "type": "start_quest",
+       "quest": "gm_camp"
+      }
+     ],
+     "next": "hub"
+    },
+    {
+     "text": "dlg.greymoor_trader.no",
+     "next": "hub"
+    }
+   ]
+  }
+ ]
+}

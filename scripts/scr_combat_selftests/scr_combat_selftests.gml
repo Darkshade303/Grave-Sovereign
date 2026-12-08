@@ -510,7 +510,7 @@ function selftest_combat_swing() {
         assert_eq(combat_swing_fire(_h), 1, "one target hit");
         assert_true(actor_get_hp(_front) < _hp_f, "front dummy hurt");
         var _dmg = _hp_f - actor_get_hp(_front);
-        assert_true(_dmg >= 7 && _dmg <= 13, "staff hit 7-9 (13 on a crit): " + string(_dmg));
+        assert_true(_dmg >= 4 && _dmg <= 9, "staff hit 5 (8 on a crit): " + string(_dmg));
         assert_true(actor_get_hp(_back) == _hp_b && actor_get_hp(_side) == _hp_s, "behind / beside not hit");
         assert_eq(actor_get_hp(_friend), _hp_c, "neutral actor not hit");
         assert_eq(combat_swing_fire(_h), 0, "no double hit in one swing");
@@ -550,17 +550,17 @@ function selftest_combat_hero_table() {
         var _h = selftest__cb_actor("hero", 64, 64);
         var _C = global.__combat;
         var _S = combat_snapshot(_C.S, _h, combat_attack("hero_staff_1"));
-        assert_near(_S.base, 8, 0.0001, "level 1: 8");
+        assert_near(_S.base, 5, 0.0001, "level 1: 5");
         assert_near(_S.scale, 1, 0.0001, "phys_dmg_mult 1");
-        assert_eq(combat_formula(_S.base, 1, 0.9, 1, 0, 0, 0), 7, "hit 1 low 7");
-        assert_eq(combat_formula(_S.base, 1, 1.0999, 1, 0, 0, 0), 9, "hit 1 high 9");
+        assert_eq(combat_formula(_S.base, 1, 0.9, 1, 0, 0, 0), 5, "hit 1 low 5");
+        assert_eq(combat_formula(_S.base, 1, 1.0999, 1, 0, 0, 0), 5, "hit 1 high 5");
         _S = combat_snapshot(_C.S, _h, combat_attack("hero_staff_3"));
-        assert_near(_S.base, 12, 0.0001, "hit 3: x1.5");
-        assert_eq(combat_formula(_S.base, 1, 0.9, 1, 0, 0, 0), 11, "hit 3 low 11");
-        assert_eq(combat_formula(_S.base, 1, 1.0999, 1, 0, 0, 0), 13, "hit 3 high 13");
+        assert_near(_S.base, 7.5, 0.0001, "hit 3: x1.5");
+        assert_eq(combat_formula(_S.base, 1, 0.9, 1, 0, 0, 0), 7, "hit 3 low 7");
+        assert_eq(combat_formula(_S.base, 1, 1.0999, 1, 0, 0, 0), 8, "hit 3 high 8");
         stats_record(_h).level = 5;                      // no level_up events (the HUD listens)
         _S = combat_snapshot(_C.S, _h, combat_attack("hero_staff_1"));
-        assert_near(_S.base, 11.2, 0.0001, "level 5: 8 x 1.4");
+        assert_near(_S.base, 8.2, 0.0001, "level 5: 5 x 1.64");
     } finally { selftest__cb_end(_st); }
     return true;
 }

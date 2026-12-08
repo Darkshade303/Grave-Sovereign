@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "id": "greymoor_warden",
+ "version": 1,
+ "skippable": true,
+ "lock_player": true,
+ "length_s": 8,
+ "cast": {},
+ "tracks": {
+  "main": [
+   {
+    "op": "letterbox",
+    "on": true
+   },
+   {
+    "op": "camera",
+    "mode": "pan",
+    "to": "marker:wb_warden",
+    "s": 1.2
+   },
+   {
+    "op": "say",
+    "text": "greymoor.warden.0",
+    "speaker": "greymoor.warden.name"
+   },
+   {
+    "op": "camera",
+    "mode": "follow",
+    "actor": "$hero"
+   },
+   {
+    "op": "letterbox",
+    "on": false
+   }
+  ]
+ }
+}

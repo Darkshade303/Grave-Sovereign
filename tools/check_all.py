@@ -78,6 +78,14 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
     # Step 40: the committed Halvern scene maps and prologue markers match their builder
     ("scenes", lambda: [str(TOOLS / "worldgen" / "scenes" / "build_prologue.py"), "--check"], False,
      lambda: (TOOLS / "worldgen" / "scenes" / "build_prologue.py").exists()),
+    # Step 41: the Mournvale block of world_overrides.json matches its builder
+    ("scenes-mournvale", lambda: [str(TOOLS / "worldgen" / "scenes" / "build_mournvale.py"), "--check"], False,
+     lambda: (TOOLS / "worldgen" / "scenes" / "build_mournvale.py").exists()),
+    # Step 43: town buildings / catalogue, and the committed plot plans match the current world
+    ("town-catalogue", lambda: [str(TOOLS / "worldgen" / "town_catalogue.py"), "--check"], False,
+     lambda: (TOOLS / "worldgen" / "town_catalogue.py").exists()),
+    ("town-plans", lambda: [str(TOOLS / "worldgen" / "town_planner.py"), "--check"], False,
+     lambda: (TOOLS / "worldgen" / "town_planner.py").exists()),
     ("xp-curve", lambda: [str(TOOLS / "xp_curve.py"), "--check", "--fixture"], False,
      lambda: (TOOLS / "xp_curve.py").exists()),
 ]

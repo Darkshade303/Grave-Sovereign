@@ -5,6 +5,10 @@
   fx/pelt_dust/play                                3 frames, 16x12, origin 8,8: a stone's puff of dust
   prop/summon_circle/{holy,necro}   4 frames, 80x48, origin 40,2 (the top edge, so everyone standing on it draws over it)
   prop/class_stone/{idle,necro}     4 frames, 20x28, origin 10,26: the Testing Stone on its plinth
+  fx/fire_arrow/{fly,stuck}         2 frames, 20x14, origin 4,8 (the head): Step 41's flaming arrow
+  fx/flame_small|flame_large/play   4 frames, origin at the foot of the fire (Step 41 part B)
+  fx/smoke_puff/play                4 frames, 14x14, origin 7,7
+  fx/ember/play                     3 frames, 4x4, origin 1,1
 Deterministic: declarative pixel maps and analytic masks; no random numbers.
 """
 from __future__ import annotations
@@ -42,6 +46,95 @@ DEFINITIONS += [
     {"id": "prop/class_stone/idle", "kind": "stone", "ramp": "ghost_blue"},
     {"id": "prop/class_stone/necro", "kind": "stone", "ramp": "necro_green"},
 ]
+
+
+DEFINITIONS += [
+    {"id": "fx/fire_arrow/fly", "kind": "arrow", "ramp": "dirt", "tilt": 0.45},
+    {"id": "fx/fire_arrow/stuck", "kind": "arrow", "ramp": "dirt", "tilt": 0.45},
+]
+
+
+def _arrow(d: dict, pal: Palette) -> tuple[list[Frame], list[Anim]]:
+    """Head at (4, 8), shaft rising to the right; a two-frame flame behind the head."""
+    wood = pal.ramp(d["ramp"])
+    frames, keys = [], []
+    flames = [[(5, 6, 2), (6, 6, 3), (6, 5, 2), (7, 4, 1), (5, 5, 3), (8, 5, 1)],
+              [(5, 6, 3), (6, 6, 2), (6, 4, 3), (7, 5, 2), (5, 4, 1), (7, 2, 1)]]
+    fire = [pal.idx(f"fire_{i}") for i in range(4)]
+    for f in range(2):
+        cv = Canvas.new(20, 14)
+        for x in range(4, 18):
+            cv.set(x, 8 - int(round((x - 4) * d["tilt"])), wood[3 if x < 6 else 2])
+        for x, y in ((17, 1), (18, 1), (16, 4), (17, 3)):         # fletching
+            cv.set(x, y, pal.idx("linen_2"))
+        for x, y, c in flames[f]:
+            cv.set(x, y, fire[c])
+        key = f"{d['id']}_{f}"
+        frames.append(Frame(key, cv, 4, 8))
+        keys.append(key)
+    return frames, [Anim(d["id"], keys, 10, loop=True)]
+
+
+DEFINITIONS += [
+    {"id": "fx/flame_small", "kind": "flame", "ramp": "dirt", "w": 9, "h": 13},
+    {"id": "fx/flame_large", "kind": "flame", "ramp": "dirt", "w": 17, "h": 23},
+    {"id": "fx/smoke_puff", "kind": "smoke", "ramp": "stone"},
+    {"id": "fx/ember", "kind": "ember", "ramp": "dirt"},
+]
+
+
+def _flame(d: dict, pal: Palette) -> tuple[list[Frame], list[Anim]]:
+    """Three nested tongues whose tips sway with the frame; no random numbers."""
+    w, h = d["w"], d["h"]
+    fire = [pal.idx(f"fire_{i}") for i in range(4)]
+    frames, keys = [], []
+    sway = [0.0, 0.9, -0.3, -1.0]
+    reach = [1.0, 0.86, 0.95, 0.8]
+    for f in range(4):
+        cv = Canvas.new(w, h)
+        for layer, (wide, tall) in enumerate(((1.0, 1.0), (0.68, 0.72), (0.36, 0.44))):
+            for y in range(h):
+                up = (h - 1 - y) / max(1.0, (h - 2) * tall * reach[(f + layer) % 4])
+                if up > 1.0:
+                    continue
+                half = (w / 2 - 0.5) * wide * (1.0 - up ** 1.6) * (0.75 + 0.25 * min(1.0, up * 4))
+                mid = (w - 1) / 2 + sway[(f + layer) % 4] * up * w * 0.16
+                for x in range(w):
+                    if abs(x - mid) <= half:
+                        cv.set(x, y, fire[layer + 1])
+        outline(cv, pal, fire[0])
+        key = f"{d['id']}/play_{f}"
+        frames.append(Frame(key, cv, w // 2, h - 1))
+        keys.append(key)
+    return frames, [Anim(f"{d['id']}/play", keys, 9, loop=True)]
+
+
+def _smoke(d: dict, pal: Palette) -> tuple[list[Frame], list[Anim]]:
+    st = pal.ramp(d["ramp"])
+    frames, keys = [], []
+    for f, r in enumerate((2.5, 3.8, 5.0, 6.2)):
+        cv = Canvas.new(14, 14)
+        for y in range(14):
+            for x in range(14):
+                dist = ((x - 6.5) ** 2 + (y - 6.5) ** 2) ** 0.5
+                if dist <= r and (f < 2 or (x + y + f) % 2 == 0):     # later puffs thin out by dither
+                    cv.set(x, y, st[2] if x + y < 12 else st[1])
+        key = f"{d['id']}/play_{f}"
+        frames.append(Frame(key, cv, 7, 7))
+        keys.append(key)
+    return frames, [Anim(f"{d['id']}/play", keys, 3, loop=False)]
+
+
+def _ember(d: dict, pal: Palette) -> tuple[list[Frame], list[Anim]]:
+    frames, keys = [], []
+    for f, pts in enumerate((((1, 1, 3), (1, 0, 2)), ((1, 1, 2), (0, 1, 1)), ((1, 1, 1),))):
+        cv = Canvas.new(4, 4)
+        for x, y, c in pts:
+            cv.set(x, y, pal.idx(f"fire_{c}"))
+        key = f"{d['id']}/play_{f}"
+        frames.append(Frame(key, cv, 1, 1))
+        keys.append(key)
+    return frames, [Anim(f"{d['id']}/play", keys, 3, loop=False)]
 
 
 def _ring(cv: Canvas, rx: float, ry: float, steps: int, colour, gap: int, phase: int) -> None:
@@ -97,6 +190,14 @@ def _stone(d: dict, ramp, pal: Palette) -> tuple[list[Frame], list[Anim]]:
 
 def generate(d: dict, rng: np.random.Generator, pal: Palette) -> tuple[list[Frame], list[Anim]]:
     ramp = pal.ramp(d["ramp"])
+    if d["kind"] == "flame":
+        return _flame(d, pal)
+    if d["kind"] == "smoke":
+        return _smoke(d, pal)
+    if d["kind"] == "ember":
+        return _ember(d, pal)
+    if d["kind"] == "arrow":
+        return _arrow(d, pal)
     if d["kind"] == "circle":
         return _circle(d, ramp, pal)
     if d["kind"] == "stone":

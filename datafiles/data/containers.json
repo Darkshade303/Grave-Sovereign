@@ -4,6 +4,16 @@
     {"id": "start_chest", "def": "chest_t1", "map_id": "overworld", "tile_x": 266, "tile_y": 1738, "level": 1},
     {"id": "start_barrel", "def": "barrel", "map_id": "overworld", "tile_x": 264, "tile_y": 1743, "level": 1},
     {"id": "start_crate", "def": "crate", "map_id": "overworld", "tile_x": 265, "tile_y": 1743, "level": 1},
-    {"id": "start_urn", "def": "urn", "map_id": "overworld", "tile_x": 256, "tile_y": 1737, "level": 1}
-  ]
+    {"id": "start_urn", "def": "urn", "map_id": "overworld", "tile_x": 256, "tile_y": 1737, "level": 1},
+  {"id": "gm_camp_chest_a", "def": "chest_t2", "map_id": "overworld", "tile_x": 75, "tile_y": 1414, "level": 8},
+  {"id": "gm_camp_chest_b", "def": "chest_t2", "map_id": "overworld", "tile_x": 90, "tile_y": 1414, "level": 8},
+  {"id": "gm_ruin_chest", "def": "chest_t2", "map_id": "overworld", "tile_x": 129, "tile_y": 1503, "level": 5, "table": "chest_gm_ruin"},
+  {"id": "gm_barrow_chest1", "def": "chest_t1", "map_id": "weeping_barrow", "tile_x": 42, "tile_y": 47, "level": 5},
+  {"id": "gm_barrow_chest2", "def": "chest_t1", "map_id": "weeping_barrow", "tile_x": 9, "tile_y": 43, "level": 5},
+  {"id": "gm_barrow_key_chest", "def": "chest_t1", "map_id": "weeping_barrow", "tile_x": 14, "tile_y": 25, "level": 6, "table": "chest_gm_barrow_key"},
+  {"id": "gm_barrow_chest3", "def": "chest_t2", "map_id": "weeping_barrow", "tile_x": 42, "tile_y": 31, "level": 6},
+  {"id": "gm_barrow_chest4", "def": "chest_t2", "map_id": "weeping_barrow", "tile_x": 63, "tile_y": 43, "level": 7},
+  {"id": "gm_barrow_chest5", "def": "chest_t1", "map_id": "weeping_barrow", "tile_x": 55, "tile_y": 28, "level": 6},
+  {"id": "gm_barrow_locked", "def": "chest_t2", "map_id": "weeping_barrow", "tile_x": 60, "tile_y": 28, "level": 8, "key": "barrow_key", "table": "chest_gm_barrow_locked"}
+ ]
 }

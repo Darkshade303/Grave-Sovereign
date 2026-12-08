@@ -16,7 +16,7 @@
 function world_shrine_init() {
     global.__shrine = {
         built: false, list: [], by_id: {}, iid: {},
-        act: {}, respawn: "", extra: [], test_n: 0,
+        act: {}, respawn: "", extra: [], test_n: 0, fixed: [],
         hold: data_bal("death.shrine_hold_s", 1.0), range: data_bal("death.shrine_range_px", 28),
         rest_px: data_bal("death.rest_hostile_px", 320),
         rest_h: [data_bal("death.rest_hours_a", 1), data_bal("death.rest_hours_b", 4), data_bal("death.rest_hours_c", 8)],
@@ -67,6 +67,12 @@ function world_shrine__build() {
             world_tile_center_px(data_get(_r, "y", 0)), _reg, data_get(_r, "level", 1), false);
         _s.name = T("shrine.name", [(_reg == "") ? T("shrine.kind") : T("world.region." + _reg), _per[$ _reg]]);
         world_shrine__add(_s);
+    }
+    for (var _f = 0; _f < array_length(_S.fixed); _f++) {          // Step 42: content shrines on other maps (not saved)
+        var _y = _S.fixed[_f];
+        var _fs = world_shrine__make(_y.id, _y.map_id, _y.x, _y.y, _y.region, 1, false);
+        _fs.name = _y.name;
+        world_shrine__add(_fs);
     }
     for (var _e = 0; _e < array_length(_S.extra); _e++) {
         var _x = _S.extra[_e];
@@ -183,6 +189,15 @@ function world_shrine_nearest(_map, _x, _y, _max) {
         if (_d <= _bd) { _bd = _d; _best = _L[_i]; }
     }
     return _best;
+}
+
+/// @function world_shrine_add_fixed(id, name, map_id, x, y, region)
+/// @description A shrine placed by content (Step 42). Only its activation is saved.
+function world_shrine_add_fixed(_id, _name, _map, _x, _y, _region) {
+    var _S = global.__shrine;
+    for (var _i = 0; _i < array_length(_S.fixed); _i++) if (_S.fixed[_i][$ "id"] == _id) return;
+    array_push(_S.fixed, { id: _id, name: _name, map_id: _map, x: _x, y: _y, region: _region });
+    if (_S.built) world_shrine__build();
 }
 
 /// @function world_shrine_add_test(map_id, x, y, [region])

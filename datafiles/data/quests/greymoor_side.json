@@ -1,0 +1,136 @@
+{
+ "schema": 1,
+ "line": "greymoor_side",
+ "quests": [
+  {
+   "id": "gm_herbs",
+   "type": "side",
+   "name": "quest.gm_herbs.name",
+   "summary": "quest.gm_herbs.summary",
+   "level_hint": 3,
+   "giver": "hermit_herbalist",
+   "turn_in": "hermit_herbalist",
+   "stages": [
+    {
+     "id": "pick",
+     "title": "quest.gm_herbs.pick.title",
+     "text": "quest.gm_herbs.pick.text",
+     "objectives": [
+      {
+       "id": "have",
+       "kind": "collect",
+       "mode": "have",
+       "item": "marsh_leaf",
+       "count": 5,
+       "text": "quest.gm_herbs.pick.have"
+      },
+      {
+       "id": "hand",
+       "kind": "deliver",
+       "item": "marsh_leaf",
+       "count": 5,
+       "npc": "hermit_herbalist",
+       "text": "quest.gm_herbs.pick.hand"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 180
+     },
+     {
+      "type": "gold",
+      "amount": 30
+     },
+     {
+      "type": "give_item",
+      "item": "minor_healing_draught",
+      "count": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "gm_bandage",
+   "type": "side",
+   "name": "quest.gm_bandage.name",
+   "summary": "quest.gm_bandage.summary",
+   "level_hint": 1,
+   "giver": "wounded_traveller",
+   "turn_in": "wounded_traveller",
+   "stages": [
+    {
+     "id": "bring",
+     "title": "quest.gm_bandage.bring.title",
+     "text": "quest.gm_bandage.bring.text",
+     "objectives": [
+      {
+       "id": "hand",
+       "kind": "deliver",
+       "item": "bandage",
+       "count": 1,
+       "npc": "wounded_traveller",
+       "text": "quest.gm_bandage.bring.hand"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 90
+     },
+     {
+      "type": "gold",
+      "amount": 20
+     }
+    ]
+   }
+  },
+  {
+   "id": "gm_camp",
+   "type": "side",
+   "name": "quest.gm_camp.name",
+   "summary": "quest.gm_camp.summary",
+   "level_hint": 7,
+   "giver": "frontier_trader",
+   "turn_in": "frontier_trader",
+   "stages": [
+    {
+     "id": "clear",
+     "title": "quest.gm_camp.clear.title",
+     "text": "quest.gm_camp.clear.text",
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "def": "crowfoot_captain",
+       "done_if": "flag('greymoor.camp_cleared')",
+       "marker": {
+        "map": "overworld",
+        "marker": "gm_camp"
+       },
+       "text": "quest.gm_camp.clear.kill"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 500
+     },
+     {
+      "type": "gold",
+      "amount": 120
+     }
+    ]
+   }
+  }
+ ]
+}

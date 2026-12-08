@@ -133,7 +133,14 @@ OUTDOOR = [
     F("grave_plot", "grave_plot", (1, 1), 18, solid=False, walkable=True, flammable=0.1),
     F("saint_statue", "saint_statue", (1, 1), 34, flammable=0.0),
     F("banner", "banner", (1, 1), 32, cloth=["red_0", "red_1", "red_2", "red_3"]),
+    F("banner_holy", "banner", (1, 1), 32, cloth=["linen_0", "linen_1", "linen_2", "linen_3"]),
+    F("banner_commoners", "banner", (1, 1), 32, cloth=["green_0", "green_1", "green_2", "green_3"]),
+    F("banner_outlaws", "banner", (1, 1), 32, cloth=["shade_1", "shade_2", "shade_3", "shade_4"]),
+    F("scaffold", "scaffold", (1, 1), 30, flammable=0.9, states=False),
     F("stairs_down", "stairs_down", (1, 1), 16, walkable=True, flammable=0.0),
+    F("gallows_frame", "gallows", (3, 1), 48, flammable=0.7),
+    F("headsman_block", "block", (1, 1), 14, flammable=0.5),
+    F("axe_stump", "axe_stump", (1, 1), 22, flammable=0.5),
 ]
 OUTDOOR += [F(f"rubble_stone_{i}", "rubble", (1, 1), 10, walkable=True, flammable=0.0, states=False, material="stone",
               count=c) for i, c in enumerate([4, 6, 8], 1)]

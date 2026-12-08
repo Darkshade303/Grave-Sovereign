@@ -157,7 +157,7 @@
    "value": "1 network(s)"
   }
  ],
- "dressing_sha256": "53068cc85c120bdcf8b313a334366f0844e878a67c6f4f7cadfce0a55d8bd162",
+ "dressing_sha256": "99d27cd5d360f4e8a26779dbe97206afd3bd950ebbe6696ae4cfaa63311e30cd",
  "entrances": [
   {
    "facing": "down",
@@ -181,8 +181,8 @@
  "generator_version": 1,
  "hashes": {
   "blueprint_sha256": "743f73c7d8deede4cd54cd0f62761c23b59049ae2d86ceeb7af1f51406edf1ce",
-  "overworld_bin_sha1": "d089f13a9ff3babfb6957ea61a4d9b2b1c2df559",
-  "overworld_bin_sha256": "a4abdfcd34b3d96364409063c2ed4ac32347f8b2c6ba7753f0132ba2cda8e6f3"
+  "overworld_bin_sha1": "dbd2c287315a438171a5b72ff36196fc3cc6f350",
+  "overworld_bin_sha256": "fbeb275f168a00d54f63360cae4fe3f14ffa7cf83c35319da72f8a83094c5351"
  },
  "lakes": [
   {
@@ -397,14 +397,14 @@
   }
  ],
  "nav_graph": {
-  "bin_sha1": "465bd07002b44d1d377a0753f28627eab64c6ed6",
-  "bytes": 282728,
+  "bin_sha1": "28c4e917fdb95ee9392883f6e194a8922452ebcc",
+  "bytes": 267624,
   "chunks": 4096,
-  "comps": 4642,
-  "edges": 16004,
+  "comps": 4091,
+  "edges": 15480,
   "file": "world/nav_graph.bin",
   "format": 1,
-  "islands": 382,
+  "islands": 68,
   "size_class": 0
  },
  "object_names": [
@@ -543,8 +543,20 @@
   "weapon_rack",
   "weapon_rack_burnt",
   "weapon_rack_ruin",
+  "axe_stump",
+  "axe_stump_burnt",
+  "axe_stump_ruin",
   "banner",
   "banner_burnt",
+  "banner_commoners",
+  "banner_commoners_burnt",
+  "banner_commoners_ruin",
+  "banner_holy",
+  "banner_holy_burnt",
+  "banner_holy_ruin",
+  "banner_outlaws",
+  "banner_outlaws_burnt",
+  "banner_outlaws_ruin",
   "banner_ruin",
   "beam_burnt_1",
   "beam_burnt_2",
@@ -556,12 +568,18 @@
   "fence_v",
   "fence_v_burnt",
   "fence_v_ruin",
+  "gallows_frame",
+  "gallows_frame_burnt",
+  "gallows_frame_ruin",
   "grave_plot",
   "grave_plot_burnt",
   "grave_plot_ruin",
   "haystack",
   "haystack_burnt",
   "haystack_ruin",
+  "headsman_block",
+  "headsman_block_burnt",
+  "headsman_block_ruin",
   "lamppost",
   "lamppost_burnt",
   "lamppost_ruin",
@@ -573,6 +591,7 @@
   "saint_statue",
   "saint_statue_burnt",
   "saint_statue_ruin",
+  "scaffold",
   "signpost",
   "signpost_burnt",
   "signpost_ruin",
@@ -1087,7 +1106,87 @@
   "peasant_win_v_burnt",
   "peasant_win_v_ruin"
  ],
- "overrides": [],
+ "overrides": [
+  "[0] rect [381, 1605, 7, 5] -> grass_lush (35 tiles)",
+  "[1] rect [353, 1628, 5, 4] -> grass_lush (20 tiles)",
+  "[2] rect [398, 1614, 2, 2] -> grass_lush (4 tiles)",
+  "[3] rect [390, 1628, 2, 1] -> grass_lush (2 tiles)",
+  "[4] rect [389, 1605, 2, 1] -> grass_lush (2 tiles)",
+  "[5] rect [394, 1618, 5, 4] -> grass_lush (20 tiles)",
+  "[6] rect [402, 1614, 5, 4] -> grass_lush (20 tiles)",
+  "[7] rect [393, 1625, 5, 4] -> grass_lush (20 tiles)",
+  "[8] rect [344, 1626, 60, 24] -> grass_lush (1440 tiles)",
+  "[9] rect [350, 1600, 52, 26] -> grass_lush (1352 tiles)",
+  "[10] rect [340, 1646, 8, 9] -> farmland (72 tiles)",
+  "[11] rect [396, 1648, 11, 6] -> farmland (66 tiles)",
+  "[12] rect [344, 1598, 10, 8] -> farmland (80 tiles)",
+  "[13] rect [363, 1607, 11, 1] -> grass_dry (11 tiles)",
+  "[14] rect [363, 1608, 11, 1] -> grass_dry (11 tiles)",
+  "[15] rect [362, 1609, 13, 1] -> grass_dry (13 tiles)",
+  "[16] rect [362, 1610, 13, 1] -> grass_dry (13 tiles)",
+  "[17] rect [361, 1611, 15, 1] -> grass_dry (15 tiles)",
+  "[18] rect [361, 1612, 15, 1] -> grass_dry (15 tiles)",
+  "[19] rect [360, 1613, 17, 1] -> grass_dry (17 tiles)",
+  "[20] rect [360, 1614, 17, 1] -> grass_dry (17 tiles)",
+  "[21] rect [360, 1615, 17, 1] -> grass_dry (17 tiles)",
+  "[22] rect [361, 1616, 15, 1] -> grass_dry (15 tiles)",
+  "[23] rect [361, 1617, 15, 1] -> grass_dry (15 tiles)",
+  "[24] rect [362, 1618, 13, 1] -> grass_dry (13 tiles)",
+  "[25] rect [362, 1619, 13, 1] -> grass_dry (13 tiles)",
+  "[26] rect [363, 1620, 11, 1] -> grass_dry (11 tiles)",
+  "[27] rect [363, 1621, 11, 1] -> grass_dry (11 tiles)",
+  "[28] rect [363, 1611, 11, 8] -> dirt (88 tiles)",
+  "[29] rect [345, 1635, 30, 3] -> road_dirt (90 tiles)",
+  "[30] rect [372, 1637, 20, 3] -> road_dirt (60 tiles)",
+  "[31] rect [389, 1617, 3, 23] -> road_dirt (69 tiles)",
+  "[32] rect [367, 1622, 25, 3] -> road_dirt (75 tiles)",
+  "[33] rect [367, 1618, 3, 7] -> road_dirt (21 tiles)",
+  "[34] rect [373, 1605, 3, 8] -> road_dirt (24 tiles)",
+  "[35] rect [375, 1612, 3, 5] -> road_dirt (15 tiles)",
+  "[36] rect [377, 1616, 3, 4] -> road_dirt (12 tiles)",
+  "[37] rect [379, 1617, 13, 3] -> road_dirt (39 tiles)",
+  "[38] rect [365, 1612, 7, 5] -> peasant_floor_a (35 tiles)",
+  "[39] rect [367, 1617, 3, 1] -> peasant_floor_a (3 tiles)",
+  "[40] structure peasant_hut at (350, 1629)",
+  "[41] structure peasant_house at (357, 1628)",
+  "[42] structure butcher_shop at (366, 1628)",
+  "[43] structure peasant_house at (375, 1630)",
+  "[44] structure peasant_hut at (383, 1631)",
+  "[45] structure peasant_hut at (350, 1642)",
+  "[46] structure peasant_house at (357, 1642)",
+  "[47] structure peasant_house at (366, 1642)",
+  "[48] structure bakery at (377, 1643)",
+  "[49] structure barn at (386, 1643)",
+  "[50] structure peasant_house at (394, 1627)",
+  "[51] structure peasant_hut at (394, 1635)",
+  "[52] structure chapel at (383, 1607)",
+  "[53] structure peasant_hut at (394, 1619)",
+  "[54] structure peasant_house at (361, 1602)",
+  "[55] structure peasant_hut at (353, 1611)",
+  "[56] structure peasant_hut at (353, 1620)",
+  "[57] structure well at (384, 1628)",
+  "[58] structure market_stall at (372, 1620)",
+  "[59] structure market_stall at (383, 1620)",
+  "[60] structure haystack at (396, 1643)",
+  "[61] structure haystack at (348, 1625)",
+  "[62] structure signpost at (349, 1633)",
+  "[63] object gallows_frame at (367, 1612)",
+  "[64] object headsman_block at (368, 1614)",
+  "[65] object fence_v at (364, 1612)",
+  "[66] object fence_v at (372, 1612)",
+  "[67] object fence_v at (364, 1613)",
+  "[68] object fence_v at (372, 1613)",
+  "[69] object fence_v at (364, 1614)",
+  "[70] object fence_v at (372, 1614)",
+  "[71] object fence_v at (364, 1615)",
+  "[72] object fence_v at (372, 1615)",
+  "[73] object fence_v at (364, 1616)",
+  "[74] object fence_v at (372, 1616)",
+  "[75] object torch_pole at (365, 1618)",
+  "[76] object torch_pole at (371, 1618)",
+  "[77] object torch_pole at (346, 1634)",
+  "[78] object torch_pole at (346, 1638)"
+ ],
  "parts": [
   "a",
   "b"
@@ -31694,7 +31793,7 @@
  "seed": 1337,
  "settlements": [
   {
-   "buildings": 8,
+   "buildings": 0,
    "gates": [
     [
      364,
@@ -31741,7 +31840,7 @@
    "y": 1618
   },
   {
-   "buildings": 30,
+   "buildings": 0,
    "gates": [
     [
      1052,
@@ -31782,13 +31881,13 @@
    ],
    "tier": 5,
    "tier_name": "capital",
-   "wall_tiles": 813,
+   "wall_tiles": 0,
    "walls": "stone",
    "x": 1078,
    "y": 1126
   },
   {
-   "buildings": 14,
+   "buildings": 0,
    "gates": [
     [
      884,
@@ -31829,13 +31928,13 @@
    ],
    "tier": 3,
    "tier_name": "town",
-   "wall_tiles": 408,
+   "wall_tiles": 0,
    "walls": "palisade",
    "x": 886,
    "y": 1410
   },
   {
-   "buildings": 22,
+   "buildings": 0,
    "gates": [
     [
      1004,
@@ -31868,13 +31967,13 @@
    ],
    "tier": 4,
    "tier_name": "city",
-   "wall_tiles": 592,
+   "wall_tiles": 0,
    "walls": "stone",
    "x": 1062,
    "y": 1882
   },
   {
-   "buildings": 22,
+   "buildings": 0,
    "gates": [],
    "id": "city_aurelian_heartlands_1",
    "name": "Goldmere",
@@ -31897,13 +31996,13 @@
    ],
    "tier": 4,
    "tier_name": "city",
-   "wall_tiles": 605,
+   "wall_tiles": 0,
    "walls": "stone",
    "x": 1254,
    "y": 954
   },
   {
-   "buildings": 22,
+   "buildings": 0,
    "gates": [
     [
      1050,
@@ -31936,13 +32035,13 @@
    ],
    "tier": 4,
    "tier_name": "city",
-   "wall_tiles": 590,
+   "wall_tiles": 0,
    "walls": "stone",
    "x": 1046,
    "y": 1342
   },
   {
-   "buildings": 22,
+   "buildings": 0,
    "gates": [],
    "id": "city_stonemark_foothills_1",
    "name": "Flintby",
@@ -31965,13 +32064,13 @@
    ],
    "tier": 4,
    "tier_name": "city",
-   "wall_tiles": 600,
+   "wall_tiles": 0,
    "walls": "stone",
    "x": 562,
    "y": 1226
   },
   {
-   "buildings": 22,
+   "buildings": 0,
    "gates": [
     [
      810,
@@ -32004,13 +32103,13 @@
    ],
    "tier": 4,
    "tier_name": "city",
-   "wall_tiles": 604,
+   "wall_tiles": 0,
    "walls": "stone",
    "x": 822,
    "y": 806
   },
   {
-   "buildings": 14,
+   "buildings": 0,
    "gates": [
     [
      735,
@@ -32059,13 +32158,13 @@
    ],
    "tier": 3,
    "tier_name": "town",
-   "wall_tiles": 408,
+   "wall_tiles": 0,
    "walls": "palisade",
    "x": 790,
    "y": 1674
   },
   {
-   "buildings": 14,
+   "buildings": 0,
    "gates": [
     [
      1151,
@@ -32106,13 +32205,13 @@
    ],
    "tier": 3,
    "tier_name": "town",
-   "wall_tiles": 397,
+   "wall_tiles": 0,
    "walls": "palisade",
    "x": 1186,
    "y": 1494
   },
   {
-   "buildings": 14,
+   "buildings": 0,
    "gates": [
     [
      1386,
@@ -32145,13 +32244,13 @@
    ],
    "tier": 3,
    "tier_name": "town",
-   "wall_tiles": 406,
+   "wall_tiles": 0,
    "walls": "palisade",
    "x": 1330,
    "y": 1814
   },
   {
-   "buildings": 14,
+   "buildings": 0,
    "gates": [
     [
      937,
@@ -32184,13 +32283,13 @@
    ],
    "tier": 3,
    "tier_name": "town",
-   "wall_tiles": 391,
+   "wall_tiles": 0,
    "walls": "palisade",
    "x": 978,
    "y": 962
   },
   {
-   "buildings": 14,
+   "buildings": 0,
    "gates": [
     [
      1231,
@@ -32223,13 +32322,13 @@
    ],
    "tier": 3,
    "tier_name": "town",
-   "wall_tiles": 406,
+   "wall_tiles": 0,
    "walls": "palisade",
    "x": 1270,
    "y": 1122
   },
   {
-   "buildings": 14,
+   "buildings": 0,
    "gates": [
     [
      1753,
@@ -32262,13 +32361,13 @@
    ],
    "tier": 3,
    "tier_name": "town",
-   "wall_tiles": 402,
+   "wall_tiles": 0,
    "walls": "palisade",
    "x": 1710,
    "y": 1570
   },
   {
-   "buildings": 14,
+   "buildings": 0,
    "gates": [
     [
      1683,
@@ -32301,13 +32400,13 @@
    ],
    "tier": 3,
    "tier_name": "town",
-   "wall_tiles": 408,
+   "wall_tiles": 0,
    "walls": "palisade",
    "x": 1674,
    "y": 574
   },
   {
-   "buildings": 14,
+   "buildings": 0,
    "gates": [
     [
      434,
@@ -32348,13 +32447,13 @@
    ],
    "tier": 3,
    "tier_name": "town",
-   "wall_tiles": 396,
+   "wall_tiles": 0,
    "walls": "palisade",
    "x": 410,
    "y": 450
   },
   {
-   "buildings": 8,
+   "buildings": 0,
    "gates": [
     [
      126,
@@ -32393,7 +32492,7 @@
    "y": 1570
   },
   {
-   "buildings": 8,
+   "buildings": 0,
    "gates": [
     [
      609,
@@ -32432,7 +32531,7 @@
    "y": 1562
   },
   {
-   "buildings": 8,
+   "buildings": 0,
    "gates": [
     [
      968,
@@ -32471,7 +32570,7 @@
    "y": 1754
   },
   {
-   "buildings": 8,
+   "buildings": 0,
    "gates": [
     [
      1652,
@@ -32518,7 +32617,7 @@
    "y": 1782
   },
   {
-   "buildings": 8,
+   "buildings": 0,
    "gates": [
     [
      1173,
@@ -32573,7 +32672,7 @@
    "y": 1250
   },
   {
-   "buildings": 8,
+   "buildings": 0,
    "gates": [
     [
      1063,
@@ -32620,7 +32719,7 @@
    "y": 958
   },
   {
-   "buildings": 8,
+   "buildings": 0,
    "gates": [
     [
      586,
@@ -32659,7 +32758,7 @@
    "y": 938
   },
   {
-   "buildings": 8,
+   "buildings": 0,
    "gates": [
     [
      514,
@@ -32698,7 +32797,7 @@
    "y": 1418
   },
   {
-   "buildings": 8,
+   "buildings": 0,
    "gates": [],
    "id": "village_ironvein_mountains_1",
    "name": "Copperpeak",
@@ -32727,7 +32826,7 @@
    "y": 786
   },
   {
-   "buildings": 8,
+   "buildings": 0,
    "gates": [
     [
      168,
@@ -32766,7 +32865,7 @@
    "y": 790
   },
   {
-   "buildings": 8,
+   "buildings": 0,
    "gates": [],
    "id": "village_bonefields_1",
    "name": "Bleakstone",
@@ -32795,7 +32894,7 @@
    "y": 1462
   },
   {
-   "buildings": 4,
+   "buildings": 0,
    "gates": [
     [
      190,
@@ -32834,7 +32933,7 @@
    "y": 1482
   },
   {
-   "buildings": 4,
+   "buildings": 0,
    "gates": [
     [
      297,
@@ -32881,7 +32980,7 @@
    "y": 1510
   },
   {
-   "buildings": 4,
+   "buildings": 0,
    "gates": [
     [
      1115,
@@ -32936,7 +33035,7 @@
    "y": 1618
   },
   {
-   "buildings": 4,
+   "buildings": 0,
    "gates": [
     [
      73,
@@ -32983,7 +33082,7 @@
    "y": 1098
   },
   {
-   "buildings": 4,
+   "buildings": 0,
    "gates": [],
    "id": "hamlet_frostmarch_1",
    "name": "Glacier End",
@@ -33012,7 +33111,7 @@
    "y": 474
   },
   {
-   "buildings": 4,
+   "buildings": 0,
    "gates": [
     [
      1774,
@@ -33051,7 +33150,7 @@
    "y": 794
   },
   {
-   "buildings": 4,
+   "buildings": 0,
    "gates": [
     [
      839,
@@ -33098,7 +33197,7 @@
    "y": 194
   },
   {
-   "buildings": 4,
+   "buildings": 0,
    "gates": [],
    "id": "hamlet_void_reach_1",
    "name": "Smoke Hill",
@@ -41562,3164 +41661,196 @@
  "structures": [
   {
    "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:mournvale",
-   "x": 381,
-   "y": 1605
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:mournvale",
-   "x": 353,
-   "y": 1628
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:mournvale",
-   "x": 398,
-   "y": 1614
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": false,
-   "source": "settlement:mournvale",
-   "x": 390,
-   "y": 1628
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": false,
-   "source": "settlement:mournvale",
-   "x": 389,
-   "y": 1605
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:mournvale",
-   "x": 394,
-   "y": 1618
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:mournvale",
-   "x": 402,
-   "y": 1614
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:mournvale",
-   "x": 393,
-   "y": 1625
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1082,
-   "y": 1061
-  },
-  {
-   "baked": true,
-   "id": "chapel",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1112,
-   "y": 1085
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:solenne",
-   "x": 999,
-   "y": 1163
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1061,
-   "y": 1167
-  },
-  {
-   "baked": true,
-   "id": "chapel",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1005,
-   "y": 1150
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1151,
-   "y": 1137
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:solenne",
-   "x": 1064,
-   "y": 1043
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:solenne",
-   "x": 1032,
-   "y": 1137
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1059,
-   "y": 1136
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1099,
-   "y": 1076
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1165,
-   "y": 1116
-  },
-  {
-   "baked": true,
-   "id": "saint_statue",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1061,
-   "y": 1080
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1142,
-   "y": 1141
-  },
-  {
-   "baked": true,
-   "id": "imperial_tower",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1031,
-   "y": 1214
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1134,
-   "y": 1158
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1091,
-   "y": 1134
-  },
-  {
-   "baked": true,
-   "id": "imperial_tower",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1141,
-   "y": 1130
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1077,
-   "y": 1033
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1133,
-   "y": 1060
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:solenne",
-   "x": 1108,
-   "y": 1147
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:solenne",
-   "x": 1069,
-   "y": 1069
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:solenne",
-   "x": 1112,
-   "y": 1120
-  },
-  {
-   "baked": true,
-   "id": "imperial_tower",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1033,
-   "y": 1191
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1096,
-   "y": 1105
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 990,
-   "y": 1081
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:solenne",
-   "x": 1104,
-   "y": 1063
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1049,
-   "y": 1206
-  },
-  {
-   "baked": true,
-   "id": "saint_statue",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1049,
-   "y": 1073
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:solenne",
-   "x": 1082,
-   "y": 1169
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:solenne",
-   "x": 1074,
-   "y": 1056
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:halvern",
-   "x": 864,
-   "y": 1405
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:halvern",
-   "x": 850,
-   "y": 1398
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:halvern",
-   "x": 865,
-   "y": 1426
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:halvern",
-   "x": 851,
-   "y": 1408
-  },
-  {
-   "baked": true,
-   "id": "watchtower",
-   "mirror": true,
-   "source": "settlement:halvern",
-   "x": 929,
-   "y": 1403
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:halvern",
-   "x": 895,
-   "y": 1376
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:halvern",
-   "x": 914,
-   "y": 1388
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:halvern",
-   "x": 907,
-   "y": 1397
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:halvern",
-   "x": 851,
-   "y": 1434
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:halvern",
-   "x": 892,
-   "y": 1426
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:halvern",
-   "x": 897,
-   "y": 1435
-  },
-  {
-   "baked": true,
-   "id": "barn",
-   "mirror": true,
-   "source": "settlement:halvern",
-   "x": 866,
-   "y": 1433
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:halvern",
-   "x": 889,
-   "y": 1386
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:halvern",
-   "x": 876,
-   "y": 1396
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1032,
-   "y": 1826
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1075,
-   "y": 1847
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1043,
-   "y": 1856
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:city_saltcoast_1",
-   "x": 995,
-   "y": 1863
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1081,
-   "y": 1897
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1120,
-   "y": 1903
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1051,
-   "y": 1863
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1095,
-   "y": 1902
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1098,
-   "y": 1864
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1067,
-   "y": 1936
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1002,
-   "y": 1849
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:city_saltcoast_1",
-   "x": 997,
-   "y": 1869
-  },
-  {
-   "baked": true,
-   "id": "chapel",
-   "mirror": false,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1048,
-   "y": 1898
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1109,
-   "y": 1922
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1075,
-   "y": 1810
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1023,
-   "y": 1910
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1049,
-   "y": 1838
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1086,
-   "y": 1913
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1001,
-   "y": 1915
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1012,
-   "y": 1933
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1047,
-   "y": 1944
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:city_saltcoast_1",
-   "x": 1019,
-   "y": 1921
-  },
-  {
-   "baked": true,
-   "id": "imperial_tower",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1235,
-   "y": 1013
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1229,
-   "y": 1011
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1211,
-   "y": 947
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1183,
-   "y": 957
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1256,
-   "y": 882
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1251,
-   "y": 912
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1311,
-   "y": 964
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1222,
-   "y": 932
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1264,
-   "y": 909
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1222,
-   "y": 1012
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1251,
-   "y": 974
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1193,
-   "y": 941
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1238,
-   "y": 898
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1227,
-   "y": 980
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1254,
-   "y": 935
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1275,
-   "y": 972
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1279,
-   "y": 921
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1312,
-   "y": 926
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1262,
-   "y": 969
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1259,
-   "y": 935
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1208,
-   "y": 981
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:city_aurelian_heartlands_1",
-   "x": 1278,
-   "y": 898
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1053,
-   "y": 1368
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1044,
-   "y": 1319
-  },
-  {
-   "baked": true,
-   "id": "chapel",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1092,
-   "y": 1344
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1041,
-   "y": 1406
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 977,
-   "y": 1350
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1061,
-   "y": 1398
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1009,
-   "y": 1296
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1006,
-   "y": 1391
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1061,
-   "y": 1402
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 985,
-   "y": 1364
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1055,
-   "y": 1306
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1003,
-   "y": 1393
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1075,
-   "y": 1331
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1030,
-   "y": 1354
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1036,
-   "y": 1311
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1047,
-   "y": 1403
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 985,
-   "y": 1308
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1007,
-   "y": 1300
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1021,
-   "y": 1381
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1020,
-   "y": 1341
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1021,
-   "y": 1323
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:city_aurelian_heartlands_2",
-   "x": 1062,
-   "y": 1372
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 560,
-   "y": 1288
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 526,
-   "y": 1199
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 616,
-   "y": 1251
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 520,
-   "y": 1211
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 499,
-   "y": 1209
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 576,
-   "y": 1260
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 612,
-   "y": 1248
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 512,
-   "y": 1186
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 505,
-   "y": 1191
-  },
-  {
-   "baked": true,
-   "id": "imperial_tower",
-   "mirror": false,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 578,
-   "y": 1193
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 518,
-   "y": 1223
-  },
-  {
-   "baked": true,
-   "id": "imperial_tower",
-   "mirror": false,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 530,
-   "y": 1284
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 591,
-   "y": 1238
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 518,
-   "y": 1261
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 607,
-   "y": 1262
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 603,
-   "y": 1276
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 560,
-   "y": 1270
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 535,
-   "y": 1188
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 596,
-   "y": 1194
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 497,
-   "y": 1223
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 545,
-   "y": 1250
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:city_stonemark_foothills_1",
-   "x": 559,
-   "y": 1248
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 842,
-   "y": 862
-  },
-  {
-   "baked": true,
-   "id": "chapel",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 777,
-   "y": 790
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 788,
-   "y": 801
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 807,
-   "y": 869
-  },
-  {
-   "baked": true,
-   "id": "imperial_tower",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 787,
-   "y": 816
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 777,
-   "y": 807
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 766,
-   "y": 822
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 845,
-   "y": 853
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 863,
-   "y": 823
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 800,
-   "y": 789
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 809,
-   "y": 843
-  },
-  {
-   "baked": true,
-   "id": "imperial_tower",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 876,
-   "y": 812
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 786,
-   "y": 868
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 794,
-   "y": 785
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 854,
-   "y": 821
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 877,
-   "y": 819
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 816,
-   "y": 873
-  },
-  {
-   "baked": true,
-   "id": "lamppost",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 797,
-   "y": 870
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 795,
-   "y": 840
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 829,
-   "y": 857
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 831,
-   "y": 873
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:city_ironvein_mountains_1",
-   "x": 841,
-   "y": 844
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_thornwood_1",
-   "x": 820,
-   "y": 1690
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:town_thornwood_1",
-   "x": 782,
-   "y": 1643
-  },
-  {
-   "baked": true,
-   "id": "chapel",
-   "mirror": false,
-   "source": "settlement:town_thornwood_1",
-   "x": 825,
-   "y": 1668
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:town_thornwood_1",
-   "x": 789,
-   "y": 1635
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:town_thornwood_1",
-   "x": 761,
-   "y": 1678
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:town_thornwood_1",
-   "x": 830,
-   "y": 1665
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:town_thornwood_1",
-   "x": 795,
-   "y": 1643
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:town_thornwood_1",
-   "x": 821,
-   "y": 1680
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:town_thornwood_1",
-   "x": 805,
-   "y": 1647
-  },
-  {
-   "baked": true,
-   "id": "watchtower",
-   "mirror": false,
-   "source": "settlement:town_thornwood_1",
-   "x": 776,
-   "y": 1703
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:town_thornwood_1",
-   "x": 813,
-   "y": 1704
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_thornwood_1",
-   "x": 748,
-   "y": 1660
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:town_thornwood_1",
-   "x": 760,
-   "y": 1650
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:town_thornwood_1",
-   "x": 798,
-   "y": 1700
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:town_brookfen_1",
-   "x": 1208,
-   "y": 1515
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:town_brookfen_1",
-   "x": 1201,
-   "y": 1459
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_brookfen_1",
-   "x": 1221,
-   "y": 1473
-  },
-  {
-   "baked": true,
-   "id": "watchtower",
-   "mirror": true,
-   "source": "settlement:town_brookfen_1",
-   "x": 1224,
-   "y": 1483
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:town_brookfen_1",
-   "x": 1211,
-   "y": 1508
-  },
-  {
-   "baked": true,
-   "id": "watchtower",
-   "mirror": true,
-   "source": "settlement:town_brookfen_1",
-   "x": 1185,
-   "y": 1458
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:town_brookfen_1",
-   "x": 1196,
-   "y": 1467
-  },
-  {
-   "baked": true,
-   "id": "chapel",
-   "mirror": false,
-   "source": "settlement:town_brookfen_1",
-   "x": 1219,
-   "y": 1494
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_brookfen_1",
-   "x": 1224,
-   "y": 1506
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:town_brookfen_1",
-   "x": 1207,
-   "y": 1455
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:town_brookfen_1",
-   "x": 1225,
-   "y": 1521
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:town_brookfen_1",
-   "x": 1207,
-   "y": 1494
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:town_brookfen_1",
-   "x": 1229,
-   "y": 1492
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:town_brookfen_1",
-   "x": 1198,
-   "y": 1477
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:town_saltcoast_1",
-   "x": 1294,
-   "y": 1813
-  },
-  {
-   "baked": true,
-   "id": "chapel",
-   "mirror": false,
-   "source": "settlement:town_saltcoast_1",
-   "x": 1283,
-   "y": 1805
-  },
-  {
-   "baked": true,
-   "id": "barn",
-   "mirror": false,
-   "source": "settlement:town_saltcoast_1",
-   "x": 1345,
-   "y": 1788
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:town_saltcoast_1",
-   "x": 1354,
-   "y": 1843
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_saltcoast_1",
-   "x": 1311,
-   "y": 1850
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:town_saltcoast_1",
-   "x": 1302,
-   "y": 1774
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:town_saltcoast_1",
-   "x": 1317,
-   "y": 1800
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:town_saltcoast_1",
-   "x": 1318,
-   "y": 1774
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:town_saltcoast_1",
-   "x": 1331,
-   "y": 1826
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:town_saltcoast_1",
-   "x": 1364,
-   "y": 1796
-  },
-  {
-   "baked": true,
-   "id": "watchtower",
-   "mirror": true,
-   "source": "settlement:town_saltcoast_1",
-   "x": 1310,
-   "y": 1791
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_saltcoast_1",
-   "x": 1322,
-   "y": 1857
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:town_saltcoast_1",
-   "x": 1337,
-   "y": 1855
-  },
-  {
-   "baked": true,
-   "id": "barn",
-   "mirror": true,
-   "source": "settlement:town_saltcoast_1",
-   "x": 1327,
-   "y": 1841
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:town_aurelian_heartlands_1",
-   "x": 957,
-   "y": 928
-  },
-  {
-   "baked": true,
-   "id": "watchtower",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_1",
-   "x": 969,
-   "y": 929
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_1",
-   "x": 946,
-   "y": 983
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_1",
-   "x": 960,
-   "y": 972
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_1",
-   "x": 998,
-   "y": 985
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:town_aurelian_heartlands_1",
-   "x": 980,
-   "y": 978
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_1",
-   "x": 962,
-   "y": 977
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_1",
-   "x": 991,
-   "y": 965
-  },
-  {
-   "baked": true,
-   "id": "chapel",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_1",
-   "x": 943,
-   "y": 972
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_1",
-   "x": 1007,
-   "y": 962
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:town_aurelian_heartlands_1",
-   "x": 988,
-   "y": 950
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:town_aurelian_heartlands_1",
-   "x": 978,
-   "y": 914
-  },
-  {
-   "baked": true,
-   "id": "barn",
-   "mirror": true,
-   "source": "settlement:town_aurelian_heartlands_1",
-   "x": 1002,
-   "y": 988
-  },
-  {
-   "baked": true,
-   "id": "watchtower",
-   "mirror": true,
-   "source": "settlement:town_aurelian_heartlands_1",
-   "x": 972,
-   "y": 978
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_2",
-   "x": 1228,
-   "y": 1098
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_2",
-   "x": 1308,
-   "y": 1113
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:town_aurelian_heartlands_2",
-   "x": 1249,
-   "y": 1103
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_2",
-   "x": 1299,
-   "y": 1133
-  },
-  {
-   "baked": true,
-   "id": "barn",
-   "mirror": true,
-   "source": "settlement:town_aurelian_heartlands_2",
-   "x": 1226,
-   "y": 1106
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_2",
-   "x": 1250,
-   "y": 1120
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:town_aurelian_heartlands_2",
-   "x": 1275,
-   "y": 1148
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_2",
-   "x": 1268,
-   "y": 1088
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_2",
-   "x": 1254,
-   "y": 1160
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_2",
-   "x": 1238,
-   "y": 1138
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:town_aurelian_heartlands_2",
-   "x": 1249,
-   "y": 1078
-  },
-  {
-   "baked": true,
-   "id": "chapel",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_2",
-   "x": 1304,
-   "y": 1120
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:town_aurelian_heartlands_2",
-   "x": 1243,
-   "y": 1153
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:town_aurelian_heartlands_2",
-   "x": 1296,
-   "y": 1145
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:town_sunken_marsh_1",
-   "x": 1743,
-   "y": 1582
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:town_sunken_marsh_1",
-   "x": 1680,
-   "y": 1556
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:town_sunken_marsh_1",
-   "x": 1714,
-   "y": 1603
-  },
-  {
-   "baked": true,
-   "id": "chapel",
-   "mirror": false,
-   "source": "settlement:town_sunken_marsh_1",
-   "x": 1728,
-   "y": 1602
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:town_sunken_marsh_1",
-   "x": 1711,
-   "y": 1526
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:town_sunken_marsh_1",
-   "x": 1717,
-   "y": 1592
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:town_sunken_marsh_1",
-   "x": 1680,
-   "y": 1580
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": false,
-   "source": "settlement:town_sunken_marsh_1",
-   "x": 1722,
-   "y": 1566
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:town_sunken_marsh_1",
-   "x": 1677,
-   "y": 1570
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_sunken_marsh_1",
-   "x": 1703,
-   "y": 1542
-  },
-  {
-   "baked": true,
-   "id": "watchtower",
-   "mirror": false,
-   "source": "settlement:town_sunken_marsh_1",
-   "x": 1715,
-   "y": 1539
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_sunken_marsh_1",
-   "x": 1672,
-   "y": 1547
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_sunken_marsh_1",
-   "x": 1723,
-   "y": 1581
-  },
-  {
-   "baked": true,
-   "id": "barn",
-   "mirror": true,
-   "source": "settlement:town_sunken_marsh_1",
-   "x": 1693,
-   "y": 1590
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_cinder_barrens_1",
-   "x": 1691,
-   "y": 594
-  },
-  {
-   "baked": true,
-   "id": "chapel",
-   "mirror": false,
-   "source": "settlement:town_cinder_barrens_1",
-   "x": 1684,
-   "y": 605
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:town_cinder_barrens_1",
-   "x": 1634,
-   "y": 567
-  },
-  {
-   "baked": true,
-   "id": "barn",
-   "mirror": false,
-   "source": "settlement:town_cinder_barrens_1",
-   "x": 1660,
-   "y": 590
-  },
-  {
-   "baked": true,
-   "id": "barn",
-   "mirror": false,
-   "source": "settlement:town_cinder_barrens_1",
-   "x": 1677,
-   "y": 589
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_cinder_barrens_1",
-   "x": 1704,
-   "y": 605
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:town_cinder_barrens_1",
-   "x": 1630,
-   "y": 585
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:town_cinder_barrens_1",
-   "x": 1679,
-   "y": 527
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:town_cinder_barrens_1",
-   "x": 1682,
-   "y": 572
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_cinder_barrens_1",
-   "x": 1638,
-   "y": 578
-  },
-  {
-   "baked": true,
-   "id": "watchtower",
-   "mirror": false,
-   "source": "settlement:town_cinder_barrens_1",
-   "x": 1702,
-   "y": 593
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:town_cinder_barrens_1",
-   "x": 1644,
-   "y": 598
-  },
-  {
-   "baked": true,
-   "id": "imperial_house",
-   "mirror": true,
-   "source": "settlement:town_cinder_barrens_1",
-   "x": 1656,
-   "y": 535
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:town_cinder_barrens_1",
-   "x": 1709,
-   "y": 576
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:town_frostmarch_1",
-   "x": 386,
-   "y": 409
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:town_frostmarch_1",
-   "x": 377,
-   "y": 421
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_frostmarch_1",
-   "x": 429,
-   "y": 408
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:town_frostmarch_1",
-   "x": 413,
-   "y": 491
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:town_frostmarch_1",
-   "x": 385,
-   "y": 429
-  },
-  {
-   "baked": true,
-   "id": "barn",
-   "mirror": false,
-   "source": "settlement:town_frostmarch_1",
-   "x": 413,
-   "y": 432
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:town_frostmarch_1",
-   "x": 420,
-   "y": 413
-  },
-  {
-   "baked": true,
-   "id": "chapel",
-   "mirror": false,
-   "source": "settlement:town_frostmarch_1",
-   "x": 437,
-   "y": 474
-  },
-  {
-   "baked": true,
-   "id": "barn",
-   "mirror": true,
-   "source": "settlement:town_frostmarch_1",
-   "x": 383,
-   "y": 433
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:town_frostmarch_1",
-   "x": 367,
-   "y": 427
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:town_frostmarch_1",
-   "x": 385,
-   "y": 449
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:town_frostmarch_1",
-   "x": 431,
-   "y": 447
-  },
-  {
-   "baked": true,
-   "id": "watchtower",
-   "mirror": false,
-   "source": "settlement:town_frostmarch_1",
-   "x": 447,
-   "y": 435
-  },
-  {
-   "baked": true,
-   "id": "watchtower",
-   "mirror": true,
-   "source": "settlement:town_frostmarch_1",
-   "x": 431,
-   "y": 478
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:village_greymoor_marches_1",
-   "x": 99,
-   "y": 1548
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": false,
-   "source": "settlement:village_greymoor_marches_1",
-   "x": 80,
-   "y": 1573
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:village_greymoor_marches_1",
-   "x": 87,
-   "y": 1544
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:village_greymoor_marches_1",
-   "x": 90,
-   "y": 1578
-  },
-  {
-   "baked": true,
-   "id": "barn",
-   "mirror": false,
-   "source": "settlement:village_greymoor_marches_1",
-   "x": 71,
-   "y": 1569
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:village_greymoor_marches_1",
-   "x": 78,
-   "y": 1591
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": true,
-   "source": "settlement:village_greymoor_marches_1",
-   "x": 93,
-   "y": 1545
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:village_greymoor_marches_1",
-   "x": 113,
-   "y": 1557
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:village_thornwood_1",
-   "x": 573,
-   "y": 1570
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:village_thornwood_1",
-   "x": 598,
-   "y": 1560
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": false,
-   "source": "settlement:village_thornwood_1",
-   "x": 558,
-   "y": 1569
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_thornwood_1",
-   "x": 582,
-   "y": 1548
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_thornwood_1",
-   "x": 591,
-   "y": 1544
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_thornwood_1",
-   "x": 558,
-   "y": 1571
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": false,
-   "source": "settlement:village_thornwood_1",
-   "x": 604,
-   "y": 1563
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:village_thornwood_1",
-   "x": 602,
-   "y": 1556
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:village_brookfen_1",
-   "x": 992,
-   "y": 1775
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:village_brookfen_1",
-   "x": 1024,
-   "y": 1770
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:village_brookfen_1",
-   "x": 997,
-   "y": 1773
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_brookfen_1",
-   "x": 1023,
-   "y": 1762
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:village_brookfen_1",
-   "x": 1007,
-   "y": 1779
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_brookfen_1",
-   "x": 1014,
-   "y": 1768
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_brookfen_1",
-   "x": 1019,
-   "y": 1754
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": true,
-   "source": "settlement:village_brookfen_1",
-   "x": 1000,
-   "y": 1771
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:village_saltcoast_1",
-   "x": 1707,
-   "y": 1777
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_saltcoast_1",
-   "x": 1690,
-   "y": 1757
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_saltcoast_1",
-   "x": 1683,
-   "y": 1771
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:village_saltcoast_1",
-   "x": 1711,
-   "y": 1775
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:village_saltcoast_1",
-   "x": 1674,
-   "y": 1757
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:village_saltcoast_1",
-   "x": 1685,
-   "y": 1804
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:village_saltcoast_1",
-   "x": 1696,
-   "y": 1793
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:village_saltcoast_1",
-   "x": 1702,
-   "y": 1769
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:village_aurelian_heartlands_1",
-   "x": 1195,
-   "y": 1272
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:village_aurelian_heartlands_1",
-   "x": 1205,
-   "y": 1264
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_aurelian_heartlands_1",
-   "x": 1171,
-   "y": 1253
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:village_aurelian_heartlands_1",
-   "x": 1226,
-   "y": 1249
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:village_aurelian_heartlands_1",
-   "x": 1212,
-   "y": 1251
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": false,
-   "source": "settlement:village_aurelian_heartlands_1",
-   "x": 1194,
-   "y": 1234
-  },
-  {
-   "baked": true,
-   "id": "barn",
-   "mirror": true,
-   "source": "settlement:village_aurelian_heartlands_1",
-   "x": 1197,
-   "y": 1230
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": false,
-   "source": "settlement:village_aurelian_heartlands_1",
-   "x": 1218,
-   "y": 1254
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:village_aurelian_heartlands_2",
-   "x": 1082,
-   "y": 968
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": false,
-   "source": "settlement:village_aurelian_heartlands_2",
-   "x": 1118,
-   "y": 959
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:village_aurelian_heartlands_2",
-   "x": 1085,
-   "y": 978
-  },
-  {
-   "baked": true,
-   "id": "barn",
-   "mirror": false,
-   "source": "settlement:village_aurelian_heartlands_2",
-   "x": 1109,
-   "y": 959
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:village_aurelian_heartlands_2",
-   "x": 1095,
-   "y": 980
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:village_aurelian_heartlands_2",
-   "x": 1109,
-   "y": 951
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:village_aurelian_heartlands_2",
-   "x": 1101,
-   "y": 973
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": true,
-   "source": "settlement:village_aurelian_heartlands_2",
-   "x": 1098,
-   "y": 973
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:village_stonemark_foothills_1",
-   "x": 606,
-   "y": 923
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:village_stonemark_foothills_1",
-   "x": 611,
-   "y": 940
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": true,
-   "source": "settlement:village_stonemark_foothills_1",
-   "x": 596,
-   "y": 918
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:village_stonemark_foothills_1",
-   "x": 605,
-   "y": 950
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:village_stonemark_foothills_1",
-   "x": 570,
-   "y": 942
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_stonemark_foothills_1",
-   "x": 599,
-   "y": 915
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": true,
-   "source": "settlement:village_stonemark_foothills_1",
-   "x": 608,
-   "y": 940
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:village_stonemark_foothills_1",
-   "x": 596,
-   "y": 960
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:village_hollow_forest_1",
-   "x": 504,
-   "y": 1415
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:village_hollow_forest_1",
-   "x": 502,
-   "y": 1396
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:village_hollow_forest_1",
-   "x": 535,
-   "y": 1420
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_hollow_forest_1",
-   "x": 531,
-   "y": 1406
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_hollow_forest_1",
-   "x": 490,
-   "y": 1406
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:village_hollow_forest_1",
-   "x": 526,
-   "y": 1420
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:village_hollow_forest_1",
-   "x": 530,
-   "y": 1412
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:village_hollow_forest_1",
-   "x": 522,
-   "y": 1401
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": false,
-   "source": "settlement:village_ironvein_mountains_1",
-   "x": 1182,
-   "y": 799
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:village_ironvein_mountains_1",
-   "x": 1155,
-   "y": 784
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:village_ironvein_mountains_1",
-   "x": 1153,
-   "y": 774
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:village_ironvein_mountains_1",
-   "x": 1186,
-   "y": 794
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:village_ironvein_mountains_1",
-   "x": 1174,
-   "y": 799
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:village_ironvein_mountains_1",
-   "x": 1168,
-   "y": 763
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_ironvein_mountains_1",
-   "x": 1164,
-   "y": 786
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:village_ironvein_mountains_1",
-   "x": 1158,
-   "y": 767
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:village_gloamwood_1",
-   "x": 132,
-   "y": 763
-  },
-  {
-   "baked": true,
-   "id": "barn",
-   "mirror": true,
-   "source": "settlement:village_gloamwood_1",
-   "x": 144,
-   "y": 770
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": false,
-   "source": "settlement:village_gloamwood_1",
-   "x": 141,
-   "y": 774
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": false,
-   "source": "settlement:village_gloamwood_1",
-   "x": 158,
-   "y": 780
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_gloamwood_1",
-   "x": 146,
-   "y": 764
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_gloamwood_1",
-   "x": 121,
-   "y": 780
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:village_gloamwood_1",
-   "x": 151,
-   "y": 790
-  },
-  {
-   "baked": true,
-   "id": "market_stall",
-   "mirror": true,
-   "source": "settlement:village_gloamwood_1",
-   "x": 138,
-   "y": 805
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:village_bonefields_1",
-   "x": 1836,
-   "y": 1453
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:village_bonefields_1",
-   "x": 1848,
-   "y": 1472
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": false,
-   "source": "settlement:village_bonefields_1",
-   "x": 1848,
-   "y": 1465
-  },
-  {
-   "baked": true,
-   "id": "signpost",
-   "mirror": false,
-   "source": "settlement:village_bonefields_1",
-   "x": 1841,
-   "y": 1436
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:village_bonefields_1",
-   "x": 1830,
-   "y": 1479
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:village_bonefields_1",
-   "x": 1822,
-   "y": 1454
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:village_bonefields_1",
-   "x": 1814,
-   "y": 1465
-  },
-  {
-   "baked": true,
-   "id": "barn",
-   "mirror": false,
-   "source": "settlement:village_bonefields_1",
-   "x": 1851,
-   "y": 1465
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:hamlet_greymoor_marches_1",
-   "x": 211,
-   "y": 1488
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:hamlet_greymoor_marches_1",
-   "x": 195,
-   "y": 1483
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:hamlet_greymoor_marches_1",
-   "x": 218,
-   "y": 1477
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:hamlet_greymoor_marches_1",
-   "x": 203,
-   "y": 1492
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": false,
-   "source": "settlement:hamlet_greymoor_marches_2",
-   "x": 321,
-   "y": 1502
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:hamlet_greymoor_marches_2",
-   "x": 315,
-   "y": 1500
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": false,
-   "source": "settlement:hamlet_greymoor_marches_2",
-   "x": 312,
-   "y": 1503
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:hamlet_greymoor_marches_2",
-   "x": 326,
-   "y": 1512
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:hamlet_brookfen_1",
-   "x": 1129,
-   "y": 1628
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:hamlet_brookfen_1",
-   "x": 1122,
-   "y": 1628
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:hamlet_brookfen_1",
-   "x": 1119,
-   "y": 1613
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": true,
-   "source": "settlement:hamlet_brookfen_1",
-   "x": 1135,
-   "y": 1628
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": true,
-   "source": "settlement:hamlet_hollow_forest_1",
-   "x": 73,
-   "y": 1098
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:hamlet_hollow_forest_1",
-   "x": 58,
-   "y": 1095
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:hamlet_hollow_forest_1",
-   "x": 65,
-   "y": 1088
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:hamlet_hollow_forest_1",
-   "x": 76,
-   "y": 1096
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:hamlet_frostmarch_1",
-   "x": 227,
-   "y": 464
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:hamlet_frostmarch_1",
-   "x": 221,
-   "y": 477
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": false,
-   "source": "settlement:hamlet_frostmarch_1",
-   "x": 226,
-   "y": 483
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:hamlet_frostmarch_1",
-   "x": 229,
-   "y": 483
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": true,
-   "source": "settlement:hamlet_drowned_coast_1",
-   "x": 1778,
-   "y": 804
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:hamlet_drowned_coast_1",
-   "x": 1781,
-   "y": 800
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": false,
-   "source": "settlement:hamlet_drowned_coast_1",
-   "x": 1775,
-   "y": 791
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:hamlet_drowned_coast_1",
-   "x": 1769,
-   "y": 791
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:hamlet_wyrmspine_peaks_1",
-   "x": 854,
-   "y": 189
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": false,
-   "source": "settlement:hamlet_wyrmspine_peaks_1",
-   "x": 870,
-   "y": 185
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:hamlet_wyrmspine_peaks_1",
-   "x": 872,
-   "y": 193
-  },
-  {
-   "baked": true,
-   "id": "peasant_house",
-   "mirror": true,
-   "source": "settlement:hamlet_wyrmspine_peaks_1",
-   "x": 861,
-   "y": 202
-  },
-  {
-   "baked": true,
-   "id": "haystack",
-   "mirror": true,
-   "source": "settlement:hamlet_void_reach_1",
-   "x": 1827,
-   "y": 322
-  },
-  {
-   "baked": true,
-   "id": "well",
-   "mirror": false,
-   "source": "settlement:hamlet_void_reach_1",
-   "x": 1812,
-   "y": 319
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": false,
-   "source": "settlement:hamlet_void_reach_1",
-   "x": 1828,
-   "y": 330
-  },
-  {
-   "baked": true,
-   "id": "peasant_hut",
-   "mirror": true,
-   "source": "settlement:hamlet_void_reach_1",
-   "x": 1827,
-   "y": 324
-  },
-  {
-   "baked": true,
    "id": "test_house",
    "mirror": false,
    "placement": "test_house",
    "source": "placement:test_house",
    "x": 371,
    "y": 1657
+  },
+  {
+   "baked": true,
+   "id": "peasant_hut",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 350,
+   "y": 1629
+  },
+  {
+   "baked": true,
+   "id": "peasant_house",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 357,
+   "y": 1628
+  },
+  {
+   "baked": true,
+   "id": "butcher_shop",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 366,
+   "y": 1628
+  },
+  {
+   "baked": true,
+   "id": "peasant_house",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 375,
+   "y": 1630
+  },
+  {
+   "baked": true,
+   "id": "peasant_hut",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 383,
+   "y": 1631
+  },
+  {
+   "baked": true,
+   "id": "peasant_hut",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 350,
+   "y": 1642
+  },
+  {
+   "baked": true,
+   "id": "peasant_house",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 357,
+   "y": 1642
+  },
+  {
+   "baked": true,
+   "id": "peasant_house",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 366,
+   "y": 1642
+  },
+  {
+   "baked": true,
+   "id": "bakery",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 377,
+   "y": 1643
+  },
+  {
+   "baked": true,
+   "id": "barn",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 386,
+   "y": 1643
+  },
+  {
+   "baked": true,
+   "id": "peasant_house",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 394,
+   "y": 1627
+  },
+  {
+   "baked": true,
+   "id": "peasant_hut",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 394,
+   "y": 1635
+  },
+  {
+   "baked": true,
+   "id": "chapel",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 383,
+   "y": 1607
+  },
+  {
+   "baked": true,
+   "id": "peasant_hut",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 394,
+   "y": 1619
+  },
+  {
+   "baked": true,
+   "id": "peasant_house",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 361,
+   "y": 1602
+  },
+  {
+   "baked": true,
+   "id": "peasant_hut",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 353,
+   "y": 1611
+  },
+  {
+   "baked": true,
+   "id": "peasant_hut",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 353,
+   "y": 1620
+  },
+  {
+   "baked": true,
+   "id": "well",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 384,
+   "y": 1628
+  },
+  {
+   "baked": true,
+   "id": "market_stall",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 372,
+   "y": 1620
+  },
+  {
+   "baked": true,
+   "id": "market_stall",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 383,
+   "y": 1620
+  },
+  {
+   "baked": true,
+   "id": "haystack",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 396,
+   "y": 1643
+  },
+  {
+   "baked": true,
+   "id": "haystack",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 348,
+   "y": 1625
+  },
+  {
+   "baked": true,
+   "id": "signpost",
+   "mirror": false,
+   "source": "scene:mournvale",
+   "x": 349,
+   "y": 1633
   }
  ],
  "terrain_ids": [

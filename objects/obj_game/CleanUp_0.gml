@@ -47,6 +47,7 @@ if (!is_duplicate) {
     world_shutdown();       // Step 11: world file, overworld map + stashes, fog, passes (before bld / map)
     save_shutdown();        // Step 06: pass-through buffers of unknown save modules
     con_shutdown();         // Step 04: history file, console font
+    town_shutdown();        // Step 43: event subscription
     bld_shutdown();         // Step 09: structure registry (before map_shutdown)
     map_shutdown();         // Step 08: active map detached (chunk surfaces), journal, registry subscriptions
     anim_shutdown();        // Step 14: compiled rigs + the asset_reloaded listener (before asset_shutdown)

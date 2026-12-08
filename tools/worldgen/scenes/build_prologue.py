@@ -17,6 +17,9 @@ import math
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_mournvale  # noqa: E402  Step 41: the village markers
+
 ROOT = Path(__file__).resolve().parents[3]
 MAPS = ROOT / "datafiles" / "world" / "maps"
 MARKERS = ROOT / "datafiles" / "data" / "markers.json"
@@ -308,7 +311,7 @@ def main(argv: list[str]) -> int:
         MAPS / "halvern_streets.json": map_text(s_doc),
         MAPS / "halvern_hall.json": map_text(h_doc),
         MARKERS: markers_text({"halvern_cells": c_marks, "halvern_streets": s_marks, "halvern_hall": h_marks,
-                               "overworld": road_marks()}),
+                               "overworld": road_marks() + build_mournvale.marks()}),
     }
     bad = 0
     for path, text in files.items():

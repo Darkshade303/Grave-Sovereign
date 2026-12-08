@@ -9,6 +9,7 @@
 #macro CORPSE_F_HUMANOID  8
 #macro CORPSE_F_UNLOCKED  16      // TODO(step-65): rituals let a boss be raised
 #macro CORPSE_F_HEROKILL  32
+#macro CORPSE_FAIL_SHIFT  6       // flags bits 6-7: failed raisings (0..3), saved with the flags
 
 enum CorpseStage { FRESH, ROTTING, BONES, GONE }
 
@@ -181,6 +182,18 @@ function corpse_add_decay(_uid, _d) {
     evt_emit("corpse_stage_changed", _p);
 }
 
+/// @function corpse_fail_add(uid)
+/// @description Counts one failed raising on a corpse.
+/// @returns {Real} Failures so far (0: no such corpse)
+function corpse_fail_add(_uid) {
+    var _i = combat_corpse_index(_uid);
+    if (_i < 0) return 0;
+    var _f = global.__combat.c_flags[_i];
+    var _n = min(3, ((_f >> CORPSE_FAIL_SHIFT) & 3) + 1);
+    global.__combat.c_flags[_i] = (_f & ~(3 << CORPSE_FAIL_SHIFT)) | (_n << CORPSE_FAIL_SHIFT);
+    return _n;
+}
+
 /// @function corpse_set_flag(uid, flag)
 function corpse_set_flag(_uid, _flag) {
     var _i = combat_corpse_index(_uid);
@@ -220,7 +233,7 @@ function corpse__frame(_C, _i) {
         var _D = actor_def(_def);
         _F = [-1, -1, -1];
         if (_D != undefined && (_D[$ "creature"] ?? "") != "")
-            for (var _s = 0; _s < 3; _s++) _F[_s] = asset_frame("creature/" + _def + "/corpse_" + corpse_stage_name(_s));
+            for (var _s = 0; _s < 3; _s++) _F[_s] = asset_frame("creature/" + (_D[$ "art_id"] ?? _def) + "/corpse_" + corpse_stage_name(_s));
         global.__corpse.frames[$ _def] = _F;
     }
     return _F[min(2, corpse_stage_of(_C.c_decay[_i]))];
@@ -304,6 +317,20 @@ function corpse__q_raise(_I, _V, _out) {
     if (_i < 0) return;
     if (!spell_knows("raise_dead")) _out.reason_key = "spell.msg.unknown";
     else if ((global.__combat.c_flags[_i] & CORPSE_F_HARVESTED) != 0) _out.reason_key = "spell.msg.harvested";
+    else if (_out.reason_key == "") {                      // show the chance on the prompt
+        var _h = actor_player_hero();
+        if (_h == undefined) return;
+        var _pct = legion_success_pct(_h, global.__combat.c_lv[_i], spell_level("raise_dead"));
+        var _mana = ceil(spell_raise_mana(spell__pick_version(_h, "raise_dead", 0), global.__combat.c_lv[_i]));
+        var _G = global.__corpse;
+        var _key = _mana * 1000 + _pct;
+        if (_G[$ "raise_key"] != _key) {                   // the text is built only when the numbers change
+            _G.raise_key = _key;
+            _G.raise_txt = T("corpse.verb.raise_pct", [_pct, _mana]);
+        }
+        _out.label_text = _G.raise_txt;
+        _out.reason_arg = _key;                            // redraws the prompt when the numbers change
+    }
 }
 
 function corpse__q_harvest(_I, _V, _out) {
