@@ -1249,6 +1249,7 @@
     }
    }
   },
+  "attack_ranged": {"frames": 4, "fps": 10, "loop": false, "hit_frames": [2], "dirs": {"down": {"keys": [{"f": 0, "pose": {"@hand_r": [-3, -9, 0], "@hand_l": [3, -9], "staff_top": [0, 4]}}, {"f": 1, "pose": {"chest": [0, -1], "@hand_r": [-2, -9, 0], "@hand_l": [1, -11], "staff_top": [0, 4]}}, {"f": 2, "pose": {"@hand_r": [-2, -8, 0], "@hand_l": [4, -11], "staff_top": [0, 4]}}, {"f": 3, "pose": {"@hand_r": [-4, -8, 0], "@hand_l": [4, -8], "staff_top": [0, 4]}}], "ease": "step"}, "up": {"like": "down", "flip_x": true}, "right": {"keys": [{"f": 0, "pose": {"@hand_r": [3, -9, 0], "@hand_l": [3, -9], "staff_top": [0, 4]}}, {"f": 1, "pose": {"chest": [-1, 0], "@hand_r": [4, -10, 0], "@hand_l": [0, -10], "staff_top": [0, 4]}}, {"f": 2, "pose": {"@hand_r": [4, -10, 5], "@hand_l": [-3, -10], "staff_top": [0, 4]}}, {"f": 3, "pose": {"@hand_r": [3, -9, 0], "@hand_l": [2, -8], "staff_top": [0, 4]}}], "ease": "step"}}},
   "dodge_roll": {
    "frames": 4,
    "fps": 12,

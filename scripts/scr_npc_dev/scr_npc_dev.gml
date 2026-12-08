@@ -116,6 +116,7 @@ function selftest_register_npc() {
     selftest_register("npc.classes", npc_test__classes);
     selftest_register("npc.determinism", npc_test__determinism);
     selftest_register("npc.looks", npc_test__looks);
+    selftest_register("npc.doorways", npc_test__doorways);
     selftest_register("npc.save_roundtrip", npc_test__save);
     selftest_register("npc.no_town", npc_test__no_town);
 }
@@ -216,12 +217,49 @@ function npc_test__determinism() {
 }
 
 function npc_test__looks() {
-    var _L = npc_test__build("city_saltcoast_1", 3);
     var _known = anim_rig_layers("humanoid");
-    for (var _i = 0; _i < array_length(_L); _i++) {
-        var _look = npc_look(_L[_i]);
-        for (var _j = 0; _j < array_length(_look.layers); _j++) assert_true(array_get_index(_known, _look.layers[_j]) >= 0, "layer " + _look.layers[_j]);
+    var _G = global.__npc;
+    var _L = npc_test__build("city_saltcoast_1", 3);
+    assert_true(array_length(_L) > 0, "people to dress");
+    var _cultures = ["imperial", "peasant", "frontier", "outlaw"];
+    // every class at every tier and culture, on the built people so jobs, bodies and sexes vary
+    for (var _c = 0; _c < array_length(_G.classes); _c++) {
+        var _seen = {};
+        var _count = 0;
+        for (var _t = 1; _t <= 5; _t++) {
+            for (var _u = 0; _u < array_length(_cultures); _u++) {
+                for (var _i = 0; _i < 12; _i++) {
+                    var _n = util_deep_copy(_L[(_i * 7 + _u) mod array_length(_L)]);
+                    _n.cls = _G.classes[_c].id;
+                    var _look = npc_look_for(_n, _t, _cultures[_u]);
+                    assert_true(array_length(_look.layers) <= ACTOR_MAX_LOOK, "look too long");
+                    for (var _j = 0; _j < array_length(_look.layers); _j++) assert_true(array_get_index(_known, _look.layers[_j]) >= 0, "layer " + _look.layers[_j]);
+                    var _key = util_str_join(_look.layers, ",") + string(_look.tints.dye_a);
+                    if (_seen[$ _key] != true) { _seen[$ _key] = true; _count += 1; }
+                }
+            }
+        }
+        assert_true(_count >= 12, "12 looks for " + _G.classes[_c].id);
     }
+    return true;
+}
+
+function npc_test__doorways() {
+    var _L = npc_test__build("halvern", 5);
+    for (var _i = 0; _i < array_length(_L); _i++) {
+        var _s = npc_stand_tile(_L[_i]);
+        if (_s == undefined) continue;
+        var _plots = town_get("halvern").plots;
+        for (var _p = 0; _p < array_length(_plots); _p++) {
+            var _door = _plots[_p].def.door;
+            if (_L[_i].home == _p && _L[_i].work < 0 && is_array(_door)) assert_true(abs(_s[0] - _door[0]) >= 2, "beside the door, not in front of it");
+        }
+    }
+    var _row = data_row("structures", "tw_imperial_inn");
+    var _spots = npc_room_tiles(_row);
+    var _door2 = _row.doors[0].at;
+    assert_true(array_length(_spots) >= 3, "room for the inn staff");
+    for (var _k = 0; _k < array_length(_spots); _k++) assert_true(_spots[_k][1] <= _door2[1] - 2, "away from the door");
     return true;
 }
 

@@ -19,7 +19,7 @@ enum NpcTier { GENERIC, NOTABLE, ESSENTIAL }
 function npc_init() {
     global.__npc = {
         classes: [], class_by: {}, jobs: [], job_by: {}, slot_job: {}, traits: [], trait_by: {}, names: {}, named: [],
-        named_by: {}, appearance: undefined, reserved: {},
+        named_by: {}, appearance: undefined, wardrobe: undefined, reserved: {},
         max_town: data_bal("npc.max_per_town", 250), traits_n: data_bal("npc.traits_per_npc", 3),
         guard_mix: data_bal("npc.guard_mix_by_tier", []), notables: data_bal("npc.notables_per_tier", []),
         levels: data_bal("npc.level_ranges", {}), class_cap: data_bal("npc.class_cap", 0.45),
@@ -45,6 +45,8 @@ function npc_init() {
     var _res = is_struct(_np) ? data_get(_np, "reserved", []) : [];
     for (var _r = 0; _r < array_length(_res); _r++) _G.reserved[$ _res[_r]] = true;
     _G.appearance = data_load_json("data/appearance.json");
+    _G.wardrobe = data_load_json("data/wardrobe.json");
+    if (!is_struct(_G.wardrobe)) log_error("npc", "data/wardrobe.json is missing: townsfolk keep the default look");
     save_register("npcs", 1, npc__save, npc__load, undefined, 128, ["towns"]);
     evt_on("save_new_game_started", NPC_OWNER, npc__on_new_game);
     evt_on("actor_died", NPC_OWNER, npc__on_died);

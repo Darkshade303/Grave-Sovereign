@@ -383,6 +383,113 @@ def text() -> None:
     })
 
 
+# Step 44 B: who wears which wardrobe layer (tools/art/rig/wardrobe.py). Colours multiply the grey layers.
+# per class, one row per town prosperity tier 1-5:
+#   garment (men), garment (women), main colours, trim colours, headgear ("!" = always, else 3 in 10), main hand
+RAGGED = ["#8a7a64", "#7d7466", "#7a6650"]
+ROPE = ["#b09a70", "#8f8a7a"]
+WARDROBE = {
+    "knight": [
+        ("rags", "rags", ["#8b8478", "#767a86", "#85705c"], ROPE, "cap", "sword_short"),
+        ("leathers", "leathers", ["#8a6a48", "#6d6a72", "#7c5a44"], ["#b8a27a", "#8b93a8"], "cap", "sword_short"),
+        ("mail", "mail", ["#9aa0ac", "#8b93a8"], ["#8c3b34", "#3f5a86", "#4f6b3a"], "helm!", "sword_short"),
+        ("plate", "plate", ["#b4bac8", "#9aa4b8"], ["#8c3b34", "#3f5a86", "#6b4a86"], "helm!", "sword_long"),
+        ("plate", "plate", ["#dfe3ee", "#c9ae62"], ["#c9a24a", "#a5332c", "#38569c"], "great_helm!", "sword_long")],
+    "ranger": [
+        ("rags", "rags", ["#6f7050", "#7d6a4c"], ROPE, "hood_up", "bow_short"),
+        ("leathers", "leathers", ["#7c6b42", "#5f7040", "#8a6844"], ["#a89060", "#4f6b35"], "hood_up", "bow_short"),
+        ("leathers", "leathers", ["#4f8235", "#6b7a3a", "#3f6a4a"], ["#8a6a48", "#c2a86a"], "hood_up!", "bow_short"),
+        ("coat", "leathers", ["#3f6e34", "#4a5e30", "#2f5a4c"], ["#9a7448", "#d0bc82"], "hat", "bow_recurve"),
+        ("coat", "coat", ["#2e5c38", "#3c4c2a"], ["#d6b85a", "#b8c2c8"], "hat!", "bow_recurve")],
+    "mage": [
+        ("robe", "robe", ["#7a7468", "#6c6a78"], ROPE, "", "staff_wood"),
+        ("robe", "robe", ["#53708f", "#6a5a80", "#4f6f74"], ["#b8b0a0", "#8a6a48"], "mage_hat", "staff_wood"),
+        ("robe", "robe", ["#3f6fb0", "#6a4aa0", "#2f7a80"], ["#d8d2c0", "#c9a24a"], "mage_hat!", "staff_wood"),
+        ("robe", "robe", ["#2f4f9c", "#5c2f8c", "#8c2f4a"], ["#e0c466", "#dfe3ee"], "mage_hat!", "staff_crystal"),
+        ("coat", "robe", ["#27306e", "#4a1f6e", "#701f2c"], ["#f0d674", "#f2f2fa"], "circlet!", "staff_crystal")],
+    "cleric": [
+        ("rags", "rags", ["#b0a894", "#9a8f7a"], ROPE, "kerchief", ""),
+        ("robe", "robe", ["#a8a090", "#8a7458", "#9a948a"], ["#6a5238", "#d8d2c0"], "hood_up", ""),
+        ("robe", "robe", ["#e6dfcb", "#d0c8b4"], ["#8c3b34", "#a8863c"], "kerchief", "mace_knob"),
+        ("robe", "robe", ["#f0ead8", "#c8d0e0"], ["#c9a24a", "#a5332c"], "circlet!", "mace_flanged"),
+        ("coat", "robe", ["#fbf7e8", "#e8dcb0"], ["#d8b04a", "#8c2f4a"], "mitre!", "mace_flanged")],
+    "rogue": [
+        ("rags", "rags", ["#5e584e", "#4e4a56", "#5c4a3c"], ["#7a7468", "#8a6a48"], "hood_up!", "dagger_straight"),
+        ("leathers", "leathers", ["#5a4a3c", "#4a4650", "#43503f"], ["#8a7a5c", "#6a3a34"], "hood_up!", "dagger_straight"),
+        ("leathers", "leathers", ["#46404e", "#3c4a52", "#52383a"], ["#9a948a", "#8c3b34"], "hood_up!", "dagger_curved"),
+        ("coat", "leathers", ["#38323e", "#2f4048", "#4a2c30"], ["#b8b0a0", "#a8863c"], "hood_up", "dagger_curved"),
+        ("coat", "coat", ["#2a2632", "#421f2a"], ["#c9a24a", "#c8d0e0"], "hat", "dagger_curved")],
+    "merchant": [
+        ("rags", "rags", RAGGED, ROPE, "cap", ""),
+        ("tunic", "dress", ["#93683d", "#6d7a4a", "#7a5a6a"], ["#c8b48a", "#8a6a48"], "cap", ""),
+        ("tunic", "dress", ["#b08a34", "#4f7a8a", "#9a4a3c"], ["#e0d4b0", "#5a4a3c"], "hat", ""),
+        ("coat", "dress", ["#dcb744", "#3f7a5a", "#8a3f6a"], ["#6a3a2c", "#f0e4c0"], "hat", ""),
+        ("coat", "coat", ["#e8c04a", "#2f5c9c", "#8c2f4a"], ["#f2eede", "#f0d674"], "hat!", "")],
+    "blacksmith": [
+        ("rags", "rags", ["#6a5c50", "#5c5656"], ROPE, "kerchief", "hammer"),
+        ("tunic", "tunic", ["#7a5c48", "#5e5a62", "#6e6248"], ["#9a8a68", "#4a3c30"], "kerchief", "hammer"),
+        ("tunic", "tunic", ["#a5553c", "#6a6e7a", "#7a6a3c"], ["#c8b48a", "#3c3430"], "cap", "hammer"),
+        ("leathers", "leathers", ["#a0482e", "#565c70", "#6a4a2c"], ["#d0bc82", "#9aa0ac"], "cap", "hammer"),
+        ("mail", "mail", ["#c0a070", "#a8aebc"], ["#a5332c", "#c9a24a"], "circlet", "hammer")],
+    "alchemist": [
+        ("rags", "rags", RAGGED, ["#8a7a9a", "#7a8a68"], "kerchief", ""),
+        ("tunic", "dress", ["#6e6a80", "#5f7458", "#80645c"], ["#b8b0a0", "#7a6650"], "kerchief", ""),
+        ("robe", "robe", ["#8a62ac", "#5a8a60", "#4f7a80"], ["#d0c8b4", "#8a6a48"], "hood_up", ""),
+        ("robe", "robe", ["#7a45a8", "#2f7a52", "#2f6a7c"], ["#e0c466", "#d8d2c0"], "circlet", ""),
+        ("coat", "robe", ["#5e2a8c", "#1f6040", "#1f5468"], ["#f0d674", "#f2eede"], "circlet!", "")],
+    "farmer": [
+        ("rags", "rags", RAGGED, ROPE, "kerchief", ""),
+        ("tunic", "dress", ["#93683d", "#7a7a50", "#8a6a5a", "#6a7078"], ["#b8a070", "#6a5a44"], "kerchief", ""),
+        ("tunic", "dress", ["#a87a44", "#6f8c44", "#a25c48", "#587890"], ["#d8c890", "#5a4a3c"], "hat", ""),
+        ("tunic", "dress", ["#b8863c", "#4f8a4a", "#b05440", "#4a6aa0"], ["#f0e0a8", "#d8d2c0"], "hat", ""),
+        ("coat", "dress", ["#c8922e", "#2f7a44", "#a83c34", "#385a9c"], ["#f4ecd0", "#e0c466"], "hat", "")],
+    "bard": [
+        ("rags", "rags", ["#a07058", "#68788a", "#8a8450"], ["#c65a43", "#538cb3"], "cap", ""),
+        ("tunic", "dress", ["#c65a43", "#4f8a8a", "#9a8a34"], ["#e0d4b0", "#6a4aa0"], "cap", ""),
+        ("tunic", "dress", ["#d04a38", "#3f7ab8", "#6aa044"], ["#f0c84a", "#8a45a8"], "hat!", ""),
+        ("coat", "dress", ["#d8342c", "#8a3fb0", "#1f8a8a"], ["#f0d674", "#4aa04a"], "hat!", ""),
+        ("coat", "coat", ["#e0282c", "#6a2fc0", "#e08a1f"], ["#fae27a", "#f2f2fa"], "hat!", "")],
+}
+CULTURE_TRIM = {  # one in `every` people (by trim dye roll) of a town whose tier is inside the band
+    "imperial": ("tabard", ["#d8d2c0", "#a8645c", "#66789c"], 2, 5, 3),
+    "peasant": ("patches", ["#b09a70", "#8a7a64", "#7a8a68"], 1, 3, 1),
+    "frontier": ("fur", ["#a8896a", "#c8c0b0", "#6e5844"], 1, 5, 1),
+    "outlaw": ("scarf", ["#b0403a", "#3a343c", "#6a7a34"], 1, 5, 1),
+}
+LEATHER, LINEN = "#9a7048", "#e6dfcb"
+JOB_OVERLAY = {
+    "apron": (["smith", "armorer"], LEATHER), "apron_linen": (["cook", "innkeeper", "miller", "barmaid"], LINEN),
+    "toolbelt": (["builder", "miner", "woodcutter", "hunter", "fisher", "forester", "laborer"], "#7a5838"),
+    "satchel": (["apothecary", "herbalist", "healer", "courier", "scribe", "caravan_master"], "#8a6440"),
+    "surcoat": (["guard", "captain", "paladin", "inquisitor", "battle_mage"], ""),
+}
+GUARD_COLOUR = {"imperial": "#d8d2c0", "peasant": "#7a8a58", "frontier": "#8a5a3c", "outlaw": "#6a2c2c"}
+BEARDS = ["", "", "hair_beard_short", "hair_beard_full", "hair_beard_goatee", "hair_beard_moustache",
+          "hair_beard_long", "hair_beard_braided", "", ""]
+
+
+def wardrobe() -> None:
+    cls = {}
+    for cid, tiers in WARDROBE.items():
+        rows = []
+        for m, f, a, b, head, hand in tiers:
+            rows.append({"garment": [m, f], "a": a, "b": b,
+                         "head": ("headgear_" + head.rstrip("!")) if head else "", "head_always": head.endswith("!"),
+                         "hand": ("main_hand_" + hand) if hand else ""})
+        cls[cid] = rows
+    jobs_out = {}
+    for key, (ids, colour) in JOB_OVERLAY.items():
+        for jid in ids:
+            jobs_out[jid] = {"layer": "outfit_npc_" + key.split("_")[0], "colour": colour}
+    write("wardrobe.json", {
+        "schema": 1, "notes": "Generated by tools/npc/build_npc_data.py. Read by npc_look (scr_npc_presence).",
+        "bodies": ["slim", "robust", "elder"], "classes": cls,
+        "cultures": {c: {"layer": "outfit_npc_" + o, "colours": cols, "min_tier": lo, "max_tier": hi, "every": n}
+                     for c, (o, cols, lo, hi, n) in CULTURE_TRIM.items()},
+        "jobs": jobs_out, "guard_colours": GUARD_COLOUR, "beards": BEARDS,
+    })
+
+
 if __name__ == "__main__":
     classes()
     abilities()
@@ -391,3 +498,4 @@ if __name__ == "__main__":
     names()
     named()
     text()
+    wardrobe()

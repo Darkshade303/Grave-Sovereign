@@ -57,7 +57,7 @@
   {
    "group": "hero",
    "manifest": "art/gear_layers_manifest.json",
-   "mib": 40.0,
+   "mib": 48.0,
    "pages": [
     "art/gear_layers_atlas_0.png",
     "art/gear_layers_atlas_1.png",
@@ -315,6 +315,16 @@
    ],
    "preload": true,
    "set": "nature_winter"
+  },
+  {
+   "group": "npc_wardrobe",
+   "manifest": "art/npc_wardrobe_manifest.json",
+   "mib": 16.0,
+   "pages": [
+    "art/npc_wardrobe_atlas_0.png"
+   ],
+   "preload": false,
+   "set": "npc_wardrobe"
   },
   {
    "group": "portrait",

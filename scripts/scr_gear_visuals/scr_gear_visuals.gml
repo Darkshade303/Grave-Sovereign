@@ -69,6 +69,7 @@ function gear_visual_compose(_layers, _tints, _load) {
         if (_slot == "chest") {
             gear_visual__drop(_out, "outfit_robe");
             gear_visual__drop(_out, "outfit_start_");
+            gear_visual__drop(_out, "outfit_wear_");          // Step 44: townsfolk clothes (overlays stay on top)
             gear_visual__add(_out, _t, _lid, _v.tint_primary);
             var _trim = _v.tint_secondary;
             if (_s.rarity != "common" && data_has("rarities", _s.rarity)) _trim = data_get(data_row("rarities", _s.rarity), "hex", _trim);

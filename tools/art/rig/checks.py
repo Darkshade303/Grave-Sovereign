@@ -37,7 +37,7 @@ ART = ROOT / "datafiles" / "art"
 APPEARANCE = ROOT / "datafiles" / "data" / "appearance.json"
 TOOL_LAYERS = ["main_hand_fishing_rod", "main_hand_pick", "outfit_shackles"]
 LAYER_FILES = {"humanoid": "hero"}   # rig id -> layer definition file used by the bounds check
-SHARED_SET = "gear_layers"
+SHARED_SETS = ("gear_layers", "npc_wardrobe")
 SEAM_FACTOR = 1.5          # the loop's last -> first step may be at most this much bigger than its largest step
 PAD = 6                    # bounds check: render on a frame this much bigger on every side
 
@@ -146,7 +146,7 @@ def check_rig(bundle: dict, pal: Palette, rep: Report, look: list[str] | None = 
     for lid in sorted(rig["layers"]):
         info = rig["layers"][lid]
         where = f"{name} layer {lid}"
-        if info["set"] in sets_seen and info["set"] != SHARED_SET:
+        if info["set"] in sets_seen and info["set"] not in SHARED_SETS:
             rep.error(where, f"set name '{info['set']}' used twice")
         sets_seen.add(info["set"])
         bl = bundle["layers"].get(lid)

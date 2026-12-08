@@ -3910,6 +3910,32 @@ def _npc_schema(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> No
     towns = {r["id"] for r in load("towns.json")["rows"]}
     actors = {r["id"] for r in load("actor_defs.json")["rows"]}
     pools = load("name_pools.json")["cultures"]
+    wardrobe = load("wardrobe.json")
+    rig_layers = set(load("../art/rig_humanoid.json")["layers"])
+
+    def layer(where: str, field: str, lid: str) -> None:
+        if lid and lid not in rig_layers:
+            rep.error("data/wardrobe.json", where, field, f"unknown rig layer '{lid}'")
+
+    for cid in classes:
+        rows = wardrobe["classes"].get(cid, [])
+        if len(rows) != 5:
+            rep.error("data/wardrobe.json", cid, "classes", "one row per tier (5) required")
+        for r in rows:
+            for g in r["garment"]:
+                for body in wardrobe["bodies"]:
+                    layer(cid, "garment", f"outfit_wear_{g}_{body}")
+                    layer(cid, "garment", f"outfit_wear_{g}_{body}_trim")
+            layer(cid, "head", r["head"])
+            layer(cid, "hand", r["hand"])
+    for key in ("jobs", "cultures"):
+        for rid, r in wardrobe[key].items():
+            layer(rid, key, r["layer"])
+    for jid in wardrobe["jobs"]:
+        if jid not in jobs:
+            rep.error("data/wardrobe.json", jid, "jobs", "unknown job")
+    for b in wardrobe["beards"]:
+        layer("-", "beards", b)
     if len(classes) != 10:
         rep.error(rel, "-", "rows", f"10 classes required, found {len(classes)}")
     if len(traits) != 24:

@@ -48,6 +48,8 @@ def dress(base_layers: list[str], base_tints: dict, worn: list[dict]) -> tuple[l
         slot = r["slot"]
         if slot == "chest":
             drop("outfit_robe")
+            drop("outfit_start_")
+            drop("outfit_wear_")
             layers += [lid, lid + "_trim"]
             tints[lid], tints[lid + "_trim"] = a, b
         elif slot in ("legs", "boots", "gloves"):

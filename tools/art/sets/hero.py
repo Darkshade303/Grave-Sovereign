@@ -7,6 +7,7 @@ missing PNG only affects its own layer. Keys `humanoid/<layer>/<clip>_<dir>_<n>`
 hit-frames) and anchors. Also writes datafiles/art/rig_humanoid.json (schema art_rig, listed in index.json `rigs`).
 Step 33 B: the gear layers (rig/gear.py) are rendered by the same rig into ONE extra set, `gear_layers`, and listed
 in the same rig file. Their previews are tools/out/gear_visual_matrix.png and tools/out/previews/gear/.
+Step 44 B: the townsfolk wardrobe (rig/wardrobe.py) is a third, lazy set `npc_wardrobe` in the same rig file.
 Previews: tools/out/previews/hero/ (rig/previews.py). Entry point for humans: python tools\\art\\gen_hero.py
 """
 from __future__ import annotations
@@ -20,6 +21,7 @@ from rig.look import anim_key, frame_key, rig_file_doc
 from rig.creator import creator_layers
 from rig.gear import gear_layers
 from rig.prologue import prologue_layers
+from rig.wardrobe import wardrobe_layers
 from rig.model import load_clips, load_rig
 from rig.render import LayerSet, Renderer, load_layers
 
@@ -31,6 +33,9 @@ RIG_FILE = f"art/rig_{RIG_ID}.json"
 GEAR_SET = "gear_layers"
 GEAR_META = {"name": GEAR_SET, "group": "hero", "preload": True, "version": 1,
              "tint_slots": ["hair", "dye_a", "dye_b", "dye_c"]}
+NPC_SET = "npc_wardrobe"               # Step 44: townspeople, resident only while NPC actors exist
+NPC_META = {"name": NPC_SET, "group": NPC_SET, "preload": False, "version": 1,
+            "tint_slots": ["hair", "dye_a", "dye_b"]}
 PAD = 8                                # gear renders on a bigger frame, then crops: clipped pixels are counted
 
 _cache: dict = {}
@@ -44,11 +49,14 @@ def _load(pal: Palette):
         gear = load_layers("gear", rig, clips, pal, doc={"schema": "art_layer_defs", "rig": rig.id,
                            "set_prefix": "gear", "group": "hero",
                            "layers": [dict(d, set=GEAR_SET) for d in gear_layers() + creator_layers() + prologue_layers()]})
+        npc = load_layers("npc", rig, clips, pal, doc={"schema": "art_layer_defs", "rig": rig.id, "set_prefix": "npc",
+                          "group": NPC_SET, "layers": [dict(d, set=NPC_SET) for d in wardrobe_layers()]})
         both = LayerSet(rig.id, layers.set_prefix, layers.group, layers.preload, layers.version,
-                        layers.layers + gear.layers)
+                        layers.layers + gear.layers + npc.layers)
         _cache["r"] = (rig, clips, layers, Renderer(rig, clips, both, pal))
         _cache["both"] = both
         _cache["gear"] = gear
+        _cache["npc"] = npc
     return _cache["r"]
 
 
@@ -61,7 +69,7 @@ def _meta(layers: LayerSet, lid: str) -> dict:
 def _sets() -> list[dict]:
     pal = load_palette()
     _, _, layers, _ = _load(pal)
-    return [_meta(layers, l.id) for l in sorted(layers.layers, key=lambda l: l.id)] + [GEAR_META]
+    return [_meta(layers, l.id) for l in sorted(layers.layers, key=lambda l: l.id)] + [GEAR_META, NPC_META]
 
 
 SETS = _sets()
@@ -100,7 +108,8 @@ def build_sets(seed: int, pal: Palette, seed_fn) -> list[dict]:
                     "native_left": l.native_left, "outline": l.outline and l.clip_to is None,
                     "clip_to": l.clip_to, "timeline": l.id == TIMELINE}
         out.append({"set": _meta(layers, l.id), "frames": frames, "anims": anims, "extra": {"rig": rig_slot}})
-    out.append(_build_gear(rig, clips, pal))
+    out.append(_build_shared(rig, clips, pal, _cache["gear"], GEAR_META))
+    out.append(_build_shared(rig, clips, pal, _cache["npc"], NPC_META))
     return out
 
 
@@ -109,14 +118,14 @@ def clipped_gear() -> dict[str, int]:
     return dict(_cache.get("clipped", {}))
 
 
-def _build_gear(rig, clips, pal: Palette) -> dict:
+def _build_shared(rig, clips, pal: Palette, gear: LayerSet, meta: dict) -> dict:
+    """Many layers in one set (gear, townsfolk wardrobe)."""
     from dataclasses import replace
     big = replace(rig, w=rig.w + 2 * PAD, h=rig.h + 2 * PAD, ox=rig.ox + PAD, oy=rig.oy + PAD)
-    gear = _cache["gear"]
     R = Renderer(big, clips, gear, pal)
     frames: list[Frame] = []
     layers_doc = {}
-    clipped = {}
+    clipped = _cache.setdefault("clipped", {})
     for l in sorted(gear.layers, key=lambda l: l.id):
         for cname in l.clips:
             c = clips[cname]
@@ -138,9 +147,8 @@ def _build_gear(rig, clips, pal: Palette) -> dict:
                     frames.append(Frame(key, out_cv, rig.ox, rig.oy, {}, l.tint if l.tint != "none" else None))
         layers_doc[l.id] = {"slot": l.slot, "sub": l.sub, "tint": l.tint, "clips": list(l.clips),
                             "hides": list(l.hides), "native_left": False, "outline": l.outline and l.clip_to is None}
-    _cache["clipped"] = clipped
     extra = {"rig": {"kind": "humanoid_layers", "version": 1, "rig": rig.id, "rig_file": RIG_FILE, "layers": layers_doc}}
-    return {"set": GEAR_META, "frames": frames, "anims": [], "extra": extra}
+    return {"set": meta, "frames": frames, "anims": [], "extra": extra}
 
 
 def _despeckle(cv) -> None:
@@ -170,3 +178,5 @@ def previews(built, pal: Palette, out) -> None:
     hero_previews(rig, clips, layers, R, pal, out / "previews" / "hero")
     from rig.gear_previews import gear_previews
     gear_previews(rig, clips, _cache["both"], R, pal, out)
+    from rig.wardrobe_previews import wardrobe_previews
+    wardrobe_previews(rig, clips, _cache["both"], R, pal, out)

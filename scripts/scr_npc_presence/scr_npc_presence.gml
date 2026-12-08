@@ -68,12 +68,75 @@ function npc_stand_tile(_n) {
         var _T = town_get(_n.town);
         if (_T != undefined && _n.home >= 0 && _n.home < array_length(_T.plots)) {
             var _door = _T.plots[_n.home].def.door;
-            if (is_array(_door)) return [_door[0] + (_n.serial mod 3) - 1, _door[1] + (_n.serial mod 2)];
+            // outside, two or three tiles to one side: never on the doorstep
+            if (is_array(_door)) return [_door[0] + (((_n.serial mod 2) == 0) ? -1 : 1) * (2 + ((_n.serial div 2) mod 2)), _door[1] + 1 + ((_n.serial div 4) mod 2)];
         }
         _key = _n.bed;
         if (_key < 0) return (_T == undefined) ? undefined : _T.plan.centre;
     }
     return [_key mod NPC_TILES, _key div NPC_TILES];
+}
+
+/// @function npc_room_tiles(structure_row)
+/// @description The places to stand inside a building, relative to its top-left corner: free interior floor at least
+///              two rows behind the door, farthest from the door first. A building too small for that gives any free
+///              floor except the tile just inside the door.
+/// @returns {Array} [[x, y], ...] (may be empty)
+function npc_room_tiles(_row) {
+    var _foot = data_get(_row, "footprint", []);
+    var _doors = data_get(_row, "doors", []);
+    if (array_length(_doors) == 0) return [];
+    var _dx = _doors[0].at[0], _dy = _doors[0].at[1];
+    var _deep = [], _any = [];
+    for (var _y = 0; _y < array_length(_foot); _y++) {
+        for (var _x = 0; _x < string_length(_foot[_y]); _x++) {
+            var _c = _row.legend[$ string_char_at(_foot[_y], _x + 1)];
+            if (_c == undefined || _c[$ "interior"] != true || _c[$ "furniture"] != undefined || _c[$ "door"] != undefined) continue;
+            if (_x == _dx && _y == _dy - 1) continue;
+            var _e = [_x, _y, point_distance(_x, _y, _dx, _dy)];
+            array_push(_any, _e);
+            if (_y <= _dy - 2) array_push(_deep, _e);
+        }
+    }
+    var _out = (array_length(_deep) > 0) ? _deep : _any;
+    array_sort(_out, function(_a, _b) {
+        if (_a[2] != _b[2]) return sign(_b[2] - _a[2]);
+        return (_a[1] != _b[1]) ? sign(_a[1] - _b[1]) : sign(_a[0] - _b[0]);
+    });
+    return _out;
+}
+
+/// A work or bed tile inside a building becomes a place at the back or in the middle of the room (the doorway stays
+/// clear). Everyone with their own work anchor gets their own place. Other tiles are returned unchanged.
+function npc__room_spot(_n, _tile) {
+    var _T = town_get(_n.town);
+    if (_T == undefined) return _tile;
+    for (var _i = 0; _i < array_length(_T.plots); _i++) {
+        var _P = _T.plots[_i];
+        if (_P.state != PlotState.BUILT && _P.state != PlotState.DAMAGED) continue;
+        var _def = _P.def;
+        var _c = _def.chain[clamp(_P.level, 0, array_length(_def.chain) - 1)];
+        var _sid = data_get(_c, "structure", "");
+        if (_sid == "") continue;
+        var _rx = _tile[0] - (_def.pos[0] + _c.dx), _ry = _tile[1] - (_def.pos[1] + _c.dy);
+        if (_rx < 0 || _ry < 0) continue;
+        var _row = data_row("structures", _sid);
+        if (_row == undefined || _ry >= array_length(_row.footprint) || _rx >= string_length(_row.footprint[0])) continue;
+        var _cell = _row.legend[$ string_char_at(_row.footprint[_ry], _rx + 1)];
+        if (_cell == undefined || _cell[$ "interior"] != true) continue;
+        var _spots = npc_room_tiles(_row);
+        if (array_length(_spots) == 0) return _tile;
+        var _ix = _n.serial, _k = 0;
+        var _an = data_get(_row, "anchors", []);
+        for (var _a = 0; _a < array_length(_an); _a++) {
+            if (_an[_a].type != "work" && _an[_a].type != "counter") continue;
+            if (_an[_a].at[0] == _rx && _an[_a].at[1] == _ry) { _ix = _k; break; }
+            _k += 1;
+        }
+        var _s = _spots[_ix mod array_length(_spots)];
+        return [_tile[0] - _rx + _s[0], _tile[1] - _ry + _s[1]];
+    }
+    return _tile;
 }
 
 /// Nearest people within the chunk radius (capped): remove the others, queue the missing ones.
@@ -117,12 +180,13 @@ function npc__scan(_P, _h) {
     }
 }
 
-/// Creates the actor of one record (placeholder looks until Part B). False when not possible yet.
+/// Creates the actor of one record. False when not possible yet.
 function npc__materialise(_P, _npc_id) {
     var _n = npc_get(_npc_id);
     if (_n == undefined || _n.dead || actor_exists(_npc_id)) return false;
     var _s = npc_stand_tile(_n);
     if (_s == undefined) return false;
+    _s = npc__room_spot(_n, _s);
     if (!map_chunk_resident(world_maps_map(), _s[0] >> 5, _s[1] >> 5)) return false;
     var _def = NPC_DEF;
     var _opts = { aid: _npc_id, transient: true };
@@ -139,30 +203,65 @@ function npc__materialise(_P, _npc_id) {
 }
 
 /// @function npc_look(record)
-/// @description Placeholder look: hero layers, main cloth tinted by class colour.
-/// @returns {Struct} {layers, tints}
+/// @description The look of a person in their own town: class and town tier choose the clothes, the culture and the
+///              job add an overlay, the record's `app` rolls choose colours, hair, beard and hat. Notables dress one
+///              tier finer.
+/// @returns {Struct|Undefined} {layers, tints}; undefined without wardrobe data (the actor def's look is used)
 function npc_look(_n) {
+    var _T = town_get(_n.town);
+    var _tier = (_T == undefined) ? 2 : _T.tier;
+    if (_n.tier == NpcTier.NOTABLE) _tier += 1;
+    return npc_look_for(_n, _tier, (_T == undefined) ? "peasant" : _T.culture);
+}
+
+/// @function npc_look_for(record, tier, culture)
+/// @description npc_look with the town given. Python twin used by the previews: dress_person in
+///              tools/art/rig/wardrobe_previews.py (keep the two the same).
+/// @returns {Struct|Undefined} {layers, tints}; tints also holds one colour per overlay layer, keyed by layer id
+function npc_look_for(_n, _tier, _culture) {
     var _ap = global.__npc.appearance;
+    var _w = global.__npc.wardrobe;
+    if (!is_struct(_w)) return undefined;
+    var _t = clamp(_tier, 1, 5);
+    var _row = _w.classes[$ _n.cls][_t - 1];
     var _sex = (_n.sex == 0) ? "male" : "female";
-    var _build = (_n.body == 0) ? "slim" : ((_n.body == 1) ? "broad" : "average");
-    var _outfits = (_n.sex == 0) ? ["m_tunic", "m_jerkin"] : ["f_dress", "f_leathers"];
-    var _o = "outfit_start_" + _outfits[_n.app[4] mod 2] + "_" + _build;
+    var _garment = "outfit_wear_" + _row.garment[_n.sex] + "_" + _w.bodies[_n.body];
     var _styles = [];
     for (var _i = 0; _i < array_length(_ap.hair_styles); _i++) if (_ap.hair_styles[_i].sex == _sex) array_push(_styles, _ap.hair_styles[_i].layer);
-    var _layers = ["body", "body_smallclothes", _o, _o + "_trim", _styles[_n.app[1] mod array_length(_styles)]];
-    var _beard = _ap.beards[_n.app[3] mod array_length(_ap.beards)].layer;
-    if (_n.sex == 0 && _beard != "") array_push(_layers, _beard);
-    if (_n.app[7] == 1) array_push(_layers, "headgear_cap");
-    else if (_n.app[7] == 2) array_push(_layers, "headgear_hood_up");
-    return {
-        layers: _layers,
-        tints: {
-            skin: asset_tint_colour(_ap.skins[_n.app[0] mod array_length(_ap.skins)].hex),
-            hair: asset_tint_colour(_ap.hair_colours[_n.app[2] mod array_length(_ap.hair_colours)].hex),
-            dye_a: asset_tint_colour(global.__npc.class_by[$ _n.cls].color),
-            dye_b: asset_tint_colour(_ap.dyes[_n.app[6] mod array_length(_ap.dyes)].hex)
-        }
+    var _layers = ["body", _garment, _garment + "_trim", _styles[_n.app[1] mod array_length(_styles)]];
+    var _tints = {
+        skin: asset_tint_colour(_ap.skins[_n.app[0] mod array_length(_ap.skins)].hex),
+        hair: asset_tint_colour(_ap.hair_colours[_n.app[2] mod array_length(_ap.hair_colours)].hex),
+        dye_a: asset_tint_colour(_row.a[_n.app[5] mod array_length(_row.a)]),
+        dye_b: asset_tint_colour(_row.b[_n.app[6] mod array_length(_row.b)])
     };
+    if (_n.sex == 0) {
+        var _beard = _w.beards[(_n.app[3] + _n.app[1] * 4) mod array_length(_w.beards)];
+        if (_beard != "") array_push(_layers, _beard);
+    }
+    var _job = _w.jobs[$ _n.job];
+    var _cul = _w.cultures[$ _culture];
+    if (_cul != undefined && _t >= _cul.min_tier && _t <= _cul.max_tier && (_n.app[6] mod _cul.every) == 0) {
+        var _covered = _job != undefined && (_job.layer == "outfit_npc_surcoat" || _job.layer == "outfit_npc_apron");
+        if (!(_covered && _cul.layer == "outfit_npc_tabard")) {
+            array_push(_layers, _cul.layer);
+            _tints[$ _cul.layer] = asset_tint_colour(_cul.colours[_n.app[5] mod array_length(_cul.colours)]);
+        }
+    }
+    if (_job != undefined) {
+        array_push(_layers, _job.layer);
+        _tints[$ _job.layer] = asset_tint_colour((_job.colour != "") ? _job.colour : (_w.guard_colours[$ _culture] ?? "#d8d2c0"));
+    }
+    if (_row.head != "" && (_row.head_always || _n.app[7] > 0)) {
+        array_push(_layers, _row.head);
+        _tints[$ _row.head] = (_row.head == "headgear_great_helm") ? asset_tint_colour("#c8ccd8") : _tints.dye_a;
+    }
+    if (_row.hand != "") {
+        array_push(_layers, _row.hand);
+        var _wood = string_pos("bow", _row.hand) > 0 || string_pos("staff", _row.hand) > 0;
+        _tints[$ _row.hand] = asset_tint_colour(_wood ? "#967046" : "#bec4d0");
+    }
+    return { layers: _layers, tints: _tints };
 }
 
 /// Stand still; look at the hero when close.
