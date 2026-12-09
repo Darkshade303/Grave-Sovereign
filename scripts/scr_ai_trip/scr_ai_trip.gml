@@ -15,7 +15,7 @@ function ai_trip_init() {
         encounter: data_bal("risk.encounter_mult", 1), range: data_bal("risk.zone_max_tiles", 160),
         healer: data_bal("risk.healer_mult", 0.75), trophy: data_bal("risk.trophy_per_level", 0.5),
         potion_price: data_bal("risk.potion_price", 30), potion_heal: data_bal("risk.potion_heal", 0.35),
-        trips: 0, kills: 0, retreats: 0, downed: 0
+        retreat_kills: data_bal("risk.retreat_kill_share", 0.6), trips: 0, kills: 0, retreats: 0, downed: 0
     };
 }
 
@@ -215,6 +215,25 @@ function ai_trip__wound(_m, _loss, _downed, _now) {
     evt_emit("npc_retreated", _p);
 }
 
+/// A party that wins finishes the pack, the way a fight on screen ends: foes the three attrition rounds left standing
+/// count as killed too. A party that loses has still killed `risk.retreat_kill_share` of the pack before it gave up
+/// (on screen people turn back after most of the kills). Adds casualties (lowest id first); nothing else changes.
+function ai_trip__clear_pack(_res, _side, _foes) {
+    if (array_length(_side) == 0) return;
+    var _dead = {};
+    var _have = 0;
+    for (var _c = 0; _c < array_length(_res.casualties); _c++) {
+        _dead[$ string(_res.casualties[_c].id)] = true;
+        if (_res.casualties[_c].side == 1) _have += 1;
+    }
+    var _want = (_res.winner == 0) ? array_length(_foes) : ceil(global.__aitrip.retreat_kills * array_length(_foes));
+    for (var _f = 0; _f < array_length(_foes) && _have < _want; _f++) {
+        if (_dead[$ string(_foes[_f].aid)] == true) continue;
+        array_push(_res.casualties, { id: _foes[_f].aid, killer_id: _side[0].aid, side: 1 });
+        _have += 1;
+    }
+}
+
 /// @function ai_trip_resolve(agent, record, action, now)
 /// @description The end of a hunt or a monster fight, for one person or their party: one call of the Step 45 resolver,
 ///              then kills, loot and wounds. Casualties are reported once (sim_fight_resolved); dead monsters are removed
@@ -272,6 +291,7 @@ function ai_trip_resolve(_g, _n, _A, _now) {
         _kind[$ string(_id)] = [_def, _lv];
     }
     var _res = sim_fight_group(_side, _foes, _seed, _n.npc_id > 0);
+    ai_trip__clear_pack(_res, _side, _foes);
     var _loot = { gold: 0, gear: [], goods: 0 };
     var _downed = {};
     var _monsters = { casualties: [], hp_loss: [] };

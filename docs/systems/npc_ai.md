@@ -98,6 +98,15 @@ searches and planner ms. Selftests `npcai.planner, knight, merchant, blocked, st
 - **Selftests:** `npcfight.abilities, spared, possess, loot, parity_smoke`.
 - **Budget:** a resting body looks for enemies every 20 frames (one radius query); per-frame cost unmeasured.
 
+## Part B2 tuning (2026-12-09)
+- Trips: a party that wins the resolver also kills the foes its 3 attrition rounds left standing (`ai_trip__clear_pack`),
+  because on screen a winner clears the pack; without it loot and XP were about 1.5 x lower off screen. A party that
+  loses has killed `risk.retreat_kill_share` (0.6) of the pack first, like one that turns back on screen.
+
+- Result (owner 2026-12-09, `npc arena all 200`, level 10, wolves): **5 of 5 classes within 15 %** after five rounds. Class
+  `combat` hp / damage in `tools/npc/build_npc_data.py` (knight 1.82/1.15, ranger 0.94/1.0, mage 0.59/0.7, cleric 1.02/0.7,
+  rogue 1.45/1.7). Only wolves at the default level were measured.
+
 ## Differences and debt
 - Loot and goods are crown values, not items. `TODO(step-50)`: prices. Buying gear raises a number only (looks and
   equipment still follow the town tier).

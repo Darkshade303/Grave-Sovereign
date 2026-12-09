@@ -585,7 +585,7 @@
     "gold_floor": 60, "trade_capital": 40, "gear_price": [0, 40, 80, 140, 240, 400], "trade_margin": 1.25, "sell_margin": 1.1,
     "need_floor": {"hunger": 30, "energy": 35, "social": 70, "comfort": 25}},
   "risk": {"max_ratio": 1.2, "target_ratio": 0.6, "retreat_hp": 0.35, "max_kills": 12, "encounter_mult": 1.0, "zone_max_tiles": 160,
-    "healer_mult": 0.75, "trophy_per_level": 0.5, "potion_price": 30, "potion_heal": 0.35},
+    "healer_mult": 0.75, "trophy_per_level": 0.5, "potion_price": 30, "potion_heal": 0.35, "retreat_kill_share": 0.6},
   "party": {"size": [2, 4], "wait_min": 90, "max_days": 3, "level_gap": 8},
   "planner": {"max_depth": 6, "max_nodes": 64, "budget_ms": {"active_near": 0.5, "far": 0.3}, "neg_cache_min": 30, "cache_cap": 2048},
   "schedule": {"rest_day": 6, "market_day": 2, "cover_after_min": 60, "max_stay_min": 60, "stub_tax_per_npc_day": 4},

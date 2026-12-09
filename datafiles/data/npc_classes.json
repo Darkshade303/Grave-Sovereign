@@ -105,8 +105,8 @@
    "combat": {
     "style": "tank",
     "attack": "npc_strike",
-    "hp": 1.3,
-    "damage": 0.9
+    "hp": 1.82,
+    "damage": 1.15
    }
   },
   {
@@ -178,7 +178,7 @@
    "combat": {
     "style": "kite",
     "attack": "npc_shot",
-    "hp": 0.9,
+    "hp": 0.94,
     "damage": 1.0
    }
   },
@@ -250,8 +250,8 @@
    "combat": {
     "style": "caster",
     "attack": "npc_strike",
-    "hp": 0.8,
-    "damage": 1.0
+    "hp": 0.59,
+    "damage": 0.7
    }
   },
   {
@@ -323,8 +323,8 @@
    "combat": {
     "style": "healer",
     "attack": "npc_strike",
-    "hp": 1.1,
-    "damage": 0.8
+    "hp": 1.02,
+    "damage": 0.7
    }
   },
   {
@@ -394,8 +394,8 @@
    "combat": {
     "style": "flank",
     "attack": "npc_strike",
-    "hp": 0.9,
-    "damage": 1.15
+    "hp": 1.45,
+    "damage": 1.7
    }
   },
   {

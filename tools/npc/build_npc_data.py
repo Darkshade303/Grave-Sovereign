@@ -93,9 +93,9 @@ BEHAVIOUR = {
 
 # Step 47 B2: how a class fights on screen: style, basic attack, health and damage per point of npc_power
 FIGHT = {
-    "knight": ("tank", "npc_strike", 1.3, 0.9), "ranger": ("kite", "npc_shot", 0.9, 1.0),
-    "mage": ("caster", "npc_strike", 0.8, 1.0), "cleric": ("healer", "npc_strike", 1.1, 0.8),
-    "rogue": ("flank", "npc_strike", 0.9, 1.15),
+    "knight": ("tank", "npc_strike", 1.82, 1.15), "ranger": ("kite", "npc_shot", 0.94, 1.0),
+    "mage": ("caster", "npc_strike", 0.59, 0.7), "cleric": ("healer", "npc_strike", 1.02, 0.7),
+    "rogue": ("flank", "npc_strike", 1.45, 1.7),
 }
 
 

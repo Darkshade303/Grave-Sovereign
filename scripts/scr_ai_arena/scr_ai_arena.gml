@@ -39,6 +39,7 @@ function ai_arena_abstract(_cls, _level, _F, _seed) {
     var _foes = array_create(_F.want, undefined);
     for (var _f = 0; _f < _F.want; _f++) _foes[_f] = { aid: -1 - _f, pw: _F.danger * _G.encounter / _F.want };
     var _res = sim_fight_group([{ aid: -1000, pw: ai_npc_power(_cls, _level, 2) }], _foes, _seed, false);
+    ai_trip__clear_pack(_res, [{ aid: -1000, pw: 1 }], _foes);
     var _out = { win: _res.winner == 0, downed: false, loss: 0, loot: 0, kills: 0, retreated: false };
     var _loot = { gold: 0, gear: [], goods: 0 };
     var _kills = 0;
