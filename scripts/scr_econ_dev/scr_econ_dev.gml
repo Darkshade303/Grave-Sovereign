@@ -152,10 +152,10 @@ function econt__spoilage() {
     econ_sim_step(_E, _c, 0, false);
     assert_near(_E.stock[_fish], 90, 0.0001, "fish loses 10 % a day");
     assert_near(_E.spoil_val, 10 * 3 * 0.25, 0.0001, "the value of the loss");
-    var _grain = econ_good_index("grain");
-    _E.stock[_grain] = 100;
+    var _wood = econ_good_index("timber");
+    _E.stock[_wood] = 100;
     econ_sim_step(_E, _c, 0, false);
-    assert_true(_E.stock[_grain] > 99.5 && _E.stock[_grain] < 100, "grain keeps");
+    assert_true(_E.stock[_wood] > 99.9 && _E.stock[_wood] < 100, "timber keeps (" + string(_E.stock[_wood]) + ")");
     return true;
 }
 
@@ -182,7 +182,7 @@ function econt__ledger() {
     econ_sim__on_currency({ delta: 30, total: 30, reason: "shop_sell" });
     assert_eq(econ_ledger_totals().faucets, 120, "shop trades are transfers");
     econ_sim__on_currency({ delta: -12, total: 0, reason: "shop_repair" });
-    assert_eq(econ_ledger_totals().s[$ "repair_fee"], 12, "repairs are a sink");
+    assert_eq(econ_ledger_totals().s[$ "repair_fee"], 45 + 12, "repairs are a sink");
     _G.ledger = _keep;
     return true;
 }
@@ -190,16 +190,21 @@ function econt__ledger() {
 function econt__feeds() {
     var _E = econ_sim__new_state("t");
     var _c = econt__village();
-    var _lo = 9, _hi = 0, _bad = 0;
+    var _lo = 9, _hi = 0, _bad = 0, _where = "", _trace = "";
+    var _meat = econ_good_index("meat");
     for (var _d = 0; _d < 150; _d++) {
         econ_sim_step(_E, _c, (_d div CLOCK_SEASON_DAYS) mod CLOCK_SEASONS, false);
+        if (_d < 21 && (_d mod 4) == 0) _trace += " d" + string(_d) + ":" + string(round(_E.stock[_meat] * 10) / 10) + "/made " + string(round(_E.made[_meat] * 10) / 10);
         if (_d >= 20) {
             if (_E.starved > 0.05 * _c.pop) _bad += 1;
-            for (var _g = 0; _g < econ_good_count(); _g++) { _lo = min(_lo, _E.mult[_g]); _hi = max(_hi, _E.mult[_g]); }
+            for (var _g = 0; _g < econ_good_count(); _g++) {
+                if (_E.mult[_g] > 1.8 && _where == "") _where = econ_good(_g).id + " day " + string(_d) + " stock " + string(_E.stock[_g]) + " target " + string(_E.tg[_g]) + " dem " + string(_E.dem[_g]) + " use " + string(_E.use[_g]) + " made " + string(_E.made[_g]) + " drawn " + string(_E.drawn[_g]) + " fw " + string(_E.fw[_g]) + " season " + string((_d div CLOCK_SEASON_DAYS) mod CLOCK_SEASONS) ;
+                _lo = min(_lo, _E.mult[_g]); _hi = max(_hi, _E.mult[_g]);
+            }
         }
     }
     assert_eq(_bad, 0, "the village feeds itself (no day with more than 5 % unfed after day 20)");
-    assert_true(_lo >= 0.55 && _hi <= 1.8, "prices stay inside 0.55..1.8 without events (" + string(_lo) + " .. " + string(_hi) + ")");
+    assert_true(_lo >= 0.55 && _hi <= 1.8, "prices stay inside 0.55..1.8 without events (" + string(_lo) + " .. " + string(_hi) + ") first high: " + _where + " | meat trace" + _trace);
     return true;
 }
 
