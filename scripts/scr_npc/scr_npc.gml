@@ -509,6 +509,7 @@ function npc_spawn(_cls, _town) {
 function npc__on_new_game(_pl) {
     npc_life_reset();
     town_life_reset();
+    mem_reset();                                  // Step 49: nobody remembers anything yet
     npc_generate_all(_pl.world_seed);
 }
 

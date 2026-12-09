@@ -225,7 +225,10 @@ chron_init();                      // Step 45 B: save module `chronicle`
 npc_prog_init();                   // Step 48: experience and gear
 town_life_init();                  // Step 48: vacancies, morale (save module `town_life`)
 npc_death_init();                  // Step 48: death pipeline
+mem_init();                        // Step 49: memories, relationships (save module `npc_memory`)
+gossip_init();                     // Step 49: gossip, carriers, notice boards (Sim hooks, order 200)
 npc_dev_init();
+mem_dev_init();                    // Step 49: `npc mem`, `rep`, `gossip`, `chron`, `rumours`
 npc_life_dev_init();
 npc_goal_dev_init();
 npc_party_dev_init();
@@ -263,6 +266,7 @@ if (DEBUG) {
     selftest_register_npcparty(); // Step 47 B
     selftest_register_npcfight(); // Step 47 B2
     selftest_register_npcprog();  // Step 48
+    selftest_register_memory();   // Step 49
     selftest_register_world();   // Step 11 (the tests that need the loaded world run after the boot load)
     selftest_register_time();    // Step 12
     selftest_register_nav();     // Step 13

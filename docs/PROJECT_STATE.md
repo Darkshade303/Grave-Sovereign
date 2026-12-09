@@ -1,7 +1,7 @@
 # PROJECT STATE — Grave Sovereign (project `GraveSovereign`, pack name "NM")
 > **Claude: keep this file under ~600 lines.** One line per fact; details go to `docs/systems/<system>.md`; update at the end of every step, part, fix and content pack; chat mode = output the complete file in one code block.
 
-Last updated: `2026-12-08` · after `Step 48` written, not run (47 B2 also not run) · written by `Claude Code`
+Last updated: `2026-12-09` · after `Step 49` written, not run · written by `Claude Code`
 
 ## 1. Project meta
 | Item | Value |
@@ -76,6 +76,7 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `47 npc-goals (Part A)` | `Runs: selftest 453/453, simrun 10 OK (owner 2026-12-08); knight watched: sold loot, bought gear, hunted and resumed after a meal; merchant `npc why` OK` | 2026-12-08 | Step 47 part A done: `scr_npc_goal` (Society), `scr_npc_plan`, `scr_ai_action` (AI), `scr_npc_goal_dev` (Debug); `goals.json`, `actions.json` (39), balance `goals.*`, `planner.*`; save `npcs` v4 (compact goal data; loot trips end with selling; owner selftest 453/453, autosave 233 ms); escort objective live; `npc why` etc.; 9 `npcai.*` selftests. Part B (classes, parties, combat) not started. `docs/systems/npc_ai.md` |
 | `47 npc-goals (Part B1)` | `Runs; simrun 10 OK (owner 2026-12-08): plans failed 4.4 %, 98 parties formed and ended, 104 trips, 553 kills, 29 retreats, 18 downed` | 2026-12-08 | Class roles / risk / weights, hunting zones, risk rule, trips through the Step 45 resolver, loot, parties. New: `scr_ai_trip` (AI), `scr_npc_party` (Society), `scr_npc_party_dev` (Debug); `.yy` / `.yyp` written by Claude; save `npcs` v5, `parties` v1; balance `risk.*`, `party.*`; `party list`, `npc zones`; 5 selftests (expected 458). B2 (on-screen combat, Possess, parity arena) not started. `docs/systems/npc_ai.md` |
 | `47 npc-goals (Part B2)` | `Written; not run in GameMaker (check_all ALL OK)` | 2026-12-08 | NPC combat, class kits, Possess, parity arena: `scr_ai_npc` (AI), `scr_ai_arena` (Debug); `npc arena`; balance `npcfight.*`, `parity.*`; no save format change; 5 selftests (expected 463). Parity not measured. `docs/systems/npc_ai.md` |
+| `49 memory-gossip-chronicle` | `Written; not run in GameMaker (check_all ALL OK, lint 0 errors)` | 2026-12-09 | Memories (ring of 24, decay at read time, affinity, `rep_` API), relationship graph, `npc_witness`, gossip (pairs, bards, daily diffusion, abstract carriers), reactions, Chronicle v2 (cap 2,000, search, notice boards), Journal tabs Rumours + Chronicle. New: `scr_memory`, `scr_npc_social`, `scr_gossip` (Society), `scr_chron_ui` (UI), `scr_memory_dev` (Debug); `memory_events.json`, `en_memory.json`, balance `memory/gossip/rep/chronicle/relations` (`sim.chronicle_cap` removed); save `npc_memory` v1 (135), `chronicle` v2; 11 selftests (expected 481 + 4 manual); `.yy` / `.yyp` written by Claude. `docs/systems/memory_chronicle.md` |
 
 ## 4. File inventory
 | Path | Purpose | Owner step |
@@ -871,7 +872,7 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 ## 17. Next step
 **Policy (owner, 2026-12-09):** open topics (KI-034 to KI-048 and the like) are NOT worked now; all of them are revisited once every step is done.
 
-Steps 47 B2 and 48 run (selftest, arena, vacancies OK). Open: KI-048 (death rate, replacement time on a new game, split-run hash). Next: Step 49. Other open play checks: KI-034 to KI-042, KI-046, KI-047.
+Steps 47 B2 and 48 run (selftest, arena, vacancies OK). Open: KI-048 (death rate, replacement time on a new game, split-run hash). Step 49 written, not run (compile + `selftest memory` + the acceptance list in the step prompt). Next: Step 50. Other open play checks: KI-034 to KI-042, KI-046, KI-047.
 
 ## Play-test fixes after Steps 41-43 (2026-12-08, owner has not retested)
 - Camp crash: bosses no longer swap `ai.brain`; `ai_brain` asks `story_greymoor_boss_hold(actor)`.

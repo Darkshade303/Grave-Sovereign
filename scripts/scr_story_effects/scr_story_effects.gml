@@ -21,6 +21,13 @@ function story_effects_init() {
         log_info("story", "rep hook: " + _e.faction + " " + string(_e.amount));
         return true;
     });
+    story_effect_register("hear_rumours", [], function(_e, _ctx) {                   // Step 49: the person tells what they know about the hero
+        var _c = dlg_active();
+        if (_c == undefined) return true;
+        var _n = npc_get(_c.npc);
+        if (_n != undefined) rumour_hear(_n.npc_id);
+        return true;
+    });
     story_effect_register("open_guild", [], function(_e, _ctx) {                     // TODO(step-56): guild screen
         log_info("story", "open_guild hook");
         return true;

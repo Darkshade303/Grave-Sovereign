@@ -74,7 +74,7 @@ home, then rest 30-120 min. While a creature has a body its own AI leads it. TOD
   State of agents not registered yet waits in `pend` and is written back.
 - `spawn` (data format 2): every zone monster in `monsters [{aid, def, x, y, hx, hy, lv, hpf, ht, hm, rg, zone, pid,
   elite}]`. Format 1 saves are converted on load. Zone monster actors are transient, so `actors` never saves them.
-- `chronicle` (v1, order 141): `{format, next, entries}`; ring of `sim.chronicle_cap`.
+- `chronicle` (v2 since Step 49, order 141): see `docs/systems/memory_chronicle.md`; cap `chronicle.cap` (replaces `sim.chronicle_cap`).
 - `save_state_hash([parts])`: FNV-1a over the key-sorted data of every module (without `test_state`, real-time timers
   and the cosmetic RNG stream).
 

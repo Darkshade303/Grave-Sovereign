@@ -179,6 +179,19 @@ function npc_death__mourn(_dead) {
         _n.needs[NpcNeed.SAFETY] = max(0, _n.needs[NpcNeed.SAFETY] - 10);
         _n.needs[NpcNeed.PURPOSE] = max(0, _n.needs[NpcNeed.PURPOSE] - 20);
     }
+    // Step 49: relatives and friends (strength >= relations.friend_mourn) grieve too; rivals feel nothing
+    var _extra = [];
+    npc_rel_mourners(_dead, _extra);
+    for (var _x = 0; _x < array_length(_extra) && _count < _D.mourn_max; _x++) {
+        var _m = _extra[_x];
+        var _was = global.__townlife.mourn[$ string(_m.npc_id)];
+        if (_was != undefined && _was >= _until) continue;
+        _count += 1;
+        global.__townlife.mourn[$ string(_m.npc_id)] = _until;
+        _m.needs[NpcNeed.SOCIAL] = max(0, _m.needs[NpcNeed.SOCIAL] - 30);
+        _m.needs[NpcNeed.SAFETY] = max(0, _m.needs[NpcNeed.SAFETY] - 10);
+        _m.needs[NpcNeed.PURPOSE] = max(0, _m.needs[NpcNeed.PURPOSE] - 20);
+    }
 }
 
 /// @function npc_mourning(record, now)

@@ -1,0 +1,110 @@
+{
+ "mem": {
+  "type": {
+   "murder": "A murder",
+   "family_died": "A death in the family",
+   "raid_survived": "Survived a raid",
+   "necromancy_seen": "Dark magic",
+   "help_in_fight": "Help in a fight",
+   "assault": "An attack",
+   "healed": "A healing",
+   "theft": "A theft",
+   "gift": "A kindness",
+   "level_milestone": "A feat",
+   "trade_fair": "A fair trade"
+  },
+  "rumour": {
+   "murder": "{who} was seen killing somebody.",
+   "family_died": "{who} lost family.",
+   "raid_survived": "{who} lived through a raid.",
+   "necromancy_seen": "{who} was seen working dark magic.",
+   "help_in_fight": "{who} stood with others in a fight.",
+   "assault": "{who} attacked somebody.",
+   "healed": "{who} healed the hurt.",
+   "theft": "{who} was seen stealing.",
+   "gift": "{who} did a kindness.",
+   "level_milestone": "{who} has grown strong.",
+   "trade_fair": "{who} deals fairly."
+  },
+  "somebody": "somebody",
+  "you": "You",
+  "hero": "The stranger",
+  "conf": "{n}% sure",
+  "hops": "heard through {n} mouths",
+  "firsthand": "seen first-hand",
+  "heard_here": "Heard in {town}",
+  "none": "Nobody is talking about you yet.",
+  "rel": {
+   "family": "family",
+   "friend": "friend",
+   "rival": "rival",
+   "colleague": "colleague"
+  }
+ },
+ "chron": {
+  "mem": {
+   "murder": "Blood was spilled in {0}."
+  },
+  "town": {
+   "grew": "{0} has grown to tier {1}.",
+   "shrank": "{0} has fallen to tier {1}.",
+   "collapsing": "{0} is emptying: its people are leaving."
+  },
+  "type": {
+   "raid": "Raid",
+   "death": "Death",
+   "promotion": "Promotion",
+   "price_crash": "Price crash",
+   "fire": "Fire",
+   "plague": "Plague",
+   "festival": "Festival",
+   "caravan": "Caravan",
+   "tier_change": "Tier change",
+   "founding": "Founding",
+   "ruin": "Ruin",
+   "level": "Feat",
+   "deaths": "Deaths",
+   "replaced": "Succession",
+   "selftest": "Test",
+   "dev": "Dev",
+   "murder": "Murder"
+  },
+  "ui": {
+   "all": "All",
+   "type": "Type",
+   "region": "Region",
+   "town": "Town",
+   "sig": "Min. weight",
+   "date": "Date",
+   "search": "search text",
+   "page": "Page {a}/{b}",
+   "prev": "<",
+   "next": ">",
+   "empty": "Nothing recorded.",
+   "any": "any",
+   "d_all": "all time",
+   "d_7": "last 7 days",
+   "d_28": "last 28 days",
+   "d_112": "last year",
+   "when": "Day {d}, {h}:{m}",
+   "weight": "Weight {n}%",
+   "where": "Where: {place}",
+   "who": "People: {list}",
+   "news": "Notice board: {town}",
+   "news_empty": "Nothing is posted.",
+   "close": "Close",
+   "entries": "{n} entries"
+  }
+ },
+ "quest": {
+  "ui": {
+   "tab_rumours": "Rumours",
+   "tab_chronicle": "Chronicle"
+  }
+ },
+ "interact": {
+  "verb": {
+   "read_board": "Read the board"
+  }
+ }
+}

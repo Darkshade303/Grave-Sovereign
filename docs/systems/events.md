@@ -168,3 +168,16 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 | `npc_replaced` | town_id, slot_id, npc_id, source | `scr_town_life` |
 | `npc_immigration_surge` | town_id | `scr_town_life` |
 | `town_collapsing` | town_id | `scr_town_life` |
+
+## Memory, gossip and the Chronicle (Step 49)
+
+| Event | Payload | Emitter |
+|---|---|---|
+| `chron_entry_added` | entry_id, type, town_id | `scr_chron` (`chron_add`; reused payload) |
+| `rumour_heard` | rumour_id, town_id | `scr_chron` (`rumour_hear`; reused payload) |
+| `npc_reacted` | npc_id, reaction (flee / fight / report / hide / forgive), event_type, subject_id, town_id | `scr_memory` (reused payload) |
+| `npc_report_filed` | npc_id, town_id, event_type, subject_id, confidence | `scr_memory`; Step 52 (law) consumes it |
+
+Consumed by Step 49: `npc_died` (family_died memories, then the dead forget), `npc_created` / `npc_replaced` (relationship graph
+rebuilds), `npc_level_up` (milestone memories for family and friends), `town_tier_changed` and `town_collapsing` (Chronicle lines),
+`actor_killed` (townspeople who see the hero kill a monster remember `help_in_fight`), `sim_fight_resolved` (winning NPCs grow closer).

@@ -297,9 +297,10 @@ function quest_ui_journal_toggle() {
 /// @returns {Struct} A new Journal screen (modal, pauses the game)
 function quest_ui_journal_screen() {
     var _S = new UiScreen("journal", { modal: true, pauses_game: true, dim: true });
-    // TODO(step-49): Rumours, Chronicle and Grudges tabs are added to `tabs` here
-    _S.data = { tab: 0, tabs: ["active", "completed", "failed"], ids: [], sel: "", sel_seen: -1, ver: -1,
-                list: undefined, rows: [], b_track: undefined, b_map: undefined, b_abandon: undefined };
+    // Step 49: Rumours and Chronicle (scr_chron_ui). TODO(step-55): the Grudges tab
+    _S.data = { tab: 0, tabs: ["active", "completed", "failed", "rumours", "chronicle"], ids: [], sel: "", sel_seen: -1, ver: -1,
+                list: undefined, rows: [], b_track: undefined, b_map: undefined, b_abandon: undefined,
+                cf: chron_ui_filter_new(), cb: undefined, cshown: false, cstamp: -1 };
     _S.on_push = quest_ui__journal_build;
     _S.on_update = quest_ui__journal_update;
     return _S;
@@ -314,6 +315,7 @@ function quest_ui__journal_build(_S) {
     var _labels = [];
     for (var _t = 0; _t < array_length(_M.tabs); _t++) array_push(_labels, T("quest.ui.tab_" + _M.tabs[_t]));
     ui_tabs(_hd, _labels, function(_w, _i) { var _m = _w.screen.data; _m.tab = _i; _m.sel = ""; _m.ver = -1; });
+    _M.cb = chron_ui_build_bar(_P, _M);                                     // Step 49: the Chronicle's filters (hidden on quest tabs)
     var _body = ui_box(_P, UiLayout.HSTACK, "", 6, 0);
     _M.list = ui_list(_body, [], undefined);
     ui_set_size(_M.list, 200, 236);
@@ -349,6 +351,9 @@ function quest_ui__journal_show_map(_w) {
 
 function quest_ui__journal_update(_S, _dt) {
     var _M = _S.data;
+    var _tab = _M.tabs[_M.tab];
+    if (chron_ui_is_tab(_tab)) { chron_ui_journal_update(_S, _M, _tab); return; }      // Step 49
+    chron_ui_journal_hide(_M);
     if (_M.ver != global.__quest.ver) {
         _M.ver = global.__quest.ver;
         quest_ui__journal_list(_M);

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_memory",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_memory",
+  "parent":{
+    "name":"Society",
+    "path":"folders/Scripts/Society.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

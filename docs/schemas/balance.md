@@ -119,7 +119,7 @@ Nested tunables (not the `rows` format). Read with `data_bal("dotted.path", defa
 | `sim.catchup.step_min` / `ms_per_frame` | number | 10 / 12 | 10 / 1–100 | `sim_catchup_init` | catch-up slice and frame budget |
 | `sim.fight.exponent` / `rounds` | number | 2 / 3 | 1–6 / 1–10 | `sim_fight_resolve` | abstract fight odds and attrition rounds |
 | `sim.road_speed` / `short_hop_tiles` / `route_cache` | number | 1.25 / 20 / 512 | see validator | `sim_action_init` | abstract travel |
-| `sim.wander_px` / `chronicle_cap` / `dev_brain` | number, number, bool | 96 / 2000 / true | — | sim / chron | dev brain range, chronicle ring, temporary brain |
+| `sim.wander_px` / `dev_brain` | number, bool | 96 / true | — | sim | dev brain range, temporary brain (`chronicle_cap` moved to `chronicle.cap`, Step 49) |
 | `actors.near_hz` | number | 10 | 1–60 | `actor_init` | Near tick rate (phased by id) |
 | `actors.starve_frames` | number | 30 | 2–600 | `actor_init` | a Near actor later than this counts as starved (F3) |
 | `actors.check_every` | number | 8 | 1–256 | `actor_init` | budget clock check interval (actors) |
@@ -228,3 +228,9 @@ The crit multiplier is the `crit_mult` stat (`stats.defs.crit_mult.base` 1.5).
 unreachable_min 1440, gold_floor 60, trade_capital 40, gear_price [by current gear tier], trade_margin 1.25,
 sell_margin 1.1, need_floor {hunger, energy, social, comfort} (below it the routine wins).
 `planner`: max_depth 6, max_nodes 64, budget_ms {active_near 0.5, far 0.3}, neg_cache_min 30, cache_cap 2048.
+
+## Step 49: memory, gossip, reputation, Chronicle
+`memory.*` (capacity 24, hop_confidence 0.8, min_effective, react_threshold, react_cooldown_days, witness.*), `gossip.*` (share_prob 0.35, distort.base / per_hop,
+max_hops 4, bard_*, carrier_*, k, density_pop, diffuse_*, crier_posts, recipients), `rep.weights.*` (notable 2 / guard 1.5 / other 1),
+`chronicle.*` (cap 2000, protect_significance 0.8, protect_days 60, evict_fraction, page 12, board 10), `relations.*` (max_edges 12, budget 30000, decay_days 10, family 80,
+colleague 20, talk 2, help 10, fight -15, theft -30, friend_mourn 40). Read by `scr_memory`, `scr_gossip`, `scr_chron`, `scr_npc_social`. Meaning of each: `docs/systems/memory_chronicle.md`.

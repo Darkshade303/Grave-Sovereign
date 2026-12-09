@@ -134,9 +134,9 @@ function sim_test__healing() {
 
 function sim_test__chronicle() {
     var _C = global.__chron;
-    var _keep = { ring: _C.ring, head: _C.head, next: _C.next, cap: _C.cap };
+    var _keep = { ent: _C.ent, next: _C.next, cap: _C.cap, known: _C.known };
     try {
-        _C.ring = []; _C.head = 0; _C.next = 1; _C.cap = 5;
+        _C.ent = []; _C.known = []; _C.next = 1; _C.cap = 5;
         for (var _i = 0; _i < 8; _i++) chron_add("selftest", "", "", "k", [_i], 1);
         assert_eq(chron_count(), 5, "stops at the cap");
         assert_eq(chron_get(0).entry_id, 4, "the oldest left first");
@@ -146,7 +146,7 @@ function sim_test__chronicle() {
         assert_eq(chron_get(4).entry_id, 8, "in order");
         assert_eq(_C.next, 9, "ids go on");
     } finally {
-        _C.ring = _keep.ring; _C.head = _keep.head; _C.next = _keep.next; _C.cap = _keep.cap;
+        _C.ent = _keep.ent; _C.known = _keep.known; _C.next = _keep.next; _C.cap = _keep.cap;
     }
     return true;
 }

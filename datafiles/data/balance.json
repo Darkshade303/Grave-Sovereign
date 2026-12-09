@@ -154,7 +154,7 @@
     "budget_ms": {"total": 3.5, "manager": 0.3, "active": 1.5, "near": 0.8, "far": 0.9, "far_floor": 0.3},
     "far": {"min": 1, "max": 60}, "materialise_per_frame": 8, "dematerialise_per_frame": 16,
     "catchup": {"step_min": 10, "ms_per_frame": 12}, "fight": {"exponent": 2, "rounds": 3}, "road_speed": 1.25,
-    "short_hop_tiles": 20, "route_cache": 512, "wander_px": 96, "chronicle_cap": 2000, "dev_brain": true},
+    "short_hop_tiles": 20, "route_cache": 512, "wander_px": 96, "dev_brain": true},
   "actors": {
     "budget_ms": 2.0,
     "hash_cell": 64,
@@ -622,5 +622,10 @@
   },
   "npcprog": {"gear_budget": 0.6, "share_min": 0.2, "ranger_hunt_mult": 1.2, "cleric_undead_mult": 1.5, "xp_per_escort": 20, "xp_per_study_hour": 10, "xp_per_heal_hp": 5, "xp_per_prayer": 5, "xp_per_scout": 15, "xp_per_profit": 4, "xp_per_craft": 20, "xp_per_gather": 8, "xp_per_produce": 1, "xp_per_listener_minute": 1, "xp_per_workday": 10, "unlock_level": {"npc_smite": 3}, "essential_down_min": 60, "essential_wake_hp": 0.25, "corpse_item_chance": 0.5},
   "respawn": {"delay_days": {"generic": [1, 3], "notable": [5, 10]}, "tier_factor": [1.5, 1.25, 1.0, 0.8, 0.6], "settlers_per_week": 3, "pace": {"spread_days": 10, "spread_per_open": 0.8, "max_days": 16, "max_days_notable": 24, "morale_weight": 0.9, "prosperity_weight": 0.6}, "immigrant": {"max_tiles": 700, "donor_keep": 0.9}, "surge": {"floor": 0.5, "days": 10, "per_day": 2, "target": 0.75, "collapse": 0.25, "world_floor": 0.7}},
-  "morale": {"start": 70, "per_day": 1, "death": 2, "death_notable": 5, "mourn_days": 2, "mourners_max": 8, "skip_work_chance": 0.3, "prosperity": 3, "prosperity_notable": 8, "prosperity_days": 14}
+  "morale": {"start": 70, "per_day": 1, "death": 2, "death_notable": 5, "mourn_days": 2, "mourners_max": 8, "skip_work_chance": 0.3, "prosperity": 3, "prosperity_notable": 8, "prosperity_days": 14},
+ "memory": {"capacity": 24, "hop_confidence": 0.8, "min_effective": 0.02, "react_threshold": 0.5, "react_cooldown_days": 2, "witness": {"public_fraction": 0.5, "public_tiles": 40, "max_per_event": 80}},
+ "gossip": {"share_prob": 0.35, "distort": {"base": 0.1, "per_hop": 0.05}, "gossip_trait_bonus": 0.05, "max_hops": 4, "bard_mult": 3, "bard_sig_mult": 1.2, "bard_audience": 12, "carrier_top_n": 3, "max_share_per_hour": 3, "exaggerate": 1.3, "drop_conf": 0.7, "misattribute_share": 0.3, "k": 0.6, "density_pop": 60, "diffuse_min_sig": 0.25, "diffuse_min_conf": 0.2, "diffuse_top": 6, "carrier_tiles_per_hour": 150, "carrier_neighbours": 4, "carrier_per_day": 1, "carrier_start_hour": 6, "carrier_window_hours": 10, "carrier_jobs": ["courier", "caravan_master", "caravan_escort", "informant"], "carrier_classes": ["merchant"], "crier_posts": 3, "recipients": 3},
+ "rep": {"weights": {"notable": 2.0, "guard": 1.5, "other": 1.0}},
+ "chronicle": {"cap": 2000, "protect_significance": 0.8, "protect_days": 60, "evict_fraction": 0.1, "page": 12, "board": 10},
+ "relations": {"max_edges": 12, "budget": 30000, "decay_days": 10, "family": 80, "colleague": 20, "household_max": 5, "talk": 2, "help": 10, "fight": -15, "theft": -30, "friend_mourn": 40}
 }
