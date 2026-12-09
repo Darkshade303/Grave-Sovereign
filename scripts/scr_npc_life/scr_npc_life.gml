@@ -226,7 +226,9 @@ function npc_life__tax(_now, _state) {
     var _ids = town_ids();
     for (var _i = 0; _i < array_length(_ids); _i++) {
         var _T = town_get(_ids[_i]);
-        _T.treasury += global.__npclife.tax * npc_population(_ids[_i]);
+        var _in = global.__npclife.tax * npc_population(_ids[_i]);
+        _T.treasury += _in;
+        econ_ledger_post("faucet", "stub_tax", _in);                  // Step 50: counted in the money ledger
     }
     return true;
 }

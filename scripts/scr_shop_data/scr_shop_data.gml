@@ -112,7 +112,8 @@ function shop_price_factors(_s, _d, _rep = 0, _haggle = -1) {
     _f.rarity = item_rarity(_s.rarity).value_mult;
     _f.condition = item_quality_mult(_s.quality, "value");
     if (_def.dur_max > 0) _f.condition *= 0.25 + 0.75 * clamp(_s.dur / _def.dur_max, 0, 1);
-    _f.region = data_bal("economy.region_index." + shop_region(_d), 1);
+    // Step 50: region index x the town's supply-and-demand multiplier for the good this item counts as (1 when none)
+    _f.region = data_bal("economy.region_index." + shop_region(_d), 1) * econ_sdm(shop_town(_d), _s.def_id);
     _f.prosperity = shop_prosperity_mult(town_shop_tier(_d));
     _f.reputation = shop_rep_mult(_rep);
     _f.haggle = (_haggle < 0) ? econ_haggle_mult() : _haggle;
@@ -162,7 +163,7 @@ function shop_repair_cost(_s, _d, _rep = 0) {
     if (_def == undefined || _def.dur_max <= 0 || _s.dur >= _def.dur_max) return 0;
     var _f = shop_price_factors(_s, _d, _rep, 1);
     var _loss = 1 - clamp(_s.dur / _def.dur_max, 0, 1);
-    return max(1, ceil(_f.base * _f.rarity * _loss * data_bal("economy.repair_ratio", 0.30) * _f.reputation - SHOP_EPS));
+    return max(1, ceil(_f.base * _f.rarity * _loss * data_bal("economy.repair_ratio", 0.30) * _f.reputation * econ_sink_rate() - SHOP_EPS));
 }
 
 // =====================================================================================
@@ -306,7 +307,7 @@ function shop_state(_id) {
     }
     if (_day != _st.budget_day) {
         var _days = max(0, _day - _st.budget_day);
-        var _regen = floor(shop_budget_base(_d) * data_bal("economy.budget.regen", 0.2));
+        var _regen = econ_shop_regen(_d);                       // Step 50: trade income, at most 10 % of the maximum per day
         _st.budget = min(shop_budget_max(_d), _st.budget + _days * _regen);
         _st.budget_day = _day;
     }

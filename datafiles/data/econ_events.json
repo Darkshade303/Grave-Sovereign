@@ -1,0 +1,82 @@
+{
+ "schema": 1,
+ "notes": "Scarcity events. kind: prod = multiplies the good's production; demand = multiplies its demand; price = multiplies the price (before the hard clamps); the 'blocked' flag stops background trade for that good (Part B: caravans). Random draws: per region per day, p = econ.events.per_region_day; every choice is hash(region, day, salt).",
+ "rows": [
+  {
+   "type": "blight",
+   "kind": "prod",
+   "factor": 0.25,
+   "days": [
+    10,
+    25
+   ],
+   "goods": [
+    "grain",
+    "herbs"
+   ],
+   "weight": 3
+  },
+  {
+   "type": "drought",
+   "kind": "prod",
+   "factor": 0.5,
+   "days": [
+    12,
+    28
+   ],
+   "goods": [
+    "grain",
+    "fish",
+    "herbs"
+   ],
+   "weight": 3
+  },
+  {
+   "type": "blockade",
+   "kind": "price",
+   "factor": 1.25,
+   "days": [
+    6,
+    14
+   ],
+   "goods": [
+    "food",
+    "ingots",
+    "tools",
+    "potions",
+    "luxuries"
+   ],
+   "blocked": true,
+   "weight": 2
+  },
+  {
+   "type": "festival_demand",
+   "kind": "demand",
+   "factor": 2.0,
+   "days": [
+    3,
+    5
+   ],
+   "goods": [
+    "food",
+    "luxuries",
+    "potions"
+   ],
+   "weight": 3
+  },
+  {
+   "type": "rebuild_demand",
+   "kind": "demand",
+   "factor": 2.5,
+   "days": [
+    10,
+    20
+   ],
+   "goods": [
+    "timber",
+    "tools"
+   ],
+   "weight": 2
+  }
+ ]
+}

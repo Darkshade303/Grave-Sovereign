@@ -50,7 +50,11 @@
    "shrank": "{0} has fallen to tier {1}.",
    "collapsing": "{0} is emptying: its people are leaving."
   },
+  "econ": {
+   "policy": "Prices have drifted {0}% from normal: loot gold is now {1}% and sinks {2}% of their usual size."
+  },
   "type": {
+   "econ": "Economy",
    "raid": "Raid",
    "death": "Death",
    "promotion": "Promotion",

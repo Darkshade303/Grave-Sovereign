@@ -279,7 +279,7 @@ function selftest_shop_budget() {
     assert_eq(_st.budget, 0, "budget empty");
     assert_eq(shop_sell("shop_test", 0, 1), "budget", "nothing left to pay with");
     global.__shop.test_day = 11;
-    assert_eq(shop_state("shop_test").budget, 80, "20% of base per day");
+    assert_eq(shop_state("shop_test").budget, 100, "10% of the maximum per day (Step 50: econ_shop_regen)");
     global.__shop.test_day = 99;
     assert_eq(shop_state("shop_test").budget, _max, "capped at the maximum");
     selftest__shop_end(_k);

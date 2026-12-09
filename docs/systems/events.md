@@ -181,3 +181,14 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 Consumed by Step 49: `npc_died` (family_died memories, then the dead forget), `npc_created` / `npc_replaced` (relationship graph
 rebuilds), `npc_level_up` (milestone memories for family and friends), `town_tier_changed` and `town_collapsing` (Chronicle lines),
 `actor_killed` (townspeople who see the hero kill a monster remember `help_in_fight`), `sim_fight_resolved` (winning NPCs grow closer).
+
+## Economy (Step 50 part A)
+
+| Event | Payload | Emitter |
+|---|---|---|
+| `econ_day_summary` | town_id, trade_score (0 until part B), shortages [good ids] | `scr_econ_sim` (once per town per day; reused payload) |
+| `econ_shortage_started` / `econ_shortage_ended` | town_id, good | `scr_econ_sim` (stock below / back above its minimum) |
+| `econ_price_crash` | town_id, good, mult (price now / 3 days ago <= 0.75) | `scr_econ_sim` |
+
+Consumed: `shop_transaction` (hero sales add stock, purchases and buybacks take it), `currency_changed` (ledger). Part B adds `econ_caravan_*`,
+`econ_request_*`.

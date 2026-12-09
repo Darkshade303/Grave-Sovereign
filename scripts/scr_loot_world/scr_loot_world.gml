@@ -137,7 +137,7 @@ function loot_notify(_stack, _n) {
 }
 
 function loot__gold(_amount) {
-    econ_add(_amount, "loot");
+    econ_add(max(1, round(_amount * econ_loot_gold_mult())), "loot");        // Step 50: the inflation guard may trim loot gold
     if (!global.__loot.quiet) hud_feed(T("ui.hud.loot_gold", [_amount]));
 }
 

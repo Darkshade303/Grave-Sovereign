@@ -18,7 +18,7 @@ Data: `shops.json` (docs/schemas/shops.md), balance `economy`, `text/en_shop.jso
 ## Stock and budget
 - Stock = every `always` entry + `picks` weighted draws; seeded by world seed, shop id and restock index on a private `loot`-named stream.
 - Restock is lazy (on open), at most one refresh; each entry moves `restock_fraction` of the way to its target (rounded up). Buyback clears. Rares reroll every `reroll_days`.
-- Budget = base + per_tier x tier; regenerates 20% of base per game day (applied when the shop is next looked at).
+- Budget = base + per_tier x tier; regenerates by `econ_shop_regen` per game day (Step 50: trade income share, at most 10% of the maximum; was 20% of base), applied when the shop is next looked at.
 
 ## API
 `shop_open`, `shop_state`, `shop_lines`, `shop_restock`, `shop_buy_max`, `shop_buy`, `shop_sell_reason`, `shop_sell_max`, `shop_sell_quote`, `shop_sell`, `shop_buyback`, `shop_junk_plan`, `shop_junk_sell`, `shop_repair`, `shop_stash`, `shop_log_recent`, `shop_log_totals`, `ui_shop_open`. Operations return result codes ("" = done); text is `shop.reason.<code>`.
@@ -45,4 +45,4 @@ Mode tabs Buy / Sell / Buyback (Q / E), category tabs, stock or buyback left, ba
 Opening a shop <= 2 ms (logged as `open <id> n ms`; 1.4-1.8 ms measured). The screen refreshes only after a change; `shop_update` walks the shopkeeper list (no allocation).
 
 ## Debt
-TODO(step-43) real towns and tiers; TODO(step-44) trading skill; TODO(step-50) dynamic region index (reads the trade log); TODO(step-52) reputation (0 now); TODO(step-58) `identify` / `black_market`; TODO(step-38) dialogue opens shops.
+TODO(step-43) real towns and tiers; TODO(step-44) trading skill; Step 50 A: the `region` term is now `region_index x econ_sdm(town, item)` (`shop_price_factors`), budget regen is `econ_shop_regen`, see economy.md; shops restocking from the town stockpile is TODO(step-50 B); TODO(step-52) reputation (0 now); TODO(step-58) `identify` / `black_market`; TODO(step-38) dialogue opens shops.

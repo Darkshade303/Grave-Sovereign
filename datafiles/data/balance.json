@@ -628,4 +628,25 @@
  "rep": {"weights": {"notable": 2.0, "guard": 1.5, "other": 1.0}},
  "chronicle": {"cap": 2000, "protect_significance": 0.8, "protect_days": 60, "evict_fraction": 0.1, "page": 12, "board": 10},
  "relations": {"max_edges": 12, "budget": 30000, "decay_days": 10, "family": 80, "colleague": 20, "household_max": 5, "talk": 2, "help": 10, "fight": -15, "theft": -30, "friend_mourn": 40}
+  ,
+  "econ": {
+    "scarcity": {"exponent": -0.6, "min": 0.5, "max": 3.0},
+    "price": {"smooth": 0.1, "max_day_move": 0.3},
+    "stock": {"min_frac": 0.4, "max_frac": 2.5, "days": 10, "min_target": 4, "start_frac": 1.0, "use_smooth": 0.2},
+    "food": {"days": 10, "per_person": 1.0},
+    "trickle": {"enabled": true, "frac": 0.95, "refill": 0.3},
+    "spoil_charge": 0.25,
+    "events": {"per_region_day": 0.025, "enabled": true},
+    "slice_towns": 6,
+    "warmup_days": 15,
+    "history_days": 30,
+    "shop": {"regen_cap": 0.10, "floor_share": 0.25},
+    "loot_gold_mult": 1.0,
+    "sink_rate": 1.0,
+    "inflation": {"band": 0.25, "target": 0.10, "step": 0.05, "min_mult": 0.5, "max_mult": 1.5, "period_days": 7},
+    "caravan": {"cap": 40}, 
+    "merchant": {"min_margin": 0.15},
+    "ambush": {"max": 0.5},
+    "tariff": {"empire": 0.05, "empire_luxury": 0.15}
+  }
 }

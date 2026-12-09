@@ -1,0 +1,304 @@
+{
+ "schema": 1,
+ "notes": "Step 50 goods. Order = good index (saved); append only. perishable = % of stock lost per day. bulk = wagon units per unit. items[] / item_types[] map an item def (or every item of a type) to units of the good.",
+ "basket": [
+  "food",
+  "grain",
+  "meat",
+  "timber",
+  "ore",
+  "ingots",
+  "tools",
+  "potions"
+ ],
+ "rows": [
+  {
+   "id": "food",
+   "base_price": 2.0,
+   "perishable": 2.0,
+   "bulk": 1.0,
+   "legal": true,
+   "items": [
+    {
+     "item": "stale_bread",
+     "units": 1
+    },
+    {
+     "item": "cooked_meat",
+     "units": 1
+    },
+    {
+     "item": "cooked_fish",
+     "units": 1
+    },
+    {
+     "item": "bone_broth",
+     "units": 1
+    }
+   ],
+   "item_types": []
+  },
+  {
+   "id": "grain",
+   "base_price": 1.0,
+   "perishable": 0.2,
+   "bulk": 1.0,
+   "legal": true,
+   "items": [],
+   "item_types": []
+  },
+  {
+   "id": "meat",
+   "base_price": 3.0,
+   "perishable": 8.0,
+   "bulk": 1.0,
+   "legal": true,
+   "items": [
+    {
+     "item": "raw_meat",
+     "units": 1
+    }
+   ],
+   "item_types": []
+  },
+  {
+   "id": "fish",
+   "base_price": 3.0,
+   "perishable": 10.0,
+   "bulk": 1.0,
+   "legal": true,
+   "items": [
+    {
+     "item": "raw_fish",
+     "units": 1
+    }
+   ],
+   "item_types": []
+  },
+  {
+   "id": "timber",
+   "base_price": 2.0,
+   "perishable": 0.05,
+   "bulk": 2.0,
+   "legal": true,
+   "items": [
+    {
+     "item": "wood",
+     "units": 1
+    }
+   ],
+   "item_types": []
+  },
+  {
+   "id": "ore",
+   "base_price": 4.0,
+   "perishable": 0.0,
+   "bulk": 2.0,
+   "legal": true,
+   "items": [
+    {
+     "item": "iron_ore",
+     "units": 1
+    },
+    {
+     "item": "copper_ore",
+     "units": 1
+    },
+    {
+     "item": "silver_ore",
+     "units": 1
+    }
+   ],
+   "item_types": []
+  },
+  {
+   "id": "coal",
+   "base_price": 2.0,
+   "perishable": 0.0,
+   "bulk": 2.0,
+   "legal": true,
+   "items": [
+    {
+     "item": "coal",
+     "units": 1
+    }
+   ],
+   "item_types": []
+  },
+  {
+   "id": "ingots",
+   "base_price": 12.0,
+   "perishable": 0.0,
+   "bulk": 1.0,
+   "legal": true,
+   "items": [
+    {
+     "item": "iron_ingot",
+     "units": 1
+    },
+    {
+     "item": "copper_ingot",
+     "units": 1
+    },
+    {
+     "item": "steel_ingot",
+     "units": 1
+    },
+    {
+     "item": "silver_ingot",
+     "units": 1
+    }
+   ],
+   "item_types": []
+  },
+  {
+   "id": "tools",
+   "base_price": 25.0,
+   "perishable": 0.0,
+   "bulk": 1.0,
+   "legal": true,
+   "items": [],
+   "item_types": []
+  },
+  {
+   "id": "weapons",
+   "base_price": 40.0,
+   "perishable": 0.0,
+   "bulk": 1.0,
+   "legal": true,
+   "items": [],
+   "item_types": [
+    {
+     "type": "weapon",
+     "units": 1
+    }
+   ]
+  },
+  {
+   "id": "armour",
+   "base_price": 45.0,
+   "perishable": 0.0,
+   "bulk": 2.0,
+   "legal": true,
+   "items": [],
+   "item_types": [
+    {
+     "type": "armor",
+     "units": 1
+    }
+   ]
+  },
+  {
+   "id": "herbs",
+   "base_price": 2.0,
+   "perishable": 4.0,
+   "bulk": 0.5,
+   "legal": true,
+   "items": [
+    {
+     "item": "field_mushroom",
+     "units": 1
+    }
+   ],
+   "item_types": []
+  },
+  {
+   "id": "potions",
+   "base_price": 14.0,
+   "perishable": 0.3,
+   "bulk": 0.25,
+   "legal": true,
+   "items": [
+    {
+     "item": "herbal_salve",
+     "units": 1
+    }
+   ],
+   "item_types": []
+  },
+  {
+   "id": "leather",
+   "base_price": 10.0,
+   "perishable": 0.0,
+   "bulk": 1.0,
+   "legal": true,
+   "items": [
+    {
+     "item": "leather_scrap",
+     "units": 1
+    },
+    {
+     "item": "cured_leather",
+     "units": 1
+    },
+    {
+     "item": "thick_hide",
+     "units": 1
+    },
+    {
+     "item": "wolf_pelt",
+     "units": 1
+    }
+   ],
+   "item_types": []
+  },
+  {
+   "id": "cloth",
+   "base_price": 6.0,
+   "perishable": 0.0,
+   "bulk": 1.0,
+   "legal": true,
+   "items": [
+    {
+     "item": "linen_cloth",
+     "units": 1
+    },
+    {
+     "item": "wool_cloth",
+     "units": 1
+    },
+    {
+     "item": "spider_silk",
+     "units": 1
+    }
+   ],
+   "item_types": []
+  },
+  {
+   "id": "luxuries",
+   "base_price": 60.0,
+   "perishable": 0.0,
+   "bulk": 0.25,
+   "legal": true,
+   "items": [],
+   "item_types": []
+  },
+  {
+   "id": "relics",
+   "base_price": 90.0,
+   "perishable": 0.0,
+   "bulk": 0.25,
+   "legal": false,
+   "items": [],
+   "item_types": []
+  },
+  {
+   "id": "bones",
+   "base_price": 2.0,
+   "perishable": 0.0,
+   "bulk": 1.0,
+   "legal": false,
+   "items": [
+    {
+     "item": "bone_fragment",
+     "units": 1
+    },
+    {
+     "item": "long_bone",
+     "units": 1
+    }
+   ],
+   "item_types": []
+  }
+ ]
+}

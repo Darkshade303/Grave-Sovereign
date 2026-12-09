@@ -1,7 +1,7 @@
 # PROJECT STATE — Grave Sovereign (project `GraveSovereign`, pack name "NM")
 > **Claude: keep this file under ~600 lines.** One line per fact; details go to `docs/systems/<system>.md`; update at the end of every step, part, fix and content pack; chat mode = output the complete file in one code block.
 
-Last updated: `2026-12-09` · after `Step 49` written, not run · written by `Claude Code`
+Last updated: `2026-12-09` · after `Step 50 part A` written, not run · written by `Claude Code`
 
 ## 1. Project meta
 | Item | Value |
@@ -77,6 +77,7 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `47 npc-goals (Part B1)` | `Runs; simrun 10 OK (owner 2026-12-08): plans failed 4.4 %, 98 parties formed and ended, 104 trips, 553 kills, 29 retreats, 18 downed` | 2026-12-08 | Class roles / risk / weights, hunting zones, risk rule, trips through the Step 45 resolver, loot, parties. New: `scr_ai_trip` (AI), `scr_npc_party` (Society), `scr_npc_party_dev` (Debug); `.yy` / `.yyp` written by Claude; save `npcs` v5, `parties` v1; balance `risk.*`, `party.*`; `party list`, `npc zones`; 5 selftests (expected 458). B2 (on-screen combat, Possess, parity arena) not started. `docs/systems/npc_ai.md` |
 | `47 npc-goals (Part B2)` | `Written; not run in GameMaker (check_all ALL OK)` | 2026-12-08 | NPC combat, class kits, Possess, parity arena: `scr_ai_npc` (AI), `scr_ai_arena` (Debug); `npc arena`; balance `npcfight.*`, `parity.*`; no save format change; 5 selftests (expected 463). Parity not measured. `docs/systems/npc_ai.md` |
 | `49 memory-gossip-chronicle` | `Written; not run in GameMaker (check_all ALL OK, lint 0 errors)` | 2026-12-09 | Memories (ring of 24, decay at read time, affinity, `rep_` API), relationship graph, `npc_witness`, gossip (pairs, bards, daily diffusion, abstract carriers), reactions, Chronicle v2 (cap 2,000, search, notice boards), Journal tabs Rumours + Chronicle. New: `scr_memory`, `scr_npc_social`, `scr_gossip` (Society), `scr_chron_ui` (UI), `scr_memory_dev` (Debug); `memory_events.json`, `en_memory.json`, balance `memory/gossip/rep/chronicle/relations` (`sim.chronicle_cap` removed); save `npc_memory` v1 (135), `chronicle` v2; 11 selftests (expected 481 + 4 manual); `.yy` / `.yyp` written by Claude. `docs/systems/memory_chronicle.md` |
+| `50 economy (Part A)` | `Written; not run in GameMaker (check_all ALL OK, lint 0 errors, tools/econ_check.py OK)` | 2026-12-09 | Town stockpiles (18 goods), daily production / consumption / spoilage, supply-demand prices (curve 0.58-1.73, 10 % smoothing, 30 % cap), 5 scarcity events, money ledger, CPI + inflation guard, warm-up, hero trades move stock, `econ_` public API. New: `scr_econ_sim` (Economy), `scr_econ_dev` (Debug); `goods.json`, `econ_production.json`, `econ_events.json`, balance `econ.*`; save `economy` v1 (140); 8 selftests (expected 489 + 4 manual); `.yy` / `.yyp` written by Claude. Step 35 touched: `shop_price_factors` (region term), shop budget regen (`econ_shop_regen`, selftest `shop.budget` now 100), `shop_repair_cost`, `loot__gold`; stub tax posted as a faucet. Part B (routes, merchants, caravans, requests, tariffs, trade score, inspector) not started. Tuned against assumed staffing (0.85): verify with `econ simulate 200`. `docs/systems/economy.md`, `docs/schemas/econ.md` |
 
 ## 4. File inventory
 | Path | Purpose | Owner step |
@@ -165,6 +166,7 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `scr_rules` (Data), `scr_taint`, `scr_death` (Actors), `scr_remains`, `scr_shrine` (World), `scr_ui_death` (UI), `scr_death_dev` (Debug); `datafiles/data/game_rules.json`, `datafiles/data/text/en_death.json`; `datafiles/art/death_{atlas_0.png,manifest.json}`, `tools/art/sets/death.py`, `tools/art/gen_death.py`; `docs/systems/death_and_rules.md`, `docs/schemas/game_rules.md` | rules + presets; Taint / Disguise; death flow; Remains; Grave Shrines; death / rest / rules screens; console + 13 selftests; data; art set `death` (`--check` in check_all `art-death`) | 29 |
 | `scr_gear_visuals` (Items); `tools/art/rig/gear.py`, `gear_previews.py`, `tools/art/gear_visual_report.py`; `datafiles/art/gear_layers_*` | worn gear: dressing, layer art, previews, coverage | 33 |
 | `scr_quest_core`, `scr_quest_objectives`, `scr_quest_ui`, `scr_quest_selftests` (Quests), `scr_quest_dev` (Debug); `datafiles/data/quests/*.json`, `text/en_quest.json`; `docs/systems/quests.md`, `docs/schemas/quests.md` | quests, journal, tracker, markers; 9 icons in the `ui` set | 39 |
+| `scr_econ_sim` (Economy), `scr_econ_dev` (Debug); `datafiles/data/{goods,econ_production,econ_events}.json`, balance `econ`; `tools/econ_check.py`; `docs/systems/economy.md`, `docs/schemas/econ.md` | town stockpiles, prices, events, ledger, CPI (part A) | 50 |
 
 ## 5. Public API index
 **Bootstrap** → `docs/systems/bootstrap.md`
@@ -432,6 +434,7 @@ Step 35: `data/shops.json` (`docs/schemas/shops.md`), `data/text/en_shop.json`, 
 | `remains` | 1 | 150 | `{format 1, next_id, rec {id, map_id, x, y, gold, created_at, expires_at} or null}`; expiry applied lazily by `world_remains_update` | 29 |
 | `inv` | 1 | 155 (after `stats`, `spellbook`) | backpack, equipment, stashes, ground drops (item format of Step 30, lock / favourite in `meta`) | 31 |
 | `test_state` (DEBUG only) | 1 | 900 | `{counter}` (v0 `{count}` migrates) | 06 |
+| `economy` | 1 | 140 | good ids, per town stock / mult / use / short / events / 30-day history / crash days, CPI ring, inflation-guard state, ledger (after `towns`, `npcs`) | 50 A |
 Global migrations: v0 → v1 (header `terrain_id`, `mode`). Step 18: header `level` = hero level (`stats__header_level`). Step 11: header `terrain_id` = `world_terrain_id()`, `location` = region/map name key; a save from another world is refused on load (pre-Step-11 `none` accepted with a WARN). Not saved: art state, input overrides (settings file), console files.
 
 Step 35: `econ` v1 (order 6: crowns, haggle), `shops` v1 (160: stock, budget, restock days, buyback, rares), `trade_log` v1 (161: rings, 60-day aggregates).
@@ -446,6 +449,7 @@ Step 26: `skill_node_changed` {id, rank}, `tree_recomputed` {n}, `tree_respec` {
 Step 27: `spell_evolved` {spell_id, milestone, evo_id}, `hotbar_changed` {slot, spell_id}, `loadout_loaded` {index, loaded, skipped} → 52 (consumes `spell_level_up`, `spell_mastery`, `spell_learned`, `spell_cast_started`).
 Step 29 (scratch payloads, docs/systems/events.md): `hero_died`, `hero_respawned`, `remains_created`, `remains_retrieved`, `remains_expired`, `shrine_activated`, `shrine_rested`, `soul_fracture`, `hardcore_run_ended`, `rules_changed`, `taint_changed`, `taint_band_changed`, `disguise_changed` -> 65 (consumes `actor_died`, `spell_cast_completed`, `legion_summoned`, `load_finished`, `save_new_game_started`).
 Step 35: `currency_changed`, `shop_opened`, `shop_restocked`, `shop_transaction`.
+Step 50 A: `econ_day_summary`, `econ_shortage_started`, `econ_shortage_ended`, `econ_price_crash` (docs/systems/events.md).
 Step 36: `region_discovered`, `poi_discovered`, `fast_travel_started`, `fast_travel_done`.
 Step 37: `cutscene_started`, `cutscene_checkpoint`, `cutscene_ended`, `flag_changed`, `cut_sfx`, `cut_music`, `cut_quest_requested`.
 Step 39: `quest_started`, `quest_updated`, `quest_stage`, `quest_completed`, `quest_failed`, `quest_abandoned`, `quest_signal`, `ui_screen_opened`, `ui_screen_closed`.
@@ -456,6 +460,7 @@ Step 27 (`scr_spell_book_dev`): `spellbook open`, `loadout save <1-3>`, `loadout
 Step 29 (`scr_death_dev`): `die`, `shrine add|activate [id]|list`, `remains`, `remains expire`, `gold [n]` (sets the purse), `rules`, `rules set <key> <value>` (dev forces difficulty / ironman / counters), `taint [n]`, `disguise on|off [strength]`; `revive` now also ends a death sequence; `time add 4320` expires the Remains; E on a shrine (hold 1 s) activates.
 Step 30 (`scr_items_dev`): `give <id> [count] [rarity] [ilvl]`, `iteminfo <id>`, `itemlist [type|tag]`, `itemroll <id> <ilvl> <rarity> <n> [seed]`, `itemgallery`.
 Step 33 (`scr_gear_dev`): `gearbudget <def_id>` / `gearbudget <ilvl> <rarity> <slot>`, `sets`, `proc test <unique_id>`; `itemlist unique`.
+Step 50 A (`scr_econ_dev`): `econ ensure`, `econ town <id>`, `econ price <good>`, `econ stock <town> <good> <n>`, `econ event <type> <town> <good>`, `econ ledger`, `econ simulate [days]`.
 Step 33 B: `dress <actor_def> [set]`, `dress hero <set>`.
 Step 34 (`scr_craft_dev`): `craft`, `recipes`, `learnrecipe`, `skill`, `station`, `craftq`, `crafts`, `craftwait`, `craftcollect`, `craftcancel`, `repair`, `salvage`, `craftsim` (see crafting.md).
 Step 35: `crowns [show|add|set] [n]` (`gold`, `loot` still work), `shop <id>`, `shopbudget`, `restock`, `tradelog [n]`, `pricecheck <def> [shop] [ilvl rarity quality]`; `spawn test_shopkeeper`.
@@ -474,6 +479,7 @@ Step 27 adds 9 (expected 295 passed + 4 manual): `book.assign_swap`, `evolution`
 Step 29 adds 13 (expected 308 passed + 4 manual): `death.penalty_table`, `death.remains_lifecycle`, `death.remains_save`, `death.shrine_persistence`, `death.rest_minutes`, `rules.presets_data`, `rules.fractures_run_over`, `rules.locks_and_save`, `taint.bands_hysteresis`, `taint.gain_decay_events`, `taint.disguise`, `taint.save_roundtrip`, `ui.death_screens` (death / run-over / Rest / Rules screens fit at 640x360 and 1440x810, reach every control, free their widgets). Python: `gen_death.py --check` in `check_all` (`art-death`); validator schema `game_rules` + balance keys `death.*` / `taint.*`.
 Step 30 adds 7 (expected 315 passed + 4 manual): `items.data`, `merge_split`, `quality_req_value`, `affix_counts`, `roll_determinism`, `names`, `serialize`.
 Step 33 adds 5 (expected 338 passed + 4 manual): `gear.budget_table`, `coverage`, `scaling`, `set_bonus`, `proc`.
+Step 50 A adds 8 (expected 489 passed + 4 manual; `shop.budget` now expects 100): `econ.data`, `curve`, `spoilage`, `ledger`, `feeds`, `blight`, `shop_link`, `save_roundtrip`.
 Step 33 B adds 2 (expected 340 passed + 4 manual): `gear.visual_coverage`, `visual_layers`.
 Step 34 adds 9 (expected 349 passed + 4 manual): `craft.substitution`, `quality`, `skill_xp`, `queue`, `cancel_refund`, `repair_salvage`, `data`, `torch_campfire`, `recipe_book`.
 Step 35 (`scr_shop_dev`): 10 `shop.*` tests; `hud.layout_sizes` now includes the crowns row. 360 passed, 0 failed (2026-12-07).
@@ -638,7 +644,8 @@ Created in the IDE by the user: the blank project (Blank Game, GML Code) and its
 - Step 38 hooks: `TODO(step-44)` NPC traits, job, per-NPC ids · `TODO(step-52)` rep effect and `rep()` · `TODO(step-56)` open_guild · dialogue speed / auto not in settings (Step 79)
 - Step 39 hooks: `TODO(step-49)` Journal tabs Rumours / Chronicle / Grudges (55) · `TODO(step-55)` essential NPC rules (quests opt in with `failure.giver_dies`) · `TODO(step-78)` toast sounds · planned objective kinds escort / burn / fish / cook (47, 54, 67, 69)
 
-- Step 43: `TODO(step-44)` NPCs use `town_slots`; `TODO(step-50)` stock; `TODO(step-51)` hysteresis and builders; `TODO(step-54)` fire, and migrate `mournvale_burned` to plot states.
+- Step 50 A: `TODO(step-50 B)` routes, price memory, merchants, caravans, requests, tariffs, trade score, shops restocking from the stockpile, player looting of caravans, inspector page, background trade (`econ.trickle`) off; `TODO(step-51)` real taxes (stub tax is a faucet); `TODO(step-53)` blockade and bandit hooks. No item exists for grain, tools, luxuries, relics.
+- Step 43: `TODO(step-44)` NPCs use `town_slots`; ~~`TODO(step-50)` stock~~ done in 50 A (`econ_town`); `TODO(step-51)` hysteresis and builders; `TODO(step-54)` fire, and migrate `mournvale_burned` to plot states.
 - Step 43 art left out: seasonal crops, per-town banner tint, "rebuilt" timber tint, gate doors, tier GIF and per-culture mosaics; big halls look empty inside.
 - Step 43: a crafting station made from town furniture stays after that building is removed by a tier drop. The long-distance route graph (`nav_graph.bin`) does not see town walls. Plot outlines show no id labels (ids are listed in the console).
 - Step 48: see "Differences from the step prompt" in `docs/systems/npc_lifecycle.md` (no immigrants, no rank-up moves, gear is a tier, no XP from non-trip off-screen fights, dead records kept).
@@ -872,7 +879,7 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 ## 17. Next step
 **Policy (owner, 2026-12-09):** open topics (KI-034 to KI-048 and the like) are NOT worked now; all of them are revisited once every step is done.
 
-Steps 47 B2 and 48 run (selftest, arena, vacancies OK). Open: KI-048 (death rate, replacement time on a new game, split-run hash). Step 49 written, not run (compile + `selftest memory` + the acceptance list in the step prompt). Next: Step 50. Other open play checks: KI-034 to KI-042, KI-046, KI-047.
+Steps 47 B2 and 48 run (selftest, arena, vacancies OK). Open: KI-048 (death rate, replacement time on a new game, split-run hash). Steps 49 and 50 part A written, not run (compile + `selftest memory`, `selftest econ`, `selftest shop`). **Step 50 part A done; start a new chat for Part B** (routes, price memory, merchants, caravans, requests, tariffs, trade score, inspector page, switch off `econ.trickle`; read `docs/systems/economy.md` first). Next after that: Step 51. Other open play checks: KI-034 to KI-042, KI-046, KI-047.
 
 ## Play-test fixes after Steps 41-43 (2026-12-08, owner has not retested)
 - Camp crash: bosses no longer swap `ai.brain`; `ai_brain` asks `story_greymoor_boss_hold(actor)`.

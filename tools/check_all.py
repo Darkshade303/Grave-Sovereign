@@ -88,6 +88,8 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
      lambda: (TOOLS / "worldgen" / "town_planner.py").exists()),
     ("xp-curve", lambda: [str(TOOLS / "xp_curve.py"), "--check", "--fixture"], False,
      lambda: (TOOLS / "xp_curve.py").exists()),
+    ("econ-model", lambda: [str(TOOLS / "econ_check.py")], False,
+     lambda: (TOOLS / "econ_check.py").exists()),
 ]
 
 
