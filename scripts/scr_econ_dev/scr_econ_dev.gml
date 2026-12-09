@@ -11,6 +11,7 @@ function econ_dev_init() {
     con_register("econ event", "econ event <type> <town> <good>: start blight | drought | blockade | festival_demand | rebuild_demand", econ_dev__cmd_event,
         [{ name: "type", type: "string" }, { name: "town", type: "string" }, { name: "good", type: "string" }]);
     con_register("econ ledger", "econ ledger: money supply, faucets and sinks by account, CPI, inflation guard", econ_dev__cmd_ledger);
+    con_register("econ report", "econ report: one line per town (pop, unfed, key jobs, plots, food stocks, shortages)", econ_dev__cmd_report);
     con_register("econ simulate", "econ simulate <days>: simrun alias (stockpiles, prices, CPI, shortages are in the metrics)", econ_dev__cmd_sim,
         [{ name: "days", type: "int", optional: true, def: 200 }]);
 }
@@ -81,6 +82,25 @@ function econ_dev__cmd_ledger(_a) {
     con_print("CPI now " + string(round(econ_cpi_now() * 1000) / 1000) + ", 30-day " + string(round(_G.cpi * 1000) / 1000) + ", guard " + (_G.adjusting ? "ADJUSTING" : "idle")
         + " (loot x" + string(round(_G.loot_mult * 100) / 100) + ", sinks x" + string(round(_G.sink_rate * 100) / 100) + ", " + string(_G.stats.adjusts) + " adjustments)");
     con_print("last daily update " + string(round(_G.last_ms * 100) / 100) + " ms in total (sliced), " + string(_G.stats.events) + " scarcity events so far");
+}
+
+function econ_dev__cmd_report(_a) {
+    econ_dev__need_ready();
+    var _G = global.__ecs;
+    var _gf = econ_good_index("food"), _gg = econ_good_index("grain"), _gm = econ_good_index("meat"), _gs = econ_good_index("fish");
+    for (var _i = 0; _i < array_length(_G.order); _i++) {
+        var _id = _G.order[_i];
+        var _E = econ_town(_id);
+        if (_E == undefined) continue;
+        var _c = econ_sim__ctx(_id);
+        var _sh = 0;
+        for (var _g = 0; _g < array_length(_E.short); _g++) if (_E.short[_g] > 0) _sh += 1;
+        con_print(_id + " pop " + string(_c.pop) + " unfed " + string(round(_E.starved * 10) / 10)
+            + " | farmer " + string(_c.jobs[$ "farmer"] ?? 0) + " laborer " + string(_c.jobs[$ "laborer"] ?? 0) + " hunter " + string(_c.jobs[$ "hunter"] ?? 0) + " miller " + string(_c.jobs[$ "miller"] ?? 0)
+            + " | field " + string(_c.ptype[$ "field"] ?? 0) + " home " + string(_c.ptype[$ "home"] ?? 0) + " mill " + string(_c.ptype[$ "mill"] ?? 0)
+            + " | food " + string(round(_E.stock[_gf])) + " grain " + string(round(_E.stock[_gg])) + " meat " + string(round(_E.stock[_gm])) + " fish " + string(round(_E.stock[_gs]))
+            + " | short " + string(_sh) + " tier " + string(town_get(_id).tier));
+    }
 }
 
 function econ_dev__cmd_sim(_a) {
