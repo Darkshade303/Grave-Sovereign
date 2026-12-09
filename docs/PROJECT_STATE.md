@@ -694,7 +694,7 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 | `KI-003` | S3 | input+render / 03 | Step 03 code written without running GameMaker | Fixed 2026-12-03 (compiles, 57/57, layouts and GUI scale correct); gamepad hot-plug untested (no pad) | test when a pad is available |
 | `KI-002` | S3 | core / 02 | Step 02 code written without running GameMaker; GML semantics (int64 bitwise, `json_stringify` of large integers, `buffer_string` read without terminator) unverified | Fixed 2026-12-03 (all pinned selftests pass) | run F5 and report the Output; selftests pin each risk |
 | `KI-001` | S3 | bootstrap / 01 | IDE assets were written by hand into `.yy` files, not by the IDE; first project open may reformat them | Fixed 2026-12-03 (project opened and ran cleanly; IDE only added Included Files) | if the IDE reports a load error: `git checkout 0c660da -- .` and create the assets in the IDE |
-| `KI-048` | S2 | npc lifecycle / 48 | Runs: selftest 470/470, arena 5 of 5 classes OK, `npc kill`, vacancies, immigrants and pace checked by hand. Open: adventurer deaths far too low (3 in `simrun 100`, target 0.2-0.4 %/person-day; ~270 trips and ~1 % lost per trip; levers: more hunting goal weight, then `risk.target_ratio`); median replacement 5 days (target 2-4) measured on a polluted save, redo from a new game; split-run hash test not confirmed | Open | New game, `simrun 100`; `simload` split-run hash |
+| `KI-048` | S2 | npc lifecycle / 48 | Runs: selftest 470/470, arena 5 of 5 classes OK, `npc kill`, vacancies, immigrants and pace checked by hand. Open: adventurer deaths far too low (3 in `simrun 100`, target 0.2-0.4 %/person-day; ~270 trips and ~1 % lost per trip; levers: more hunting goal weight, then `risk.target_ratio`); median replacement 5 days (target 2-4) measured on a polluted save, redo from a new game; split-run hash test not confirmed | Open (deferred) | New game, `simrun 100`; `simload` split-run hash; more hunting added 2026-12-09 (shorter goal cooldowns, rank-up urge), unmeasured: new game, `simrun 20`, read `adventurer deaths per 1000 person-days` (target 2-4); then `risk.target_ratio` + arena pass if still low |
 
 
 ## 16. Decisions log
@@ -869,6 +869,8 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 - Step 43: town tiles are derived from plot states at chunk load (not journaled), instead of `bld_place` at new game: saves stay small and a damaged log cannot break a town.
 
 ## 17. Next step
+**Policy (owner, 2026-12-09):** open topics (KI-034 to KI-048 and the like) are NOT worked now; all of them are revisited once every step is done.
+
 Steps 47 B2 and 48 run (selftest, arena, vacancies OK). Open: KI-048 (death rate, replacement time on a new game, split-run hash). Next: Step 49. Other open play checks: KI-034 to KI-042, KI-046, KI-047.
 
 ## Play-test fixes after Steps 41-43 (2026-12-08, owner has not retested)
