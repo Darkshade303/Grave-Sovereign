@@ -49,7 +49,6 @@ function npc_init() {
     if (!is_struct(_G.wardrobe)) log_error("npc", "data/wardrobe.json is missing: townsfolk keep the default look");
     save_register("npcs", 5, npc__save, npc__load, npc__migrate, 128, ["towns"]);
     evt_on("save_new_game_started", NPC_OWNER, npc__on_new_game);
-    evt_on("actor_died", NPC_OWNER, npc__on_died);
     log_info("npc", string(array_length(_G.classes)) + " classes, " + string(array_length(_G.jobs)) + " jobs");
 }
 
@@ -509,17 +508,8 @@ function npc_spawn(_cls, _town) {
 
 function npc__on_new_game(_pl) {
     npc_life_reset();
+    town_life_reset();
     npc_generate_all(_pl.world_seed);
-}
-
-/// A killed NPC stays dead. TODO(step-48): death, burial and replacement.
-function npc__on_died(_pl) {
-    var _n = npc_get(_pl.aid);
-    if (_n == undefined || _n.dead || _n.tier == NpcTier.ESSENTIAL) return;
-    _n.dead = true;
-    var _p = evt_scratch();
-    _p.npc_id = _n.npc_id; _p.reason = "killed";
-    evt_emit("npc_removed", _p);
 }
 
 // =====================================================================================

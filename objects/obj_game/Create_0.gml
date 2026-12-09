@@ -218,13 +218,19 @@ npc_plan_init();                  // Step 47: actions and planner
 npc_goal_init();                  // Step 47: goals
 ai_action_init();                 // Step 47: plan actions in the Sim
 ai_trip_init();                   // Step 47 B: hunting zones and risk
+ai_npc_init();                    // Step 47 B2: people fighting on screen
 npc_party_init();                 // Step 47 B: parties (save module)
 spawn_sim_register();              // Step 45 B: zone monsters are Sim agents
 chron_init();                      // Step 45 B: save module `chronicle`
+npc_prog_init();                   // Step 48: experience and gear
+town_life_init();                  // Step 48: vacancies, morale (save module `town_life`)
+npc_death_init();                  // Step 48: death pipeline
 npc_dev_init();
 npc_life_dev_init();
 npc_goal_dev_init();
 npc_party_dev_init();
+npc_prog_dev_init();               // Step 48
+ai_arena_init();                  // Step 47 B2: `npc arena`
 sim_dev_init();
 sim_inspect_init();
 dev_playlog_init();
@@ -255,6 +261,8 @@ if (DEBUG) {
     selftest_register_npc_life(); // Step 46
     selftest_register_npcai();    // Step 47
     selftest_register_npcparty(); // Step 47 B
+    selftest_register_npcfight(); // Step 47 B2
+    selftest_register_npcprog();  // Step 48
     selftest_register_world();   // Step 11 (the tests that need the loaded world run after the boot load)
     selftest_register_time();    // Step 12
     selftest_register_nav();     // Step 13

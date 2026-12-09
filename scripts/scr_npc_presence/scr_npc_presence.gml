@@ -133,6 +133,7 @@ function npc__sim_materialise(_g) {
     // Step 46: named people's own defs have no brain; their town bodies walk like anyone's (cutscene actors do not)
     if (_def != NPC_DEF) _a.ai = { brain: npc__brain_idle, mode: 0, tx: 0, ty: 0, wait: 0, stall: 0 };
     stats_set_npc(_a, _n.level, npc_attributes(_n));
+    ai_npc_equip(_a, _n.cls, _n.level, npc_goal_gear(_n), ai_trip_retreat_hp(_n));     // Step 47
     var _gear = npc_equipment(_n);
     if (_def == NPC_DEF && global.__npc.job_by[$ _n.job].guard && array_length(_gear) > 0) gear_visual_apply(_a, gear_visual_loadout(_gear));
     if (_g.hpf < 1) actor_set_hp(_a, max(1, actor_get_hp_max(_a) * _g.hpf));
@@ -287,6 +288,7 @@ function npc_look_for(_n, _tier, _culture) {
 
 /// Walk the current trip; stand still otherwise. Anyone stops and looks at the hero when close.
 function npc__brain_idle(_a, _steps) {
+    if (ai_npc_watch(_a, _steps)) return;             // Step 47: a threat
     var _h = actor_player();
     var _close = false;
     var _dx = 0, _dy = 0;

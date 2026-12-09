@@ -87,7 +87,7 @@ function ai__sees(_a, _m, _t) {
 
 /// May a target be attacked by this monster at all?
 function ai__valid_target(_a, _t) {
-    if (_t != undefined && _t.kind == ActorKind.NPC && ai_trip_away(_t.aid)) return false;   // TODO(step-47): part B2
+    if (_t != undefined && _t.kind == ActorKind.NPC && ai_npc_downed(_t)) return false;      // Step 47: a downed adventurer is left alone
     return _t != undefined && _t != _a && _t.alive && !_t.pending && _t.map_id == _a.map_id && actor_relation(_a, _t) == ActorRel.HOSTILE;
 }
 
@@ -97,8 +97,9 @@ function ai__scan(_a, _m) {
     var _best = undefined, _bd = infinity;
     var _h = (_a.map_id == ACTOR_SELFTEST_MAP) ? actor_get(_G.test_hero) : actor_player_hero();
     if (ai__valid_target(_a, _h) && ai__sees(_a, _m, _h)) { _best = _h; _bd = point_distance(_a.pos_x, _a.pos_y, _h.pos_x, _h.pos_y); }
-    for (var _k = 0; _k < 2; _k++) {
-        var _l = actor_list_kind((_k == 0) ? ActorKind.NPC : ActorKind.MINION);
+    var _kinds = (combat_status_find(_a, "charmed") >= 0) ? 4 : 2;       // Step 47: possessed creatures hunt their own
+    for (var _k = 0; _k < _kinds; _k++) {
+        var _l = actor_list_kind((_k == 0) ? ActorKind.NPC : ((_k == 1) ? ActorKind.MINION : ((_k == 2) ? ActorKind.MONSTER : ActorKind.ANIMAL)));
         var _n = array_length(_l);
         for (var _i = 0; _i < _n; _i++) {
             var _t = _l[_i];

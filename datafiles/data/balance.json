@@ -1,5 +1,6 @@
 {
-  "npc": {"max_present": 100, "max_per_town": 250, "traits_per_npc": 3, "class_cap": 0.45, "notables_per_tier": [1, 3, 6, 12, 25], "guard_min_by_tier": [2, 4, 11, 28, 50], "guard_mix_by_tier": [{"guard": 2}, {"guard": 4}, {"guard": 10, "captain": 1}, {"guard": 23, "captain": 1, "paladin": 4}, {"guard": 40, "captain": 1, "paladin": 5, "battle_mage": 4}], "level_ranges": {"trade": [[1, 3], [2, 5], [3, 8], [5, 12], [8, 18]], "guard": [[2, 5], [5, 10], [9, 18], [15, 30], [24, 45]], "adventurer": [[2, 5], [4, 9], [7, 15], [10, 24], [15, 35]], "elite": [[5, 8], [9, 14], [14, 22], [22, 34], [30, 48]]}, "spec_class_mult": {"farming": {"farmer": 1.4}, "mining": {"blacksmith": 1.6}, "trade": {"merchant": 1.8}, "fishing": {"farmer": 1.3}}, "culture_class_mult": {"imperial": {"cleric": 1.3, "knight": 1.2}, "frontier": {"ranger": 1.8, "bard": 0.7}, "outlaw": {"rogue": 3, "cleric": 0.3, "knight": 0.5}, "peasant": {"farmer": 1.1}}},
+  "npc": {
+    "level_cap_by_tier": [12, 22, 35, 55, 75],"max_present": 100, "max_per_town": 250, "traits_per_npc": 3, "class_cap": 0.45, "notables_per_tier": [1, 3, 6, 12, 25], "guard_min_by_tier": [2, 4, 11, 28, 50], "guard_mix_by_tier": [{"guard": 2}, {"guard": 4}, {"guard": 10, "captain": 1}, {"guard": 23, "captain": 1, "paladin": 4}, {"guard": 40, "captain": 1, "paladin": 5, "battle_mage": 4}], "level_ranges": {"trade": [[1, 3], [2, 5], [3, 8], [5, 12], [8, 18]], "guard": [[2, 5], [5, 10], [9, 18], [15, 30], [24, 45]], "adventurer": [[2, 5], [4, 9], [7, 15], [10, 24], [15, 35]], "elite": [[5, 8], [9, 14], [14, 22], [22, 34], [30, 48]]}, "spec_class_mult": {"farming": {"farmer": 1.4}, "mining": {"blacksmith": 1.6}, "trade": {"merchant": 1.8}, "fishing": {"farmer": 1.3}}, "culture_class_mult": {"imperial": {"cleric": 1.3, "knight": 1.2}, "frontier": {"ranger": 1.8, "bard": 0.7}, "outlaw": {"rogue": 3, "cleric": 0.3, "knight": 0.5}, "peasant": {"farmer": 1.1}}},
   "town": {
     "tiers": [
       {"tier": 1, "name": "hamlet", "points": 0, "band_max": 199, "population": [6, 12], "guards": 2, "gear_tier": 1, "guard_posts": 2},
@@ -300,6 +301,8 @@
     "overlap_cells": 0.8,
     "known_systems": ["spells", "legion", "corpses", "stats", "crafting", "soul_vessel", "disguise", "dominion_raise_fallen", "guild", "stealth", "pickpocket", "lockpicking", "shadow_cloak", "mining", "woodcutting", "herbalism", "gravedigging", "fishing", "hunting", "cooking", "smithing", "alchemy", "enchanting", "bonecraft", "tailoring", "jewelry", "necropolis", "possess", "siege_legion", "apotheosis", "minion_lines", "soul_sight"]
   },
+  "npcfight": {"sight_px": 128, "trip_sight_px": 224, "leash_px": 224, "speed": 62, "hp_per_power": 3.0, "damage_per_power": 0.2, "ref_power": 50, "kite_min_px": 80, "kite_max_px": 112, "heal_below": 0.6, "rogue_flee_hp": 0.4, "taunt_px": 96, "think_frames": 6, "scan_frames": 20, "lost_s": 2, "downed_hp": 0.08},
+  "parity": {"tolerance": 0.15, "slice_ms": 10},
   "ai": {"think_frames": 6, "cone_half_deg": 70, "near_aware_px": 24, "los_per_frame": 100, "leash_px": 224, "leash_max_px": 288, "return_ignore_s": 3, "home_regen_s": 5, "home_px": 12, "investigate_look_s": 2, "lost_sight_s": 5, "repath_s": 0.5, "travel_ray_s": 0.25, "repath_move_px": 48, "alert_hop_s": 0.5, "howl_radius_px": 320, "howl_s": 0.8, "morale_ally_death": 0.15, "morale_penalty": 0.25, "morale_flee": 0.25, "morale_radius_px": 160, "outnumber_radius_px": 128, "flee_min_s": 3, "flee_max_s": 6, "no_initiate_level_gap": 8, "ranged_px": 128, "ranged_min_px": 56, "charge_min_px": 64, "charge_pause_s": 0.4, "charge_speed_mult": 3, "charge_damage_mult": 1.5, "charge_cooldown_s": 6},
   "spawn": {"cap_max": 24, "activate_px": 2000, "interval_s": 0.25, "tries": 8, "retry_s": 1, "min_player_px": 300, "cam_margin_px": 64, "respawn_s": 120, "respawn_jitter": 0.25, "respawn_gap_s": 5, "elite_chance": 0.05, "art_wait_s": 3, "pack_min": 2, "pack_max": 3, "gold_per_level": 0.1},
   "corpses": {
@@ -616,5 +619,8 @@
     "pelt_cooldown_s": 1.2, "jeer_gap_s": 2.5,
     "bg_scholar_xp": 1.1, "bg_survivor_hp": 20, "bg_liar_haggle": 0.95,
     "trait_unbroken_cc": 0.85, "trait_cold_regen": 1.1, "trait_cold_taint": 0.9, "trait_survivor_dodge": 0.9
-  }
+  },
+  "npcprog": {"gear_budget": 0.6, "share_min": 0.2, "ranger_hunt_mult": 1.2, "cleric_undead_mult": 1.5, "xp_per_escort": 20, "xp_per_study_hour": 10, "xp_per_heal_hp": 5, "xp_per_prayer": 5, "xp_per_scout": 15, "xp_per_profit": 4, "xp_per_craft": 20, "xp_per_gather": 8, "xp_per_produce": 1, "xp_per_listener_minute": 1, "xp_per_workday": 10, "unlock_level": {"npc_smite": 3}, "essential_down_min": 60, "essential_wake_hp": 0.25, "corpse_item_chance": 0.5},
+  "respawn": {"delay_days": {"generic": [1, 3], "notable": [5, 10]}, "tier_factor": [1.5, 1.25, 1.0, 0.8, 0.6], "settlers_per_week": 3, "pace": {"spread_days": 10, "spread_per_open": 0.8, "max_days": 16, "max_days_notable": 24, "morale_weight": 0.75, "prosperity_weight": 0.75}, "immigrant": {"max_tiles": 700, "donor_keep": 0.9}, "surge": {"floor": 0.5, "days": 10, "per_day": 2, "target": 0.75, "collapse": 0.25, "world_floor": 0.7}},
+  "morale": {"start": 70, "per_day": 1, "death": 2, "death_notable": 5, "mourn_days": 2, "mourners_max": 8, "skip_work_chance": 0.3, "prosperity": 3, "prosperity_notable": 8, "prosperity_days": 14}
 }

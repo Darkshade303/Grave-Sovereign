@@ -5,6 +5,7 @@
 #macro SPELL_OWNER   "spell"
 #macro SPELL_FILE    "data/spells.json"
 #macro SPELL_SLOTS   8
+#macro SPELL_NPC_FILE "data/npc_abilities.json"      // Step 47: castable, never in the book or the tree
 
 // =====================================================================================
 // Init / data
@@ -60,7 +61,14 @@ function spell__build() {
     var _df = data_get(_doc, "defaults", {});
     _G.default_known = data_get(_df, "known", []);
     _G.default_bar = data_get(_df, "hotbar", []);
-    var _rows = data_get(_doc, "rows", []);
+    var _rows = [];
+    var _own = data_get(_doc, "rows", []);
+    array_copy(_rows, 0, _own, 0, array_length(_own));
+    var _people = data_load_json(SPELL_NPC_FILE);
+    if (is_struct(_people)) {
+        var _more = data_get(_people, "rows", []);
+        for (var _q = 0; _q < array_length(_more); _q++) array_push(_rows, _more[_q]);
+    }
     for (var _r = 0; _r < array_length(_rows); _r++) {
         var _row = _rows[_r];
         var _id = data_get(_row, "id", "");
@@ -76,13 +84,15 @@ function spell__build() {
             desc_key: data_get(_row, "desc_key", "spell." + _id + ".desc"), aff_stat: "affinity_" + data_get(_row, "school", ""), levels: data_get(_row, "levels", []), ix: -1, icon: -1
         };
         _D[$ "id"] = _id;
+        _D.npc = data_get(_row, "npc_only", false);
+        if (_D.npc) _D.aff_stat = "";
         if (data_get(_row, "level_curve", false) != false || array_length(_D.levels) < _G.cfg.cap) _D.levels = spell_level_curve(_G.cfg.cap);
         else for (var _l = 0; _l < array_length(_D.levels); _l++) _D.levels[_l][$ "pw"] = _D.levels[_l][$ "power"] ?? 1;
         for (var _sc = 0; _sc < array_length(_G.schools); _sc++)
             if (_G.schools[_sc][$ "id"] == _D.school) _D.school_col = asset_tint_colour(_G.schools[_sc][$ "tint"] ?? "#ffffff");
-        _D.icon = asset_frame(_D.icon_key);          // missing art: magenta placeholder, one log line
+        if (!_D.npc) _D.icon = asset_frame(_D.icon_key);          // missing art: magenta placeholder, one log line
         _G.defs[$ _id] = _D;
-        array_push(_G.ids, _id);
+        if (!_D.npc) array_push(_G.ids, _id);
     }
     array_sort(_G.ids, true);
     for (var _j = 0; _j < array_length(_G.ids); _j++) _G.defs[$ _G.ids[_j]].ix = _j;
@@ -302,6 +312,7 @@ function spell_xp(_id) { return global.__spell.book.xp[$ _id] ?? 0; }
 /// @returns {Bool} False for an unknown / planned / already known spell. XP and level survive relearning.
 function spell_learn(_id) {
     var _D = spell_def(_id);
+    if (_D != undefined && _D.npc) return false;
     if (_D == undefined || _D.planned || spell_knows(_id)) return false;
     global.__spell.book.known[$ _id] = true;
     global.__spell.fx_dirty = true;

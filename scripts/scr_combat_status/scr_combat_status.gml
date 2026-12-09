@@ -93,6 +93,15 @@ function combat__status_derived(_a, _B, _S) {
         if (_d == _S) { _stk_s = max(_stk_s, _B.stk[_i]); _rem_s = max(_rem_s, _B.rem[_i]); }
     }
     _B.ctl = _ctl; _B.taken = _tk; _B.dealt = _dl;
+    if (_S.charm) {                                       // Step 47 Possess: the target takes the caster's side
+        var _fac = "";
+        for (var _c = 0; _c < _B.n; _c++) {
+            if (_B.sd[_c] != _S) continue;
+            var _by = actor_get(_B.src[_c]);
+            _fac = (_by != undefined && _by != _a) ? actor_faction_of(_by) : "player";
+        }
+        actor_set_faction_override(_a, _fac);
+    }
     var _m = array_length(_S.mods);
     if (_m == 0) return;
     if (_stk_s <= 0) { stats_mod_remove(_a, _S.src); return; }

@@ -61,6 +61,11 @@
    "id": "curse", "name_key": "status.curse", "icon": "status/icon/curse", "debuff": true,
    "duration": 5, "max_stacks": 10, "stacking": "stack", "decay_s": 5, "dmg_taken": 0.02,
    "tint": "#8040a0"
+  },
+  {
+   "id": "charmed", "name_key": "status.charmed", "icon": "status/icon/fear", "debuff": true,
+   "duration": 12, "max_stacks": 1, "stacking": "refresh", "charm": true, "break_hit": 0.15,
+   "immunity_tags": ["undead", "boss"], "tint": "#e060c0"
   }
  ]
 }

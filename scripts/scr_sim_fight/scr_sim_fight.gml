@@ -9,7 +9,7 @@ function sim_power(_g) {
     if (_g.source == "npc") {
         var _n = npc_get(_g.aid);
         if (_n != undefined) {
-            return max(1, npc_power(_n) * _hpf);
+            return max(1, npc_power_at(_n, _hpf));
         }
     }
     var _D = actor_def(_g.def_id);
@@ -115,8 +115,8 @@ function sim_fight_group(_a, _b, _seed, _announce) {
 }
 
 /// @function sim_fight_apply(result)
-/// @description Wounds the survivors and removes dead monsters and animals (once). TODO(step-48): NPC casualties are
-///              only logged until people can die off screen.
+/// @description Wounds the survivors and removes dead monsters and animals (once). People die through
+///              scr_npc_death (it hears sim_fight_resolved).
 function sim_fight_apply(_res) {
     var _S = global.__sim;
     var _now = clock_total();
@@ -129,7 +129,7 @@ function sim_fight_apply(_res) {
         var _d = _res.casualties[_c];
         var _v = sim_agent(_d.id);
         if (_v == undefined || _v.body) continue;
-        if (_v.kind == ActorKind.NPC) { log_info("sim", "abstract fight: person #" + string(_v.aid) + " would have died"); continue; }
+        if (_v.kind == ActorKind.NPC) continue;
         sim__kill_abstract(_S, _v, _d.killer_id, _now);
     }
 }

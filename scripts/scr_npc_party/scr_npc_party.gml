@@ -272,6 +272,7 @@ function npc_party_follow(_g, _n, _P, _b, _now) {
     }
     if (_tile == undefined) { npc_party_leave(_n, "nowhere to go"); return false; }
     var _px = floor((_tile[0] + 0.5) * TILE), _py = floor((_tile[1] + 0.5) * TILE);
+    if (ai_npc_recent(_g.aid)) _n.goal.to = -1;                     // a fight cut the walk short: walk again
     if (_g.last_kind == "travel" && _n.goal.to == _tile[1] * NPC_TILES + _tile[0]
         && point_distance(_g.px, _g.py, _px, _py) > TILE * AIACT_LOST_TILES) {
         npc_party_leave(_n, "unreachable");

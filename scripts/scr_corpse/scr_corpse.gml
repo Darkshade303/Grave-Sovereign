@@ -115,6 +115,7 @@ function corpse__alloc(_C, _n) {
     _C.c_decay = array_create(_n, 0); _C.c_flags = array_create(_n, 0); _C.c_size = array_create(_n, "small");
     _C.c_rarity = array_create(_n, "normal"); _C.c_last = array_create(_n, 0); _C.c_tier = array_create(_n, -1);
     _C.c_fade = array_create(_n, 1);
+    _C.c_npc = array_create(_n, undefined);      // Step 48: {id, cls, level, name, town} of a dead townsperson
 }
 
 /// New record in slot i (called by combat__corpse_put).
@@ -132,6 +133,7 @@ function corpse__fresh(_C, _i, _def, _kind) {
     _C.c_last[_i] = clock_total();
     _C.c_tier[_i] = -1;
     _C.c_fade[_i] = 1;
+    _C.c_npc[_i] = undefined;
 }
 
 /// Before a record is added: enforces the per-chunk and total caps (never reserved or `keep` records).
@@ -151,6 +153,27 @@ function corpse__make_room(_map, _x, _y) {
     }
     if (_in_chunk >= global.__corpse.cfg.per_chunk && _chunk_v >= 0) combat_corpse_remove(_chunk_v, "culled");
     else if (_C.c_n >= _C.cfg.corpse_cap && _all_v >= 0) combat_corpse_remove(_all_v, "culled");
+}
+
+/// @function corpse_set_npc(uid, npc_block)
+/// @description Step 48: marks a corpse as a townsperson's (humanoid: not raisable until Step 55).
+function corpse_set_npc(_uid, _block) {
+    var _i = combat_corpse_index(_uid);
+    if (_i < 0) return;
+    global.__combat.c_npc[_i] = _block;
+    global.__combat.c_flags[_i] |= CORPSE_F_HUMANOID;
+}
+
+/// @function corpse_npc_list()
+/// @returns {Array} [{uid, npc, px, py}] of dead townspeople
+function corpse_npc_list() {
+    var _C = global.__combat;
+    var _out = [];
+    for (var _k = 0; _k < _C.c_n; _k++) {
+        var _i = (_C.c_head + _k) mod _C.cfg.corpse_cap;
+        if (_C.c_npc[_i] != undefined) array_push(_out, { uid: _C.c_uid[_i], npc: _C.c_npc[_i], px: _C.c_x[_i], py: _C.c_y[_i] });
+    }
+    return _out;
 }
 
 /// @function corpse_info(uid)
@@ -307,8 +330,9 @@ function corpse__do_inspect(_I, _V, _a) {
     var _c = corpse_info(_I.data);
     if (_c == undefined) return "";
     var _D = actor_def(_c.def);
+    var _who = global.__combat.c_npc[combat_corpse_index(_I.data)];
     var _raisable = (legion_species_check(_a, _I.data) == "");
-    return T("corpse.msg.inspect", [(_D != undefined) ? T(_D.name_key) : _c.def, _c.level, T("corpse.stage." + corpse_stage_name(_c.stage)),
+    return T("corpse.msg.inspect", [(_who != undefined) ? _who.name : ((_D != undefined) ? T(_D.name_key) : _c.def), _c.level, T("corpse.stage." + corpse_stage_name(_c.stage)),
         T(_raisable ? "corpse.msg.raisable" : "corpse.msg.not_raisable")]);
 }
 
@@ -354,6 +378,7 @@ function corpse__save() {
                    ck: combat_credit_name(_C.c_kind[_i]), ca: _C.c_aid[_i], face: _C.c_face[_i], decay: _C.c_decay[_i], flags: _C.c_flags[_i],
                    size: _C.c_size[_i], rarity: _C.c_rarity[_i], last: _C.c_last[_i], tier: _C.c_tier[_i] };
         if (is_array(_C.c_layers[_i])) _r.look = { layers: _C.c_layers[_i], tints: _C.c_tints[_i] };
+        if (_C.c_npc[_i] != undefined) _r.npc = _C.c_npc[_i];
         array_push(_out, _r);
     }
     return { format: 1, next: _C.c_next_uid, list: _out };
@@ -382,6 +407,7 @@ function corpse__fixup() {
         var _i = (_C.c_head + _C.c_n - 1) mod _C.cfg.corpse_cap;
         _C.c_uid[_i] = _q.u; _C.c_decay[_i] = _q.decay; _C.c_flags[_i] = _q.flags; _C.c_size[_i] = _q.size;
         _C.c_rarity[_i] = _q.rarity; _C.c_last[_i] = _q.last; _C.c_tier[_i] = _q.tier;
+        _C.c_npc[_i] = _q[$ "npc"];
     }
     _C.c_next_uid = max(_C.c_next_uid, _d[$ "next"] ?? 1);
 }

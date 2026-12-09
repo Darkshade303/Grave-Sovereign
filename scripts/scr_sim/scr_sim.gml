@@ -131,6 +131,16 @@ function sim_agent_set_hpf(_g, _f, _now) {
     _g.hp_t = _now;
 }
 
+/// @function sim_agent_place(aid, px, py)
+/// @description Step 48: puts an agent without a body somewhere else (a settler at the gate); it decides again.
+function sim_agent_place(_aid, _px, _py) {
+    var _g = sim_agent(_aid);
+    if (_g == undefined || _g.body) return;
+    sim__action_drop(_g);
+    sim__agent_move(_g, _g.map_id, floor(_px), floor(_py));
+    sim__think(_g, clock_total());
+}
+
 /// @function sim_source_count(source)
 /// @returns {Real} Registered agents of a source
 function sim_source_count(_source) { return global.__sim.src_n[$ _source] ?? 0; }

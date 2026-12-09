@@ -157,3 +157,14 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 - `escort_arrived {escortee_id, destination (town id), alive}` and `escort_failed {escortee_id, cause}` — scr_ai_action.
 - `party_formed {party_id, members [npc id]}` and `party_disbanded {party_id, reason}` — scr_npc_party.
 - `npc_retreated {npc_id}` — scr_ai_trip (health under the retreat line after a trip).
+
+## NPC lifecycle (Step 48)
+
+| Event | Payload | Emitter |
+|---|---|---|
+| `npc_died` | npc_id, town_id, npc_tier, cause, killer_id, abstract, pos, guild_member | `scr_npc_death` |
+| `npc_level_up` | npc_id, level | `scr_npc_prog` |
+| `town_vacancy_opened` | town_id, slot_id, due_min, cause | `scr_town_life` |
+| `npc_replaced` | town_id, slot_id, npc_id, source | `scr_town_life` |
+| `npc_immigration_surge` | town_id | `scr_town_life` |
+| `town_collapsing` | town_id | `scr_town_life` |

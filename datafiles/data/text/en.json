@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "chron": {"npc": {"death": "{0} has died.", "level": "{0} has reached level {1}.", "replaced": "{0} has taken up the work."}, "town": {"deaths": "Death has come often to {0} today."}},
   "town": {"load": "Raising the towns..."},
   "item": {
     "barrow_key": {"name": "Barrow Key", "flavor": "Green with age. It turns more than one lock."},
@@ -889,7 +890,8 @@
     "weakness": "Weakness",
     "vulnerability": "Vulnerability",
     "shield": "Shield",
-    "curse": "Curse"
+    "curse": "Curse",
+    "charmed": "Possessed"
   },
   "corpse": {
     "verb": {"raise": "Raise", "raise_pct": "Raise ({0}% chance, {1} mana)", "harvest": "Harvest Soul", "inspect": "Inspect", "loot": "Loot"},
@@ -1254,7 +1256,7 @@
     },
     "possess": {
       "name": "Possess",
-      "desc": "Take control of a weakened foe. (Planned.)"
+      "desc": "Bend a living creature to your side for a while. A heavy blow breaks the hold."
     },
     "necrotic_salve": {
       "name": "Necrotic Salve",
@@ -1297,6 +1299,7 @@
       "desc": "The whole grave answers. (Planned.)"
     },
     "msg": {
+      "immune": "It cannot be possessed",
       "placeholder": "Placeholder (Step 24)",
       "norise": "This cannot be raised",
       "requires": "You need the Dominion perk",

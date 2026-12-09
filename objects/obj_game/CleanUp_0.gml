@@ -51,6 +51,7 @@ if (!is_duplicate) {
     save_shutdown();        // Step 06: pass-through buffers of unknown save modules
     con_shutdown();         // Step 04: history file, console font
     evt_off_owner(NPC_PRES_OWNER);   // Step 45
+    npc_death_shutdown();   // Step 48: event subscriptions
     npc_goal_shutdown();    // Step 47: event subscriptions
     npc_plan_shutdown();    // Step 47: cache maps
     npc_shutdown();         // Step 44: event subscriptions

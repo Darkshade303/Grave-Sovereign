@@ -45,6 +45,7 @@ function tree_init(_cfg) {
     tree_system_register("legion", true);
     tree_system_register("corpses", true);
     tree_system_register("stats", true);
+    tree_system_register("possess", true);      // Step 47
     evt_on("level_up", TREE_OWNER, tree__on_level_up);
     save_register("skill_tree", 1, tree__save, tree__load, tree__migrate, 145, ["stats", "spellbook", "player"]);
     save_register_fixup("skill_tree", tree__fixup);

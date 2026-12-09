@@ -1,7 +1,7 @@
 // scr_ai_trip (IDE folder AI) — Step 47 part B1: hunting trips. Which zone a person dares to enter, how strong they
 // are, and what a finished trip brings. The fight itself is Step 45's resolver (sim_fight_group); this file only feeds
 // it and hands out the result. No shared RNG stream: every roll comes from the leader's current action.
-// Docs: docs/systems/npc_ai.md. TODO(step-47): part B2 fights on screen. TODO(step-59): zone pressure adds to danger.
+// Docs: docs/systems/npc_ai.md. On screen: scr_ai_npc. TODO(step-59): zone pressure adds to danger.
 
 #macro AITRIP_SALT 4702
 
@@ -29,14 +29,15 @@ function ai_trip_is(_A) { return _A.resolver == "hunt" || _A.resolver == "fight"
 
 /// @function npc_power(record)
 /// @description Fighting strength at full health (the same number on and off screen). No allocation.
-///              TODO(step-48): progression and real gear.
+///              TODO(step-50): real gear.
 /// @returns {Real}
 function npc_power(_n) {
-    var _c = global.__npc.class_by[$ _n.cls];
-    var _sum = 0;
-    if (_c != undefined) for (var _i = 0; _i < 3; _i++) _sum += floor(_c.base_stats[_i] + _c.growth[_i] * (_n.level - 1));
-    return max(1, _sum + _n.level * 2 + npc_goal_gear(_n) * 5);
+    return ai_npc_power(_n.cls, _n.level, npc_goal_gear(_n));
 }
+
+/// @function npc_power_at(record, hp_fraction)
+/// @returns {Real} npc_power x (0.5 + 0.5 x health)
+function npc_power_at(_n, _hpf) { return npc_power(_n) * (0.5 + 0.5 * clamp(_hpf, 0, 1)); }
 
 /// Sum of the flee_hp_delta of a person's traits (brave < 0, cowardly > 0).
 function ai_trip__nerve(_n) {
@@ -140,15 +141,6 @@ function ai_trip_known(_n) {
     return array_length(_L) == 0 || _L[0].danger <= npc_power(_n) * ai_trip_ratio(_n);
 }
 
-/// @function ai_trip_away(aid)
-/// @description True while an adventurer is out on a trip. Monsters leave them alone until people can fight on screen.
-///              TODO(step-47): part B2 removes this.
-/// @returns {Bool}
-function ai_trip_away(_aid) {
-    var _n = npc_get(_aid);
-    return _n != undefined && _n.goal != undefined && _n.goal.out;
-}
-
 // =====================================================================================
 // The outcome
 // =====================================================================================
@@ -226,7 +218,7 @@ function ai_trip__wound(_m, _loss, _downed, _now) {
 /// @function ai_trip_resolve(agent, record, action, now)
 /// @description The end of a hunt or a monster fight, for one person or their party: one call of the Step 45 resolver,
 ///              then kills, loot and wounds. Casualties are reported once (sim_fight_resolved); dead monsters are removed
-///              by the Sim. TODO(step-48): a downed person can die.
+///              by the Sim. A person who falls here dies (scr_npc_death hears sim_fight_resolved).
 function ai_trip_resolve(_g, _n, _A, _now) {
     var _G = global.__aitrip;
     var _s = npc_goal_state(_n);
@@ -247,13 +239,23 @@ function ai_trip_resolve(_g, _n, _A, _now) {
     var _healer = false;
     for (var _i = 0; _i < array_length(_members); _i++) {
         var _m = _members[_i];
-        var _pw = npc_power(_m) * ai_trip__hpf(sim_agent(_m.npc_id), _now);
+        var _pw = npc_power_at(_m, ai_trip__hpf(sim_agent(_m.npc_id), _now));
         _power += _pw;
         array_push(_side, { aid: _m.npc_id, pw: _pw });
         if (npc_party_role(_m.cls) == "healer") _healer = true;
     }
     // as many monsters as the target kill count; together they are one encounter of the zone's strength
     var _want = clamp(floor(1 + 3 * _power / max(1, _Z.danger)), 1, _G.max_kills);
+    // what was killed on screen already counts; a watched party that fought gets no unseen fight on top
+    var _seen = _s[$ "seen"] ?? 0;
+    _s[$ "seen"] = 0;
+    _want -= _seen;
+    if (_want <= 0 || (_g[$ "body"] == true && (_seen > 0 || ai_npc_fighting(_g.aid)))) {
+        _G.trips += 1;
+        _s.zone = "";
+        if (_party != undefined) npc_party_disband(_party, "done");
+        return;
+    }
     var _prey = (_n.npc_id > 0) ? ai_trip__prey(_Z.id, _want) : [];
     var _foes = array_create(_want, undefined);
     var _kind = {};
@@ -274,13 +276,29 @@ function ai_trip_resolve(_g, _n, _A, _now) {
     var _downed = {};
     var _monsters = { casualties: [], hp_loss: [] };
     var _kills = 0;
+    var _slain = [];
     for (var _d = 0; _d < array_length(_res.casualties); _d++) {
         var _dead = _res.casualties[_d];
         if (_dead.side == 0) { _downed[$ string(_dead.id)] = true; _G.downed += 1; continue; }
         var _k = _kind[$ string(_dead.id)];
         ai_trip__loot(_k[0], _k[1], rng_hash(_seed, 100 + _kills, SIM_SALT), _loot);
         array_push(_monsters.casualties, _dead);
+        array_push(_slain, _k);
         _kills += 1;
+    }
+    // the living share the experience and the loot
+    var _alive = [];
+    var _sum = 0;
+    for (var _l = 0; _l < array_length(_members); _l++) {
+        if (_members[_l].dead) continue;
+        array_push(_alive, _members[_l]);
+        _sum += _side[_l].pw;
+    }
+    for (var _l2 = 0; _l2 < array_length(_members); _l2++) {
+        var _who2 = _members[_l2];
+        var _share = _side[_l2].pw / max(1, _sum);
+        if (_who2.dead || _share < global.__npcprog.share_min) continue;
+        for (var _x = 0; _x < array_length(_slain); _x++) npc_prog_kill(_who2, _slain[_x][0], _slain[_x][1], _share, true);
     }
     var _loss = {};
     for (var _h = 0; _h < array_length(_res.hp_loss); _h++) {
@@ -290,11 +308,12 @@ function ai_trip_resolve(_g, _n, _A, _now) {
     }
     if (_n.npc_id > 0) sim_fight_apply(_monsters);
     for (var _w = 0; _w < array_length(_members); _w++) {
+        if (_members[_w].dead) continue;
         var _who = string(_members[_w].npc_id);
         var _hurt = (_loss[$ _who] ?? 0) * (_healer ? _G.healer : 1);
         ai_trip__wound(_members[_w], _hurt, _downed[$ _who] == true, _now);
     }
-    npc_party_share(_members, _loot);
+    if (array_length(_alive) > 0) npc_party_share(_alive, _loot);
     _G.trips += 1;
     _G.kills += _kills;
     _s.zone = "";

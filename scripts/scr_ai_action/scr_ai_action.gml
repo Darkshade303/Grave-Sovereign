@@ -66,6 +66,7 @@ function ai_action_think(_g, _n, _b, _chosen, _now) {
     var _was = _n.act;
     var _key = floor(_py / TILE) * NPC_TILES + floor(_px / TILE);
     var _walked = _g.last_kind == "travel" && _was == AIACT_WALK && _s.to == _key;     // arrived, or gave up
+    if (_walked && _dist > TILE * AIACT_LOST_TILES && ai_npc_recent(_g.aid)) _walked = false;     // a fight cut the walk short
     if (!_walked && _dist > TILE * 1.5) {
         npc_poi_release(_n);
         _n.act = AIACT_WALK;
@@ -169,6 +170,7 @@ function ai_action_advance(_g, _n, _id, _minutes, _now) {
     _s.done += _minutes;
     if (_s.done < _A.minutes) return false;
     ai_action_apply(_g, _n, _A, _now);
+    if (_n.dead) return true;                          // fell on the way
     _s.done = 0;
     _s.at += 1;
     if (_s.at >= array_length(_s.plan)) npc_goal_complete(_n, _now);
@@ -197,6 +199,7 @@ function ai_action_apply(_g, _n, _A, _now) {
     var _G = global.__npcgoal;
     var _s = npc_goal_state(_n);
     var _r = rng_hash01(rng_hash(sim_seed(), _g.aid, _g.serial), AIACT_SALT_ROLL, SIM_SALT);
+    var _gold0 = _n.gold, _goods0 = _s.goods;
     switch (_A.resolver) {
         case "hunt":
         case "fight":  ai_trip_resolve(_g, _n, _A, _now); break;
@@ -211,12 +214,7 @@ function ai_action_apply(_g, _n, _A, _now) {
                 _s.potion = true;
             }
             break;
-        case "buy_gear":
-            var _T = town_get(_n.town);
-            var _price = npc_goal_gear_price(_n);
-            var _tier = npc_goal_gear(_n);
-            if (_T != undefined && _tier < _T.tier && _n.gold >= _price) { ai_action__spend(_n, _price); _s.gear = _tier + 1; }
-            break;
+        case "buy_gear": npc_prog_gear(_n); break;
         case "buy_goods":
             if (_n.gold >= _G.capital) { ai_action__spend(_n, _G.capital); _s.goods += _G.capital; }
             break;
@@ -228,6 +226,7 @@ function ai_action_apply(_g, _n, _A, _now) {
         case "deliver": ai_action__paid(_n, 4 + floor(_r * 6)); break;
         case "heal":    sim_agent_set_hpf(_g, 1, _now); break;
     }
+    npc_prog_action(_n, _A, _gold0, _goods0, _r);
 }
 
 // =====================================================================================
@@ -260,6 +259,7 @@ function ai_escort__end(_n, _alive, _cause) {
     _p.escortee_id = _s.esc;
     if (_cause == "") {
         _p.destination = _s.dest; _p.alive = _alive;
+        if (_alive && _n.cls == "knight") npc_prog_gain(_n, global.__npcprog.escort);
         evt_emit("escort_arrived", _p);
     } else {
         _p.cause = _cause;

@@ -188,7 +188,13 @@ function npc_life__catch(_n, _now) {
     var _before = array_create(NPCLIFE_NEEDS, 0);
     array_copy(_before, 0, _n.needs, 0, NPCLIFE_NEEDS);
     var _A = _L.acts[$ _n.act];
-    if (_n.act_min >= 0 && _now > _n.act_min) npc_life_settle(_n.needs, (_A == undefined) ? undefined : _A.fx, _L.decay, _now - _n.act_min);
+    // Step 48: a glum town wears safety and purpose down up to 10 % faster, a cheerful one slower
+    static _decay = array_create(NPCLIFE_NEEDS, 0);
+    array_copy(_decay, 0, _L.decay, 0, NPCLIFE_NEEDS);
+    var _mood = 1 - clamp((town_morale(_n.town) - 70) / 30, -1, 1) * 0.1;
+    _decay[NpcNeed.SAFETY] *= _mood;
+    _decay[NpcNeed.PURPOSE] *= _mood;
+    if (_n.act_min >= 0 && _now > _n.act_min) npc_life_settle(_n.needs, (_A == undefined) ? undefined : _A.fx, _decay, _now - _n.act_min);
     var _J = global.__npc.job_by[$ _n.job];
     var _want = max(1, ((_J == undefined) ? 3 : _J.wage_per_day) * _L.gold_days);
     _n.needs[NpcNeed.WEALTH] = round(100 * clamp(_n.gold / _want, 0, 1));
@@ -212,6 +218,7 @@ function npc_life__pay(_n, _now) {
     var _w = min(_J.wage_per_day, max(0, _T.treasury));
     _T.treasury -= _w;
     _n.gold += _w;
+    npc_prog_workday(_n);
 }
 
 /// Daily stub tax so the treasuries can pay. TODO(step-51): real taxes (a money source for Step 50).
@@ -487,6 +494,7 @@ function npc_life_think(_g, _n, _now) {
     if (_id == "work" && array_get_index(_L.outdoor, _n.job) >= 0 && npc_life__foul(_n.town, _now)) _id = "shelter";
     var _away = (_L.absent[$ _key] ?? undefined) != undefined && _L.absent[$ _key].end_min > _now;
     if (_away) _id = "shelter";
+    if (_id == "work" && npc_mourning_skips(_n, _now)) { _id = "sit_rest"; _away = true; }     // Step 48
     // Step 47: in free time, and in the work hours of people without a station, a goal may take this decision
     if (!_away && _post == _n && ai_action_think(_g, _n, _b, _chosen, _now)) {
         if (_b[2] == "work") npc_life__pay(_n, _now);
@@ -515,6 +523,7 @@ function npc_life_think(_g, _n, _now) {
     }
     _n.act = _A.id;
     npc_life__staffed(_n, _was);
+    if (_A.id == "pray" && _was != "pray" && _n.cls == "cleric") npc_prog_gain(_n, global.__npcprog.prayer);
     var _dur = clamp(_b[1] - _min, 1, _L.max_stay);
     var _rounds = _A.place == "post" || (_A.place == "work" && _n.work < 0);
     if (_rounds) _dur = min(_dur, 8 + (_n.serial mod 9));          // a short stop, not all the same length

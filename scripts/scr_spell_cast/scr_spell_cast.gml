@@ -31,7 +31,7 @@ function spell_cast_init() {
         area: spell__fx_area, chain: spell__fx_chain, drain: spell__fx_drain, aura: spell__fx_aura,
         teleport: spell__fx_teleport, summon: spell__fx_stub, raise: spell__fx_stub,    // TODO(step-25) summon, TODO(step-24) raise
         spikes: spell__fx_spikes, cone: spell__fx_cone, corpse_blast: spell__fx_corpse_blast, placeholder: spell__fx_stub,
-        raise_dead: spell__fx_raise, harvest: spell__fx_harvest
+        raise_dead: spell__fx_raise, harvest: spell__fx_harvest, possess: spell__fx_possess
     };
     evt_on("actor_damaged", SPELL_OWNER, spell__on_damaged);
     evt_on("actor_died", SPELL_OWNER, spell__on_died);
@@ -183,6 +183,7 @@ function spell_can_cast(_a, _id, _aim, _level = 0) {
         if (_t == undefined || !_t.alive) return "target";
         if (point_distance(_a.pos_x, _a.pos_y, _t.pos_x, _t.pos_y) > _R.range + _t.hit_radius) return "range";
         if (!spell__los(_a, _t.pos_x, _t.pos_y)) return "los";
+        if (_first == "possess" && !spell_possessable(_t)) return "immune";
     }
     return "";
 }
@@ -289,7 +290,7 @@ function spell_cast(_a, _id, _aim, _level = 0) {
     _G.peak = max(_G.peak, _G.active);
     // snapshot: level / evolution (R), spell damage and cooldown multipliers, crit, credit
     _c.R = _R; _c.aid = _a.aid; _c.book = _book; _c.map = _a.map_id;
-    _c.dmg_mult = actor_get_stat(_a, "spell_dmg_mult") * (1 + actor_get_stat(_a, _R.def.aff_stat));    // Step 27: school affinity
+    _c.dmg_mult = actor_get_stat(_a, "spell_dmg_mult") * (1 + ((_R.def.aff_stat == "") ? 0 : actor_get_stat(_a, _R.def.aff_stat)));    // Step 27: school affinity
     _c.cd_mult = actor_get_stat(_a, "cooldown_mult");
     _G.A[$ "id"] = _id;
     _a.aim_angle = _aim.angle;
@@ -310,7 +311,7 @@ function spell_cast(_a, _id, _aim, _level = 0) {
     _c.phase = (_R.mode == "channel") ? SpellPhase.CHANNEL : ((_R.time_s > 0) ? SpellPhase.CASTING : SpellPhase.RESOLVING);
     actor_set_state(_a, ActorState.CAST);
     spell_emit("spell_cast_started", _id, _R.level, _a.aid);
-    log_info("spell", "cast " + _id + " level " + string(_R.level) + " power x" + string_format(_R.pw, 1, 2) + " by " + string(_a.aid));
+    if (_book) log_info("spell", "cast " + _id + " level " + string(_R.level) + " power x" + string_format(_R.pw, 1, 2) + " by " + string(_a.aid));
     if (_c.phase == SpellPhase.RESOLVING) spell__resolve_cast(_c, _a);
     return "";
 }
@@ -418,6 +419,7 @@ function spell_interrupt(_aid, _kind) {
 
 /// Damage interrupts a long cast: one hit >= 8 % max hp on a cast of >= 1 s, unless interrupt_resist saves it.
 function spell__on_damaged(_p) {
+    spell__break_charm(_p);
     var _c = spell_current(_p.target_id);
     if (_c == undefined || _p.dot || _p.killed) return;
     var _G = global.__spell;
@@ -490,15 +492,16 @@ function spell__tick_cast(_c, _dt) {
 }
 
 /// Casts, channels and zones of one frame (selftests call this too).
-/// @function spell_tick_all(dt)
-function spell_tick_all(_dt) {
+/// @function spell_tick_all(dt, [only_map])
+/// @description only_map: just that map's casts, no zones (the parity arena).
+function spell_tick_all(_dt, _only = "") {
     var _G = global.__spell;
     if (_G.active <= 0) return;
     for (var _i = 0; _i < _G.cfg.pool; _i++) {
         var _c = _G.pool[_i];
-        if (_c.phase == SpellPhase.CASTING || _c.phase == SpellPhase.CHANNEL) spell__tick_cast(_c, _dt);
+        if ((_only == "" || _c.map == _only) && (_c.phase == SpellPhase.CASTING || _c.phase == SpellPhase.CHANNEL)) spell__tick_cast(_c, _dt);
     }
-    spell__zones_tick(_dt);
+    if (_only == "") spell__zones_tick(_dt);
 }
 
 /// @function spell_update(tick)
@@ -602,7 +605,9 @@ function spell__fx_drain(_c, _e, _a, _t, _x, _y) {
 function spell__fx_heal(_c, _e, _a, _t, _x, _y) {
     var _to = ((_e[$ "to"] ?? "target") == "self" || _t == undefined) ? _a : _t;
     if (_to == undefined) return;
+    var _hp0 = actor_get_hp(_to);
     combat_heal(_to, (_e[$ "base"] ?? 0) * _c.R.pw * _c.dmg_mult);
+    if (_a != undefined && _a.kind == ActorKind.NPC) npc_prog_healed(_a.aid, actor_get_hp(_to) - _hp0);     // Step 48
     spell__mark(_c, _to);
 }
 
@@ -882,6 +887,37 @@ function spell__fx_teleport(_c, _e, _a, _t, _x, _y) {
 }
 
 /// Refused in spell_can_cast; never reached.
+/// @function spell_possessable(target)
+/// @returns {Bool} Living creatures and generic or notable townspeople; never undead, bosses, essential or story people
+function spell_possessable(_t) {
+    if (_t == undefined || !_t.alive) return false;
+    var _tags = combat_cdef(_t.def_id).tags;
+    if (array_get_index(_tags, "undead") >= 0 || array_get_index(_tags, "boss") >= 0) return false;
+    if (global.__gm != undefined && story_gm__boss_of(_t.aid) != undefined) return false;
+    if (_t.kind == ActorKind.MONSTER || _t.kind == ActorKind.ANIMAL) return true;
+    if (_t.kind != ActorKind.NPC) return false;
+    var _n = npc_get(_t.aid);
+    return _n != undefined && _n.tier != NpcTier.ESSENTIAL;
+}
+
+/// Step 47: the charmed status gives the caster's side; whatever the target was doing stops.
+function spell__fx_possess(_c, _e, _a, _t, _x, _y) {
+    if (!spell_possessable(_t)) return;
+    if (!combat_status_apply(_t, _e.status, (_e[$ "duration"] ?? 12) * _c.R.duration, 1, _c.aid, _c.S.kind, _c.S.owner)) return;
+    spell__mark(_c, _t);
+    combat_swing_cancel(_t);
+    var _m = ai_component(_t);
+    if (_m != undefined) { ai__set(_t, _m, AiState.IDLE); _m.target = -1; _m.wait = 0.3; _m.ignore_t = 0; }
+}
+
+/// A hard enough hit ends a charm (statuses.json `break_hit`, share of max HP).
+function spell__break_charm(_p) {
+    if (_p.dot || _p.killed) return;
+    var _v = actor_get(_p.target_id);
+    var _i = combat_status_find(_v, "charmed");
+    if (_i >= 0 && _p.amount >= _v.cb.sd[_i].break_hit * actor_get_hp_max(_v)) combat_status_remove(_v, "charmed");
+}
+
 function spell__fx_stub(_c, _e, _a, _t, _x, _y) {
 }
 
@@ -917,6 +953,11 @@ function spell_hero_aim(_a, _Ctl, _id) {
     if (_R != undefined && _R.target == "actor") {
         var _px = _mouse ? render_mouse_world_x() : _m.x, _py = _mouse ? render_mouse_world_y() : _m.y;
         _m.aid = spell_pick_target(_a, _px, _py, _m.angle, _range);
+        // Step 47: Possess may point at a townsperson, who is not hostile
+        if (array_length(_R.effects) > 0 && _R.effects[0][$ "kind"] == "possess") {
+            var _u = actor_query_nearest(_a.map_id, _px, _py, _G.cfg.pick_px, ACTOR_KIND_ALL, _a.aid, true);
+            if (spell_possessable(_u)) _m.aid = _u.aid;
+        }
     }
     return _m;
 }

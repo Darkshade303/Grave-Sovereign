@@ -349,6 +349,7 @@ function loot_kill_ctx(_t) {
 /// @description The one roll of a kill (combat__loot_hook). corpse_uid -1 = no corpse record.
 function loot_on_death(_t, _uid) {
     if (_t.map_id == ACTOR_SELFTEST_MAP || (_t.kind != ActorKind.MONSTER && _t.kind != ActorKind.ANIMAL)) return;
+    if (ai_npc_take_loot(_t)) return;                       // Step 47: a townsperson's kill
     var _row = corpse_species_row(_t.def_id);
     var _tid = (_row != undefined) ? (_row[$ "loot_table"] ?? "") : "";
     var _t_row = data_row("loot_tables", _tid);
@@ -370,6 +371,13 @@ function loot_on_death(_t, _uid) {
         global.__loot.S.corpse[$ string(_uid)] = { gold: _res.gold, stacks: _res.stacks, map_id: _t.map_id, px: _t.pos_x, py: _t.pos_y };
     } else loot_spill(_res, _t.map_id, _t.pos_x, _t.pos_y);
     evt_emit("loot_dropped", { table: _tid, source: _t.def_id, count: _count });
+}
+
+/// @function loot_corpse_put(corpse_uid, gold, stacks, map_id, px, py)
+/// @description Step 48: what a dead townsperson carried.
+function loot_corpse_put(_uid, _gold, _stacks, _map, _px, _py) {
+    if (_gold <= 0 && array_length(_stacks) == 0) return;
+    global.__loot.S.corpse[$ string(_uid)] = { gold: _gold, stacks: _stacks, map_id: _map, px: _px, py: _py };
 }
 
 /// @function loot_corpse_open(corpse_uid)

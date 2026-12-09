@@ -85,7 +85,7 @@ function ai__map(_a) {
 /// @function ai_component(actor)
 /// @returns {Struct|Undefined} The AI memory of a monster (undefined: no monster brain / not yet thought)
 function ai_component(_a) {
-    if (_a == undefined || _a.ai == undefined || (_a.ai.brain != ai_brain && _a.ai.brain != legion_brain)) return undefined;
+    if (_a == undefined || _a.ai == undefined || (_a.ai.brain != ai_brain && _a.ai.brain != legion_brain && _a.ai.brain != ai_npc_brain)) return undefined;
     var _m = _a.ai[$ "m"];
     if (_m == undefined) {
         _m = { aid: -1, path: array_create(AI_PATH_CAP * 2, 0), cd: array_create(AI_ATK_CAP, 0), stuck: nav_stuck_create(AI_OWNER), path_h: -1 };
@@ -200,7 +200,7 @@ function ai_engage(_a, _t) {
 /// @description Go and look (ignored while fighting or in the first seconds of a return).
 function ai_investigate(_a, _x, _y) {
     var _m = ai_component(_a);
-    if (_m == undefined || _a.kind == ActorKind.MINION || ai_is_engaged(_m) || _m.ignore_t > 0 || _m.never) return;
+    if (_m == undefined || _a.kind == ActorKind.MINION || _a.ai.brain == ai_npc_brain || ai_is_engaged(_m) || _m.ignore_t > 0 || _m.never) return;
     if (point_distance(_m.home_x, _m.home_y, _x, _y) > _m.leash) return;
     ai__set(_a, _m, AiState.INVESTIGATE);
     _m.gx = _x; _m.gy = _y; _m.t = 0; _m.phase = 0;

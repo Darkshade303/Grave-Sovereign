@@ -101,7 +101,13 @@
     "escort": 1.4,
     "fight_monsters": 1.4
    },
-   "typical_day": "Drills or walks the wall, hunts monsters with a party, rests at the inn."
+   "typical_day": "Drills or walks the wall, hunts monsters with a party, rests at the inn.",
+   "combat": {
+    "style": "tank",
+    "attack": "npc_strike",
+    "hp": 1.3,
+    "damage": 0.9
+   }
   },
   {
    "id": "ranger",
@@ -168,7 +174,13 @@
     "forage": 1.4,
     "fight_monsters": 1.2
    },
-   "typical_day": "Leaves early to hunt and scout, sells hides at the market."
+   "typical_day": "Leaves early to hunt and scout, sells hides at the market.",
+   "combat": {
+    "style": "kite",
+    "attack": "npc_shot",
+    "hp": 0.9,
+    "damage": 1.0
+   }
   },
   {
    "id": "mage",
@@ -234,7 +246,13 @@
     "fight_monsters": 2.0,
     "sell_loot": 1.2
    },
-   "typical_day": "Studies at home, joins a party when coin or practice calls."
+   "typical_day": "Studies at home, joins a party when coin or practice calls.",
+   "combat": {
+    "style": "caster",
+    "attack": "npc_strike",
+    "hp": 0.8,
+    "damage": 1.0
+   }
   },
   {
    "id": "cleric",
@@ -301,7 +319,13 @@
     "heal": 1.5,
     "fight_monsters": 1.2
    },
-   "typical_day": "Prays and tends the hurt, goes out to keep a party alive."
+   "typical_day": "Prays and tends the hurt, goes out to keep a party alive.",
+   "combat": {
+    "style": "healer",
+    "attack": "npc_strike",
+    "hp": 1.1,
+    "damage": 0.8
+   }
   },
   {
    "id": "rogue",
@@ -366,7 +390,13 @@
     "socialise": 1.3,
     "fight_monsters": 1.4
    },
-   "typical_day": "Listens at the inn, scouts the roads, takes what a fight pays."
+   "typical_day": "Listens at the inn, scouts the roads, takes what a fight pays.",
+   "combat": {
+    "style": "flank",
+    "attack": "npc_strike",
+    "hp": 0.9,
+    "damage": 1.15
+   }
   },
   {
    "id": "merchant",
@@ -433,7 +463,13 @@
     "hire_escort": 1.2,
     "deliver": 1.2
    },
-   "typical_day": "Buys in the morning, sells or travels, counts coin at night."
+   "typical_day": "Buys in the morning, sells or travels, counts coin at night.",
+   "combat": {
+    "style": "civil",
+    "attack": "npc_strike",
+    "hp": 1.0,
+    "damage": 0.4
+   }
   },
   {
    "id": "blacksmith",
@@ -496,7 +532,13 @@
     "buy": 1.2,
     "sell": 1.2
    },
-   "typical_day": "Works the forge, buys stock, sells what was made."
+   "typical_day": "Works the forge, buys stock, sells what was made.",
+   "combat": {
+    "style": "civil",
+    "attack": "npc_strike",
+    "hp": 1.0,
+    "damage": 0.4
+   }
   },
   {
    "id": "alchemist",
@@ -558,7 +600,13 @@
     "brew": 1.4,
     "sell": 1.2
    },
-   "typical_day": "Gathers herbs, brews, sells the bottles."
+   "typical_day": "Gathers herbs, brews, sells the bottles.",
+   "combat": {
+    "style": "civil",
+    "attack": "npc_strike",
+    "hp": 1.0,
+    "damage": 0.4
+   }
   },
   {
    "id": "farmer",
@@ -631,7 +679,13 @@
     "sell": 1.2,
     "fetch_water": 1.2
    },
-   "typical_day": "Tends the fields, fetches water, sells the surplus."
+   "typical_day": "Tends the fields, fetches water, sells the surplus.",
+   "combat": {
+    "style": "civil",
+    "attack": "npc_strike",
+    "hp": 1.0,
+    "damage": 0.4
+   }
   },
   {
    "id": "bard",
@@ -694,7 +748,13 @@
     "socialise": 1.3,
     "travel_to": 1.2
    },
-   "typical_day": "Sleeps late, collects stories, plays at the inn."
+   "typical_day": "Sleeps late, collects stories, plays at the inn.",
+   "combat": {
+    "style": "civil",
+    "attack": "npc_strike",
+    "hp": 1.0,
+    "damage": 0.4
+   }
   }
  ]
 }

@@ -1991,6 +1991,7 @@ STATUS_FIELDS: dict[str, FieldRule] = {
     "tick": ("object", False), "stat_mods": ("array", False), "control": ("array", False), "immunity_tags": ("array", False),
     "tint": ("string", False), "diminishing": ("bool", False), "dmg_taken": ("number", False), "dmg_dealt": ("number", False),
     "absorb": ("number", False), "decay_s": ("number", False), "note": ("string", False),
+    "charm": ("bool", False), "break_hit": ("number", False),
 }
 PROJECTILE_FIELDS: dict[str, FieldRule] = {
     "id": ("id", True), "speed": ("number", True), "radius": ("number", True), "lifetime": ("number", True),
@@ -2271,7 +2272,7 @@ def schema_spells(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> 
     schools = {s.get("id") for s in doc.get("schools", []) if isinstance(s, dict)}
     projs, statuses = _ids_of("projectiles.json"), _ids_of("statuses.json")
     kinds = {"damage", "heal", "status", "projectile", "area", "chain", "drain", "aura", "teleport", "summon", "raise",
-             "spikes", "cone", "corpse_blast", "placeholder", "raise_dead", "harvest"}
+             "spikes", "cone", "corpse_blast", "placeholder", "raise_dead", "harvest", "possess"}
     types = {"physical", "fire", "frost", "shock", "poison", "necrotic", "holy"}
     seen: set[str] = set()
     frames, vfx = _art_frame_keys(), _ids_of("vfx.json")
@@ -2288,7 +2289,7 @@ def schema_spells(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> 
                 continue
             if k in ("damage", "drain") and (e.get("type") not in types or type_name(e.get("base")) != "number"):
                 rep.error(rel, rid, where, f"{k} needs a damage type and a numeric base")
-            if k == "status" and e.get("status") not in statuses:
+            if k in ("status", "possess") and e.get("status") not in statuses:
                 rep.error(rel, rid, where, f"'{e.get('status')}' is not a status id")
             if k == "projectile" and e.get("projectile") not in projs:
                 rep.error(rel, rid, where, f"'{e.get('projectile')}' is not a projectile id")

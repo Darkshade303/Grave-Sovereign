@@ -34,3 +34,5 @@ Rows: bleed, burn, curse, fear, poison, regen, shield, slow, stun, vulnerability
 | Version | Step | Change |
 |---|---|---|
 | 1 | 19 | created |
+
+Step 47: `charm` (bool) puts the holder on the applier's side while it lasts; `break_hit` (share of max HP) ends it on one hit that large.

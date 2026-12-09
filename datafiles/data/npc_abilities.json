@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "notes": "spells.json row shape, npc_only; not loaded into the hero's spell system. TODO(step-47).",
+ "notes": "spells.json row shape, npc_only; cast by NPC fighters only (never in the book or the tree).",
  "rows": [
   {
    "id": "npc_shield_bash",
@@ -10,7 +10,7 @@
    "tags": [
     "npc"
    ],
-   "status": "planned",
+   "status": "live",
    "requires_system": "",
    "cost": {
     "mana": 0
@@ -25,14 +25,14 @@
     "interruptible": true,
     "gcd": true
    },
-   "target": "direction",
+   "target": "actor",
    "range_px": 24,
    "shape": {},
    "effects": [
     {
      "kind": "damage",
      "type": "physical",
-     "base": 8
+     "base": 12
     }
    ],
    "taint": 0,
@@ -50,7 +50,7 @@
    "tags": [
     "npc"
    ],
-   "status": "planned",
+   "status": "live",
    "requires_system": "",
    "cost": {
     "mana": 0
@@ -66,13 +66,19 @@
     "gcd": true
    },
    "target": "direction",
-   "range_px": 220,
+   "range_px": 160,
    "shape": {},
    "effects": [
     {
-     "kind": "damage",
-     "type": "physical",
-     "base": 14
+     "kind": "projectile",
+     "projectile": "bolt",
+     "effects": [
+      {
+       "kind": "damage",
+       "type": "physical",
+       "base": 20
+      }
+     ]
     }
    ],
    "taint": 0,
@@ -90,12 +96,12 @@
    "tags": [
     "npc"
    ],
-   "status": "planned",
+   "status": "live",
    "requires_system": "",
    "cost": {
-    "mana": 0
+    "mana": 10
    },
-   "cooldown_s": 3,
+   "cooldown_s": 2,
    "cast": {
     "mode": "instant",
     "time_s": 0,
@@ -106,13 +112,19 @@
     "gcd": true
    },
    "target": "direction",
-   "range_px": 200,
+   "range_px": 150,
    "shape": {},
    "effects": [
     {
-     "kind": "damage",
-     "type": "arcane",
-     "base": 14
+     "kind": "projectile",
+     "projectile": "bolt",
+     "effects": [
+      {
+       "kind": "damage",
+       "type": "shock",
+       "base": 18
+      }
+     ]
     }
    ],
    "taint": 0,
@@ -130,10 +142,10 @@
    "tags": [
     "npc"
    ],
-   "status": "planned",
+   "status": "live",
    "requires_system": "",
    "cost": {
-    "mana": 0
+    "mana": 12
    },
    "cooldown_s": 8,
    "cast": {
@@ -145,13 +157,13 @@
     "interruptible": true,
     "gcd": true
    },
-   "target": "direction",
+   "target": "actor",
    "range_px": 120,
    "shape": {},
    "effects": [
     {
      "kind": "heal",
-     "base": 18
+     "base": 40
     }
    ],
    "taint": 0,
@@ -167,12 +179,13 @@
    "school": "holy",
    "tier": 1,
    "tags": [
-    "npc"
+    "npc",
+    "vs_undead"
    ],
-   "status": "planned",
+   "status": "live",
    "requires_system": "",
    "cost": {
-    "mana": 0
+    "mana": 8
    },
    "cooldown_s": 4,
    "cast": {
@@ -184,14 +197,14 @@
     "interruptible": true,
     "gcd": true
    },
-   "target": "direction",
-   "range_px": 140,
+   "target": "actor",
+   "range_px": 120,
    "shape": {},
    "effects": [
     {
      "kind": "damage",
      "type": "holy",
-     "base": 12
+     "base": 16
     }
    ],
    "taint": 0,
@@ -209,7 +222,7 @@
    "tags": [
     "npc"
    ],
-   "status": "planned",
+   "status": "live",
    "requires_system": "",
    "cost": {
     "mana": 0
@@ -224,14 +237,14 @@
     "interruptible": true,
     "gcd": true
    },
-   "target": "direction",
+   "target": "actor",
    "range_px": 24,
    "shape": {},
    "effects": [
     {
      "kind": "damage",
      "type": "physical",
-     "base": 18
+     "base": 22
     }
    ],
    "taint": 0,

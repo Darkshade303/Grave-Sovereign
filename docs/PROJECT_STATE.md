@@ -1,7 +1,7 @@
 # PROJECT STATE — Grave Sovereign (project `GraveSovereign`, pack name "NM")
 > **Claude: keep this file under ~600 lines.** One line per fact; details go to `docs/systems/<system>.md`; update at the end of every step, part, fix and content pack; chat mode = output the complete file in one code block.
 
-Last updated: `2026-12-08` · after `Step 47` part A (goals and planner; selftest 453/453, simrun 10) · written by `Claude Code`
+Last updated: `2026-12-08` · after `Step 48` written, not run (47 B2 also not run) · written by `Claude Code`
 
 ## 1. Project meta
 | Item | Value |
@@ -75,6 +75,7 @@ Authoritative: Master Brief §3 (copy: `CLAUDE.md`, with a one-line note on the 
 | `46 npc-life (Part B)` | `Written, not compiled or played` | 2026-12-08 | Doors, named townspeople, market day, weather, substitutes, closed shops, seats and beds, poses, locks, lamps, scoring. Gaps and `simrun 100`: `docs/systems/npc_life.md` |
 | `47 npc-goals (Part A)` | `Runs: selftest 453/453, simrun 10 OK (owner 2026-12-08); knight watched: sold loot, bought gear, hunted and resumed after a meal; merchant `npc why` OK` | 2026-12-08 | Step 47 part A done: `scr_npc_goal` (Society), `scr_npc_plan`, `scr_ai_action` (AI), `scr_npc_goal_dev` (Debug); `goals.json`, `actions.json` (39), balance `goals.*`, `planner.*`; save `npcs` v4 (compact goal data; loot trips end with selling; owner selftest 453/453, autosave 233 ms); escort objective live; `npc why` etc.; 9 `npcai.*` selftests. Part B (classes, parties, combat) not started. `docs/systems/npc_ai.md` |
 | `47 npc-goals (Part B1)` | `Runs; simrun 10 OK (owner 2026-12-08): plans failed 4.4 %, 98 parties formed and ended, 104 trips, 553 kills, 29 retreats, 18 downed` | 2026-12-08 | Class roles / risk / weights, hunting zones, risk rule, trips through the Step 45 resolver, loot, parties. New: `scr_ai_trip` (AI), `scr_npc_party` (Society), `scr_npc_party_dev` (Debug); `.yy` / `.yyp` written by Claude; save `npcs` v5, `parties` v1; balance `risk.*`, `party.*`; `party list`, `npc zones`; 5 selftests (expected 458). B2 (on-screen combat, Possess, parity arena) not started. `docs/systems/npc_ai.md` |
+| `47 npc-goals (Part B2)` | `Written; not run in GameMaker (check_all ALL OK)` | 2026-12-08 | NPC combat, class kits, Possess, parity arena: `scr_ai_npc` (AI), `scr_ai_arena` (Debug); `npc arena`; balance `npcfight.*`, `parity.*`; no save format change; 5 selftests (expected 463). Parity not measured. `docs/systems/npc_ai.md` |
 
 ## 4. File inventory
 | Path | Purpose | Owner step |
@@ -462,6 +463,9 @@ Step 37: `cutscene test|play|skip|abort|list|hot`, `cutdebug [on|off]` (PageUp p
 Step 39: `quest list|start|stage|complete|fail|reset|track|dump|stress|inst|reload`, `objective <quest> <obj> [n]`, `questdebug`.
 Step 47 (`scr_npc_goal_dev`): `npc why|plan|goal|gold|gear|find|replan|stats|threat|escort`.
 Step 47 B1 (`scr_npc_party_dev`): `party list`, `npc zones [town]`.
+Step 47 B2 (`scr_ai_arena`): `npc arena <class|all> [n] [level] [species]`.
+Step 48 (`scr_npc_prog_dev`): `npc kill|xp|level|corpses`, `town vacancies <id>`.
+
 
 ## 11. Selftests
 Runner: `scr_dev_selftest` (Step 04); names `module.case`; all run at DEBUG boot and with `selftest` in the console. 66 tests + 1 manual-only: Step 02 (41: `util.*` 9, `log.*` 2, `rng.*` 11, `evt.*` 6, `sched.*` 6, `data.*` 4, `text.*` 3; `selftest_meta_force_fail` replaced by manual `demo.fail`), Step 03 (15: `render.scale_math`, `render.conversions`, `rq.stability`, `rq.random_order`, `rq.capacity_and_cull`, `cam.follow_bounds_shake`, `input.ctx_token_depth`, `input.ctx_consumed_press`, `input.ctx_held_reset`, `input.system_passthrough`, `input.buffer_consume`, `input.diagonal`, `input.repeat`, `input.chord`, `input.rebind_conflicts`), Step 04 (10: `con.tokenize_quotes`, `con.split_commands`, `con.two_word_match`, `con.type_errors`, `con.alias_recursion`, `con.completion`, `prof.nesting`, `prof.unmatched`, `dev.counters`, `selftest.runner`; manual `demo.fail`), Step 05 (13: `asset.manifest_validate`, `asset.lookup`, `asset.variants`, `asset.mirror_anchor`, `asset.tint`, `anim.timing`, `anim.hit_once`, `anim.once_ends`, `asset.group_refcount`, `asset.evict_oldest`, `asset.cap_referenced`, `asset.revive`, `asset.handle_stable`) → 79 + 1 manual; Step 06 (15: `save.round_trip`, `save.corruption`, `save.backup_fallback`, `save.interrupt_stages`, `save.corrupt_primary_interrupted`, `save.migrate_v0`, `save.newer_refused`, `save.unknown_passthrough`, `save.order_deps`, `save.rng_continuity`, `save.phase_failures`, `save.format_golden`, `save.header_read`, `save.world_seed`, `save.header_build`, `save.leaks`) → 95 + 1 manual (first run 2026-12-04: 94/94 before `save.header_build` was added); Step 08 (12: `map.blob_masks`, `map.variant_stable`, `map.variant_weights`, `map.dirty_counts`, `map.oob_defaults`, `map.padding`, `map.derived`, `map.surface_loss`, `map.lru`, `map.neighbour_requeue`, `map.delta_roundtrip`, `map.registry_fallback`, `map.anim_vbuffers` (added with the KI-010 fix)) → 108 + 1 manual (first run 2026-12-04: 107 passed); Step 09 (10: `bld.compile_all`, `bld.place_remove`, `bld.reasons`, `bld.doors`, `bld.roof_fade`, `bld.ruin_burn`, `bld.lights`, `bld.delta_log`, `bld.save_roundtrip`, `bld.plan_parity`; + `bld.clear_clutter`, `bld.block_parity` after the first playtest) → 120 + 1 manual (first run 2026-12-04: 117/118, `bld.save_roundtrip` fixed); Step 11 (6: `world.header`, `world.test_chunk`, `world.ring_radius`, `world.coords`, `world.fog_bitset`, `world.region_hysteresis`; manual-only, run once after the DEBUG boot load: `world.zone_lookup`, `world.map_enter`, `world.deltas_reload`) → 126 + 4 manual (not run yet); Step 12 (9: `time.clock_math`, `time.rollover_events`, `time.pause_tokens`, `time.warp_equals_step`, `time.save_roundtrip`, `time.weather_determinism`, `time.climate_table`, `time.light_budget`, `time.light_curve`) → 135 + 4 manual (run 2026-12-04: 135 passed); Step 13 (13: `nav.optimal_vs_dijkstra`, `nav.no_squeeze`, `nav.door_obstacle`, `nav.budget_200`, `nav.cache`, `nav.partial`, `nav.smoothing`, `nav.size_class_gap`, `nav.field_descent`, `nav.cross_map` and `nav.graph` (skip when the world is not loaded), `nav.collision`, `nav.stuck`) → 148 + 4 manual (not run yet). Python: `tools/worldgen/navgraph.py --selftest` (components, islands, edge symmetry, distances vs heapq Dijkstra; in `check_all`). `tools/art/selftest.py` 20/20 (Step 07: +10 incl. `cross_set_duplicate_animation_is_caught`; `blob47_mask_examples`, `terrain_subset_builds_clean_and_deterministic`, `terrain_planted_off_palette_pixel`, `terrain_planted_missing_metadata_field`, `terrain_planted_broken_seam`, `terrain_planted_missing_overlay_and_border`, `season_sets_must_match`, `season_remap_changes_only_colours`, `nature_props_and_planted_errors`); `tools/art/tile_checks.py` 8 manifests 0 errors; `gml_lint.py --selftest` 20/20 (rule L10 added in Step 12). Last full GML run: 2026-12-03 (Step 03 code), 57 passed, 0 failed, 822 ms; Step 04 boot: 66 passed, 0 failed, 0.86 s. Step 14 (3: `anim.rig_order`, `anim.rig_events`, `anim.rig_manifest`) → expected total 151 + 4 manual. Step 15 (9: `actor.hash_vs_brute`, `actor.slide`, `actor.no_id_reuse`, `actor.deferred_destroy`, `actor.registry_counts`, `actor.save_roundtrip`, `actor.facing_hysteresis`, `actor.anim_fallback`, `actor.relations`) → expected 160 + 4 manual (not run yet). Step 16 (11: `player.speed_table`, `player.diagonal`, `player.stick_scaling`, `player.dodge_timing`, `player.iframes`, `player.stamina`, `player.facing`, `interact.scoring`, `interact.wall_rejection`, `interact.hysteresis`, `interact.registry`) → expected 171 + 4 manual (not run yet). Step 17 (10: `ui.theme_hex`, `ui.text_measure`, `ui.text_wrap`, `ui.anchors`, `ui.stacks`, `ui.focus_grid`, `ui.focus_connectivity`, `ui.dnd`, `ui.list_virtual`, `ui.zero_alloc_proxy`, + `ui.ctx_sync` after the first run) → expected 182 + 4 manual. Step 17 B (12: `hud.banner_timeline`, `hud.level_colour`, `hud.cooldown_text`, `hud.feed_merge`, `hud.layout_sizes`, `hud.zero_alloc`, `ui.settings_normalize`, `ui.settings_roundtrip`, `ui.charcreate_name`, `ui.charcreate_model`, `ui.slot_text`, `ui.menu_focus`) → expected 194 + 4 manual (not run yet). Step 18 (17: `stats.curve`, `stats.kill_tables`, `stats.mod_stacking`, `stats.mod_cap`, `stats.expiry`, `stats.dirty_count`, `stats.milestones`, `stats.agility_cap`, `stats.level_grants`, `stats.xp_levelup`, `stats.attr_cap`, `stats.max_keeps_abs`, `stats.save_roundtrip`, `stats.migrate_v1`, `stats.preview_matches`, `stats.respec`, `ui.character_flow`; `actor.save_roundtrip` updated for actors v2) → expected 211 + 4 manual (not run yet). Step 19 (18: `combat.formula_table`, `combat.resolve_types`, `combat.shield`, `combat.vuln_weak`, `combat.status_stacking`, `combat.status_expiry`, `combat.stun_diminishing`, `combat.status_immunity`, `combat.iframes`, `combat.kill_credit`, `combat.determinism`, `combat.shapes`, `combat.projectile_pool`, `combat.knockback`, `combat.poise_stagger`, `combat.swing`, `combat.save_roundtrip`, `combat.hero_damage_table`) → expected 229 + 4 manual (not run yet). Step 26 (15: `tree.data`, `tree.prereqs`, `tree.gates`, `tree.exclusion`, `tree.refund_blocking`, `tree.stage_history`, `tree.points_invariant`, `tree.respec_costs`, `tree.planned_live`, `tree.effects`, `tree.idempotent_walk`, `tree.save_roundtrip`, `tree.validator`, `tree.text`, `ui.tree_flow`) → expected 286 + 4 manual (not run yet).
@@ -476,6 +480,8 @@ Step 36 (`scr_world_map_dev`): 8 `worldmap.*` tests; all selftests pass (owner 2
 Step 37 (`scr_cut_selftests`): 12 `cut.*` tests; 380 passed, 0 failed (owner 2026-12-07).
 Step 39 (`scr_quest_selftests`): 7 `quest.*` tests (pass). Step 40 (`scr_story_prologue_dev`): 7 `prologue.*` tests (pass).
 Step 47 adds 9 `npcai.*` tests; 453 passed, 0 failed (owner 2026-12-08).
+Step 48 adds 7 `npcprog.*` tests (not run yet).
+
 
 ## 12. Manual IDE assets
 Created in the IDE by the user: the blank project (Blank Game, GML Code) and its Game Options. Created by Claude by editing `.yy`/`.yyp` files at the user's request (shapes copied from an IDE 2026.1.1.34 project):
@@ -531,7 +537,7 @@ Created in the IDE by the user: the blank project (Blank Game, GML Code) and its
 - Step 45 B: `TODO(step-48)` NPC casualties of abstract fights are only logged; `TODO(step-46/47/59)` replace the dev brain; no hooks registered yet; creature bodies ignore their abstract action.
 - Step 45: the first tier pass after a load runs in PLAYING, not LOADING.
 - Step 47 A: hunt / fight / trade happen at the town gate; loot and goods are crown values; gear tier changes no looks; escort walks are separate; placeholders for XP, threat, grudges (`TODO(step-47/48/49/50/53)`, list in `docs/systems/npc_ai.md`).
-- Step 47 B1: B2 open (NPC combat, Possess, parity arena); monsters ignore people on a trip (`ai_trip_away`); 22 of 35 towns have no monster species in range; downed NPCs do not die; trade still at the gate.
+- Step 47: B2 not yet run, parity unmeasured; 22 of 35 towns have no monster species in range; downed NPCs do not die; trade still at the gate.
 
 | Tag | What is stubbed or missing | Where (`file::function`) | Raised in |
 |---|---|---|---|
@@ -634,6 +640,8 @@ Created in the IDE by the user: the blank project (Blank Game, GML Code) and its
 - Step 43: `TODO(step-44)` NPCs use `town_slots`; `TODO(step-50)` stock; `TODO(step-51)` hysteresis and builders; `TODO(step-54)` fire, and migrate `mournvale_burned` to plot states.
 - Step 43 art left out: seasonal crops, per-town banner tint, "rebuilt" timber tint, gate doors, tier GIF and per-culture mosaics; big halls look empty inside.
 - Step 43: a crafting station made from town furniture stays after that building is removed by a tier drop. The long-distance route graph (`nav_graph.bin`) does not see town walls. Plot outlines show no id labels (ids are listed in the console).
+- Step 48: see "Differences from the step prompt" in `docs/systems/npc_lifecycle.md` (no immigrants, no rank-up moves, gear is a tier, no XP from non-trip off-screen fights, dead records kept).
+
 
 ## 15. Known issues
 Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
@@ -686,6 +694,8 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 | `KI-003` | S3 | input+render / 03 | Step 03 code written without running GameMaker | Fixed 2026-12-03 (compiles, 57/57, layouts and GUI scale correct); gamepad hot-plug untested (no pad) | test when a pad is available |
 | `KI-002` | S3 | core / 02 | Step 02 code written without running GameMaker; GML semantics (int64 bitwise, `json_stringify` of large integers, `buffer_string` read without terminator) unverified | Fixed 2026-12-03 (all pinned selftests pass) | run F5 and report the Output; selftests pin each risk |
 | `KI-001` | S3 | bootstrap / 01 | IDE assets were written by hand into `.yy` files, not by the IDE; first project open may reformat them | Fixed 2026-12-03 (project opened and ran cleanly; IDE only added Included Files) | if the IDE reports a load error: `git checkout 0c660da -- .` and create the assets in the IDE |
+| `KI-048` | S2 | npc lifecycle / 48 | Written, not compiled or played; death rate, population and replacement times unmeasured | Open | F5, `selftest`, `simrun 100`, tests in the Step 48 prompt section 7 |
+
 
 ## 16. Decisions log
 - Step 45 part A: Far agents have no Actor (record only); Near and Active agents have one. Actors that are not agents keep Step 15 behaviour. Agent buckets live in the actor map registries.
@@ -859,7 +869,7 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 - Step 43: town tiles are derived from plot states at chunk load (not journaled), instead of `bld_place` at new game: saves stay small and a damaged log cannot break a town.
 
 ## 17. Next step
-Step 47 part B1 runs. Next: the open checks of KI-047, then Step 47 part B2, then Step 48. Other open play checks: KI-034 to KI-042, KI-046.
+Steps 47 B2 and 48 are written and untested. Next: test both together (F5, `selftest`, `npc arena all 200`, Step 48 checks), then Step 49. Other open play checks: KI-034 to KI-042, KI-046, KI-047.
 
 ## Play-test fixes after Steps 41-43 (2026-12-08, owner has not retested)
 - Camp crash: bosses no longer swap `ai.brain`; `ai_brain` asks `story_greymoor_boss_hold(actor)`.

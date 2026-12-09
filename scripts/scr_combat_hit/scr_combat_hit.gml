@@ -483,7 +483,7 @@ function combat_fire_projectile_cast(_a, _P, _ang, _life, _cast, _fx) {
     _C.p_gen[_i] = _cast.gen;
     _C.p_fx[_i] = _fx;
     var _S = _C.p_snap[_i];
-    _S.att = _cast.S.att; _S.fac = _cast.S.fac; _S.ff = false; _S.ang = _ang;
+    _S.att = _cast.S.att; _S.fac = _cast.S.fac; _S.kind = _cast.S.kind; _S.ff = false; _S.ang = _ang;
     _C.p_P[_i].play(_P.anim, false, true);
     _C.p_live_n += 1;
     _C.p_fired += 1;
@@ -512,14 +512,14 @@ function combat_projectile_free_count() { return global.__combat.p_free_n; }
 
 /// Moves every live projectile: optional homing, then sub-steps of at most its radius against tiles (map solid
 /// flags) and the candidates of ONE hash query per projectile per frame. i-frame targets are passed through.
-/// @function combat_projectiles_update(map_id, M)
-function combat_projectiles_update(_map_id, _M) {
+/// @function combat_projectiles_update(map_id, M, [only])
+function combat_projectiles_update(_map_id, _M, _only = false) {
     var _C = global.__combat;
     if (_C.p_live_n <= 0) return;
     var _cap = _C.cfg.proj_cap;
     var _q = _C.q_out;
     for (var _i = 0; _i < _cap; _i++) {
-        if (!_C.p_live[_i]) continue;
+        if (!_C.p_live[_i] || (_only && _C.p_map[_i] != _map_id)) continue;
         var _P = _C.p_def[_i];
         _C.p_age[_i] += DT;
         if (_C.p_age[_i] >= _C.p_life[_i] || _C.p_map[_i] != _map_id || _M == undefined) { combat__proj_free(_i); continue; }

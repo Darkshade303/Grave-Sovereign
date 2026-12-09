@@ -239,7 +239,7 @@ function npc_goal_facts(_n) {
     var _T = town_get(_n.town);
     var _tier = (_T == undefined) ? 1 : _T.tier;
     if (npc_goal_gear(_n) >= _tier) _m |= _B.gear_ok;
-    else if (_n.gold >= npc_goal_gear_price(_n)) _m |= _B.gold_gear;
+    else if (npc_prog_can_buy(_n)) _m |= _B.gold_gear;
     if (_n.gold >= npc_goal_gold_target(_n)) _m |= _B.gold_rich;
     if (_n.gold >= _G.capital) _m |= _B.gold_trade;
     if (_s != undefined) {
@@ -281,7 +281,7 @@ function npc_goal_term(_n, _id) {
         case "buy_gear":
             var _T = town_get(_n.town);
             if (_T == undefined || npc_goal_gear(_n) >= _T.tier) return 0;
-            if (_n.gold >= npc_goal_gear_price(_n)) return 1;
+            if (npc_prog_can_buy(_n)) return 1;
             var _k = global.__npc.class_by[$ _n.cls];       // an adventurer earns it by hunting: pointless if nowhere is safe
             return (_k != undefined && _k.mode == "adventurer" && !ai_trip_known(_n)) ? 0 : 0.75;
         case "seek_revenge": return (_G.grudge[$ string(_n.npc_id)] != undefined) ? 1 : 0;   // TODO(step-49): grudges

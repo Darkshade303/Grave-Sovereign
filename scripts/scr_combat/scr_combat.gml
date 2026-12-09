@@ -219,6 +219,7 @@ function combat__build() {
             tick_s: _sr[$ "tick_s"] ?? 0, tick_kind: 0, tick_type: 0, tick_amt: 0, tick_per: false,
             mods: [], ctl: 0, immune_tags: _sr[$ "immunity_tags"] ?? [], dr: _sr[$ "diminishing"] ?? false,
             taken: _sr[$ "dmg_taken"] ?? 0, dealt: _sr[$ "dmg_dealt"] ?? 0, absorb: _sr[$ "absorb"] ?? 0, decay: _sr[$ "decay_s"] ?? 0,
+            charm: _sr[$ "charm"] ?? false, break_hit: _sr[$ "break_hit"] ?? 0,
             src: "status:" + _sr.id, tint: asset_tint_colour(_sr[$ "tint"] ?? "#ffffff")
         };
         if (is_struct(_tk)) {
@@ -617,6 +618,8 @@ function combat_deal(_S, _t) {
     if (_amt > 0 && _B.n > 0) _amt = combat_status_absorb(_t, _B, _amt, _R);
     if (_amt > 0) {
         if (_B.I.training || (_t.kind == ActorKind.PLAYER && cut_hero_unkillable())) _amt = min(_amt, max(0, actor_get_hp(_t) - 1));     // never dies (Step 37: scene)
+        if (_t.kind == ActorKind.NPC && ai_npc_spared(_t, _S.att)) _amt = min(_amt, max(0, actor_get_hp(_t) - 1));     // Step 47: downed, not dead
+        if (_t.kind == ActorKind.NPC) _amt = npc_death_blow(_t, _amt);     // Step 48: essential people
         if (_S.floor_frac > 0) _amt = combat_nonlethal_amount(actor_get_hp(_t), actor_get_hp_max(_t), _amt, _S.floor_frac);   // Step 40: non-lethal
         _R.hp = stats_damage(_t, _amt);
     }
@@ -729,7 +732,7 @@ function combat__die(_t) {
     actor_kill(_t);
     _C.kills += 1;
     if (_t.kind == ActorKind.PLAYER) _C.hero_dead = true;
-    else combat__corpse_add(_t, _lv);
+    else if (_C[$ "no_corpse"] != true) combat__corpse_add(_t, _lv);     // Step 47: the parity arena leaves none
     combat__loot_hook(_t);
     combat__award_xp(_t, _B, _lv);
     combat_fx_spawn_named("death_puff", _px, _py, 0, _t.map_id);
@@ -913,6 +916,17 @@ function combat_corpse_index(_uid) {
     return -1;
 }
 
+/// @function combat_corpse_of(victim_id)
+/// @returns {Real} The newest corpse id of this actor, -1 if there is none (loaded records have no victim)
+function combat_corpse_of(_victim) {
+    var _C = global.__combat;
+    for (var _k = _C.c_n - 1; _k >= 0; _k--) {
+        var _i = (_C.c_head + _k) mod _C.cfg.corpse_cap;
+        if (_C.c_victim[_i] == _victim) return _C.c_uid[_i];
+    }
+    return -1;
+}
+
 /// @function combat_corpse_pos_x(uid)
 /// @returns {Real}
 function combat_corpse_pos_x(_uid) { var _i = combat_corpse_index(_uid); return (_i < 0) ? 0 : global.__combat.c_x[_i]; }
@@ -958,7 +972,7 @@ function combat_corpse_remove(_uid, _reason) {
     var _k = (_i - _C.c_head + _cap) mod _cap;
     var _arr = [_C.c_def, _C.c_lv, _C.c_x, _C.c_y, _C.c_map, _C.c_time, _C.c_kind, _C.c_aid, _C.c_victim, _C.c_look,
                 _C.c_layers, _C.c_tints, _C.c_face, _C.c_ci, _C.c_di, _C.c_fr, _C.c_uid,
-                _C.c_decay, _C.c_flags, _C.c_size, _C.c_rarity, _C.c_last, _C.c_tier, _C.c_fade];
+                _C.c_decay, _C.c_flags, _C.c_size, _C.c_rarity, _C.c_last, _C.c_tier, _C.c_fade, _C.c_npc];
     for (var _m = _k; _m < _C.c_n - 1; _m++) {
         var _to = (_C.c_head + _m) mod _cap, _from = (_C.c_head + _m + 1) mod _cap;
         for (var _f = 0; _f < array_length(_arr); _f++) { var _a = _arr[_f]; array_set(_a, _to, _a[_from]); }
