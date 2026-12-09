@@ -9,7 +9,7 @@
 /// @description After npc_init, sim_init and chron_init.
 function town_life_init() {
     global.__townlife = {
-        queue: [], towns: {}, mourn: {}, down: {}, start_total: 0, replaced: 0, settlers: 0, surged: 0, waits: [],
+        t0: 0, queue: [], towns: {}, mourn: {}, down: {}, start_total: 0, replaced: 0, settlers: 0, surged: 0, waits: [],
         generic: data_bal("respawn.delay_days.generic", [1, 3]), notable: data_bal("respawn.delay_days.notable", [5, 10]),
         factor: data_bal("respawn.tier_factor", [1.5, 1.25, 1.0, 0.8, 0.6]), per_week: data_bal("respawn.settlers_per_week", 3),
         floor_frac: data_bal("respawn.surge.floor", 0.5), surge_days: data_bal("respawn.surge.days", 10),
@@ -31,6 +31,9 @@ function town_life_init() {
     sim_metric_register("population % of target", town_life__metric_pop);
     sim_metric_register("open vacancies", function() { return array_length(global.__townlife.queue); });
     sim_metric_register("median replacement days", town_life_median_wait);
+    sim_metric_register("hunting trips (total)", function() { return global.__aitrip.trips; });
+    sim_metric_register("autonomous adventurers", town_life_metric_hunters);
+    sim_metric_register("adventurer deaths per 1000 person-days", town_life_metric_death_rate);
     sim_metric_register("npc levels gained", function() { return global.__npcprog.levels; });
 }
 
@@ -351,6 +354,7 @@ function town_life__day(_now, _state) {
         for (var _m = array_length(_S.mods) - 1; _m >= 0; _m--) if (_now - _S.mods[_m][1] >= _L.pros_days * 1440) array_delete(_S.mods, _m, 1);
     }
     if (_L.start_total <= 0) _L.start_total = _total;
+    if (_L.t0 <= 0) _L.t0 = _now;
     var _keys = variable_struct_get_names(_L.mourn);
     for (var _k = 0; _k < array_length(_keys); _k++) if (_L.mourn[$ _keys[_k]] <= _now) variable_struct_remove(_L.mourn, _keys[_k]);
     // due vacancies, in the order they opened (backwards removal, new entries wait for tomorrow)
@@ -411,6 +415,29 @@ function town_life__surge(_town, _pop, _world_low, _now) {
 // =====================================================================================
 // Reports
 // =====================================================================================
+
+/// Living adventurer-class people whose goals can send them hunting (no station).
+function town_life_metric_hunters() {
+    var _ids = town_ids();
+    var _n = 0;
+    for (var _t = 0; _t < array_length(_ids); _t++) {
+        var _list = npc_town_list(_ids[_t]);
+        for (var _i = 0; _i < array_length(_list); _i++) {
+            var _p = _list[_i];
+            if (_p.dead || !npc_goal_plannable(_p) || !npc_goal_owns(_p, "work")) continue;
+            var _c = global.__npc.class_by[$ _p.cls];
+            if (_c != undefined && _c.mode == "adventurer") _n += 1;
+        }
+    }
+    return _n;
+}
+
+/// Deaths of adventurers since the first day of this session, per 1000 hunting people-days (target 2-4).
+function town_life_metric_death_rate() {
+    var _L = global.__townlife;
+    var _days = max(1, (clock_total() - _L.t0) / 1440);
+    return round(10000 * global.__npcdeath.adv_deaths / max(1, town_life_metric_hunters() * _days)) / 10;
+}
 
 function town_life__metric_pop() {
     var _ids = town_ids();

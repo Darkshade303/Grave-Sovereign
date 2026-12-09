@@ -274,7 +274,8 @@ function npc_goal_term(_n, _id) {
             return max(0.1, _gap);
         case "rank_up":
             var _c = global.__npc.class_by[$ _n.cls];
-            return (_c != undefined && _c.mode == "adventurer") ? 0.55 : 0.25;    // TODO(step-48): XP to the next level
+            if (_n.level >= npc_prog_cap(_n)) return 0.1;                       // Step 48: the town cannot teach more
+            return (_c != undefined && _c.mode == "adventurer") ? 0.9 : 0.25;
         case "protect_town":
             return 0.25 + 0.75 * clamp(_G.threat[$ _n.town] ?? 0, 0, 1);          // TODO(step-53): real threats
         case "improve_skill": return 0.4;                                         // TODO(step-48): XP to the next skill level
