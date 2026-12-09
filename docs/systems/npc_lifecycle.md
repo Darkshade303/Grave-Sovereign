@@ -28,7 +28,7 @@ Status: **written 2026-12-08, `check_all` ALL OK, not compiled or played.**
 - Surge: under 50 % of the tier minimum for > 10 days, 2 a day up to 75 %; or world total under 70 %.
 - Under 25 %: `town_collapsing`.
 - Spread: each place already open in the town adds up to 0.8 days (at most 10) of random extra wait, so 15 deaths refill over about two weeks.
-- Pace: the wait is stretched by `town_life_pace`: 1 + 0.75 x (1 - morale/100) + 0.75 x poverty, up to about 2.5. Morale 5 and a poor town more than doubles it. Recomputed daily. Never later than 16 days after the place opened (24 for notables).
+- Pace: the wait is stretched by `town_life_pace`: 1 + 0.9 x (how far morale is under its start of 70) + 0.6 x poverty (lower half of the prosperity band, plus recent deaths), 1 in a normal town, up to about 2.5. Morale 5 and a poor town more than doubles it. Recomputed daily. Never later than 16 days after the place opened (24 for notables).
 
 ## API
 `npc_prog_gain / kill / kill_xp / cap / gear / can_buy / refresh`, `npc_apply_casualty`, `npc_essential_locked`,

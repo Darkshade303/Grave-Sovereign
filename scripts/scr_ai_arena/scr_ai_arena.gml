@@ -175,7 +175,7 @@ function ai_arena__cmd(_a) {
     }
     if (array_length(_list) == 0) { con_error("'" + _a.cls + "' is not an adventurer class (tradespeople do not hunt)"); return; }
     _R.job = { list: _list, ci: 0, i: 0, n: max(1, _a.n), level: clamp(_a.level, 1, 100), species: _a.species,
-        on: ai_arena__sums(), off: ai_arena__sums(), passed: 0 };
+        on: ai_arena__sums(), off: ai_arena__sums(), passed: 0, rows: [] };
     con_ok("arena: " + string(array_length(_list)) + " class(es) x " + string(_R.job.n) + " encounters with " + _a.species + "; results follow");
 }
 
@@ -208,6 +208,8 @@ function ai_arena_update() {
         _J.off = ai_arena__sums();
     }
     if (_J.ci >= array_length(_J.list)) {
+        ai_arena__say("summary  (on screen / off screen)");
+        for (var _s = 0; _s < array_length(_J.rows); _s++) ai_arena__say(_J.rows[_s]);
         ai_arena__say("arena done: " + string(_J.passed) + " of " + string(array_length(_J.list)) + " classes within " + string(round(_R.tol * 100)) + " %");
         _R.job = undefined;
     }
@@ -228,6 +230,9 @@ function ai_arena__report(_J, _cls, _F) {
     var _ok = abs(_w1 - _w0) <= _tol && abs(_d1 - _d0) <= _tol && abs(_l1 - _l0) <= _tol * max(1, _l0);
     if (_ok) _J.passed += 1;
     var _pct = function(_v) { return string(round(_v * 100)) + "%"; };
+    array_push(_J.rows, string_copy(_cls + "        ", 1, 8) + (_ok ? "OK  " : "OFF ") + "win " + _pct(_w1) + "/" + _pct(_w0) + "  down " + _pct(_d1) + "/" + _pct(_d0)
+        + "  hp lost " + _pct(_J.on.loss / _n) + "/" + _pct(_J.off.loss / _n) + "  loot " + string(round(_l1)) + "/" + string(round(_l0))
+        + "  back " + _pct(_J.on.retreat / _n) + "/" + _pct(_J.off.retreat / _n));
     ai_arena__say(_cls + " vs " + string(_F.want) + " x " + _F.id + " level " + string(_F.level) + (_ok ? "  OK" : "  OFF"));
     ai_arena__say("  on screen:  win " + _pct(_w1) + ", downed " + _pct(_d1) + ", hp lost " + _pct(_J.on.loss / _n)
         + ", loot " + string(round(_l1)) + ", " + string(round(_J.on.frames / _n / 60)) + " s"

@@ -110,8 +110,8 @@ function town_vacancy_open(_n, _cause) {
 }
 
 /// @function town_life_pace(town_id, [minute])
-/// @description How much slower than normal people come to this town: 1 at best, about 2.5 at worst. Low morale and low
-///              prosperity (also from recent deaths) both slow it. Recomputed daily, so a recovering town speeds up.
+/// @description How much slower than normal people come to this town: 1 in a normal town, about 2.5 at worst. Morale below
+///              its start value, a poor town and recent deaths slow it. Recomputed daily, so a recovering town speeds up.
 /// @returns {Real}
 function town_life_pace(_town, _now = undefined) {
     var _L = global.__townlife;
@@ -120,8 +120,10 @@ function town_life_pace(_town, _now = undefined) {
     _now ??= clock_total();
     var _r = town_tier_row(_T.tier);
     var _p = (_r == undefined) ? 1 : clamp((_T.points - _r.points) / max(1, _r.band_max - _r.points), 0, 1);
-    var _poor = clamp(1 - _p + town_prosperity_penalty(_town, _now) / 30, 0, 1);
-    return 1 + _L.pace_morale * (1 - town_morale(_town) / 100) + _L.pace_pros * _poor;
+    // only trouble slows people: morale under its starting value, a town in the lower half of its band, recent deaths
+    var _glum = clamp(1 - town_morale(_town) / max(1, _L.start_morale), 0, 1);
+    var _poor = clamp((0.5 - _p) * 2 + town_prosperity_penalty(_town, _now) / 30, 0, 1);
+    return 1 + _L.pace_morale * _glum + _L.pace_pros * _poor;
 }
 
 /// @function town_life_due(vacancy, [minute])
