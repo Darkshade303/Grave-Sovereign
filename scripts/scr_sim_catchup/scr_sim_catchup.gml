@@ -84,6 +84,12 @@ function sim__boundaries(_S) {
     var _C = global.__simcu;
     var _now = clock_total();
     if (_now < _S.hook_min) _S.hook_min = _now;                   // the clock was set back (tests)
+    // A jump of more than 3 game days that did not go through sim_catch_up (the new-game start date, `time set`) would run
+    // thousands of unbudgeted boundaries in one frame and look like a freeze: re-anchor instead. Real time skips use catch-up.
+    if (_now - _S.hook_min > 4320) {
+        log_warn("sim", "clock jumped " + string(_now - _S.hook_min) + " min outside catch-up: hooks re-anchored, nothing replayed");
+        _S.hook_min = _now;
+    }
     while (_S.hook_min < _now) {
         var _next = (_S.hook_min div _C.step_min + 1) * _C.step_min;
         if (_next > _now) { _S.hook_min = _now; break; }
