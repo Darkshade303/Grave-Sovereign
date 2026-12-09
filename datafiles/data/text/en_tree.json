@@ -56,6 +56,7 @@
   "msg": {
    "unspent": "{0} unspent skill points. Press {1} to open the skill tree.",
    "hotbar_cleared": "{0} was removed from your hotbar.",
+   "hotbar_added": "{0} was added to hotbar slot {1}.",
    "applied": "Skill tree updated.",
    "blocked": "Cannot refund: {0} depends on it."
   },

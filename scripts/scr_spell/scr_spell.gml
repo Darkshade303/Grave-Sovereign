@@ -529,7 +529,8 @@ function spell__ptr_key(_R) {
 
 /// @function spell_source_set(owner, ids, [notify])
 /// @description The spells an owner (the skill tree) makes known, replacing its previous set. A spell nobody makes known
-///              any more leaves its hotbar slot (toast when notify); level and XP are kept. Emits spell_learned for new ones.
+///              any more leaves its hotbar slot (toast when notify); level and XP are kept. Emits spell_learned for new ones. When notify,
+///              a spell learned for the first time also takes the first free hotbar slot.
 function spell_source_set(_owner, _ids, _notify = false) {
     var _B = global.__spell.book;
     var _was = {};
@@ -552,7 +553,17 @@ function spell_source_set(_owner, _ids, _notify = false) {
         if (_notify) ui_toast(T("tree.msg.hotbar_cleared", [spell_name(_id)]), "warn", 4);
     }
     for (var _n = 0; _n < array_length(_copy); _n++) {
-        if (!(_was[$ _copy[_n]] ?? false) && spell_exists(_copy[_n])) spell_emit("spell_learned", _copy[_n], spell_level(_copy[_n]));
+        if ((_was[$ _copy[_n]] ?? false) || !spell_exists(_copy[_n])) continue;
+        var _new = _copy[_n];
+        // A spell the player picks for the first time (never cast, so no level or XP yet) goes on the first free hotbar slot.
+        if (_notify && _B.lv[$ _new] == undefined && _B.xp[$ _new] == undefined && array_get_index(_B.bar, _new) < 0) {
+            for (var _f = 0; _f < SPELL_SLOTS; _f++) {
+                if (_B.bar[_f] != "") continue;
+                if (spell_hotbar_set(_f, _new)) ui_toast(T("tree.msg.hotbar_added", [spell_name(_new), _f + 1]), "good", 4);
+                break;
+            }
+        }
+        spell_emit("spell_learned", _new, spell_level(_new));
     }
 }
 
