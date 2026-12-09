@@ -59,3 +59,6 @@ function util_state_name(_state) {
     }
     return "STATE_" + string(_state);
 }
+
+/// TEMPORARY (freeze hunt, 2026-12-09): true skips sim_update in obj_game Step. Set back to false when done.
+#macro SIM_DEBUG_OFF false

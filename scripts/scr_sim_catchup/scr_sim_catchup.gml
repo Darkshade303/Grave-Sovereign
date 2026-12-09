@@ -89,6 +89,14 @@ function sim__boundaries(_S) {
     if (_now - _S.hook_min > 4320) {
         log_warn("sim", "clock jumped " + string(_now - _S.hook_min) + " min outside catch-up: hooks re-anchored, nothing replayed");
         _S.hook_min = _now;
+        // the Far wheel steps one minute at a time: rebuild it at the new time so nobody is replayed for the jump
+        _S.wheel = sim_wheel_create(_now);
+        _S.last_min = _now;
+        for (var _i = 0; _i < array_length(_S.list); _i++) {
+            var _g = _S.list[_i];
+            _g.qslot = -1;
+            if (!_g.removed && !_g.body) sim__far_schedule(_S, _g, _now);
+        }
     }
     while (_S.hook_min < _now) {
         var _next = (_S.hook_min div _C.step_min + 1) * _C.step_min;

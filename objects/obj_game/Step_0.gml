@@ -183,7 +183,7 @@ dev_prof_begin("cutscene");
 cut_update(state == GameState.PLAYING && !ui_sim_paused);        // Step 37: before actor_update (walkers set velocities)
 dev_prof_end("cutscene");
 ai_update();                          // Step 21: per-frame AI counters
-sim_update(_act_tick);                // Step 45: tiers, materialise / dematerialise, Far queue
+if (SIM_DEBUG_OFF) { /* temporary freeze test: the Sim manager is skipped */ } else sim_update(_act_tick);   // Step 45: tiers, materialise / dematerialise, Far queue
 if (_act_tick) npc_plan_update();     // Step 47: queued plans (budgeted)
 npc_death_update();                   // Step 48: deaths without actor_killed
 ai_arena_update();                    // Step 47 B2: `npc arena` (dev, only while one runs)
