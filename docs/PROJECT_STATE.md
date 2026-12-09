@@ -881,6 +881,11 @@ Playtest backlog: `docs/BACKLOG.md` (created by U-06): none yet.
 
 Steps 47 B2 and 48 run (selftest, arena, vacancies OK). Open: KI-048 (death rate, replacement time on a new game, split-run hash). Steps 49 and 50 part A written, not run (compile + `selftest memory`, `selftest econ`, `selftest shop`). **Step 50 part A done; start a new chat for Part B** (routes, price memory, merchants, caravans, requests, tariffs, trade score, inspector page, switch off `econ.trickle`; read `docs/systems/economy.md` first). Next after that: Step 51. Other open play checks: KI-034 to KI-042, KI-046, KI-047.
 
+## Freeze on New Game (2026-12-09, fixed, owner confirms the prologue plays)
+- Cause: the new-game start date jumps the clock ~74 days; the Sim's Far wheel (`scr_sim`) and `sim__boundaries` (`scr_sim_catchup`) replayed ~105,000 minutes in one frame (100 % CPU, no log). Found with the GameMaker debugger call stack (F6, Pause).
+- Fix: a jump of more than 3 days outside `sim_catch_up` re-anchors the hooks and rebuilds the wheel (one WARN `sim: clock jumped ...`). `SIM_DEBUG_OFF` (`scr_config`, false) skips `sim_update` for future freeze hunts.
+- Open: `npcai.knight` (got `rank_up`, expected `buy_gear`) fails since Step 48; `econ.feeds` failed once in GML then passed (cause unknown, watch it).
+
 ## Play-test fixes after Steps 41-43 (2026-12-08, owner has not retested)
 - Camp crash: bosses no longer swap `ai.brain`; `ai_brain` asks `story_greymoor_boss_hold(actor)`.
 - 9 selftests: quest words and the `tutorial` effect now register before `quest_init`; town tests return true; creature art test follows `art_from`. The 3 `greymoor.*` tests now run (`selftest_register_greymoor`).
