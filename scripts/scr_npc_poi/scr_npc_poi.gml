@@ -185,7 +185,7 @@ function npc_life_goto(_a, _g, _px, _py, _arrive = 5) {
     }
     if (_w.tx != _px || _w.ty != _py) {
         if (_w.h >= 0) { nav_release(_w.h); _w.h = -1; }
-        _w.tx = _px; _w.ty = _py; _w.fails = 0; _w.wait = 0; _w.best = 1000000; array_resize(_w.pts, 0); _w.i = 0;
+        _w.tx = _px; _w.ty = _py; _w.fails = 0; _w.wait = 0; _w.best = 1000000; array_resize(_w.pts, 0); _w.i = 0; _w.abort = false; _w.holds = 0;
     }
     if (_w.h >= 0) {
         if (!nav_finished(_w.h)) { _a.vel_x = 0; _a.vel_y = 0; return false; }
@@ -214,23 +214,41 @@ function npc_life_goto(_a, _g, _px, _py, _arrive = 5) {
     var _tx = _w.pts[_w.i * 2], _ty = _w.pts[_w.i * 2 + 1];
     var _d = point_distance(_a.pos_x, _a.pos_y, _tx, _ty);
     if (_d <= 4) { _w.i += 1; return false; }
-    // a body pressed against a wall, a fence or another worker does not move: after 1.5 s of that, the walk is over where it stands
-    // (nobody is placed). Without this a worker pushed off his tile ran at the fence for ever.
-    if (_w[$ "lx"] == undefined) { _w.lx = _a.pos_x; _w.ly = _a.pos_y; _w.stall = 0; }
+    // a body pressed against a fence or another worker (three people share the one-tile gate of a yard) does not move: after 1.5 s it
+    // waits a moment and searches its path again. After 4 such holds it counts as arrived only when it is within 1.5 tiles of the
+    // goal (nobody is placed, and nothing is done at a place he has not reached); otherwise the trip is given up (`abort`).
+    if (_w[$ "lx"] == undefined) { _w.lx = _a.pos_x; _w.ly = _a.pos_y; _w.stall = 0; _w.holds = 0; _w.abort = false; }
     if (point_distance(_a.pos_x, _a.pos_y, _w.lx, _w.ly) < 0.15) _w.stall += 1; else _w.stall = 0;
     _w.lx = _a.pos_x; _w.ly = _a.pos_y;
     if (_w.stall >= 90) {
-        log_once("stall." + string(_a.aid), LogLevel.WARN, "npc", "worker " + npc__who_aid(_a.aid) + " is held at " + string(floor(_a.pos_x / TILE)) + "," + string(floor(_a.pos_y / TILE)) + " on the way to " + string(floor(_px / TILE)) + "," + string(floor(_py / TILE)) + ": carries on from there");
-        _w.stall = 0; _a.vel_x = 0; _a.vel_y = 0;
+        _w.stall = 0; _w.holds += 1;
+        _a.vel_x = 0; _a.vel_y = 0;
         if (_w.h >= 0) { nav_release(_w.h); _w.h = -1; }
-        _w.tx = -1; _w.fails = 0; _w.best = 1000000; array_resize(_w.pts, 0); _w.i = 0;
-        return true;
+        array_resize(_w.pts, 0); _w.i = 0; _w.best = 1000000; _w.fails = 0;
+        if (_w.holds >= 4) {
+            _w.holds = 0;
+            log_once("stall." + string(_a.aid), LogLevel.WARN, "npc", "worker " + npc__who_aid(_a.aid) + " is held at " + string(floor(_a.pos_x / TILE)) + "," + string(floor(_a.pos_y / TILE)) + " on the way to " + string(floor(_px / TILE)) + "," + string(floor(_py / TILE)) + ((_d0 <= TILE * 1.5) ? ": close enough, carries on" : ": gives the trip up"));
+            if (_d0 <= TILE * 1.5) { _w.tx = -1; return true; }
+            _w.abort = true;
+        }
+        _w.wait = 30 + (_a.aid mod 30);                    // a short pause, different for each, lets the others through the gate
+        return false;
     }
     _a.vel_x = (_tx - _a.pos_x) / _d * _a.move_speed * 0.6;                // a workman's pace
     _a.vel_y = (_ty - _a.pos_y) / _d * _a.move_speed * 0.6;
     var _f = (abs(_a.vel_x) > abs(_a.vel_y)) ? ((_a.vel_x > 0) ? ActorFacing.RIGHT : ActorFacing.LEFT) : ((_a.vel_y > 0) ? ActorFacing.DOWN : ActorFacing.UP);
     if (_f != _a.facing) actor_turn(_a, _f);
     return false;
+}
+
+/// @function npc_life_goto_aborted(agent)
+/// @description True once (and cleared) when the walk of this body gave up on a goal it could not reach.
+/// @returns {Bool}
+function npc_life_goto_aborted(_g) {
+    var _w = _g[$ "gw"];
+    if (_w == undefined || _w[$ "abort"] != true) return false;
+    _w.abort = false; _w.tx = -1;
+    return true;
 }
 
 /// Plays `name` once per beat on a body that stands still (restarts the clip at each new beat).
@@ -435,6 +453,7 @@ function npc_life_wood_walk(_a, _n, _g, _beat, _Y, _hx, _hy) {
             _a.clip_ovr = -1;
             if (_Y.tree == undefined) { _Y.st = 0; _Y.beats = 0; break; }
             if (npc_life_goto(_a, _g, (_Y.tree[0] + 0.5) * TILE, (_Y.tree[1] + 1.5) * TILE)) { _Y.st = 2; _Y.beats = 0; }
+            else if (npc_life_goto_aborted(_g)) { _Y.tree = undefined; _Y.st = 6; _Y.beats = 0; }      // could not get out: back to the yard, another tree next time
             break;
         case 2:                                                  // chop
             _a.vel_x = 0; _a.vel_y = 0;
@@ -581,6 +600,7 @@ function npc_life_plant_walk(_a, _n, _g, _beat, _Y, _hx, _hy) {
             _a.clip_ovr = -1;
             if (_Y.spot == undefined) { _Y.st = 0; _Y.beats = 0; break; }
             if (npc_life_goto(_a, _g, (_Y.spot[0] + 0.5) * TILE, (_Y.spot[1] + (_Y.spot[2] ? 1.5 : 0.5)) * TILE)) { _Y.st = 2; _Y.beats = 0; }
+            else if (npc_life_goto_aborted(_g)) { _Y.spot = undefined; _Y.st = 3; _Y.beats = 0; }       // held up: back to the yard, another place next time
             break;
         case 2:                                              // kneel and plant
             npc_life__play(_a, _g, "pickup", _beat);
