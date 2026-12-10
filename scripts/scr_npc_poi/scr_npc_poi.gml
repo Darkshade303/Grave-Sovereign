@@ -214,6 +214,18 @@ function npc_life_goto(_a, _g, _px, _py, _arrive = 5) {
     var _tx = _w.pts[_w.i * 2], _ty = _w.pts[_w.i * 2 + 1];
     var _d = point_distance(_a.pos_x, _a.pos_y, _tx, _ty);
     if (_d <= 4) { _w.i += 1; return false; }
+    // a body pressed against a wall, a fence or another worker does not move: after 1.5 s of that, the walk is over where it stands
+    // (nobody is placed). Without this a worker pushed off his tile ran at the fence for ever.
+    if (_w[$ "lx"] == undefined) { _w.lx = _a.pos_x; _w.ly = _a.pos_y; _w.stall = 0; }
+    if (point_distance(_a.pos_x, _a.pos_y, _w.lx, _w.ly) < 0.15) _w.stall += 1; else _w.stall = 0;
+    _w.lx = _a.pos_x; _w.ly = _a.pos_y;
+    if (_w.stall >= 90) {
+        log_once("stall." + string(_a.aid), LogLevel.WARN, "npc", "worker " + string(_a.aid) + " is held at " + string(floor(_a.pos_x / TILE)) + "," + string(floor(_a.pos_y / TILE)) + " on the way to " + string(floor(_px / TILE)) + "," + string(floor(_py / TILE)) + ": carries on from there");
+        _w.stall = 0; _a.vel_x = 0; _a.vel_y = 0;
+        if (_w.h >= 0) { nav_release(_w.h); _w.h = -1; }
+        _w.tx = -1; _w.fails = 0; _w.best = 1000000; array_resize(_w.pts, 0); _w.i = 0;
+        return true;
+    }
     _a.vel_x = (_tx - _a.pos_x) / _d * _a.move_speed * 0.6;                // a workman's pace
     _a.vel_y = (_ty - _a.pos_y) / _d * _a.move_speed * 0.6;
     var _f = (abs(_a.vel_x) > abs(_a.vel_y)) ? ((_a.vel_x > 0) ? ActorFacing.RIGHT : ActorFacing.LEFT) : ((_a.vel_y > 0) ? ActorFacing.DOWN : ActorFacing.UP);
@@ -310,8 +322,8 @@ function npc_life_find_tree(_n, _k) {
         var _wx = _n.work mod NPC_TILES, _wy = _n.work div NPC_TILES;
         var _all = [];
         // a town clears the land round its yard (6 trees within 18 tiles at Mossbrook), so the search reaches further: 45 tiles,
-        // and 60 when that holds fewer than 8 standing trees
-        var _rs = [45, 60];
+        // then 60, then 90 when the nearer ring holds fewer than 8 standing trees (a woodcutter walks further out before he gives up)
+        var _rs = [45, 60, 90];
         for (var _ri = 0; _ri < array_length(_rs) && array_length(_all) < 8; _ri++) {
             var _r = _rs[_ri];
             array_resize(_all, 0);
@@ -378,6 +390,13 @@ function npc_life_wood_walk(_a, _n, _g, _beat, _Y, _hx, _hy) {
     if (_Y[$ "tree"] == undefined) _Y.tree = undefined;
     if (_Y[$ "stump"] == undefined) _Y.stump = undefined;
     if (_Y.st > 6) { _Y.st = 0; _Y.beats = 0; }
+    if (_Y[$ "plant"] == true) {                                 // helping the foresters until a tree can be had again
+        var _P = _Y.pl;
+        if (_P.beat != _beat) { _P.beat = _beat; _P.beats += 1; }
+        npc_life_plant_walk(_a, _n, _g, _beat, _P, _hx, _hy);
+        if (_P.done) { _Y.plant = false; _Y.trips = _P.trips; _Y.st = 0; _Y.beats = 0; }
+        return true;
+    }
     var _next = npc_life_wood_next(_Y.st, _Y.beats);
     if (_next != _Y.st) {
         if (_Y.st == 3 && _next == 4 && _Y[$ "stump"] != undefined) { npc_life_clear_stump(_n, _Y.stump); _Y.stump = undefined; }    // the stump is dug out as the log is lifted
@@ -392,7 +411,11 @@ function npc_life_wood_walk(_a, _n, _g, _beat, _Y, _hx, _hy) {
             npc_life__play(_a, _g, "interact", _beat);
             if (_Y.beats >= 2 - 1 && _Y.tree == undefined) {
                 _Y.tree = npc_life_find_tree(_n, _Y.trips);
-                if (_Y.tree == undefined) return false;          // no tree in reach: the stump work
+                if (_Y.tree == undefined) {                      // no tree within 90 tiles: he helps to plant (the foresters' work)
+                    _Y.plant = true; _Y.pl = { st: 0, beats: 0, beat: _beat, spot: undefined, trips: _Y.trips, done: false };
+                    _Y.st = 0; _Y.beats = 0;
+                    return true;
+                }
             }
             break;
         case 1:                                                  // out to the tree (the tile south of its trunk)
@@ -505,6 +528,57 @@ function npc_life_farm_walk(_a, _n, _g, _beat, _Y, _hx, _hy) {
     return true;
 }
 
+/// @function npc_life_plant_walk(actor, record, agent, beat, state, home_px, home_py)
+/// @description Step 51e: planting. Rest a moment at the yard, choose a place (a tile a woodcutter cleared first; every third trip a bed
+///              of the grove; else open ground 14-44 tiles out and at least 10 tiles from any building), walk there, kneel, plant,
+///              walk back. `state` is the worker's walk state (st, beats, spot, trips); `state.done` is set on each return to the yard.
+///              A woodcutter who finds no tree to fell does this too, with a state of his own. Nobody is placed.
+/// @returns {Bool} True
+function npc_life_plant_walk(_a, _n, _g, _beat, _Y, _hx, _hy) {
+    if (_Y[$ "spot"] == undefined) _Y.spot = undefined;
+    switch (_Y.st) {
+        case 0:                                              // a short rest at the work place, then a place to plant is chosen
+            _a.vel_x = 0; _a.vel_y = 0;
+            npc_life__play(_a, _g, "interact", _beat);
+            if (_Y.beats >= 2) {
+                var _t = town_forest_take_cleared(_n.town);                // where a woodcutter dug out a stump: a real sapling
+                if (_t != undefined) _Y.spot = [_t[0], _t[1], true];
+                else {
+                    var _k = rng_hash(_n.npc_id, _Y.trips, clock_day_index());
+                    var _gc = ((_Y.trips mod 3) == 0) ? npc_life_grove_cell(_n, _Y.trips) : undefined;       // now and then a bed of the grove
+                    if (_gc != undefined) _Y.spot = [_gc[0], _gc[1], false];
+                    else {
+                        var _fs = town_forest_plant_spot(_n.town, _n.work mod NPC_TILES, _n.work div NPC_TILES, _k);      // open ground away from the buildings
+                        if (_fs != undefined) _Y.spot = [_fs[0], _fs[1], true];
+                        else {
+                            _gc = npc_life_grove_cell(_n, _Y.trips);
+                            if (_gc != undefined) _Y.spot = [_gc[0], _gc[1], false];
+                        }
+                    }
+                }
+                if (_Y.spot == undefined) { _Y.beats = 0; _Y.done = true; break; }      // nowhere to plant: back to the caller
+                _Y.st = 1; _Y.beats = 0;
+            }
+            break;
+        case 1:
+            _a.clip_ovr = -1;
+            if (_Y.spot == undefined) { _Y.st = 0; _Y.beats = 0; break; }
+            if (npc_life_goto(_a, _g, (_Y.spot[0] + 0.5) * TILE, (_Y.spot[1] + (_Y.spot[2] ? 1.5 : 0.5)) * TILE)) { _Y.st = 2; _Y.beats = 0; }
+            break;
+        case 2:                                              // kneel and plant
+            npc_life__play(_a, _g, "pickup", _beat);
+            if (_Y.beats >= 3) {
+                if (_Y.spot != undefined && _Y.spot[2]) town_forest_plant_real(_n.town, _Y.spot[0], _Y.spot[1]);
+                _Y.spot = undefined; _Y.st = 3; _Y.beats = 0; _Y.trips += 1;
+            }
+            break;
+        default:
+            _a.clip_ovr = -1;
+            if (npc_life_goto(_a, _g, _hx, _hy)) { _Y.st = 0; _Y.beats = 0; _Y.done = true; }
+    }
+    return true;
+}
+
 /// @function npc_life_work_walk(actor, record, agent, beat)
 /// @description Step 51c: the work of people who move about. Woodcutters: chop at the stump, lift a log, carry it to the log pile,
 ///              set it down, walk back. Foresters: walk to a free cell of the grove, plant, walk back. Builders: walk to the
@@ -531,41 +605,7 @@ function npc_life_work_walk(_a, _n, _g, _beat) {
     }
     if (_n.job == "farmer" || _n.job == "miller") return npc_life_farm_walk(_a, _n, _g, _beat, _Y, _hx, _hy);
     if (_n.job == "woodcutter" && npc_life_wood_walk(_a, _n, _g, _beat, _Y, _hx, _hy)) return true;
-    if (_n.job == "forester") {
-        if (_Y[$ "spot"] == undefined) _Y.spot = undefined;
-        switch (_Y.st) {
-            case 0:                                              // a short rest at the work place, then a place to plant is chosen
-                _a.vel_x = 0; _a.vel_y = 0;
-                npc_life__play(_a, _g, "interact", _beat);
-                if (_Y.beats >= 2) {
-                    var _t = town_forest_take_cleared(_n.town);           // where a woodcutter dug out a stump: a real sapling
-                    if (_t != undefined) _Y.spot = [_t[0], _t[1], true];
-                    else {
-                        var _gc = npc_life_grove_cell(_n, _Y.trips);       // else a bed of the grove
-                        if (_gc != undefined) _Y.spot = [_gc[0], _gc[1], false];
-                    }
-                    if (_Y.spot == undefined) { _Y.beats = 0; break; }      // nowhere to plant: tends the yard
-                    _Y.st = 1; _Y.beats = 0;
-                }
-                break;
-            case 1:
-                _a.clip_ovr = -1;
-                if (_Y.spot == undefined) { _Y.st = 0; _Y.beats = 0; break; }
-                if (npc_life_goto(_a, _g, (_Y.spot[0] + 0.5) * TILE, (_Y.spot[1] + (_Y.spot[2] ? 1.5 : 0.5)) * TILE)) { _Y.st = 2; _Y.beats = 0; }
-                break;
-            case 2:                                              // kneel and plant
-                npc_life__play(_a, _g, "pickup", _beat);
-                if (_Y.beats >= 3) {
-                    if (_Y.spot != undefined && _Y.spot[2]) town_forest_plant_real(_n.town, _Y.spot[0], _Y.spot[1]);
-                    _Y.spot = undefined; _Y.st = 3; _Y.beats = 0; _Y.trips += 1;
-                }
-                break;
-            default:
-                _a.clip_ovr = -1;
-                if (npc_life_goto(_a, _g, _hx, _hy)) { _Y.st = 0; _Y.beats = 0; }
-        }
-        return true;
-    }
+    if (_n.job == "forester") return npc_life_plant_walk(_a, _n, _g, _beat, _Y, _hx, _hy);
     var _pile = npc_life_yard_pile(_n);
     var _px = (_pile >= 0) ? (_pile mod NPC_TILES + 0.5) * TILE : _hx, _py = (_pile >= 0) ? (_pile div NPC_TILES + 1.5) * TILE : _hy;   // one tile south: the pile is solid
     var _next = npc_life_yard_next(_Y.st, _Y.beats, _pile >= 0);

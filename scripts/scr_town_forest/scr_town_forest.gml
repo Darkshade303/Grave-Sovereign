@@ -263,6 +263,7 @@ function town_forest_plant_real(_id, _tx, _ty) {
     var _S = variable_global_exists("__forest") ? town_forest_state(_id) : undefined;
     var _M = world_maps_map();
     if (_S == undefined || _M == undefined || map_get_object(_M, _tx, _ty) != 0) return false;
+    if (array_length(_S.real) >= data_bal("forestry.plant_cap", 150)) return false;
     if (!map_set_object(_M, _tx, _ty, map_prop_id(town_forest_tree_prop(0, _tx, _ty)))) return false;
     array_push(_S.real, [_tx, _ty, clock_day_index(), 0]);
     return true;
@@ -384,3 +385,54 @@ function town_forest_import(_d) {
 }
 
 function town_forest__load(_d, _bufs) { town_forest_import(_d); }
+
+
+/// @function town_forest__plantable(map, town, state, tx, ty, gap)
+/// @description A free patch of open ground for a sapling: grass, meadow, heath, forest floor or bare earth, nothing standing on it or
+///              beside it, walkable on the south side (the planter kneels there), no sapling of this forest next to it, and at least
+///              `gap` tiles from every plot of the town (no trees in front of the houses). Needs the chunk loaded.
+/// @returns {Bool}
+function town_forest__plantable(_M, _T, _S, _tx, _ty, _gap) {
+    static _ok = undefined;
+    if (_ok == undefined) {
+        _ok = {};
+        var _nm = ["forest_floor", "grass_dry", "grass_lush", "meadow", "moor_heather", "dirt"];
+        for (var _i = 0; _i < array_length(_nm); _i++) _ok[$ string(map_terrain_id(_nm[_i]))] = true;
+    }
+    if (_ok[$ string(map_get_terrain(_M, _tx, _ty))] != true) return false;
+    if (map_cost_in(_M, _tx, _ty) >= MAP_COST_BLOCKED || map_cost_in(_M, _tx, _ty + 1) >= MAP_COST_BLOCKED) return false;
+    for (var _dy = -1; _dy <= 1; _dy++) for (var _dx = -1; _dx <= 1; _dx++) {
+        if (map_get_object(_M, _tx + _dx, _ty + _dy) != 0 || map_get_above(_M, _tx + _dx, _ty + _dy) != 0) return false;
+    }
+    for (var _r = 0; _r < array_length(_S.real); _r++) if (abs(_S.real[_r][0] - _tx) <= 1 && abs(_S.real[_r][1] - _ty) <= 1) return false;
+    for (var _p = 0; _p < array_length(_T.plots); _p++) {
+        var _P = _T.plots[_p];
+        var _c = _P.def.chain[clamp(_P.level, 0, array_length(_P.def.chain) - 1)];
+        var _x0 = _P.def.pos[0] + _c.dx, _y0 = _P.def.pos[1] + _c.dy;
+        var _ex = max(_x0 - _tx, 0, _tx - (_x0 + _c.w - 1));
+        var _ey = max(_y0 - _ty, 0, _ty - (_y0 + _c.h - 1));
+        if (sqrt(_ex * _ex + _ey * _ey) < _gap) return false;
+    }
+    return true;
+}
+
+/// @function town_forest_plant_spot(town_id, centre_tx, centre_ty, k)
+/// @description A place for a forester or a helping woodcutter to plant: 14-44 tiles from the yard (balance forestry.plant_min/max), a
+///              hash of `k` picks the direction and distance, up to 30 tries; at least `plant_gap` (10) tiles from any building.
+///              Never random. Only tiles of loaded chunks qualify.
+/// @returns {Array|Undefined} [tile x, tile y]
+function town_forest_plant_spot(_id, _cx, _cy, _k) {
+    var _S = variable_global_exists("__forest") ? town_forest_state(_id) : undefined;
+    var _T = town_get(_id);
+    var _M = world_maps_map();
+    if (_S == undefined || _T == undefined || _M == undefined || array_length(_S.real) >= data_bal("forestry.plant_cap", 150)) return undefined;
+    var _gap = data_bal("forestry.plant_gap", 10), _lo = data_bal("forestry.plant_min", 14), _hi = max(_lo + 1, data_bal("forestry.plant_max", 44));
+    for (var _i = 0; _i < 30; _i++) {
+        var _h = rng_hash(_k, _i, 7753);
+        var _r = _lo + (_h mod (_hi - _lo + 1));
+        var _a = (_h div 64) mod 360;
+        var _tx = round(_cx + lengthdir_x(_r, _a)), _ty = round(_cy + lengthdir_y(_r, _a));
+        if (town_forest__plantable(_M, _T, _S, _tx, _ty, _gap)) return [_tx, _ty];
+    }
+    return undefined;
+}

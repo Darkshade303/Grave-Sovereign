@@ -688,5 +688,6 @@
   "mining": {"reserve_per_rock": 40, "cap_frac": 0.02, "prospect_year": 0.01, "low_frac": 0.2},
   "forestry": {"timber_per_tree": 6, "mature_days": 224, "young_days": 112, "survive": 0.85, "wild_factor": 2.0, "wild_regrow_year": 0.02,
                "wild_floor": 0.25, "sustain_days": 14, "plant_per_forester": 6, "ema_days": 28, "pipeline_max": 900, "ratio_min": 0.5,
-               "ratio_max": 2.0, "visible_full": 300, "stump_days": 28, "regraph_days": 7}
+               "ratio_max": 2.0, "visible_full": 300, "stump_days": 28, "regraph_days": 7,
+               "plant_gap": 10, "plant_min": 14, "plant_max": 44, "plant_cap": 150}
 }

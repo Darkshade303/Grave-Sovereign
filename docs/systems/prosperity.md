@@ -185,3 +185,15 @@ fight; `TODO(step-54)` fire ruins use the repair / rebuild pipeline (burnt plots
   oldest cleared tile, kneels there and plants a sapling (`bush_1`, a journaled edit); the planted tree is followed in the `forest` save
   (`real`): young (`bush_2`) after 112 days, a tree of the forest (oak, birch, pine by tile hash) after 224. An edit waits while its
   chunk is not loaded; a tile that changed meanwhile is forgotten. With no cleared tile the forester plants in the grove as before.
+
+### Walking further, helping to plant, planting away from buildings (Step 51e, third pass)
+- **Search radius:** a woodcutter lists trees within 45 tiles of his yard, then 60, then 90 when the nearer ring holds fewer than 8; the list is
+  made again when every tree on it has been claimed (at most every 15 game minutes).
+- **No tree at all:** he helps to plant (`npc_life_plant_walk` with a state of his own) and looks for a tree again after each planting trip.
+  The yard-stump routine is only the fallback of the old code path and is no longer reached.
+- **Where saplings go** (`town_forest_plant_spot`, `town_forest__plantable`): first a tile a woodcutter cleared; every third trip a bed of
+  the grove; otherwise open ground (grass, meadow, heath, forest floor, bare earth) 14-44 tiles from the yard, at least 10 tiles from every
+  plot of the town (no trees in front of houses), nothing standing on or beside the tile, the south side walkable, no sapling next to it.
+  A hash picks direction and distance (30 tries). Balance: `forestry.plant_gap` 10, `plant_min` 14, `plant_max` 44, `plant_cap` 150 real
+  saplings per forest.
+- **Stuck bodies:** `npc_life_goto` ends a walk after 1.5 s of not moving (logging `worker <id> is held at ...` once); nobody is placed.
