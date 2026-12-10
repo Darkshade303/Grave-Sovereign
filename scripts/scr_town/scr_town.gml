@@ -77,9 +77,9 @@ function town_new_record(_row, _plan) {
     var _T = {
         id: _row.id, name_key: "world.settlement." + _row.id, culture: data_get(_row, "culture", "peasant"),
         layout: data_get(_row, "layout", "organic"), faction: data_get(_row, "faction", "commoners"),
-        specialisations: data_get(_row, "specialisations", []), start_tier: _start, max_tier: data_get(_row, "max_tier", _start),
+        specialisations: data_get(_row, "specialisations", []), wood: data_get(_row, "wood", 0), ore: data_get(_row, "ore", 0), start_tier: _start, max_tier: data_get(_row, "max_tier", _start),
         points: town_start_points(_start), tier: _start, pop_cap: 0, roster: [], guard_roster: [],
-        treasury: data_get(_row, "treasury_seed", 0), stock: {},                    // TODO(step-50): stock
+        treasury: data_get(_row, "treasury_seed", 0), stock: {},
         relations: [], event_log: [], flags: {}, plan: _plan, plots: [], cells: {}, structs: [], compiled: false, job: undefined
     };
     var _n = data_get(_plan, "neighbours", []);
@@ -109,7 +109,7 @@ function town_start_points(_tier) {
 }
 
 /// @function town_tier_for(points)
-/// @returns {Real} Tier 1..5 (no hysteresis: TODO(step-51))
+/// @returns {Real} Tier 1..5 from the minimums only (the live tier uses town_pros_next_tier, with hysteresis)
 function town_tier_for(_pts) {
     var _L = global.__town.tiers;
     var _t = 1;
@@ -200,6 +200,7 @@ function town_set_points(_id, _pts) {
     if (_T == undefined) return undefined;
     var _G = global.__town;
     _T.points = max(0, floor(_pts));
+    town_build_reset(_T);                                                   // Step 51: a preview drops the build queue
     var _wanted = town_tier_for(_T.points);
     var _tier = min(_wanted, _T.max_tier);
     var _old = _T.tier;
@@ -222,6 +223,51 @@ function town_set_points(_id, _pts) {
     }
     town__queue(_T);
     return { tier: _tier, wanted: _wanted, ops: _n };
+}
+
+/// @function town_reconcile_staged(town, tier)
+/// @description Step 51: a tier-up that builds over time. Targets follow the tier, plot states and levels stay as they are
+///              (the build queue raises them); pinned plots as in town_reconcile.
+function town_reconcile_staged(_T, _tier) {
+    _T.tier = _tier;
+    var _r = town_tier_row(_tier);
+    _T.pop_cap = (_r == undefined) ? 0 : _r.population[1];
+    for (var _i = 0; _i < array_length(_T.plots); _i++) {
+        var _P = _T.plots[_i];
+        if (_P.def.pinned) {
+            if (_P.state == PlotState.EMPTY) _P.state = PlotState.BUILT;
+            _P.target = PlotState.BUILT;
+        } else _P.target = (_P.def.min_tier <= _tier) ? PlotState.BUILT : PlotState.EMPTY;
+    }
+}
+
+/// @function town_apply_tier(town, tier, [staged])
+/// @description Step 51: the live tier change. staged (a tier-up) only moves the targets and lets the builders raise the plots
+///              (scr_town_build); otherwise every plot is reconciled at once. Emits `town_plot_changed` per change and
+///              `town_tier_changed` once; the tiles follow through the compile queue.
+/// @returns {Real} Plots changed at once
+function town_apply_tier(_T, _tier, _staged = false) {
+    var _old = _T.tier;
+    var _before = [];
+    for (var _i = 0; _i < array_length(_T.plots); _i++) array_push(_before, _T.plots[_i].state);
+    var _ops = [];
+    if (_staged && _tier > _old) town_reconcile_staged(_T, _tier);
+    else _ops = town_reconcile(_T, _tier);
+    for (var _c = 0; _c < array_length(_ops); _c++) {
+        var _p = evt_scratch();
+        _p.town_id = _T.id; _p.plot_id = _T.plots[_ops[_c]].def.id;
+        _p.old_state = _before[_ops[_c]]; _p.new_state = _T.plots[_ops[_c]].state;
+        evt_emit("town_plot_changed", _p);
+    }
+    if (_tier != _old) {
+        var _q = evt_scratch();
+        _q.town_id = _T.id; _q.old_tier = _old; _q.new_tier = _tier; _q.points = _T.points;
+        evt_emit("town_tier_changed", _q);
+        town_log(_T, "tier " + string(_old) + " -> " + string(_tier));
+    }
+    if (array_length(_ops) > 0) town__queue(_T);
+    if (_tier > _old || _staged) town_build_scan(_T);
+    return array_length(_ops);
 }
 
 /// @function town_set_plot(town, index, state, [stage])
@@ -356,10 +402,14 @@ function town__plot_cells(_T, _J, _P) {
         var _ter = map_terrain_id(_burnt ? "scorched" : _paint);
         var _props = data_get(_c, "props", []);
         var _np = array_length(_props);
+        var _grove = (_def.type == "grove" && !_burnt) ? town_forest_grove_props(_T.id, _c.w, _c.h) : undefined;     // Step 51c: planted trees
+        var _crops = (_def.type == "field" && !_burnt) ? town_farm_field_props(_T.id, string(_def.id), _c.w, _c.h) : undefined;     // Step 51d: crops
         for (var _py = 0; _py < _c.h; _py++) {
             for (var _px = 0; _px < _c.w; _px++) {
                 var _obj = 0;
-                if (_np > 0 && !_burnt && (_px & 1) == 1 && (_py & 1) == 0) _obj = map_prop_id(_props[(_px + _py) mod _np]);
+                if (_grove != undefined) { if (_grove[_py * _c.w + _px] != "") _obj = map_prop_id(_grove[_py * _c.w + _px]); }
+                else if (_crops != undefined) { if (_crops[_py * _c.w + _px] != "") _obj = map_prop_id(_crops[_py * _c.w + _px]); }
+                else if (_np > 0 && !_burnt && (_px & 1) == 1 && (_py & 1) == 0) _obj = map_prop_id(_props[(_px + _py) mod _np]);
                 town__put(_J.cells, _x0 + _px, _y0 + _py, _ter, _obj);
             }
         }
@@ -478,6 +528,13 @@ function town_overlay_chunk(_cx, _cy, _b) {
 // =====================================================================================
 // Apply queue
 // =====================================================================================
+
+/// @function town_recompile(id)
+/// @description Re-derives the town's tiles (a painted plot's picture changed, e.g. the grove). Cheap to call: it only queues.
+function town_recompile(_id) {
+    var _T = town_get(_id);
+    if (_T != undefined && _T.compiled) town__queue(_T);
+}
 
 function town__queue(_T) {
     var _G = global.__town;

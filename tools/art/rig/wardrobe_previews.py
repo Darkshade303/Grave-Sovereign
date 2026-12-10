@@ -47,15 +47,16 @@ def dress_person(w: dict, ap: dict, n: dict, tier: int, culture: str) -> tuple[l
         if not (covered and cul["layer"] == "outfit_npc_tabard"):
             layers.append(cul["layer"])
             tints[cul["layer"]] = hex_rgb(cul["colours"][app[5] % len(cul["colours"])])
-    if job:
+    if job and job["layer"]:
         layers.append(job["layer"])
         tints[job["layer"]] = hex_rgb(job["colour"] or w["guard_colours"].get(culture, "#d8d2c0"))
     if row["head"] and (row["head_always"] or app[7] > 0):
         layers.append(row["head"])
         tints[row["head"]] = tints["dye_a"] if row["head"] != "headgear_great_helm" else (200, 204, 216)
-    if row["hand"]:
-        layers.append(row["hand"])
-        tints[row["hand"]] = (190, 196, 208) if "bow" not in row["hand"] and "staff" not in row["hand"] else (150, 112, 70)
+    hand = (job or {}).get("hand") or row["hand"]                       # Step 51b: a job tool replaces the class's
+    if hand:
+        layers.append(hand)
+        tints[hand] = (190, 196, 208) if "bow" not in hand and "staff" not in hand and "axe" not in hand else (150, 112, 70)
     return layers, tints
 
 

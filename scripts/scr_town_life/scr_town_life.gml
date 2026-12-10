@@ -66,7 +66,7 @@ function town_morale(_town) {
 }
 
 /// @function town_prosperity_penalty(town_id, [minute])
-/// @description Prosperity points lost to recent deaths, fading to nothing. TODO(step-51): the prosperity model uses it.
+/// @description Prosperity points lost to recent deaths, fading to nothing (Step 51 subtracts deaths_weight x this each day).
 /// @returns {Real}
 function town_prosperity_penalty(_town, _now = undefined) {
     var _S = global.__townlife.towns[$ _town];

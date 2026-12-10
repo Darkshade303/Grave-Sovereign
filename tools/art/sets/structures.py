@@ -141,6 +141,9 @@ OUTDOOR = [
     F("gallows_frame", "gallows", (3, 1), 48, flammable=0.7),
     F("headsman_block", "block", (1, 1), 14, flammable=0.5),
     F("axe_stump", "axe_stump", (1, 1), 22, flammable=0.5),
+    F("log_pile", "log_pile", (2, 1), 20, flammable=0.9),
+    F("ore_pile", "ore_pile", (2, 1), 18, flammable=0.0),
+    F("ore_seam", "ore_seam", (1, 1), 22, flammable=0.0),
 ]
 OUTDOOR += [F(f"rubble_stone_{i}", "rubble", (1, 1), 10, walkable=True, flammable=0.0, states=False, material="stone",
               count=c) for i, c in enumerate([4, 6, 8], 1)]

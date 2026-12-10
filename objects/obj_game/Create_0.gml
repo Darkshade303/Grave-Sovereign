@@ -228,9 +228,11 @@ npc_death_init();                  // Step 48: death pipeline
 mem_init();                        // Step 49: memories, relationships (save module `npc_memory`)
 gossip_init();                     // Step 49: gossip, carriers, notice boards (Sim hooks, order 200)
 econ_sim_init();                   // Step 50: stockpiles, prices, events, ledger; part B caravans, routes, requests (module `economy` v2, Sim hooks order 300)
+town_pros_init();                  // Step 51: prosperity model, construction, guards (save module `prosperity`, Sim hooks order 400 / 410)
 npc_dev_init();
 mem_dev_init();                    // Step 49: `npc mem`, `rep`, `gossip`, `chron`, `rumours`
 econ_dev_init();                   // Step 50: `econ ...`, `caravan ...` console, `econ inspect`
+town_pros_dev_init();              // Step 51: `town info|mod|build|finish|tick`, `guards`
 npc_life_dev_init();
 npc_goal_dev_init();
 npc_party_dev_init();
@@ -270,6 +272,7 @@ if (DEBUG) {
     selftest_register_npcprog();  // Step 48
     selftest_register_memory();   // Step 49
     selftest_register_econ();     // Step 50 A
+    selftest_register_prosperity(); // Step 51
     selftest_register_world();   // Step 11 (the tests that need the loaded world run after the boot load)
     selftest_register_time();    // Step 12
     selftest_register_nav();     // Step 13

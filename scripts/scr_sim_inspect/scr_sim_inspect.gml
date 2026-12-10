@@ -137,7 +137,17 @@ function sim_inspect__refresh() {
         }
     }
     var _lines = ["agents " + string(sim_agent_count()) + ", bodies " + string(array_length(_S.bodies)) + ", " + clock_string()];
-    if (_I.mode >= 2) array_push(_lines, (_I.mode == 2) ? "monster pressure: not yet (Step 59)" : "prosperity: not yet (Step 51)");
+    if (_I.mode == 2) array_push(_lines, "monster pressure: not yet (Step 59)");
+    if (_I.mode == 3) {                                          // Step 51: towns by 7-day trend (red falling, green rising)
+        var _tids = town_ids();
+        var _rise = 0, _fall = 0, _decl = 0;
+        for (var _ti = 0; _ti < array_length(_tids); _ti++) {
+            var _tr = town_pros_trend(_tids[_ti]);
+            if (_tr > 0.5) _rise += 1; else if (_tr < -0.5) _fall += 1;
+            if (town_pros_state(_tids[_ti]).declining) _decl += 1;
+        }
+        array_push(_lines, "prosperity: " + string(_rise) + " rising, " + string(_fall) + " falling, " + string(_decl) + " in decline");
+    }
     var _sel = (_I.selected > 0) ? sim_agent(_I.selected) : undefined;
     if (_sel == undefined) array_push(_lines, "click a coloured square to pick an agent");
     else {
@@ -166,6 +176,16 @@ function sim_inspect__draw() {
             var _col = (_I.mode == 0) ? merge_colour(c_blue, c_red, min(1, (_I.n[_k] - 1) / 10))
                 : ((_I.tier[_k] == ActorTier.ACTIVE) ? c_lime : ((_I.tier[_k] == ActorTier.NEAR) ? c_yellow : c_gray));
             render_rect(SIMINS_X + _x * SIMINS_CELL, SIMINS_Y + _y * SIMINS_CELL, SIMINS_CELL, SIMINS_CELL, _col, 1);
+        }
+    }
+    if (_I.mode == 3) {                                          // Step 51: the real prosperity heatmap, one cell per town
+        var _tw = town_ids();
+        for (var _ti = 0; _ti < array_length(_tw); _ti++) {
+            var _TT = town_get(_tw[_ti]);
+            var _hx = _TT.plan.centre[0] div CHUNK_TILES, _hy = _TT.plan.centre[1] div CHUNK_TILES;
+            if (_hx < 0 || _hy < 0 || _hx >= SIMINS_CHUNKS || _hy >= SIMINS_CHUNKS) continue;
+            var _hc = merge_colour(c_red, c_lime, clamp(0.5 + town_pros_trend(_tw[_ti]) / 8, 0, 1));
+            render_rect(SIMINS_X + _hx * SIMINS_CELL, SIMINS_Y + _hy * SIMINS_CELL, SIMINS_CELL, SIMINS_CELL, _hc, 1);
         }
     }
     var _A = global.__actor;

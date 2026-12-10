@@ -234,3 +234,12 @@ sell_margin 1.1, need_floor {hunger, energy, social, comfort} (below it the rout
 max_hops 4, bard_*, carrier_*, k, density_pop, diffuse_*, crier_posts, recipients), `rep.weights.*` (notable 2 / guard 1.5 / other 1),
 `chronicle.*` (cap 2000, protect_significance 0.8, protect_days 60, evict_fraction, page 12, board 10), `relations.*` (max_edges 12, budget 30000, decay_days 10, family 80,
 colleague 20, talk 2, help 10, fight -15, theft -30, friend_mourn 40). Read by `scr_memory`, `scr_gossip`, `scr_chron`, `scr_npc_social`. Meaning of each: `docs/systems/memory_chronicle.md`.
+
+## `prosperity.*` (Step 51)
+`weights {trade, food, safety, build, quests}` pts/day at +-1 · `max_up` 6, `max_down` 8 (organic) · `mod_cap {up 25, down 40}` · `ema_days` 7 ·
+`hysteresis {min 30, frac 0.10}` · `min_days_between_tiers` 7 · `deaths_weight` (x Step 48 penalty) · `trade_mid` 50 · `food_target_days` 8 ·
+`incident_days` / `incident_full` · `quest_days` / `quest_full` · `tax_rate` 0.08 · `levy {rate, floor_days}` · `empire_remit`, `remit_days`,
+`remit_keep_days` · `donate {pts_per_100, daily_cap, soft, soft_mult}` · `decline {trend, days, damage_every, ruin_days, end_margin, close_staffing}` ·
+`guard {income_cap, range [[min, max] x 5], unpaid_days, hire_per_day, might, gear_cost [x5], reserve_days, elite_min_level, elite {captain_from_tier, paladin [x5], battle_mage [x5]}}` ·
+`growth {settlers_per_day, emigrate_per_day, emigrate_margin}` · `construction {days {S, M, L}, base_builders, builders_per_site, area_m, area_l, work_start, work_end (minutes), hired_crew, hired_wage, repair_frac, materials {S|M|L: [[good, units]]}, priority {plot type: rank}, priority_default}` · `slice_towns`.
+`schedule.stub_tax_per_npc_day` is 0 from Step 51.

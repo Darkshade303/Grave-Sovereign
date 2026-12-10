@@ -209,6 +209,7 @@ function npc__room_spot(_n, _tile) {
         if (_row == undefined || _ry >= array_length(_row.footprint) || _rx >= string_length(_row.footprint[0])) continue;
         var _cell = _row.legend[$ string_char_at(_row.footprint[_ry], _rx + 1)];
         if (_cell == undefined || _cell[$ "interior"] != true) continue;
+        if (data_get(_row, "roof_id", "") == "none") return _tile;       // an open yard (Step 51b): the anchor is the place
         var _spots = npc_room_tiles(_row);
         if (array_length(_spots) == 0) return _tile;
         var _ix = _n.serial, _k = 0;
@@ -270,7 +271,7 @@ function npc_look_for(_n, _tier, _culture) {
             _tints[$ _cul.layer] = asset_tint_colour(_cul.colours[_n.app[5] mod array_length(_cul.colours)]);
         }
     }
-    if (_job != undefined) {
+    if (_job != undefined && _job.layer != "") {
         array_push(_layers, _job.layer);
         _tints[$ _job.layer] = asset_tint_colour((_job.colour != "") ? _job.colour : (_w.guard_colours[$ _culture] ?? "#d8d2c0"));
     }
@@ -278,10 +279,11 @@ function npc_look_for(_n, _tier, _culture) {
         array_push(_layers, _row.head);
         _tints[$ _row.head] = (_row.head == "headgear_great_helm") ? asset_tint_colour("#c8ccd8") : _tints.dye_a;
     }
-    if (_row.hand != "") {
-        array_push(_layers, _row.hand);
-        var _wood = string_pos("bow", _row.hand) > 0 || string_pos("staff", _row.hand) > 0;
-        _tints[$ _row.hand] = asset_tint_colour(_wood ? "#967046" : "#bec4d0");
+    var _hand = (_job != undefined && is_string(_job[$ "hand"])) ? _job.hand : _row.hand;     // Step 51b: a job tool replaces the class's
+    if (_hand != "") {
+        array_push(_layers, _hand);
+        var _wood = string_pos("bow", _hand) > 0 || string_pos("staff", _hand) > 0 || string_pos("axe", _hand) > 0;
+        _tints[$ _hand] = asset_tint_colour(_wood ? "#967046" : "#bec4d0");
     }
     return { layers: _layers, tints: _tints };
 }

@@ -227,11 +227,24 @@ function chron_ui__news_build(_S) {
     var _P = ui_box(_S.root, UiLayout.VSTACK, "panel_stone", 6, 10);
     ui_set_anchor(_P, 0.5, 0.5);
     ui_label(_P, T("chron.ui.news", { town: (_T == undefined) ? _town : T(_T.name_key) }), FontSize.TITLE, "title");
+    ui_tabs(_P, [T("pros.ui.tab_news"), T("pros.ui.tab_info")], chron_ui__news_tab);       // Step 51: second tab
+    var _news = ui_box(_P, UiLayout.VSTACK, "", 6, 0);
     var _list = chron_news(_town);
-    if (array_length(_list) == 0) ui_label(_P, T("chron.ui.news_empty"), FontSize.BODY, "muted", 380);
+    if (array_length(_list) == 0) ui_label(_news, T("chron.ui.news_empty"), FontSize.BODY, "muted", 380);
     for (var _i = 0; _i < array_length(_list); _i++) {
         var _e = _list[_i];
-        ui_label(_P, "[c=muted]" + string(_e.at_min div 1440 + 1) + "[/c]  " + chron_text(_e), FontSize.BODY, "text", 380);
+        ui_label(_news, "[c=muted]" + string(_e.at_min div 1440 + 1) + "[/c]  " + chron_text(_e), FontSize.BODY, "text", 380);
     }
+    var _info = ui_box(_P, UiLayout.VSTACK, "", 4, 0);
+    _S.data.status = town_pros_ui_fill(_info, _town);
+    _S.data.news = _news;
+    _S.data.info = _info;
+    ui_widget_set_shown(_info, false);
     ui_button(_P, T("chron.ui.close"), function(_w) { ui_pop(_w.screen); });
+}
+
+function chron_ui__news_tab(_w, _ix) {
+    var _d = _w.screen.data;
+    ui_widget_set_shown(_d.news, _ix == 0);
+    ui_widget_set_shown(_d.info, _ix == 1);
 }

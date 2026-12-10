@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_town_farm",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_town_farm",
+  "parent":{
+    "name":"Society",
+    "path":"folders/Scripts/Society.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

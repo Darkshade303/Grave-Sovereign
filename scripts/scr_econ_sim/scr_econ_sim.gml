@@ -438,6 +438,11 @@ function econ_sim_step(_E, _c, _season, _live) {
                 var _ratio2 = min(1, _eff / max(1, _c.pop * _r.worker_share));
                 _cap = _r.per_pop * _c.pop * _ratio2 * _sm * _spec * _ev;
             }
+            var _cx = _E[$ "capx"];                                       // Step 51c: a daily limit set from outside (the forest)
+            if (_cx != undefined && array_length(_r.outs) > 0) {
+                var _lim = _cx[$ string(_r.outs[0][0])];
+                if (_lim != undefined) _cap = min(_cap, _lim);
+            }
             econ_sim__run_row(_E, _r, _cap, 1);
         }
         if (_r.fb_eff > 0 && array_length(_r.ins) > 0) econ_sim__run_row(_E, _r, _r.fb_per_pop * _c.pop, _r.fb_eff);
@@ -815,9 +820,14 @@ function econ_sim__update_town(_id, _day, _season) {
     var _loss = min(max(0, _T.treasury), floor(_E.spoil_val));
     if (_loss > 0) { _T.treasury -= _loss; econ_ledger_post("sink", "spoilage", _loss); }
     econ_sim__record(_E, _day, true);
+    var _tv = _E.tv;                                                  // Step 51: the day's trade value (the tax base)
     econ_trade_close_day(_E);                                         // Part B: yesterday's trade into the 7-day score
     var _pl = evt_scratch();
-    _pl.town_id = _id; _pl.trade_score = _E.trade; _pl.shortages = econ_shortages(_id);
+    _pl.town_id = _id; _pl.trade_score = _E.trade; _pl.shortages = econ_shortages(_id); _pl.trade_value = _tv;
+    var _ti = econ_good_index("timber");
+    _pl.timber_made = (_ti >= 0) ? _E.made[_ti] : 0;                  // Step 51c: the forest fells this many logs' worth
+    var _oi = econ_good_index("ore");
+    _pl.ore_made = (_oi >= 0) ? _E.made[_oi] : 0;                     // Step 51d: the mine digs this much out of its reserve
     evt_emit("econ_day_summary", _pl);
 }
 
@@ -1125,4 +1135,16 @@ function econ_sim_hash() {
     }
     _h = econ_trade_hash(_h);
     return rng_hash(_h, _G.ledger.nf, _G.ledger.ns);
+}
+
+/// @function econ_cap_set(town_id, good_id, units_per_day)
+/// @description Step 51c: a daily production limit for the first output good of a row (the forest caps timber). A negative
+///              value clears it. Not saved: the owner sets it again every day.
+function econ_cap_set(_town, _good, _units) {
+    var _E = econ_town(_town);
+    var _g = econ_good_index(_good);
+    if (_E == undefined || _g < 0) return;
+    if (_E[$ "capx"] == undefined) _E.capx = {};
+    if (_units < 0) variable_struct_remove(_E.capx, string(_g));
+    else _E.capx[$ string(_g)] = _units;
 }

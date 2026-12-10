@@ -999,11 +999,13 @@
   },
   "miner": {
    "layer": "outfit_npc_toolbelt",
-   "colour": "#7a5838"
+   "colour": "#7a5838",
+   "hand": "main_hand_pickaxe"
   },
   "woodcutter": {
    "layer": "outfit_npc_toolbelt",
-   "colour": "#7a5838"
+   "colour": "#7a5838",
+   "hand": "main_hand_axe"
   },
   "hunter": {
    "layer": "outfit_npc_toolbelt",
@@ -1015,7 +1017,8 @@
   },
   "forester": {
    "layer": "outfit_npc_toolbelt",
-   "colour": "#7a5838"
+   "colour": "#7a5838",
+   "hand": "main_hand_axe"
   },
   "laborer": {
    "layer": "outfit_npc_toolbelt",
@@ -1064,6 +1067,11 @@
   "battle_mage": {
    "layer": "outfit_npc_surcoat",
    "colour": ""
+  },
+  "farmer": {
+   "layer": "",
+   "colour": "",
+   "hand": "main_hand_scythe"
   }
  },
  "guard_colours": {

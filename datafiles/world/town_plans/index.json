@@ -4,67 +4,67 @@
  "towns": [
   {
    "id": "city_aurelian_heartlands_1",
-   "sha256": "79276c7999ec15679ce80c26c585f492d1420ff4dac6fe47e9d0d8858f5a90a1",
+   "sha256": "1d7621af6d86ea1c847424d84c9e07150e3d2674fb2104eaef286ac0e1565152",
    "plots_by_tier": [
-    12,
-    24,
+    13,
+    25,
     45,
-    68,
-    92
+    71,
+    95
    ]
   },
   {
    "id": "city_aurelian_heartlands_2",
-   "sha256": "4776ce7c5bbf4422dfe3a956647f16a3f832a01db4c8d28a0c9c44026a9e3845",
+   "sha256": "930020e1f1cbb51c3ae749c25ee572f5030ffb81e7cb73bda0494beaea036acd",
    "plots_by_tier": [
-    12,
-    24,
-    43,
-    68,
-    93
-   ]
-  },
-  {
-   "id": "city_ironvein_mountains_1",
-   "sha256": "cff5796d5050e4b360719e9e9e6067fbf6893ad645832955a086c84dd33a759d",
-   "plots_by_tier": [
-    12,
+    13,
     25,
-    47,
+    46,
     70,
     94
    ]
   },
   {
-   "id": "city_saltcoast_1",
-   "sha256": "e2f8e8aaa54f7e27ab4bf05f372ab1e8f932468c4138d06951f121f98761e2d2",
+   "id": "city_ironvein_mountains_1",
+   "sha256": "6bc87caec4fc5357a14cf811de1106bc04e7ddbb08142a9d4108d892025f4967",
    "plots_by_tier": [
-    12,
-    25,
+    13,
+    26,
     46,
     71,
-    98
+    97
+   ]
+  },
+  {
+   "id": "city_saltcoast_1",
+   "sha256": "55154e582fbe6598ef4c67a2981274671e87b3e8da2187f8ced2f84f596c0dae",
+   "plots_by_tier": [
+    13,
+    26,
+    47,
+    73,
+    100
    ]
   },
   {
    "id": "city_stonemark_foothills_1",
-   "sha256": "7bb67708ec5f79fd2025cc775fb41dc50b4cdc9a3056cbb4fed5825b58424918",
+   "sha256": "675a226ddd9618fc3da6c6ec09c70c1c0af2a454bebcad8c477864ed84e341b6",
    "plots_by_tier": [
-    12,
-    25,
-    44,
-    69,
-    96
+    13,
+    26,
+    45,
+    70,
+    93
    ]
   },
   {
    "id": "halvern",
-   "sha256": "853b4e324c57eeb071e726b9f734bce93d266fd1557a7cb8f423fc6007989e21",
+   "sha256": "aeefb08e702422e079e08026dfdae4845fbf7221ba61d9a26aa68f2241b81de3",
    "plots_by_tier": [
-    12,
-    24,
-    44,
-    69
+    13,
+    25,
+    45,
+    70
    ]
   },
   {
@@ -77,23 +77,23 @@
   },
   {
    "id": "hamlet_drowned_coast_1",
-   "sha256": "8b333252f587dbbba69edbe867e0c08e15ee5de124ccd230a9779c81105e5650",
+   "sha256": "65ee603cc25a70c08aded984197d45d904f2d5575470b528734f2844478f350b",
    "plots_by_tier": [
-    12,
+    13,
     24
    ]
   },
   {
    "id": "hamlet_frostmarch_1",
-   "sha256": "aa9730c8344efc68c7b818038180f451a914bf761e9589b24d6dac9b6cbc54c1",
+   "sha256": "002673992de85a70ec3217b113e6fe73405f1b3463e0f98dc0fb03adf6d077b1",
    "plots_by_tier": [
     12,
-    24
+    23
    ]
   },
   {
    "id": "hamlet_greymoor_marches_1",
-   "sha256": "11966e7358fd028b9431c9f45c3e2c17572bd411dbbcec6c0d0118220e40d0d6",
+   "sha256": "f736ec6c0723887bf801d908af11e9e0e3c362f3176812d07caff14f2e166a4b",
    "plots_by_tier": [
     11,
     22
@@ -101,15 +101,15 @@
   },
   {
    "id": "hamlet_greymoor_marches_2",
-   "sha256": "314fb93f60ecf9a79321d7fea5bd1b094a2ee382888e92cbf121297cd6a08db1",
+   "sha256": "525371a3f9e1dbc04dbac9e9becbb3f4680f16fa676d4b7e2c2c90fc716d76f6",
    "plots_by_tier": [
-    12,
+    13,
     24
    ]
   },
   {
    "id": "hamlet_hollow_forest_1",
-   "sha256": "3ea5a6319f616136a3adcf9bba0a04bfb793be0eaf44964c9b6effd29dd034a8",
+   "sha256": "a3b37128d911ed4de71b5b912aa0a46f8c185495b87861ae37edb6d34eec7c0f",
    "plots_by_tier": [
     11,
     22
@@ -117,217 +117,217 @@
   },
   {
    "id": "hamlet_void_reach_1",
-   "sha256": "7c47c71eb8b25a160db8618d59129ea7f12824b8a7cbf907e212e576f343119a",
+   "sha256": "f15afc39cd01f90ce28209c151f97bab86ea00de3e5ea3d383be3bfe0dfb49b0",
    "plots_by_tier": [
-    11,
-    22
+    12,
+    24
    ]
   },
   {
    "id": "hamlet_wyrmspine_peaks_1",
-   "sha256": "7954bca7fe8135d28a0ee9d533a53a91a2d2605fbf39e66f861be333c5b3a4b5",
+   "sha256": "78cfa166f895838ee0a4845c7a54e3b5373f904a1489445b50c4fef5ced642c6",
    "plots_by_tier": [
-    10,
-    22
+    11,
+    23
    ]
   },
   {
    "id": "mournvale",
-   "sha256": "ffade628c5777ef07aa5a36ec780d80da29c01f7065ba2898a8841ef071c1820",
+   "sha256": "9bb889bbcb599c5a06dd20de0ad4fa9a0b39da710d698c260aacad16db3992dc",
    "plots_by_tier": [
     23,
     23,
-    53
+    54
    ]
   },
   {
    "id": "solenne",
-   "sha256": "ca3b8cce05432740eabf223813c4b3ba90b1e0f60cad24459c1ab4a34a9da72e",
+   "sha256": "10b74e74204e4caa798d7c280021b5cd13cfeaed73c91e684cc13715689ef4e9",
    "plots_by_tier": [
-    12,
-    24,
-    45,
-    69,
-    94
+    13,
+    25,
+    44,
+    68,
+    93
    ]
   },
   {
    "id": "town_aurelian_heartlands_1",
-   "sha256": "ea94d520f984e7089da964793453277416bbc0b7550b0d08fc93efaa6c1aad26",
+   "sha256": "1899f90681fff33e7c65bf7ee9781e6ad25f28def3a5d3c0abd3f8eedea4bd8e",
    "plots_by_tier": [
-    12,
-    24,
-    46,
+    13,
+    25,
+    44,
     69
    ]
   },
   {
    "id": "town_aurelian_heartlands_2",
-   "sha256": "8690de2b48938158f8328907183ec55167448a2070903a2706d4fe1bd252a80a",
+   "sha256": "0bb2da6ac52affae846f1300fa2b4a228125e69f44ce0013394c0bc015dcb005",
    "plots_by_tier": [
-    12,
-    24,
+    13,
+    25,
     43,
     68
    ]
   },
   {
    "id": "town_brookfen_1",
-   "sha256": "b6a32b198c3b47f442ea6ee8f797d8ffae4048bb155532e3e5303dc4f31f6fc2",
+   "sha256": "e7ffd7bd1426c57586029a88415c730b34f5fbbe20c504ef4db41f25b1640340",
    "plots_by_tier": [
-    12,
-    25,
+    13,
+    26,
     44,
-    69
+    70
    ]
   },
   {
    "id": "town_cinder_barrens_1",
-   "sha256": "c00cee1b3035f00fa71a32631b1f770a4aec58a578b5fd24724c6982020009ac",
+   "sha256": "c02472935b422cdce6d7ae3ec349ebce0ef7ae3efa1d8b759a8b3ba6d5b19675",
    "plots_by_tier": [
-    12,
-    25,
-    46,
-    69
+    13,
+    26,
+    44,
+    70
    ]
   },
   {
    "id": "town_frostmarch_1",
-   "sha256": "79c504e970b5524a249f168ec3741c2a6b4294c6d1191932f66b0c3b8d493568",
+   "sha256": "d44187e732ef4732139b90c5d06f6697c29a799622ae7b4c6d809bbbc63b24d1",
    "plots_by_tier": [
-    12,
-    24,
-    43,
-    69
+    13,
+    26,
+    47,
+    73
    ]
   },
   {
    "id": "town_saltcoast_1",
-   "sha256": "d92109f519aaf265ea662c17116ef8360d4c99b7a64e64f8cd5587412cfe0385",
+   "sha256": "29e7e28593ed165cfab8491c31ff346cf21f1245d38760faf3be8befb13d46b1",
    "plots_by_tier": [
-    12,
-    25,
-    44,
-    67
+    13,
+    26,
+    47,
+    71
    ]
   },
   {
    "id": "town_sunken_marsh_1",
-   "sha256": "f08664af95c43630736cd47a652494e6a1dc86a4f74d46e32ebf9e4f9a34ee48",
+   "sha256": "de3bcca9a34578edaaa90dc292ab57b97bac2fc7fd8ed507985a612f075ee8c5",
    "plots_by_tier": [
-    12,
-    25,
+    13,
+    26,
     45,
-    67
+    70
    ]
   },
   {
    "id": "town_thornwood_1",
-   "sha256": "49f423e8669440f89efb69315bdd5253abc06700010c5dec5a27903445720c43",
+   "sha256": "6afa7881744658409198a22304c291cda9825eb0de3195767a1cbcac066dcbdb",
    "plots_by_tier": [
-    12,
-    24,
+    13,
+    25,
     44,
-    69
+    68
    ]
   },
   {
    "id": "village_aurelian_heartlands_1",
-   "sha256": "67f2ef0f8a01979dd697aa29c36ac426c516977297bbf01a8f6c23e9a081e646",
+   "sha256": "b467ad23da7173192cbbd61ddadacb722e6141322f005a6374daba368e8c914a",
    "plots_by_tier": [
-    12,
-    24,
-    43
+    13,
+    25,
+    44
    ]
   },
   {
    "id": "village_aurelian_heartlands_2",
-   "sha256": "3fbdfe1ad7ac53f55439665d71410aa6a92a613e2b18f0cd83705b720fb13fdc",
+   "sha256": "33dee24744936c8d299fdaaaa100ee3c622ba59938d5fe18ef77640f8319957f",
    "plots_by_tier": [
-    12,
-    24,
-    46
-   ]
-  },
-  {
-   "id": "village_bonefields_1",
-   "sha256": "418bcf33e8c2c7a6504d43477042c44c88a3e5730127f5e1965a44c995e753b0",
-   "plots_by_tier": [
-    12,
-    24,
+    13,
+    25,
     45
    ]
   },
   {
-   "id": "village_brookfen_1",
-   "sha256": "f56d60cecb945116a2aafe70b9c87e1c3ff9ed19ef8f3311b981baa90f7ea3ac",
+   "id": "village_bonefields_1",
+   "sha256": "14ab56689c13f17bc5558b04f7e0b4262a9cf4706029aae2112661dcc9159295",
    "plots_by_tier": [
-    12,
-    24,
-    43
+    13,
+    25,
+    44
+   ]
+  },
+  {
+   "id": "village_brookfen_1",
+   "sha256": "873288f3682a39c21788055ca5a34220ccfadf79e67950eda0d9d3ba450f1394",
+   "plots_by_tier": [
+    15,
+    27,
+    47
    ]
   },
   {
    "id": "village_gloamwood_1",
-   "sha256": "d06ad8543a4ac9967efd73b15eb47e472e310a042c6a411367bdf5514ce5108c",
+   "sha256": "26666d1e9eb8c555d3171f6553adeb525328af9410f188a20fad4dc700c9574b",
    "plots_by_tier": [
-    12,
-    24,
+    15,
+    27,
     45
    ]
   },
   {
    "id": "village_greymoor_marches_1",
-   "sha256": "277e523c5c53ad1a8721d8cbf5e5537d1415e08341560f49cf40963cc1f449b0",
+   "sha256": "f68371bfca707f19a42c9e179a8940dfc0d34d25bf7470235e42e2605f65ad63",
    "plots_by_tier": [
-    12,
-    24,
-    43
-   ]
-  },
-  {
-   "id": "village_hollow_forest_1",
-   "sha256": "2ffff2ab77fedee86a90765a8bfdef7379b64bcb9c939e43bd9564ac8d11d55d",
-   "plots_by_tier": [
-    12,
-    24,
-    44
-   ]
-  },
-  {
-   "id": "village_ironvein_mountains_1",
-   "sha256": "738dfcfb9ea68af882053c4273ba5d95632c493b4ec18acdda4f9293218b261f",
-   "plots_by_tier": [
-    12,
+    13,
     25,
     45
    ]
   },
   {
-   "id": "village_saltcoast_1",
-   "sha256": "d86615a413540d6a31caf166e724aa69dd65967b6e7dad7acdd2a768c0d02e1f",
+   "id": "village_hollow_forest_1",
+   "sha256": "dc9d4c6f374f3cd02f43b820c956a28b653d771e7c248ae4c3dcbd6928f76582",
    "plots_by_tier": [
-    12,
-    24,
+    15,
+    27,
+    47
+   ]
+  },
+  {
+   "id": "village_ironvein_mountains_1",
+   "sha256": "49a27c2fb14b8397def82c6e3779ca3bab2658e3ed15f0702ab881be517ad105",
+   "plots_by_tier": [
+    13,
+    26,
+    44
+   ]
+  },
+  {
+   "id": "village_saltcoast_1",
+   "sha256": "bbed7a0363d9ca2c4d00ce29a2bd98ae42ea78299c6161db9d70b5f30a0e3eac",
+   "plots_by_tier": [
+    13,
+    25,
     44
    ]
   },
   {
    "id": "village_stonemark_foothills_1",
-   "sha256": "0e056e76961d1d526d3aaab66dae431ce20ecaaa92e04b80e22d18cc76fbb8f6",
+   "sha256": "f8ff5648517a91a58189275b51a8b3290a5a2cdf160b746cba72c1480bc7d558",
    "plots_by_tier": [
-    12,
-    25,
+    13,
+    26,
     46
    ]
   },
   {
    "id": "village_thornwood_1",
-   "sha256": "16481189c9c8f5739f690f44da1263e0a4ff14c6f41f9ccfc115b6cc86c6dd6f",
+   "sha256": "c5fdb57d689d62b29982141fb4eb59b08d93cbf0f9774fdc32c31fe228f4d7a2",
    "plots_by_tier": [
-    12,
-    24,
-    43
+    15,
+    27,
+    45
    ]
   }
  ]

@@ -40,7 +40,7 @@ BIG_AREA = 90                 # placed before the side streets are reserved
 BLOCK = 15                    # side street spacing
 # how many of each type a settlement gets, by the tier that unlocks it (homes and wells are computed)
 UNLOCKS = {
-    1: [("stall", 1), ("field", 2), ("graveyard", 1), ("banner", 1)],
+    1: [("stall", 1), ("granary", 1), ("field", 2), ("graveyard", 1), ("banner", 1)],
     2: [("smithy", 1), ("inn", 1), ("chapel", 1), ("general_store", 1), ("mill", 1), ("guard_post", 1),
         ("watchtower", 2), ("stall", 1), ("field", 1)],
     3: [("guild_hall", 1), ("temple", 1), ("alchemist", 1), ("manor", 1), ("market_square", 1), ("stall", 3),
@@ -342,6 +342,9 @@ class Town:
         rows = ok.shape[0] - 1
         below[:rows] = door_free[h:h + rows, dc:dc + ok.shape[1]] & door_free[h:h + rows, dc:dc + ok.shape[1]]
         ok &= below
+        if ptype == "lumberyard" and self.dist_street is not None:        # best effort: never on an island of its own
+            ok &= self.dist_street[np.minimum(np.arange(ok.shape[0]) + h, self.h - 1)[:, None],
+                                   np.minimum(np.arange(ok.shape[1]) + dc, self.w - 1)[None, :]] >= 0
         ys, xs = np.nonzero(ok)
         if ys.size == 0:
             return None
@@ -422,6 +425,9 @@ class Town:
                 out += [(ptype, max(tier, first))] * n
         if "mining" in self.row["specialisations"] and self.max_tier >= 2:
             out.append(("mine", max(2, first)))
+        if "forestry" in self.row["specialisations"]:                  # Step 51c: only wooded towns have a lumberyard
+            out.append(("lumberyard", max(1, first)))
+            out.append(("grove", max(1, first)))
         tiers = self.W.balance["tiers"]
         for tier in range(1, self.max_tier + 1):
             beds = self.capacity(tier)[0]
@@ -459,7 +465,7 @@ class Town:
 
         big = sorted([i for i in want if area(i) >= BIG_AREA and i[0] != "home"], key=lambda i: (-area(i), i[1], i[0]))
         rest = [i for i in want if i not in big]
-        order = {"home": 1, "field": 3, "graveyard": 2, "lamp": 4, "banner": 4}
+        order = {"home": 1, "field": 3, "graveyard": 2, "lamp": 4, "banner": 4, "lumberyard": 0.5, "grove": 1.6, "granary": 2.5}
         rest.sort(key=lambda i: (order.get(i[0], 0), i[1], -area(i), i[0]))
         for ptype, mt in big:
             self._must(ptype, mt)
@@ -487,7 +493,7 @@ class Town:
         if self.place(ptype, mt) is not None:
             self.notes.append(f"{ptype} built over shallow water")
             return
-        if ptype in ("field", "graveyard"):                            # decoration, not capacity
+        if ptype in ("field", "graveyard", "lumberyard", "grove", "granary"):                # decoration or best effort (no yard: timber comes by trade)
             self.notes.append(f"no room for a {ptype}")
             return
         raise PlanError(f"{self.id}: no room for a '{ptype}' (tier {mt}); {len(self.plots)} plots placed, "
@@ -563,6 +569,11 @@ class Town:
                 i = int(par[i])
 
         for p in sorted(self.plots, key=lambda p: p["min_tier"]):
+            if p["type"] in ("lumberyard", "graveyard", "grove", "field", "granary") and not p["pinned"] and dist[p["door"][1], p["door"][0]] < 0:
+                self.plots.remove(p)                                   # best effort: nothing on an island of its own
+                self.built[p["y"]:p["y"] + p["h"], p["x"]:p["x"] + p["w"]] = False
+                self.notes.append(f"no reachable spot for a {p['type']}")
+                continue
             if p["door"] is not None and not (p["pinned"]):
                 connect(p["door"][0], p["door"][1], p["min_tier"], p["type"])
         net = (self.street > 0) | self.world_road

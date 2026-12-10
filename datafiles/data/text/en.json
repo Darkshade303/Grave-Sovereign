@@ -1,6 +1,20 @@
 {
   "schema": 1,
-  "chron": {"npc": {"death": "{0} has died.", "level": "{0} has reached level {1}.", "replaced": "{0} has taken up the work."}, "town": {"deaths": "Death has come often to {0} today."}},
+  "chron": {"npc": {"death": "{0} has died.", "level": "{0} has reached level {1}.", "replaced": "{0} has taken up the work."}, "town": {"deaths": "Death has come often to {0} today.", "tier_up": "{0} has grown into a {1}.", "tier_down": "{0} has shrunk to a {1}.", "famine": "Famine grips {0}.", "captain": "{1} is now captain of the guard of {0}."}},
+  "pros": {
+    "tier": {"hamlet": "hamlet", "village": "village", "town": "town", "city": "city", "metropolis": "metropolis"},
+    "input": {"trade": "Trade", "food": "Food", "safety": "Safety", "build": "Buildings", "quests": "Quests"},
+    "ui": {
+      "tab_news": "Notices", "tab_info": "Town", "title": "{town}: a {tier}", "points": "Prosperity {points} / {next}",
+      "trend_up": "Rising", "trend_down": "Falling", "trend_flat": "Steady", "trend": "{word} ({value} a day)",
+      "strengths": "Strengths", "weaknesses": "Weaknesses", "none": "none",
+      "people": "People {pop} (target {target})", "guards": "Guards {n} (range {lo}-{hi}, posts {posts})",
+      "treasury": "Treasury {n} crowns", "requests": "Open requests {n}", "sites": "Building sites {n}", "stall": "Stalled: {what}",
+      "decline": "The town is in decline.", "donate": "Donate 100 crowns", "donated": "The town thanks you: +{n} prosperity.",
+      "donate_no": "You cannot give that today.", "close": "Close"
+    },
+    "stall": {"crowns": "no crowns", "economy": "no market yet"}
+  },
   "town": {"load": "Raising the towns..."},
   "item": {
     "barrow_key": {"name": "Barrow Key", "flavor": "Green with age. It turns more than one lock."},

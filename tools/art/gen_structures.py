@@ -923,6 +923,35 @@ def draw_prop(d: dict, pal: Palette, rng) -> Canvas:
         cv.px[H - 13:H - 8, 6:9] = iron[3]
         cv.px[H - 12:H - 8, 5] = iron[2]
         cv.px[H - 13, 6:10] = iron[2]
+    elif k == "log_pile":                         # three tiers of felled logs, end grain to the left (Step 51b)
+        for tier, (x0, x1) in enumerate(((2, W - 2), (5, W - 5), (8, W - 8))):
+            y = H - 6 - tier * 5
+            cv.px[y:y + 5, x0:x1] = wood[1]
+            cv.px[y, x0:x1] = wood[3]
+            cv.px[y + 4, x0:x1] = wood[0]
+            cv.px[y + 1:y + 4, x0:x0 + 4] = wood[2]
+            cv.px[y + 2, x0 + 1:x0 + 3] = wood[0]
+            cv.px[y + 1:y + 4, x1 - 2] = wood[0]
+    elif k == "ore_pile":                         # a heap of dark rock chunks flecked with ore (Step 51d)
+        for (cx, cy, r) in ((8, H - 5, 5), (17, H - 5, 6), (25, H - 4, 4), (12, H - 10, 4), (20, H - 11, 4)):
+            for yy in range(max(0, cy - r), min(H, cy + 2)):
+                for xx in range(max(0, cx - r), min(W, cx + r)):
+                    if (xx - cx) ** 2 + 2 * (yy - cy) ** 2 <= r * r:
+                        cv.px[yy, xx] = stone[1] if yy > cy - r // 2 else stone[2]
+            cv.px[max(0, cy - r), max(0, cx - 1):cx + 1] = stone[3]
+        for (fx, fy) in ((7, H - 6), (15, H - 8), (21, H - 7), (11, H - 11), (26, H - 5)):
+            cv.px[fy, fx] = gold[2]
+            cv.px[fy, fx + 1] = gold[3]
+    elif k == "ore_seam":                         # a rock face with a vein of ore
+        for yy in range(H - 20, H):
+            for xx in range(2, W - 2):
+                edge = (xx < 4 or xx > W - 5 or yy < H - 18)
+                cv.px[yy, xx] = stone[0] if edge else (stone[2] if yy < H - 12 else stone[1])
+        cv.px[H - 20, 4:W - 4] = stone[3]
+        line(cv, 4, H - 3, 12, H - 15, gold[1])
+        line(cv, 5, H - 3, 13, H - 15, gold[2])
+        cv.px[H - 12:H - 10, 9:12] = gold[3]
+        cv.px[H - 7:H - 5, 4:6] = gold[3]
     elif k == "doorway":                          # threshold sill under the door leaf (leaf drawn by bld)
         cv.px[H - 3:H, 0:16] = stone[1]
         cv.px[H - 3, 0:16] = stone[3]

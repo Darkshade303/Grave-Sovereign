@@ -588,7 +588,7 @@
     "healer_mult": 0.75, "trophy_per_level": 0.5, "potion_price": 30, "potion_heal": 0.35, "retreat_kill_share": 0.6},
   "party": {"size": [2, 4], "wait_min": 90, "max_days": 3, "level_gap": 8},
   "planner": {"max_depth": 6, "max_nodes": 64, "budget_ms": {"active_near": 0.5, "far": 0.3}, "neg_cache_min": 30, "cache_cap": 2048},
-  "schedule": {"rest_day": 6, "market_day": 2, "cover_after_min": 60, "max_stay_min": 60, "stub_tax_per_npc_day": 4},
+  "schedule": {"rest_day": 6, "market_day": 2, "cover_after_min": 60, "max_stay_min": 60, "stub_tax_per_npc_day": 0},
   "economy": {
     "ilvl_exponent": 1.1,
     "sell_ratio": 0.3,
@@ -658,5 +658,35 @@
     "trade": {"target_per_person": 0.6, "days": 7},
     "courier": {"enabled": true, "jobs": ["courier", "town_crier"]},
     "tariff": {"empire": 0.05, "empire_luxury": 0.15}
-  }
+  },
+  "prosperity": {
+    "weights": {"trade": 3.0, "food": 2.5, "safety": 2.0, "build": 1.5, "quests": 1.0},
+    "max_up": 6, "max_down": 8, "mod_cap": {"up": 25, "down": 40}, "ema_days": 7,
+    "hysteresis": {"min": 30, "frac": 0.10}, "min_days_between_tiers": 7,
+    "deaths_weight": 0.15, "trade_mid": 50, "food_target_days": 8,
+    "incident_days": 14, "incident_full": 4, "quest_days": 7, "quest_full": 3,
+    "tax_rate": 0.08, "levy": {"rate": 0.25, "floor_days": 10},
+    "empire_remit": 0.10, "remit_days": 30, "remit_keep_days": 30,
+    "donate": {"pts_per_100": 2, "daily_cap": 20, "soft": 10, "soft_mult": 0.5},
+    "decline": {"trend": -1.5, "days": 7, "damage_every": 3, "ruin_days": 10, "end_margin": 0.5, "close_staffing": 0.5},
+    "guard": {"income_cap": 0.4, "range": [[2, 2], [4, 6], [11, 17], [28, 46], [50, 60]], "unpaid_days": 5, "hire_per_day": 2,
+              "might": 8, "gear_cost": [0, 25, 60, 140, 300], "reserve_days": 10, "elite_min_level": 20,
+              "elite": {"captain_from_tier": 3, "paladin": [0, 0, 0, 0.15, 0.10], "battle_mage": [0, 0, 0, 0, 0.10]}},
+    "growth": {"settlers_per_day": 1, "emigrate_per_day": 1, "emigrate_margin": 0.10},
+    "construction": {
+      "days": {"S": 1, "M": 2, "L": 4}, "base_builders": 3, "builders_per_site": 4, "area_m": 36, "area_l": 80,
+      "work_start": 420, "work_end": 1020, "hired_crew": 2, "hired_wage": 4, "repair_frac": 0.25,
+      "materials": {"S": [["timber", 10]], "M": [["timber", 24], ["ingots", 3]], "L": [["timber", 50], ["ingots", 8]]},
+      "priority": {"field": 0, "mill": 0, "well": 0, "lumberyard": 0, "home": 1, "manor": 1, "general_store": 2, "smithy": 2, "inn": 2, "alchemist": 2,
+                   "mine": 2, "guard_post": 2, "watchtower": 2, "barracks": 2, "bank": 2, "mage_tower": 2, "chapel": 3, "temple": 3,
+                   "guild_hall": 3, "cathedral": 3, "arena": 3, "university": 3, "market_square": 3, "graveyard": 3},
+      "priority_default": 4
+    },
+    "slice_towns": 4
+  },
+  "farming": {"sow_end": 7, "grow_end": 56, "ripe_end": 71, "harvest_end": 91, "offset_max": 14, "regraph_days": 7},
+  "mining": {"reserve_per_rock": 40, "cap_frac": 0.02, "prospect_year": 0.01, "low_frac": 0.2},
+  "forestry": {"timber_per_tree": 6, "mature_days": 224, "young_days": 112, "survive": 0.85, "wild_factor": 2.0, "wild_regrow_year": 0.02,
+               "wild_floor": 0.25, "sustain_days": 14, "plant_per_forester": 6, "ema_days": 28, "pipeline_max": 900, "ratio_min": 0.5,
+               "ratio_max": 2.0, "visible_full": 300, "stump_days": 28, "regraph_days": 7}
 }

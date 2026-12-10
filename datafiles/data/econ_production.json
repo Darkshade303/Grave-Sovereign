@@ -111,10 +111,10 @@
     "grain": 1.0
    },
    "season": [
+    0.6,
     1.0,
-    1.2,
-    1.3,
-    0.7
+    1.9,
+    0.5
    ],
    "spec": "farming"
   },
@@ -210,14 +210,16 @@
   },
   {
    "id": "wood",
-   "plots": [],
+   "plots": [
+    "lumberyard"
+   ],
    "jobs": {
     "woodcutter": 1.0,
     "forester": 0.5,
     "laborer": 0.1
    },
-   "worker_share": 0.04,
-   "per_pop": 0.12,
+   "worker_cap": 2.5,
+   "per_plot": 6,
    "outputs": {
     "timber": 1.0
    },
@@ -226,7 +228,8 @@
     1,
     1,
     0.8
-   ]
+   ],
+   "spec": "forestry"
   },
   {
    "id": "mine",

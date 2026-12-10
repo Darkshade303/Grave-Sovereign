@@ -2,7 +2,7 @@
 
 - `outfit_wear_<garment>_<body>` (dye_a) + `..._trim` (dye_b): 8 garments x 3 bodies (slim, robust, elder).
 - `outfit_npc_<overlay>`: culture trims and job overlays, one shape for every body, coloured per layer at run time.
-- `headgear_kerchief`, `headgear_hat`, `headgear_mitre`; 4 more beards; `main_hand_hammer`.
+- `headgear_kerchief`, `headgear_hat`, `headgear_mitre`; 4 more beards; `main_hand_hammer`, `main_hand_axe`, `off_hand_log` (Step 51b: woodcutters).
 Hair, the other headgear and the weapons are the layers the hero already has. Which of these a person wears is data
 (datafiles/data/wardrobe.json, tables in tools/npc/build_npc_data.py). Geometry rules: rig/render.py.
 """
@@ -171,6 +171,60 @@ def _hammer() -> dict:
     return _layer("main_hand_hammer", "main_hand", parts)
 
 
+def _axe() -> dict:
+    """Woodcutters and foresters: a felling axe in the right hand (the swing is the existing attack_melee clip)."""
+    parts = [_line("haft", ("hand_r", 0, 2), ("hand_r", 0, -8), "d", 1),
+             _rect("blade", "hand_r", (-1, -9), (4, 4), "l", 2, shade="cyl"),
+             _rect("edge", "hand_r", (3, -9), (1, 4), "h", 2)]
+    return _layer("main_hand_axe", "main_hand", parts)
+
+
+def _log() -> dict:
+    """A log carried across both hands: switched on while a woodcutter hauls timber to the yard store (off_hand slot)."""
+    parts = [_rect("log", "hand_l", (-6, -4), (12, 4), "m", 3, shade="cyl"),
+             _rect("cut", "hand_l", (-6, -4), (2, 4), "h", 3),
+             _rect("bark", "hand_l", (-3, -4), (8, 1), "d", 3)]
+    return _layer("off_hand_log", "off_hand", parts)
+
+
+def _pick() -> dict:
+    """Miners: a pickaxe in the right hand (the swing is the existing attack_melee clip)."""
+    parts = [_line("haft", ("hand_r", 0, 2), ("hand_r", 0, -8), "d", 1),
+             _rect("head", "hand_r", (-4, -9), (9, 2), "l", 2, shade="cyl"),
+             _rect("tip_l", "hand_r", (-5, -8), (1, 2), "h", 2), _rect("tip_r", "hand_r", (4, -8), (1, 2), "h", 2)]
+    return _layer("main_hand_pickaxe", "main_hand", parts)
+
+
+def _ore() -> dict:
+    """An ore basket carried across both hands (off_hand slot): switched on while a miner hauls ore to the yard store."""
+    parts = [_rect("basket", "hand_l", (-5, -4), (10, 4), "m", 3, shade="cyl"),
+             _rect("rim", "hand_l", (-5, -4), (10, 1), "d", 3),
+             _rect("lump_a", "hand_l", (-3, -6), (3, 2), "h", 3), _rect("lump_b", "hand_l", (1, -6), (3, 2), "l", 3)]
+    return _layer("off_hand_ore", "off_hand", parts)
+
+
+def _scythe() -> dict:
+    """Farmers: a scythe in the right hand (the swing is the existing attack_melee clip)."""
+    parts = [_line("snath", ("hand_r", 0, 2), ("hand_r", 0, -9), "d", 1),
+             _rect("blade", "hand_r", (-4, -11), (6, 2), "h", 2), _rect("blade_tip", "hand_r", (-5, -10), (1, 2), "h", 2)]
+    return _layer("main_hand_scythe", "main_hand", parts)
+
+
+def _sheaf() -> dict:
+    """A bundle of cut grain carried across both hands (off_hand slot) from the field to the granary."""
+    parts = [_rect("sheaf", "hand_l", (-5, -5), (10, 5), "h", 3, shade="cyl"),
+             _rect("band", "hand_l", (-1, -5), (2, 5), "d", 3),
+             _rect("ears_a", "hand_l", (-5, -7), (3, 2), "l", 3), _rect("ears_b", "hand_l", (2, -7), (3, 2), "l", 3)]
+    return _layer("off_hand_sheaf", "off_hand", parts)
+
+
+def _sack() -> dict:
+    """A sack of grain or flour carried across both hands (off_hand slot): the miller's load."""
+    parts = [_rect("sack", "hand_l", (-4, -6), (8, 6), "l", 3, shade="cyl"),
+             _rect("neck", "hand_l", (-2, -8), (4, 2), "m", 3), _rect("tie", "hand_l", (-2, -7), (4, 1), "d", 3)]
+    return _layer("off_hand_sack", "off_hand", parts)
+
+
 def wardrobe_layers() -> list[dict]:
     out = []
     for kind in GARMENTS:
@@ -182,4 +236,4 @@ def wardrobe_layers() -> list[dict]:
     parts = _overlay_parts()
     for i, name in enumerate(OVERLAYS):
         out.append(_layer("outfit_npc_" + name, "outfit", parts[name], "dye_b", 6 + i, outline=False))
-    return out + _headgear() + _beards() + [_hammer()]
+    return out + _headgear() + _beards() + [_hammer(), _axe(), _log(), _pick(), _ore(), _scythe(), _sheaf(), _sack()]

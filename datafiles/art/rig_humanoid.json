@@ -1929,6 +1929,27 @@
    "sub": 0,
    "tint": "dye_a"
   },
+  "main_hand_axe": {
+   "clips": [
+    "attack_melee",
+    "attack_ranged",
+    "cast",
+    "death",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "npc_wardrobe",
+   "slot": "main_hand",
+   "sub": 0,
+   "tint": "dye_a"
+  },
   "main_hand_bone_staff": {
    "clips": [
     "attack_melee",
@@ -2159,6 +2180,48 @@
    "slot": "main_hand",
    "sub": 0,
    "tint": "none"
+  },
+  "main_hand_pickaxe": {
+   "clips": [
+    "attack_melee",
+    "attack_ranged",
+    "cast",
+    "death",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "npc_wardrobe",
+   "slot": "main_hand",
+   "sub": 0,
+   "tint": "dye_a"
+  },
+  "main_hand_scythe": {
+   "clips": [
+    "attack_melee",
+    "attack_ranged",
+    "cast",
+    "death",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "npc_wardrobe",
+   "slot": "main_hand",
+   "sub": 0,
+   "tint": "dye_a"
   },
   "main_hand_scythe_plain": {
    "clips": [
@@ -2481,6 +2544,27 @@
    "sub": 0,
    "tint": "none"
   },
+  "off_hand_log": {
+   "clips": [
+    "attack_melee",
+    "attack_ranged",
+    "cast",
+    "death",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "npc_wardrobe",
+   "slot": "off_hand",
+   "sub": 0,
+   "tint": "dye_a"
+  },
   "off_hand_orb": {
    "clips": [
     "attack_melee",
@@ -2500,6 +2584,69 @@
    "hides": [],
    "native_left": false,
    "set": "gear_layers",
+   "slot": "off_hand",
+   "sub": 0,
+   "tint": "dye_a"
+  },
+  "off_hand_ore": {
+   "clips": [
+    "attack_melee",
+    "attack_ranged",
+    "cast",
+    "death",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "npc_wardrobe",
+   "slot": "off_hand",
+   "sub": 0,
+   "tint": "dye_a"
+  },
+  "off_hand_sack": {
+   "clips": [
+    "attack_melee",
+    "attack_ranged",
+    "cast",
+    "death",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "npc_wardrobe",
+   "slot": "off_hand",
+   "sub": 0,
+   "tint": "dye_a"
+  },
+  "off_hand_sheaf": {
+   "clips": [
+    "attack_melee",
+    "attack_ranged",
+    "cast",
+    "death",
+    "hurt",
+    "idle",
+    "interact",
+    "kneel",
+    "lying",
+    "pickup",
+    "walk"
+   ],
+   "hides": [],
+   "native_left": false,
+   "set": "npc_wardrobe",
    "slot": "off_hand",
    "sub": 0,
    "tint": "dye_a"

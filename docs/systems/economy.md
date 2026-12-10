@@ -190,7 +190,7 @@ trade score avg.
 - The wagon has no art: it is a carter figure (actor def `caravan_wagon`).
 
 ## Debt
-TODO(step-51) real taxes replace the stub tax; TODO(step-52) looting a caravan is a crime, guards react; TODO(step-53)
+~~TODO(step-51) real taxes~~ done in Step 51 (`docs/systems/prosperity.md`; `econ_request_post`, `trade_value` added for it); TODO(step-52) looting a caravan is a crime, guards react; TODO(step-53)
 stolen cargo goes to the threat source, on-screen ambushes; TODO(step-57) requests become delivery quests; TODO(step-58)
 black market for bones and relics; TODO(step-59) monster pressure in route danger; wagon art (placeholder carter);
 crew needs are not served on the road (a trip is < 1 day); NPC purchases still do not move stock;

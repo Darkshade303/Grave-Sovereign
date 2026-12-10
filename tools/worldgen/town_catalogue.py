@@ -44,6 +44,9 @@ BUILDINGS = {
     "guard_post": (5, 4, [("weapon_rack", 1, 1)], 2, 1, ["guard"], "shingle"),
     "watchtower": (4, 4, [("weapon_rack", 1, 1)], 0, 0, ["guard"], "slate"),
     "mine": (6, 5, [("crate", 1, 1), ("tool_rack", 1, 1), ("barrel", 1, 1)], 0, 0, ["miner", "miner", "miner", "miner"], "shingle"),
+    "lumberyard": (8, 5, [("crate", 1, 1), ("crate", 1, 1), ("tool_rack", 1, 1), ("barrel", 1, 1)], 0, 0,
+                   ["woodcutter", "woodcutter", "forester"], "shingle"),
+    "granary": (8, 5, [], 0, 0, [], "none"),
     "guild_hall": (11, 8, [("counter", 2, 1), ("notice_board", 1, 1), ("table_long", 2, 1), ("bookshelf", 1, 1),
                            ("weapon_rack", 1, 1)], 0, 6, ["guild_clerk", "guild_master"], "slate"),
     "temple": (11, 10, [("altar", 2, 1), ("candle_stand", 1, 1), ("candle_stand", 1, 1), ("bench", 2, 1),
@@ -79,6 +82,8 @@ TYPES = {
     "guard_post": ("civic", 2, 0, [(2, "guard_post")]),
     "watchtower": ("perimeter", 2, 0, [(2, "watchtower")]),
     "mine": ("outskirts", 2, 0, [(2, "mine")]),
+    "lumberyard": ("outskirts", 1, 0, [(1, "lumberyard")]),
+    "granary": ("farms", 1, 0, [(1, "granary")]),
     "guild_hall": ("civic", 3, 0, [(3, "guild_hall")]),
     "temple": ("civic", 3, 40, [(3, "temple")]),
     "alchemist": ("craft", 3, 0, [(3, "alchemist")]),
@@ -96,6 +101,7 @@ PAINTED = {
     "graveyard": ("outskirts", 1, "graveyard", 7, 5, ["gravestone_1", "gravestone_2", "gravestone_3"], []),
     "market_square": ("civic", 3, "road_cobble", 9, 7, [], []),
     "pier": ("docks", 2, "peasant_floor_a", 2, 7, [], ["fisher", "fisher"]),
+    "grove": ("outskirts", 1, "grass_lush", 10, 7, [], ["forester", "forester"]),     # Step 51c: planted trees (town_forest)
 }
 # single outdoor structures as plot types: (district, min_tier, structure, jobs)
 PROPS = {
@@ -172,11 +178,104 @@ def _row(culture: str, kind: str) -> dict:
             "anchors": anchors, "lights": lights}
 
 
+def _yard_row(culture: str) -> dict:
+    """Step 51b: the lumberyard is an open, fenced yard (no roof): log piles at the back (the store, `storage` anchors),
+    two axe stumps where the woodcutters work (8 x 5, like the old shed), a tool rack, a crate and a gate in the south fence."""
+    w, h = 8, 5
+    g = [["."] * w for _ in range(h)]            # "." = boarded yard floor (interior flag: anchors must stand on it, no roof)
+    for x in range(w):
+        g[0][x] = g[h - 1][x] = "f"
+    for y in range(1, h - 1):
+        g[y][0] = g[y][w - 1] = "v"
+    g[h - 1][w // 2] = "#"                       # the gate
+    g[1][1] = "L"
+    g[1][5] = "L"
+    g[1][3] = "T"
+    g[1][4] = "c"
+    g[2][2] = "S"
+    g[2][5] = "S"
+    fl = STYLES[culture]["floor"]
+    legend = {"f": {"furniture": "fence_h"}, "v": {"furniture": "fence_v"}, "#": {}, ".": {"floor": fl, "interior": True},
+              "L": {"floor": fl, "furniture": "log_pile", "interior": True},
+              "T": {"floor": fl, "furniture": "tool_rack", "interior": True},
+              "c": {"floor": fl, "furniture": "crate", "interior": True},
+              "S": {"floor": fl, "furniture": "axe_stump", "interior": True}}
+    anchors = [{"type": "work", "at": [2, 3], "facing": "up", "job": "woodcutter"},
+               {"type": "work", "at": [5, 3], "facing": "up", "job": "woodcutter"},
+               {"type": "work", "at": [3, 2], "facing": "up", "job": "forester"},
+               {"type": "storage", "at": [1, 2], "facing": "up"},
+               {"type": "storage", "at": [6, 2], "facing": "up"}]
+    return {"id": f"tw_{culture}_lumberyard", "culture": culture, "tier": 1, "roof_id": "none", "mirror": False,
+            "material": "wood", "flammability": 0.9, "hp": 420, "ruin_id": "ruin_prop", "burnt_id": "burnt_prop",
+            "footprint": ["".join(r) for r in g], "legend": legend, "doors": [], "anchors": anchors, "lights": []}
+
+
+def _mine_row(culture: str) -> dict:
+    """Step 51d: the mine is an open, fenced quarry yard (8 x 5): ore piles at the back (the store, `storage` anchors), four rock
+    faces where the miners swing their picks, a tool rack, a crate and a gate in the south fence."""
+    w, h = 8, 5
+    g = [["."] * w for _ in range(h)]
+    for x in range(w):
+        g[0][x] = g[h - 1][x] = "f"
+    for y in range(1, h - 1):
+        g[y][0] = g[y][w - 1] = "v"
+    g[h - 1][w // 2] = "#"
+    g[1][1] = "P"
+    g[1][5] = "P"
+    g[1][3] = "T"
+    g[1][4] = "c"
+    for x in (1, 2, 5, 6):
+        g[2][x] = "S"
+    fl = STYLES[culture]["floor"]
+    legend = {"f": {"furniture": "fence_h"}, "v": {"furniture": "fence_v"}, "#": {}, ".": {"floor": fl, "interior": True},
+              "P": {"floor": fl, "furniture": "ore_pile", "interior": True},
+              "T": {"floor": fl, "furniture": "tool_rack", "interior": True},
+              "c": {"floor": fl, "furniture": "crate", "interior": True},
+              "S": {"floor": fl, "furniture": "ore_seam", "interior": True}}
+    anchors = [{"type": "work", "at": [x, 3], "facing": "up", "job": "miner"} for x in (1, 2, 5, 6)]
+    anchors += [{"type": "storage", "at": [3, 2], "facing": "up"}, {"type": "storage", "at": [4, 2], "facing": "up"}]
+    return {"id": f"tw_{culture}_mine", "culture": culture, "tier": 1, "roof_id": "none", "mirror": False,
+            "material": "stone", "flammability": 0.1, "hp": 600, "ruin_id": "ruin_prop", "burnt_id": "burnt_prop",
+            "footprint": ["".join(r) for r in g], "legend": legend, "doors": [], "anchors": anchors, "lights": []}
+
+
+def _granary_row(culture: str) -> dict:
+    """Step 51d: the granary is an open, fenced store yard (8 x 5): two grain stacks (the town's grain store: `storage` anchors),
+    barrels and a crate, a gate in the south fence. Farmers bring the harvest here; the miller fetches sacks from it."""
+    w, h = 8, 5
+    g = [["."] * w for _ in range(h)]
+    for x in range(w):
+        g[0][x] = g[h - 1][x] = "f"
+    for y in range(1, h - 1):
+        g[y][0] = g[y][w - 1] = "v"
+    g[h - 1][w // 2] = "#"
+    g[1][1] = "H"
+    g[1][5] = "H"
+    g[1][3] = "b"
+    g[2][6] = "b"
+    g[2][1] = "c"
+    fl = STYLES[culture]["floor"]
+    legend = {"f": {"furniture": "fence_h"}, "v": {"furniture": "fence_v"}, "#": {}, ".": {"floor": fl, "interior": True},
+              "H": {"floor": fl, "furniture": "haystack", "interior": True},
+              "b": {"floor": fl, "furniture": "barrel", "interior": True},
+              "c": {"floor": fl, "furniture": "crate", "interior": True}}
+    anchors = [{"type": "storage", "at": [2, 3], "facing": "up"}, {"type": "storage", "at": [5, 3], "facing": "up"}]
+    return {"id": f"tw_{culture}_granary", "culture": culture, "tier": 1, "roof_id": "none", "mirror": False,
+            "material": "wood", "flammability": 1.0, "hp": 420, "ruin_id": "ruin_prop", "burnt_id": "burnt_prop",
+            "footprint": ["".join(r) for r in g], "legend": legend, "doors": [], "anchors": anchors, "lights": []}
+
+
 def structure_rows() -> list[dict]:
     out = []
     for culture in ("imperial", "peasant"):
         for kind in BUILDINGS:
-            if (culture, kind) not in REUSE:
+            if kind == "lumberyard":
+                out.append(_yard_row(culture))
+            elif kind == "mine":
+                out.append(_mine_row(culture))
+            elif kind == "granary":
+                out.append(_granary_row(culture))
+            elif (culture, kind) not in REUSE:
                 out.append(_row(culture, kind))
     for sid, prop in OUTDOOR_ROWS:
         out.append({"id": sid, "culture": "peasant", "tier": 1, "roof_id": "none", "mirror": False, "material": "wood",
@@ -260,6 +359,43 @@ FRONTIER_REGIONS = {"frostmarch", "cinder_barrens", "ashen_wastes", "wyrmspine_p
 OUTLAW_IDS = {"hamlet_void_reach_1", "hamlet_drowned_coast_1"}
 MINING_REGIONS = {"ironvein_mountains", "stonemark_foothills", "wyrmspine_peaks", "cinder_barrens"}
 FISHING_REGIONS = {"saltcoast", "drowned_coast", "sunken_marsh", "brookfen"}
+FOREST_MIN_TREES = 100         # trees (oak, pine, birch, willow) within FOREST_RADIUS tiles of the town centre
+FOREST_RADIUS = 60
+MINE_MIN_ROCK = 800            # rock + cliff tiles within MINE_RADIUS of the town centre
+MINE_RADIUS = 50
+FALLBACK_SPEC = {"frostmarch": "farming", "void_reach": "mining", "bonefields": "holy"}      # towns with nothing else to trade
+_TREES: dict = {}
+
+
+def trees_near(x: int, y: int) -> int:
+    """Standing trees of the baked world within FOREST_RADIUS of a point (the object layer of overworld.bin)."""
+    if "xy" not in _TREES:
+        sys.path.insert(0, str(ROOT / "tools" / "worldgen"))
+        import numpy as np
+        from binfile import WorldFile
+        meta = json.loads(META.read_text(encoding="utf-8-sig"))
+        ids = [i for i, n in enumerate(meta["object_names"])
+               if n and n.startswith(("oak_", "pine_", "birch_", "swamp_willow"))]
+        ys, xs = np.nonzero(np.isin(WorldFile(ROOT / "datafiles" / "world" / "overworld.bin").full_layers()["object"], ids))
+        _TREES["xy"] = (xs.astype("float64"), ys.astype("float64"))
+    xs, ys = _TREES["xy"]
+    return int(((xs - x) ** 2 + (ys - y) ** 2 <= FOREST_RADIUS ** 2).sum())
+
+
+def rock_near(x: int, y: int) -> int:
+    """Rock and cliff tiles of the baked world within MINE_RADIUS of a point (the mountains a mine can dig into)."""
+    if "rock" not in _TREES:
+        sys.path.insert(0, str(ROOT / "tools" / "worldgen"))
+        import numpy as np
+        from binfile import WorldFile
+        meta = json.loads(META.read_text(encoding="utf-8-sig"))
+        ids = [meta["terrain_ids"].index(n) for n in ("rock", "cliff") if n in meta["terrain_ids"]]
+        ys, xs = np.nonzero(np.isin(WorldFile(ROOT / "datafiles" / "world" / "overworld.bin").full_layers()["terrain"], ids))
+        _TREES["rock"] = (xs.astype("float64"), ys.astype("float64"))
+    xs, ys = _TREES["rock"]
+    return int(((xs - x) ** 2 + (ys - y) ** 2 <= MINE_RADIUS ** 2).sum())
+
+
 TREASURY = {1: 120, 2: 400, 3: 1500, 4: 6000, 5: 25000}
 
 
@@ -283,7 +419,8 @@ def towns_doc() -> str:
         layout = "walled" if tier >= 4 else (("grid", "radial")[h % 2] if culture == "imperial" else
                                              ("organic", "organic", "radial")[h % 3])
         spec = []
-        if region in MINING_REGIONS:
+        ore = rock_near(s["x"], s["y"])
+        if ore >= MINE_MIN_ROCK:                                        # Step 51d: only towns under mountains have a mine
             spec.append("mining")
         if region in FISHING_REGIONS:
             spec.append("fishing")
@@ -293,9 +430,14 @@ def towns_doc() -> str:
             spec.append("trade")
         if sid in ("solenne", "halvern", "town_aurelian_heartlands_2"):
             spec.append("holy")
+        wood = trees_near(s["x"], s["y"])
+        if wood >= FOREST_MIN_TREES:                                    # Step 51c: only wooded towns cut and plant timber
+            spec.append("forestry")
+        if not spec:                                                    # every town makes something to trade
+            spec.append(FALLBACK_SPEC.get(region, "farming"))
         out.append({"id": sid, "name": s["name"], "world_id": sid, "culture": culture, "pos": [s["x"], s["y"]],
                     "layout": layout, "start_tier": tier, "max_tier": min(2 if culture == "outlaw" else 5, tier + 1),
-                    "faction": faction, "treasury_seed": TREASURY[tier], "specialisations": spec, "pinned_plots": []})
+                    "faction": faction, "treasury_seed": TREASURY[tier], "specialisations": spec, "wood": wood, "ore": ore, "pinned_plots": []})
     return '{\n "schema": 1,\n "rows": [\n  ' + ",\n  ".join(_dump_row(r) for r in out) + "\n ]\n}\n"
 
 

@@ -218,10 +218,11 @@ function npc_life__pay(_n, _now) {
     var _w = min(_J.wage_per_day, max(0, _T.treasury));
     _T.treasury -= _w;
     _n.gold += _w;
+    town_pros_note_wage(_n, _w, _J.wage_per_day);                    // Step 51: the tax base and a guard's unpaid days
     npc_prog_workday(_n);
 }
 
-/// Daily stub tax so the treasuries can pay. TODO(step-51): real taxes (a money source for Step 50).
+/// Daily stub tax (Step 51 sets schedule.stub_tax_per_npc_day to 0: real taxes are a transfer, see scr_town_pros).
 function npc_life__tax(_now, _state) {
     var _ids = town_ids();
     for (var _i = 0; _i < array_length(_ids); _i++) {

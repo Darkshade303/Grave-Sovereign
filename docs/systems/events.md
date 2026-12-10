@@ -186,7 +186,7 @@ rebuilds), `npc_level_up` (milestone memories for family and friends), `town_tie
 
 | Event | Payload | Emitter |
 |---|---|---|
-| `econ_day_summary` | town_id, trade_score (7-day average 0..100), shortages [good ids] | `scr_econ_sim` (once per town per day; reused payload) |
+| `econ_day_summary` | town_id, trade_score (7-day average 0..100), shortages [good ids], trade_value (crowns of the day, Step 51's tax base) | `scr_econ_sim` (once per town per day; reused payload) |
 | `econ_shortage_started` / `econ_shortage_ended` | town_id, good | `scr_econ_sim` (stock below / back above its minimum) |
 | `econ_price_crash` | town_id, good, mult (price now / 3 days ago <= 0.75) | `scr_econ_sim` |
 | `econ_caravan_departed` / `econ_caravan_arrived` | caravan_id, from, to | `scr_econ_caravan` (leaves home / reaches its destination) |
@@ -197,3 +197,14 @@ rebuilds), `npc_level_up` (milestone memories for family and friends), `town_tie
 Consumed: `shop_transaction` (hero sales add stock, purchases and buybacks take it, sales fill requests), `currency_changed`
 (ledger; reason `econ_request` is a transfer), `npc_died` (caravan crew). `sim_fight_resolved` now may carry `cause`
 ("ambush" from caravans; Step 48 uses it).
+
+## Prosperity (Step 51)
+| Event | Payload | Emitted by |
+|---|---|---|
+| `town_tier_changed` | town_id, old_tier, new_tier, points | `scr_town` (`town_apply_tier`, once per change; Step 43's preview too) |
+| `town_prosperity_changed` | town_id, points, trend (7-day mean a day) | `scr_town_pros` (daily) |
+| `town_construction_started` / `town_construction_finished` | town_id, plot_id | `scr_town_build` |
+| `town_guard_recruited` / `town_guard_deserted` | town_id, npc_id | `scr_town_guards` |
+| `town_decline_started` / `town_decline_ended` | town_id | `scr_town_build` (7-day trend under -1.5; ends above -1.0) |
+
+Consumed: `econ_day_summary`, `econ_request_fulfilled` (done), `npc_died`, `quest_completed`, `town_collapsing`.

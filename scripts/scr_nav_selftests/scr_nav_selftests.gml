@@ -236,6 +236,10 @@ function selftest_nav_budget() {
     var _M = selftest__nav_map(64, 64, selftest__nav_random_cells(_r, 64, 64));
     var _C = nav_cfg();
     var _hs = array_create(200, -1);
+    // The scheduler runs every queued request in these frames. The live people of the Sim (walking trips and, since Step 51c,
+    // the workers) have requests in the same queue; they would count against the test's 200. They are dropped first and search
+    // again by themselves (a cancelled leg waits a moment and is submitted again).
+    nav_cancel_owner(SIM_OWNER);
     try {
         for (var _i = 0; _i < 200; _i++) {
             var _s = selftest__nav_free_tile(_r, _M, 64, 64), _g = selftest__nav_free_tile(_r, _M, 64, 64);

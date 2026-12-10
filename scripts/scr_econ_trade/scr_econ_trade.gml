@@ -630,6 +630,29 @@ function econ_trade_log() { return global.__ectr.log; }
 /// @returns {Array<Struct>} Open requests {g, qty, unit, dl, day} (shared: read only)
 function econ_requests(_town) { return global.__ectr.req[$ _town] ?? []; }
 
+/// @function econ_request_post(town_id, good_id, units)
+/// @description Step 51: a town asks for goods it cannot find (a stalled construction site). Raises an open request for the good
+///              to at least `units`; else posts one when the town has fewer than `econ.request.max_open`.
+/// @returns {Bool} True when a request is open for the good afterwards
+function econ_request_post(_town, _good, _units) {
+    var _R = global.__ectr;
+    var _E = econ_town(_town);
+    var _g = econ_good_index(_good);
+    if (_R == undefined || _E == undefined || _g < 0 || _units < 1) return false;
+    var _L = _R.req[$ _town] ?? [];
+    _R.req[$ _town] = _L;
+    var _ex = econ_trade__request(_town, _g);
+    if (_ex != undefined) { _ex.qty = max(_ex.qty, ceil(_units)); return true; }
+    if (array_length(_L) >= _R.bal.r_max) return false;
+    var _day = clock_day_index();
+    var _unit = econ_trade__req_unit(_town, _E, _g);
+    var _q = ceil(_units);
+    array_push(_L, { g: _g, qty: _q, unit: _unit, dl: _day + _R.bal.r_days, day: _day });
+    _R.stats.posted += 1;
+    evt_emit("econ_request_posted", { town_id: _town, good: econ_good(_g).id, qty: _q, reward: round(_unit * _q), deadline: _day + _R.bal.r_days });
+    return true;
+}
+
 function econ_trade__request(_town, _g) {
     var _L = global.__ectr.req[$ _town];
     if (_L == undefined) return undefined;

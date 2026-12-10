@@ -797,6 +797,24 @@ QUEST_MASKS: dict[str, tuple[str, list[str]]] = {
 for _n, (_ramp, _mask) in QUEST_MASKS.items():
     ICONS[_n] = _auto_icon(_ramp, _mask)
 
+# Step 51: town prosperity icons (10x10 masks, auto-shaded). The coin and shield icons already exist from Step 17.
+PROSPERITY_MASKS: dict[str, tuple[str, list[str]]] = {
+    "trend_up": ("necro_green", [
+        "....##....", "...####...", "..######..", ".########.", "...####...",
+        "...####...", "...####...", "...####...", "...####...", ".........."]),
+    "trend_down": ("cloth_red", [
+        "..........", "...####...", "...####...", "...####...", "...####...",
+        ".########.", "..######..", "...####...", "....##....", ".........."]),
+    "trend_flat": ("stone", [
+        "..........", "......#...", "......##..", ".#########", ".#########",
+        "......##..", "......#...", "..........", "..........", ".........."]),
+    "wheat": ("sand", [
+        ".....#....", "....###...", "...#.#.#..", "....###...", "...#.#.#..",
+        "....###...", ".....#....", ".....#....", ".....#....", ".....#...."]),
+}
+for _n, (_ramp, _mask) in PROSPERITY_MASKS.items():
+    ICONS[_n] = _auto_icon(_ramp, _mask)
+
 
 # Step 31: the 13 paper-doll silhouettes (24x24), drawn as one dim shape with a darker rim
 def _equip_shape(slot_id: str) -> list[tuple]:

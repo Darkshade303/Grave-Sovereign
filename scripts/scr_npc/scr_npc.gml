@@ -360,7 +360,7 @@ function npc__make(_B, _job, _cls, _work_key = -1) {
         var _opts = [];
         for (var _j = 0; _j < array_length(_pref); _j++) {
             var _J = _G.job_by[$ _pref[_j]];
-            if (_J.resident && _J.min_tier <= _B.tw.tier) array_push(_opts, _pref[_j]);
+            if (_J.resident && _J.min_tier <= _B.tw.tier && (!data_get(_J, "needs_place", false) || npc__has_place(_B, _J))) array_push(_opts, _pref[_j]);
         }
         _job = (array_length(_opts) > 0) ? rng_pick(_r, _opts) : "laborer";
     }
@@ -397,6 +397,13 @@ function npc__make(_B, _job, _cls, _work_key = -1) {
     npc__count(_B, _n);
     array_push(_B.out, _n);
     return true;
+}
+
+/// True when the town has a work place for the job (Step 51c: woodcutters and foresters only exist where there is a lumberyard).
+function npc__has_place(_B, _J) {
+    var _W = _B.slots.work;
+    for (var _i = 0; _i < array_length(_W); _i++) if (array_contains(_J.slot_names, _W[_i].job)) return true;
+    return false;
 }
 
 /// Age, sex, body and looks. app = [skin, hair style, hair colour, beard, outfit, dye a, dye b, headgear].
