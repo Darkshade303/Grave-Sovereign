@@ -266,6 +266,7 @@ function town_forest_plant_real(_id, _tx, _ty) {
     if (array_length(_S.real) >= data_bal("forestry.plant_cap", 150)) return false;
     if (!map_set_object(_M, _tx, _ty, map_prop_id(town_forest_tree_prop(0, _tx, _ty)))) return false;
     array_push(_S.real, [_tx, _ty, clock_day_index(), 0]);
+    log_info("forest", _id + ": sapling planted at " + string(_tx) + "," + string(_ty) + " (" + string(array_length(_S.real)) + " growing)");
     return true;
 }
 

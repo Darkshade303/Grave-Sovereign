@@ -200,7 +200,7 @@ function npc_life_goto(_a, _g, _px, _py, _arrive = 5) {
         else _w.fails = 0;
         _w.best = min(_w.best, _d0);
         if (_w.fails >= 3) {
-            log_once("goto." + string(_a.aid), LogLevel.WARN, "npc", "worker " + string(_a.aid) + " finds no way to " + string(floor(_px / TILE)) + "," + string(floor(_py / TILE)) + " (from " + string(floor(_a.pos_x / TILE)) + "," + string(floor(_a.pos_y / TILE)) + "): waits and tries again");
+            log_once("goto." + string(_a.aid), LogLevel.WARN, "npc", "worker " + npc__who_aid(_a.aid) + " finds no way to " + string(floor(_px / TILE)) + "," + string(floor(_py / TILE)) + " (from " + string(floor(_a.pos_x / TILE)) + "," + string(floor(_a.pos_y / TILE)) + "): waits and tries again");
             _w.wait = 120; _w.fails = 0; _w.best = 1000000; array_resize(_w.pts, 0); _w.i = 0;
         } else if (_n == 0) _w.wait = 20;
     }
@@ -220,7 +220,7 @@ function npc_life_goto(_a, _g, _px, _py, _arrive = 5) {
     if (point_distance(_a.pos_x, _a.pos_y, _w.lx, _w.ly) < 0.15) _w.stall += 1; else _w.stall = 0;
     _w.lx = _a.pos_x; _w.ly = _a.pos_y;
     if (_w.stall >= 90) {
-        log_once("stall." + string(_a.aid), LogLevel.WARN, "npc", "worker " + string(_a.aid) + " is held at " + string(floor(_a.pos_x / TILE)) + "," + string(floor(_a.pos_y / TILE)) + " on the way to " + string(floor(_px / TILE)) + "," + string(floor(_py / TILE)) + ": carries on from there");
+        log_once("stall." + string(_a.aid), LogLevel.WARN, "npc", "worker " + npc__who_aid(_a.aid) + " is held at " + string(floor(_a.pos_x / TILE)) + "," + string(floor(_a.pos_y / TILE)) + " on the way to " + string(floor(_px / TILE)) + "," + string(floor(_py / TILE)) + ": carries on from there");
         _w.stall = 0; _a.vel_x = 0; _a.vel_y = 0;
         if (_w.h >= 0) { nav_release(_w.h); _w.h = -1; }
         _w.tx = -1; _w.fails = 0; _w.best = 1000000; array_resize(_w.pts, 0); _w.i = 0;
@@ -354,6 +354,19 @@ function npc_life_find_tree(_n, _k) {
     return undefined;
 }
 
+/// @function npc_life__who(record)
+/// @returns {String} "Name (#id, job)" for the log
+function npc_life__who(_n) {
+    return _n.name + " (#" + string(_n.npc_id) + ", " + _n.job + ")";
+}
+
+/// @function npc__who_aid(aid)
+/// @returns {String} "Name (#id, job)" of the person a body belongs to (the id alone when unknown)
+function npc__who_aid(_aid) {
+    var _n = npc_get(_aid);
+    return (_n == undefined) ? ("#" + string(_aid)) : npc_life__who(_n);
+}
+
 /// @function npc_life_fell_tree(npc, tree)
 /// @description The tree comes down: its tile becomes a stump (a journaled world change, like every edit of the world) and it
 ///              leaves the day's list. Returns false when the tile no longer holds a tree.
@@ -366,7 +379,7 @@ function npc_life_fell_tree(_n, _tree) {
     if (_e != undefined) for (var _i = array_length(_e.list) - 1; _i >= 0; _i--) if (_e.list[_i][1] == _tree[0] && _e.list[_i][2] == _tree[1]) array_delete(_e.list, _i, 1);
     if (_old == 0 || !npc_life_tree_name(map_prop_name(_old))) return false;
     var _ok = map_set_object(_M, _tree[0], _tree[1], map_prop_id("stump_1"));
-    log_info("npc", "woodcutter " + string(_n.npc_id) + " fells " + map_prop_name(_old) + " at " + string(_tree[0]) + "," + string(_tree[1]) + ": " + (_ok ? "stump" : "REFUSED"));
+    log_info("npc", npc_life__who(_n) + " fells " + map_prop_name(_old) + " at " + string(_tree[0]) + "," + string(_tree[1]) + ": " + (_ok ? "stump" : "REFUSED"));
     return _ok;
 }
 
@@ -377,7 +390,7 @@ function npc_life_clear_stump(_n, _tree) {
     if (_M == undefined) return;
     var _was = (map_get_object(_M, _tree[0], _tree[1]) == map_prop_id("stump_1"));
     var _ok = _was && map_set_object(_M, _tree[0], _tree[1], 0);
-    log_info("npc", "woodcutter " + string(_n.npc_id) + " clears the stump at " + string(_tree[0]) + "," + string(_tree[1]) + ": " + (_ok ? "gone" : (_was ? "REFUSED" : "no stump there")));
+    log_info("npc", npc_life__who(_n) + " clears the stump at " + string(_tree[0]) + "," + string(_tree[1]) + ": " + (_ok ? "gone" : (_was ? "REFUSED" : "no stump there")));
     town_forest_note_cleared(_n.town, _tree[0], _tree[1]);
 }
 
@@ -556,7 +569,11 @@ function npc_life_plant_walk(_a, _n, _g, _beat, _Y, _hx, _hy) {
                         }
                     }
                 }
-                if (_Y.spot == undefined) { _Y.beats = 0; _Y.done = true; break; }      // nowhere to plant: back to the caller
+                if (_Y.spot != undefined) log_info("npc", npc_life__who(_n) + " sets out to plant at " + string(_Y.spot[0]) + "," + string(_Y.spot[1]) + " (" + ((_t != undefined) ? "a cleared stump" : (_Y.spot[2] ? "open ground" : "the grove")) + ")");
+                if (_Y.spot == undefined) {                                  // nowhere to plant: back to the caller
+                    log_once("plant." + string(_n.npc_id), LogLevel.WARN, "npc", npc_life__who(_n) + " finds no place to plant near " + _n.town + " (no loaded open ground 14-44 tiles out, 10 from the buildings)");
+                    _Y.beats = 0; _Y.done = true; break;
+                }
                 _Y.st = 1; _Y.beats = 0;
             }
             break;
@@ -568,7 +585,10 @@ function npc_life_plant_walk(_a, _n, _g, _beat, _Y, _hx, _hy) {
         case 2:                                              // kneel and plant
             npc_life__play(_a, _g, "pickup", _beat);
             if (_Y.beats >= 3) {
-                if (_Y.spot != undefined && _Y.spot[2]) town_forest_plant_real(_n.town, _Y.spot[0], _Y.spot[1]);
+                if (_Y.spot != undefined) {
+                    var _planted = _Y.spot[2] ? town_forest_plant_real(_n.town, _Y.spot[0], _Y.spot[1]) : true;
+                    log_info("npc", npc_life__who(_n) + " plants at " + string(_Y.spot[0]) + "," + string(_Y.spot[1]) + " (" + (_Y.spot[2] ? "open ground" : "the grove") + "): " + (_planted ? "done" : "REFUSED, the tile is taken or not loaded"));
+                }
                 _Y.spot = undefined; _Y.st = 3; _Y.beats = 0; _Y.trips += 1;
             }
             break;
