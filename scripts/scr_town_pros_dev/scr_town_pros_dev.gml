@@ -395,6 +395,9 @@ function pros_test__forest() {
     var _all = town_forest_fell(_S, 1000, 300);
     assert_true(_S.wild >= _G.floor * 100 - 0.0001, "the wild forest is never felled below the floor");
     assert_true(_all < 1000, "felling stops when the trees run out");
+    assert_true(town_forest_tree_prop(0, 5, 6) == "bush_1" && town_forest_tree_prop(1, 5, 6) == "bush_2", "sapling and young tree props");
+    assert_true(npc_life_tree_name(town_forest_tree_prop(2, 5, 6)) && town_forest_tree_prop(2, 5, 6) == town_forest_tree_prop(2, 5, 6), "a grown tree is a fixed tree of the forest");
+    assert_true(map_prop_id("stump_1") > 0 && map_prop_id("bush_1") > 0 && map_prop_id("bush_2") > 0, "the props of felling and planting exist");
     // who has a yard: wooded towns only
     var _rows = town_ids();
     var _n = 0;

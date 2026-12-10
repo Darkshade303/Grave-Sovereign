@@ -65,7 +65,7 @@ function town_forest__new(_id) {
     var _G = global.__forest;
     var _w = max(0, floor(town_get(_id).wood * _G.wild_factor));
     return { wild: _w, wild0: _w, coh: [], ema: _G.seed_per_day / _G.tpt * 0.5, plan_acc: 0, planted: 0, felled: 0, stumps: [], last_day: -1,
-             vis_day: -999, vis: "" };
+             vis_day: -999, vis: "", cleared: [], real: [] };
 }
 
 /// @function town_forest_state(town_id)
@@ -199,6 +199,7 @@ function town_forest_update(_id, _day) {
         _S.planted += _n;
     }
     econ_cap_set(_id, "timber", town_forest_cap(_S, _day));
+    town_forest_grow_real(_S, _day);
     // the grove picture
     if (_day - _S.vis_day >= _G.regraph) {
         var _sig = town_forest__signature(_S, _day);
@@ -218,6 +219,78 @@ function town_forest__day_hook(_now, _state) {
         if (town_forest_state(_ids[_i]) != undefined) town_forest_update(_ids[_i], _day);
     }
     return true;
+}
+
+// =====================================================================================
+// Real trees of the world: cleared stumps, saplings the foresters plant, growth
+// =====================================================================================
+
+/// @function town_forest_note_cleared(town_id, tx, ty)
+/// @description A woodcutter dug a stump out: the tile is free for a forester to plant (at most 80 wait).
+function town_forest_note_cleared(_id, _tx, _ty) {
+    var _S = variable_global_exists("__forest") ? town_forest_state(_id) : undefined;
+    if (_S == undefined) return;
+    if (array_length(_S.cleared) >= 80) array_delete(_S.cleared, 0, 1);
+    array_push(_S.cleared, [_tx, _ty]);
+}
+
+/// @function town_forest_take_cleared(town_id)
+/// @description The oldest cleared tile, taken off the list (the forester who takes it plants there).
+/// @returns {Array|Undefined} [tile x, tile y]
+function town_forest_take_cleared(_id) {
+    var _S = variable_global_exists("__forest") ? town_forest_state(_id) : undefined;
+    if (_S == undefined || array_length(_S.cleared) == 0) return undefined;
+    var _t = _S.cleared[0];
+    array_delete(_S.cleared, 0, 1);
+    return _t;
+}
+
+/// @function town_forest_tree_prop(stage, tx, ty)
+/// @description The prop of a planted tree: 0 sapling, 1 young, 2 mature (the species by a hash of the tile). Pure.
+/// @returns {String}
+function town_forest_tree_prop(_stage, _tx, _ty) {
+    static _species = ["oak_1", "birch_1", "pine_1", "oak_2"];
+    if (_stage == 0) return "bush_1";
+    if (_stage == 1) return "bush_2";
+    return _species[rng_hash(_tx, _ty, 8821) mod array_length(_species)];
+}
+
+/// @function town_forest_plant_real(town_id, tx, ty)
+/// @description A forester plants a sapling on a free tile: the world gets a young bush there (a journaled edit) and the tree is
+///              followed until it is mature. Returns false when the tile is not free or not loaded.
+/// @returns {Boolean}
+function town_forest_plant_real(_id, _tx, _ty) {
+    var _S = variable_global_exists("__forest") ? town_forest_state(_id) : undefined;
+    var _M = world_maps_map();
+    if (_S == undefined || _M == undefined || map_get_object(_M, _tx, _ty) != 0) return false;
+    if (!map_set_object(_M, _tx, _ty, map_prop_id(town_forest_tree_prop(0, _tx, _ty)))) return false;
+    array_push(_S.real, [_tx, _ty, clock_day_index(), 0]);
+    return true;
+}
+
+/// @function town_forest_grow_real(state, day)
+/// @description Planted trees grow: sapling -> young after `young_days`, young -> mature after `mature_days`. An edit needs the
+///              chunk loaded and the old prop still on the tile; otherwise it waits for the next day. A tree felled meanwhile is forgotten.
+function town_forest_grow_real(_S, _day) {
+    var _G = global.__forest;
+    var _M = world_maps_map();
+    if (_M == undefined) return;
+    for (var _i = array_length(_S.real) - 1; _i >= 0; _i--) {
+        var _r = _S.real[_i];
+        var _age = _day - _r[2];
+        var _want = (_age >= _G.mature) ? 2 : ((_age >= _G.young) ? 1 : 0);
+        if (_want == _r[3]) continue;
+        var _cur = map_get_object(_M, _r[0], _r[1]);
+        var _have = map_prop_id(town_forest_tree_prop(_r[3], _r[0], _r[1]));
+        if (_cur != _have) {
+            // not what we planted: felled, burnt or replaced -> forget it (a mature one becomes an ordinary tree)
+            if (_cur == 0 || _r[3] < 2) { array_delete(_S.real, _i, 1); continue; }
+        }
+        if (map_set_object(_M, _r[0], _r[1], map_prop_id(town_forest_tree_prop(_want, _r[0], _r[1])))) {
+            _r[3] = _want;
+            if (_want == 2) array_delete(_S.real, _i, 1);                // a grown tree is an ordinary tree of the forest
+        }
+    }
 }
 
 // =====================================================================================
@@ -288,7 +361,7 @@ function town_forest_export() {
     for (var _i = 0; _i < array_length(_ids); _i++) {
         var _S = _G.towns[$ _ids[_i]];
         _out[$ _ids[_i]] = util_deep_copy({ wild: _S.wild, wild0: _S.wild0, coh: _S.coh, ema: _S.ema, plan_acc: _S.plan_acc, planted: _S.planted,
-                                            felled: _S.felled, stumps: _S.stumps, last_day: _S.last_day, vis_day: _S.vis_day, vis: _S.vis });
+                                            felled: _S.felled, stumps: _S.stumps, last_day: _S.last_day, vis_day: _S.vis_day, vis: _S.vis, cleared: _S.cleared, real: _S.real });
     }
     return { format: 1, towns: _out };
 }

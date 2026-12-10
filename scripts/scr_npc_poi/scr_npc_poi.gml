@@ -168,16 +168,16 @@ function npc_life__carry(_a, _on, _job) {
     anim_look_set_layer(_L, _id, _on);
 }
 
-/// @function npc_life_goto(actor, agent, px, py)
+/// @function npc_life_goto(actor, agent, px, py, [arrive])
 /// @description Step 51c: walks a body to a pixel point on local nav paths (the same way `sim_walk_brain` walks a trip), one target at
 ///              a time. A path that ends short (a long way, or a blocked tile) is searched again from where the body stands. A body is
 ///              NEVER placed: if no path is found it waits a moment and tries again (and the first time it logs the person and the goal).
 /// @returns {Bool} True on arrival
-function npc_life_goto(_a, _g, _px, _py) {
+function npc_life_goto(_a, _g, _px, _py, _arrive = 5) {
     var _w = _g[$ "gw"];
     if (_w == undefined) { _w = { h: -1, pts: [], i: 0, wait: 0, tx: -1, ty: -1, fails: 0, best: 1000000 }; _g.gw = _w; }
     var _d0 = point_distance(_a.pos_x, _a.pos_y, _px, _py);
-    if (_d0 <= 5) {
+    if (_d0 <= _arrive) {
         _a.vel_x = 0; _a.vel_y = 0;
         if (_w.h >= 0) { nav_release(_w.h); _w.h = -1; }
         _w.tx = -1; _w.fails = 0; _w.best = 1000000; array_resize(_w.pts, 0); _w.i = 0;
@@ -226,7 +226,9 @@ function npc_life__play(_a, _g, _name, _beat) {
     var _ci = anim_clip(_a.def.rig, _name);
     _a.clip_ovr = _ci;
     if (_ci < 0 || !_a.anim.layered) return;
-    if (_a.anim.P.finished && _g.pose_beat != _beat) { _g.pose_beat = _beat; anim_player_play(_a.anim.P, _ci, true); }
+    // a swing of axe, pick, scythe or hammer repeats every 0.7 s (a beat is 1.6 s: one blow per beat looked like standing still)
+    var _b = (_name == "attack_melee") ? ((current_time + _a.aid * 137) div 700) : _beat;
+    if (_a.anim.P.finished && _g.pose_beat != _b) { _g.pose_beat = _b; anim_player_play(_a.anim.P, _ci, true); }
 }
 
 /// @function npc_life_plot_at(npc, type)
@@ -289,7 +291,7 @@ function npc_life_tree_name(_name) {
 }
 
 /// @function npc_life_find_tree(npc, k)
-/// @description A standing tree of the world near the person's work tile for their k-th trip: the trees within 18 tiles are listed
+/// @description A standing tree of the world near the person's work tile for their k-th trip: the trees within 45-60 tiles are listed
 ///              once a day (nearest first, a hash picks among the nearest 8), and nobody else's tree is taken. A tree is never
 ///              chosen twice: a felled one is removed from the list.
 /// @returns {Array|Undefined} [tile x, tile y]
@@ -300,17 +302,26 @@ function npc_life_find_tree(_n, _k) {
     var _e = _G[$ "trees_" + _n.town];
     var _M = world_maps_map();
     if (_M == undefined) return undefined;
-    if (_e == undefined || _e.day != _day) {
-        _e = { day: _day, list: [], taken: {} };
+    // the list is made again when the day changes, and also when every listed tree has been claimed (a list made while the chunks
+    // around the yard were still loading is short, and a claim is lost when a body is dropped mid-trip), at most every 15 minutes
+    var _stale = (_e == undefined) ? true : (_e.day != _day || (_e.used >= array_length(_e.list) && clock_total() - _e.built >= 15));
+    if (_stale) {
+        _e = { day: _day, list: [], taken: {}, used: 0, built: clock_total() };
         var _wx = _n.work mod NPC_TILES, _wy = _n.work div NPC_TILES;
-        var _r = 18;
         var _all = [];
-        for (var _y = _wy - _r; _y <= _wy + _r; _y++) {
-            for (var _x = _wx - _r; _x <= _wx + _r; _x++) {
-                var _id = map_get_object(_M, _x, _y);
-                if (_id == 0 || !npc_life_tree_name(map_prop_name(_id))) continue;
-                var _d = point_distance(_wx, _wy, _x, _y);
-                if (_d <= _r) array_push(_all, [_d, _x, _y]);
+        // a town clears the land round its yard (6 trees within 18 tiles at Mossbrook), so the search reaches further: 45 tiles,
+        // and 60 when that holds fewer than 8 standing trees
+        var _rs = [45, 60];
+        for (var _ri = 0; _ri < array_length(_rs) && array_length(_all) < 8; _ri++) {
+            var _r = _rs[_ri];
+            array_resize(_all, 0);
+            for (var _y = _wy - _r; _y <= _wy + _r; _y++) {
+                for (var _x = _wx - _r; _x <= _wx + _r; _x++) {
+                    var _id = map_get_object(_M, _x, _y);
+                    if (_id == 0 || !npc_life_tree_name(map_prop_name(_id))) continue;
+                    var _d = point_distance(_wx, _wy, _x, _y);
+                    if (_d <= _r) array_push(_all, [_d, _x, _y]);
+                }
             }
         }
         array_sort(_all, function(_p, _q) { return (_p[0] != _q[0]) ? (_p[0] - _q[0]) : ((_p[2] != _q[2]) ? (_p[2] - _q[2]) : (_p[1] - _q[1])); });
@@ -325,6 +336,7 @@ function npc_life_find_tree(_n, _k) {
         var _key = string(_t[2] * NPC_TILES + _t[1]);
         if (_e.taken[$ _key] == true) continue;
         _e.taken[$ _key] = true;
+        _e.used += 1;
         return [_t[1], _t[2]];
     }
     return undefined;
@@ -341,7 +353,20 @@ function npc_life_fell_tree(_n, _tree) {
     var _e = global.__yard[$ "trees_" + _n.town];
     if (_e != undefined) for (var _i = array_length(_e.list) - 1; _i >= 0; _i--) if (_e.list[_i][1] == _tree[0] && _e.list[_i][2] == _tree[1]) array_delete(_e.list, _i, 1);
     if (_old == 0 || !npc_life_tree_name(map_prop_name(_old))) return false;
-    return map_set_object(_M, _tree[0], _tree[1], map_prop_id("stump_1"));
+    var _ok = map_set_object(_M, _tree[0], _tree[1], map_prop_id("stump_1"));
+    log_info("npc", "woodcutter " + string(_n.npc_id) + " fells " + map_prop_name(_old) + " at " + string(_tree[0]) + "," + string(_tree[1]) + ": " + (_ok ? "stump" : "REFUSED"));
+    return _ok;
+}
+
+/// @function npc_life_clear_stump(npc, tree)
+/// @description The stump is dug out and carried away: the tile is empty again and listed for the foresters to plant.
+function npc_life_clear_stump(_n, _tree) {
+    var _M = world_maps_map();
+    if (_M == undefined) return;
+    var _was = (map_get_object(_M, _tree[0], _tree[1]) == map_prop_id("stump_1"));
+    var _ok = _was && map_set_object(_M, _tree[0], _tree[1], 0);
+    log_info("npc", "woodcutter " + string(_n.npc_id) + " clears the stump at " + string(_tree[0]) + "," + string(_tree[1]) + ": " + (_ok ? "gone" : (_was ? "REFUSED" : "no stump there")));
+    town_forest_note_cleared(_n.town, _tree[0], _tree[1]);
 }
 
 /// @function npc_life_wood_walk(actor, record, agent, beat, state, home_px, home_py)
@@ -351,9 +376,13 @@ function npc_life_fell_tree(_n, _tree) {
 function npc_life_wood_walk(_a, _n, _g, _beat, _Y, _hx, _hy) {
     var _pile = npc_life_yard_pile(_n);
     if (_Y[$ "tree"] == undefined) _Y.tree = undefined;
+    if (_Y[$ "stump"] == undefined) _Y.stump = undefined;
     if (_Y.st > 6) { _Y.st = 0; _Y.beats = 0; }
     var _next = npc_life_wood_next(_Y.st, _Y.beats);
-    if (_next != _Y.st) { _Y.st = _next; _Y.beats = 0; }
+    if (_next != _Y.st) {
+        if (_Y.st == 3 && _next == 4 && _Y[$ "stump"] != undefined) { npc_life_clear_stump(_n, _Y.stump); _Y.stump = undefined; }    // the stump is dug out as the log is lifted
+        _Y.st = _next; _Y.beats = 0;
+    }
     var _carry = (_Y.st == 3 || _Y.st == 4 || _Y.st == 5);
     if (_carry != _Y.carry) { _Y.carry = _carry; npc_life__carry(_a, _carry, _n.job); }
     switch (_Y.st) {
@@ -375,15 +404,15 @@ function npc_life_wood_walk(_a, _n, _g, _beat, _Y, _hx, _hy) {
             _a.vel_x = 0; _a.vel_y = 0;
             if (_a.facing != ActorFacing.UP) actor_turn(_a, ActorFacing.UP);
             npc_life__play(_a, _g, "attack_melee", _beat);
-            if (_Y.beats >= 5 && _Y.tree != undefined) { npc_life_fell_tree(_n, _Y.tree); _Y.tree = undefined; }
+            if (_Y.beats >= 5 && _Y.tree != undefined) { npc_life_fell_tree(_n, _Y.tree); _Y.stump = _Y.tree; _Y.tree = undefined; }
             break;
-        case 3:
+        case 3:                                                  // dig out the stump and shoulder it with the log
             _a.vel_x = 0; _a.vel_y = 0;
             npc_life__play(_a, _g, "pickup", _beat);
             break;
         case 4:                                                  // the log to the yard store
             _a.clip_ovr = -1;
-            if (npc_life_goto(_a, _g, (_pile >= 0) ? (_pile mod NPC_TILES + 0.5) * TILE : _hx, (_pile >= 0) ? (_pile div NPC_TILES + 0.5) * TILE : _hy)) { _Y.st = 5; _Y.beats = 0; }
+            if (npc_life_goto(_a, _g, (_pile >= 0) ? (_pile mod NPC_TILES + 0.5) * TILE : _hx, (_pile >= 0) ? (_pile div NPC_TILES + 1.5) * TILE : _hy, 8)) { _Y.st = 5; _Y.beats = 0; }
             break;
         case 5:
             _a.vel_x = 0; _a.vel_y = 0;
@@ -503,21 +532,33 @@ function npc_life_work_walk(_a, _n, _g, _beat) {
     if (_n.job == "farmer" || _n.job == "miller") return npc_life_farm_walk(_a, _n, _g, _beat, _Y, _hx, _hy);
     if (_n.job == "woodcutter" && npc_life_wood_walk(_a, _n, _g, _beat, _Y, _hx, _hy)) return true;
     if (_n.job == "forester") {
-        var _cell = npc_life_grove_cell(_n, _Y.trips);
-        if (_cell == undefined) { npc_life__play(_a, _g, "interact", _beat); return true; }          // no grove: tends the yard
+        if (_Y[$ "spot"] == undefined) _Y.spot = undefined;
         switch (_Y.st) {
-            case 0:                                              // a short rest at the work place, then off to plant
+            case 0:                                              // a short rest at the work place, then a place to plant is chosen
                 _a.vel_x = 0; _a.vel_y = 0;
                 npc_life__play(_a, _g, "interact", _beat);
-                if (_Y.beats >= 2) { _Y.st = 1; _Y.beats = 0; }
+                if (_Y.beats >= 2) {
+                    var _t = town_forest_take_cleared(_n.town);           // where a woodcutter dug out a stump: a real sapling
+                    if (_t != undefined) _Y.spot = [_t[0], _t[1], true];
+                    else {
+                        var _gc = npc_life_grove_cell(_n, _Y.trips);       // else a bed of the grove
+                        if (_gc != undefined) _Y.spot = [_gc[0], _gc[1], false];
+                    }
+                    if (_Y.spot == undefined) { _Y.beats = 0; break; }      // nowhere to plant: tends the yard
+                    _Y.st = 1; _Y.beats = 0;
+                }
                 break;
             case 1:
                 _a.clip_ovr = -1;
-                if (npc_life_goto(_a, _g, (_cell[0] + 0.5) * TILE, (_cell[1] + 0.5) * TILE)) { _Y.st = 2; _Y.beats = 0; }
+                if (_Y.spot == undefined) { _Y.st = 0; _Y.beats = 0; break; }
+                if (npc_life_goto(_a, _g, (_Y.spot[0] + 0.5) * TILE, (_Y.spot[1] + (_Y.spot[2] ? 1.5 : 0.5)) * TILE)) { _Y.st = 2; _Y.beats = 0; }
                 break;
             case 2:                                              // kneel and plant
                 npc_life__play(_a, _g, "pickup", _beat);
-                if (_Y.beats >= 3) { _Y.st = 3; _Y.beats = 0; _Y.trips += 1; }
+                if (_Y.beats >= 3) {
+                    if (_Y.spot != undefined && _Y.spot[2]) town_forest_plant_real(_n.town, _Y.spot[0], _Y.spot[1]);
+                    _Y.spot = undefined; _Y.st = 3; _Y.beats = 0; _Y.trips += 1;
+                }
                 break;
             default:
                 _a.clip_ovr = -1;
@@ -526,7 +567,7 @@ function npc_life_work_walk(_a, _n, _g, _beat) {
         return true;
     }
     var _pile = npc_life_yard_pile(_n);
-    var _px = (_pile >= 0) ? (_pile mod NPC_TILES + 0.5) * TILE : _hx, _py = (_pile >= 0) ? (_pile div NPC_TILES + 0.5) * TILE : _hy;
+    var _px = (_pile >= 0) ? (_pile mod NPC_TILES + 0.5) * TILE : _hx, _py = (_pile >= 0) ? (_pile div NPC_TILES + 1.5) * TILE : _hy;   // one tile south: the pile is solid
     var _next = npc_life_yard_next(_Y.st, _Y.beats, _pile >= 0);
     if (_next != _Y.st) { _Y.st = _next; _Y.beats = 0; }
     var _carry = (_Y.st == 1 || _Y.st == 2 || _Y.st == 3);
@@ -543,7 +584,7 @@ function npc_life_work_walk(_a, _n, _g, _beat) {
             break;
         case 2:
             _a.clip_ovr = -1;
-            if (npc_life_goto(_a, _g, _px, _py)) { _Y.st = 3; _Y.beats = 0; }
+            if (npc_life_goto(_a, _g, _px, _py, 8)) { _Y.st = 3; _Y.beats = 0; }
             break;
         case 3:
             _a.vel_x = 0; _a.vel_y = 0;

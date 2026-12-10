@@ -15,11 +15,11 @@
     },
     {
      "from": "06:00",
-     "to": "07:00",
+     "to": "06:30",
      "activity": "eat_home"
     },
     {
-     "from": "07:00",
+     "from": "06:30",
      "to": "12:00",
      "activity": "work"
     },
@@ -78,7 +78,7 @@
     {
      "from": "13:00",
      "to": "18:00",
-     "activity": "sit_rest"
+     "activity": "socialise"
     },
     {
      "from": "18:00",
@@ -104,11 +104,11 @@
     },
     {
      "from": "06:00",
-     "to": "07:00",
+     "to": "06:30",
      "activity": "eat_home"
     },
     {
-     "from": "07:00",
+     "from": "06:30",
      "to": "11:00",
      "activity": "work"
     },

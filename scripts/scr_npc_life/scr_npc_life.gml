@@ -244,9 +244,24 @@ function npc_life_has_home(_n) {
 }
 
 /// @function npc_life_indoors(record)
-/// @returns {Bool} Sheltering in a house that stands: no body on the street
+/// @returns {Bool} Indoors: sheltering, eating or resting in a house that stands, at prayer in a church, at the inn: no body on the street
 function npc_life_indoors(_n) {
-    return _n.act == "shelter" && npc_life_has_home(_n);
+    var _T = town_get(_n.town);
+    if (_T == undefined) return false;
+    switch (_n.act) {
+        case "pray":                                                 // the rest-day service: inside the church, not on the street
+            return npc__life_has_door(_T, ["chapel", "temple", "cathedral"]);
+        case "socialise":                                            // an evening at the inn
+            return npc__life_has_door(_T, ["inn"]);
+        case "shelter": case "eat_home": case "sit_rest": case "study":
+            return npc_life_has_home(_n);                            // a meal or a rest at home: indoors, not on the doorstep
+    }
+    return false;
+}
+
+/// True when the town has a standing plot of one of these types with a door.
+function npc__life_has_door(_T, _types) {
+    return npc_life__door_of(_T, _types) != undefined;
 }
 
 /// The doorstep of the first standing plot of one of these types, as a tile.
@@ -322,7 +337,7 @@ function npc_life_place(_n, _place, _now) {
             break;
         case "social": _tile = npc_life__spread(npc_life__door_of(_T, ["inn"]), _n.serial); break;
         case "altar":  _tile = npc_life__spread(npc_life__door_of(_T, ["chapel", "temple", "cathedral"]), _n.serial); break;
-        case "market": _tile = npc_life__spread(npc_life__door_of(_T, ["market_square", "stall", "general_store"]), _n.serial); break;
+        case "market": _tile = npc_life__spread(npc_life__door_of(_T, ["market_square", "stall", "general_store"]), _n.serial + (_now div 12) * 3); break;   // browsers drift from spot to spot
         case "post":
             var _a = _T.plan.anchors;
             var _posts = [];
@@ -529,7 +544,7 @@ function npc_life_think(_g, _n, _now) {
     npc_life__staffed(_n, _was);
     if (_A.id == "pray" && _was != "pray" && _n.cls == "cleric") npc_prog_gain(_n, global.__npcprog.prayer);
     var _dur = clamp(_b[1] - _min, 1, _L.max_stay);
-    var _rounds = _A.place == "post" || (_A.place == "work" && _n.work < 0);
+    var _rounds = _A.place == "post" || _A.place == "market" || (_A.place == "work" && _n.work < 0);
     if (_rounds) _dur = min(_dur, 8 + (_n.serial mod 9));          // a short stop, not all the same length
     sim_action_set(_g, "idle_at", { px: _g.px, py: _g.py, dur: _dur, home: (_A.place == "work" && !_rounds && _post == _n) ? 1 : 0 }, _now);
 }

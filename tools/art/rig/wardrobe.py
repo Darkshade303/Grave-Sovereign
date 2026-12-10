@@ -180,10 +180,16 @@ def _axe() -> dict:
 
 
 def _log() -> dict:
-    """A log carried across both hands: switched on while a woodcutter hauls timber to the yard store (off_hand slot)."""
-    parts = [_rect("log", "hand_l", (-6, -4), (12, 4), "m", 3, shade="cyl"),
-             _rect("cut", "hand_l", (-6, -4), (2, 4), "h", 3),
-             _rect("bark", "hand_l", (-3, -4), (8, 1), "d", 3)]
+    """A log carried on the shoulder, held by the left hand: switched on while a woodcutter hauls timber to the yard store (off_hand slot).
+    Side views: the log lies along the shoulder; front and back: its end, a ring, shows beside the neck."""
+    side = ["left", "right"]
+    end = ["down", "up"]
+    parts = [_rect("log", "shoulder_l", (-8, -6), (15, 4), "m", 3, shade="cyl", dirs=side),
+             _rect("cut", "shoulder_l", (-8, -6), (2, 4), "h", 3, dirs=side),
+             _rect("bark", "shoulder_l", (-4, -6), (9, 1), "d", 3, dirs=side),
+             _rect("end", "shoulder_l", (-3, -7), (5, 5), "m", 3, shade="cyl", dirs=end),
+             _rect("ring", "shoulder_l", (-2, -6), (3, 3), "h", 3, dirs=end),
+             _line("grip", ("hand_l", 0, 0), ("shoulder_l", 0, -2), "d", 3)]
     return _layer("off_hand_log", "off_hand", parts)
 
 

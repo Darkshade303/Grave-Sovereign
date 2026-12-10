@@ -180,3 +180,8 @@ fight; `TODO(step-54)` fire ruins use the repair / rebuild pipeline (burnt plots
   within 18 tiles he chops the yard stump as before. Felled trees stay stumps (journal entries; no regrowth of wild trees: the
   foresters' grove is the renewable part). The visible felling is cosmetic: the timber and the tree count of the forest still come from the economy (`town_forest`).
 - Console: `work <town> [fix]` shows each worker's needs, body, walk state and trips (`fix` refills needs).
+- **Stumps and replanting (Step 51e):** the woodcutter chops (a swing every 0.7 s), the tree becomes `stump_1`, he digs the stump out when he lifts
+  the log (the tile is empty again and goes on the town's `cleared` list, at most 80) and carries it to the pile. A forester takes the
+  oldest cleared tile, kneels there and plants a sapling (`bush_1`, a journaled edit); the planted tree is followed in the `forest` save
+  (`real`): young (`bush_2`) after 112 days, a tree of the forest (oak, birch, pine by tile hash) after 224. An edit waits while its
+  chunk is not loaded; a tile that changed meanwhile is forgotten. With no cleared tile the forester plants in the grove as before.
