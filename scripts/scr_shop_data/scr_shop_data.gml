@@ -332,7 +332,8 @@ function shop_restock(_id) {
             var _old = _st.lines[_k];
             if (_old.key == _line.key && _old.s.def_id == _line.s.def_id && _old.s.rarity == _line.s.rarity) { _have = _old.n; break; }
         }
-        _line.n = _have + ceil(max(0, _line.target - _have) * _frac - SHOP_EPS);
+        // Step 50 B: what is added comes out of the town stockpile (econ_shop_restock_take; items of no good as before)
+        _line.n = _have + econ_shop_restock_take(_d, _st, _line.s.def_id, ceil(max(0, _line.target - _have) * _frac - SHOP_EPS));
     }
     _st.lines = _new;
     _st.buyback = [];

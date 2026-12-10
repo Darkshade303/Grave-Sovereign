@@ -51,7 +51,9 @@
    "collapsing": "{0} is emptying: its people are leaving."
   },
   "econ": {
-   "policy": "Prices have drifted {0}% from normal: loot gold is now {1}% and sinks {2}% of their usual size."
+   "policy": "Prices have drifted {0}% from normal: loot gold is now {1}% and sinks {2}% of their usual size.",
+   "caravan_lost": "Bandits destroyed the caravan from {0} to {1} ({2} crowns of goods lost).",
+   "caravan_raided": "Bandits robbed the caravan from {0} to {1} of {2} crowns of goods."
   },
   "type": {
    "econ": "Economy",

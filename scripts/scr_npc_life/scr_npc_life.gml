@@ -478,6 +478,7 @@ function npc_life_think(_g, _n, _now) {
     var _L = global.__npclife;
     var _was = _n.act;
     npc_life__catch(_n, _now);
+    if (econ_crew_think(_g, _n, _now)) return;                     // Step 50 B: on a caravan, the caravan leads
     var _day = _now div 1440;
     var _min = _now mod 1440;
     var _b = npc_life_block(_n.job, _n.serial, _min, _day mod 7);

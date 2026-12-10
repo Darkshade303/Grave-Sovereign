@@ -227,10 +227,10 @@ town_life_init();                  // Step 48: vacancies, morale (save module `t
 npc_death_init();                  // Step 48: death pipeline
 mem_init();                        // Step 49: memories, relationships (save module `npc_memory`)
 gossip_init();                     // Step 49: gossip, carriers, notice boards (Sim hooks, order 200)
-econ_sim_init();                   // Step 50 A: stockpiles, prices, events, ledger (save module `economy`, Sim hook order 300)
+econ_sim_init();                   // Step 50: stockpiles, prices, events, ledger; part B caravans, routes, requests (module `economy` v2, Sim hooks order 300)
 npc_dev_init();
 mem_dev_init();                    // Step 49: `npc mem`, `rep`, `gossip`, `chron`, `rumours`
-econ_dev_init();                   // Step 50 A: `econ ...` console
+econ_dev_init();                   // Step 50: `econ ...`, `caravan ...` console, `econ inspect`
 npc_life_dev_init();
 npc_goal_dev_init();
 npc_party_dev_init();

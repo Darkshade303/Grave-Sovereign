@@ -90,6 +90,9 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
      lambda: (TOOLS / "xp_curve.py").exists()),
     ("econ-model", lambda: [str(TOOLS / "econ_check.py")], False,
      lambda: (TOOLS / "econ_check.py").exists()),
+    # Step 50 B: road graph validity, ETAs, and the ambush-loss estimate at default danger (3..8 % of trips)
+    ("econ-trade", lambda: [str(TOOLS / "econ_trade_check.py")], False,
+     lambda: (TOOLS / "econ_trade_check.py").exists()),
 ]
 
 

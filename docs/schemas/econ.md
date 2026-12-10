@@ -9,7 +9,7 @@ saved good index: append only. `basket` = the 8 goods of the CPI.
 `spec_bonus`; `food {split{good: share}, fallback_order[], fallback_eff{good: eff}}`;
 `consume[] {good, per: pop|workers|plots|jobs|plot_types, rate, jobs[], plot_types[]}`;
 `rows[]` (processed in order): `id`, `plots[]` (plot types; empty = plotless), `jobs{job: weight}`, then either `per_plot` + `worker_cap`
-(plot row) or `per_pop` + `worker_share` (plotless row), `inputs{good: qty}`, `outputs{good: qty}` (first output limits throughput),
+(plot row) or `per_pop` + `worker_share` (plotless row), `inputs{good: qty}`, `outputs{good: qty}` (the row runs while any output has room; each output capped at its max),
 `season[4]` (spring..winter), `spec` (towns.json specialisation), `fallback {eff, per_pop}` (second tier without plots).
 
 ## econ_events.json

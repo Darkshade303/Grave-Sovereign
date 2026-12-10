@@ -27,6 +27,8 @@ if (!is_duplicate) {
     font_shutdown();        // Step 17: UTF-8 decode buffer
     actor_player_dev_shutdown();   // Step 16: test objects (restores the test wall), debug pass
     actor_player_shutdown();       // Step 16: GUI pass, device listener
+    econ_inspect_shutdown();       // Step 50 B: inspector pass
+    econ_sim_shutdown();           // Step 50: listeners, Sim hooks, wagon interactables (before interact / sim)
     actor_interact_shutdown();     // Step 16: interactable registry + cell ds_maps
     spawn_dev_shutdown();   // Step 21 B
     spawn_shutdown();       // Step 21 B

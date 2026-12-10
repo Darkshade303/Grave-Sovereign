@@ -47,6 +47,7 @@ one counter check.
 ## Differences from the step prompt
 - Immigrants arrive at once, not walking: a person without a work place moves from the nearest town (700 tiles: a day's walk covers about a thousand, so the step's 3 days is the whole world) that holds more than 90 % of its target; that town gets a vacancy only a settler fills.
 - `rank_up` never moves anyone to a bigger town.
+- `rank_up` term (scr_npc_goal): 0.1 at the town's level cap; adventurers 0.55 while their gear is behind the town's tier (so `buy_gear` 0.75 wins first), 0.9 once geared (Step 48 urge); others 0.25.
 - Gear is still a tier number, not shop items.
 - Blacksmith / alchemist XP is a flat amount per craft (people have no Step 34 skills).
 - Vacancy data is its own save module instead of a bump of `towns`.

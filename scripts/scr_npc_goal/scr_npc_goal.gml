@@ -275,7 +275,11 @@ function npc_goal_term(_n, _id) {
         case "rank_up":
             var _c = global.__npc.class_by[$ _n.cls];
             if (_n.level >= npc_prog_cap(_n)) return 0.1;                       // Step 48: the town cannot teach more
-            return (_c != undefined && _c.mode == "adventurer") ? 0.9 : 0.25;
+            if (_c == undefined || _c.mode != "adventurer") return 0.25;
+            var _Tr = town_get(_n.town);
+            // gear behind the town's tier: equip first (buy_gear 0.75 must win; its plan hunts too), then the Step 48 urge
+            if (_Tr != undefined && npc_goal_gear(_n) < _Tr.tier) return 0.55;
+            return 0.9;
         case "protect_town":
             return 0.25 + 0.75 * clamp(_G.threat[$ _n.town] ?? 0, 0, 1);          // TODO(step-53): real threats
         case "improve_skill": return 0.4;                                         // TODO(step-48): XP to the next skill level

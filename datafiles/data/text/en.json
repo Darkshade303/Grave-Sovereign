@@ -456,6 +456,7 @@
     "frog": "It croaks by the fen pools at dusk."
   },
   "actor": {
+    "caravan_wagon": "Caravan wagon",
     "hermit_herbalist": "Ansa the Hermit",
     "wounded_traveller": "Wounded Traveller",
     "frontier_trader": "Brannoc the Trader",

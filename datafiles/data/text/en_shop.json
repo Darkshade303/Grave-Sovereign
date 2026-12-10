@@ -74,5 +74,11 @@
       "service": "Not offered here.",
       "not_damaged": "Not damaged."
     }
+  },
+  "econ": {
+    "loot": {
+      "took": "Took {n} goods from the wagon",
+      "empty": "Nothing on this wagon can be carried"
+    }
   }
 }

@@ -210,11 +210,13 @@ class World:
         x = cap
         for g, q in r.get("inputs", {}).items():
             x = min(x, stock[self.gix[g]] / q)
-        first = next(iter(r["outputs"]))
-        i0 = self.gix[first]
-        q0 = r["outputs"][first] * eff
-        if q0 > 0:
-            x = min(x, max(0.0, mx[i0] - stock[i0]) / q0)
+        # the row runs while ANY output has room (KI-052); every output is capped at its max (mirror of scr_econ_sim)
+        room = 0.0
+        for g, q in sorted(r["outputs"].items(), key=lambda kv: self.gix[kv[0]]):
+            if q * eff > 0:
+                i = self.gix[g]
+                room = max(room, max(0.0, mx[i] - stock[i]) / (q * eff))
+        x = min(x, room)
         if x <= 0:
             return
         for g, q in r.get("inputs", {}).items():
@@ -223,7 +225,7 @@ class World:
             drawn[i] += x * q
         for g, q in r["outputs"].items():
             i = self.gix[g]
-            add = min(x * q * eff, max(0.0, mx[i] - stock[i])) if g != first else x * q * eff
+            add = min(x * q * eff, max(0.0, mx[i] - stock[i]))
             stock[i] += add
             made[i] += add
 

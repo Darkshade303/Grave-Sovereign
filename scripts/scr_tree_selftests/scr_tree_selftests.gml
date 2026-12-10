@@ -384,6 +384,7 @@ function selftest_tree_walk() {
     try {
         var _h = selftest__tree_hero(100);
         soul_set(100000);
+        tree_recompute(false);          // the applied hash is still the real game's tree until something is recomputed
         var _r = rng_stream_create("st_tree_walk", 4242);
         var _n = tree_count();
         for (var _step = 0; _step < 200; _step++) {

@@ -142,7 +142,7 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 ## Step 45 (simulation LOD)
 - `sim_agent_materialised {id}` — scr_sim, an agent got an Actor (reused payload).
 - `sim_agent_dematerialised {id}` — scr_sim, an agent's Actor was removed (reused payload).
-- `sim_fight_resolved {sides, winner, casualties [{id, killer_id, side}]}` — scr_sim_fight, once per abstract fight.
+- `sim_fight_resolved {sides, winner, casualties [{id, killer_id, side}], [cause]}` — scr_sim_fight, once per abstract fight (`cause` from `sim_fight_group`, Step 50: "ambush").
 - `sim_catchup_started {minutes, reason}`, `sim_catchup_finished {minutes, hash}` — scr_sim_catchup (reused payloads).
 - `chron_entry_added {entry_id, type, town_id}` — scr_chron (reused payload).
 - `actor_died` and `actor_killed` carry `abstract` (false for real deaths, true for off-screen ones: no actor exists).
@@ -182,13 +182,18 @@ Consumed by Step 49: `npc_died` (family_died memories, then the dead forget), `n
 rebuilds), `npc_level_up` (milestone memories for family and friends), `town_tier_changed` and `town_collapsing` (Chronicle lines),
 `actor_killed` (townspeople who see the hero kill a monster remember `help_in_fight`), `sim_fight_resolved` (winning NPCs grow closer).
 
-## Economy (Step 50 part A)
+## Economy (Step 50)
 
 | Event | Payload | Emitter |
 |---|---|---|
-| `econ_day_summary` | town_id, trade_score (0 until part B), shortages [good ids] | `scr_econ_sim` (once per town per day; reused payload) |
+| `econ_day_summary` | town_id, trade_score (7-day average 0..100), shortages [good ids] | `scr_econ_sim` (once per town per day; reused payload) |
 | `econ_shortage_started` / `econ_shortage_ended` | town_id, good | `scr_econ_sim` (stock below / back above its minimum) |
 | `econ_price_crash` | town_id, good, mult (price now / 3 days ago <= 0.75) | `scr_econ_sim` |
+| `econ_caravan_departed` / `econ_caravan_arrived` | caravan_id, from, to | `scr_econ_caravan` (leaves home / reaches its destination) |
+| `econ_caravan_ambushed` | caravan_id, pos [px, py], outcome delivered\|partial\|destroyed\|looted, cargo_lost (crowns) | `scr_econ_caravan` (looted = the hero's loot verb) |
+| `econ_request_posted` | town_id, good, qty, reward (crowns for all), deadline (day) | `scr_econ_trade` |
+| `econ_request_fulfilled` | town_id, good, qty, reward, by caravan\|hero, done | `scr_econ_trade` (every delivery; done = closed) |
 
-Consumed: `shop_transaction` (hero sales add stock, purchases and buybacks take it), `currency_changed` (ledger). Part B adds `econ_caravan_*`,
-`econ_request_*`.
+Consumed: `shop_transaction` (hero sales add stock, purchases and buybacks take it, sales fill requests), `currency_changed`
+(ledger; reason `econ_request` is a transfer), `npc_died` (caravan crew). `sim_fight_resolved` now may carry `cause`
+("ambush" from caravans; Step 48 uses it).

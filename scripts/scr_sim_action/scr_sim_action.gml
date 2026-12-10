@@ -229,6 +229,7 @@ function sim__route_of(_g) {
     if (_g.route == undefined) {
         var _p = _g.act.params;
         if (_g.act.kind == "wander") _g.route = { pts: [_p.x0, _p.y0, _p.x1, _p.y1], len: point_distance(_p.x0, _p.y0, _p.x1, _p.y1) };
+        else if (_g.act.kind == "econ_road") _g.route = econ_road_route(_p);          // Step 50 B: a caravan's road
         else {
             // Step 46: townspeople crossing their town (< 96 tiles) go direct; the local paths do the walking
             var _in_town = _g.source == "npc" && point_distance(_p.x0, _p.y0, _p.x1, _p.y1) < 96 * TILE;
@@ -242,7 +243,7 @@ function sim__route_of(_g) {
 function sim__leg_index(_g, _now) {
     sim_leg_clear(_g);
     var _act = _g.act;
-    if (_act == undefined || _g.body || (_act.kind != "travel" && _act.kind != "wander")) return;
+    if (_act == undefined || _g.body || (_act.kind != "travel" && _act.kind != "wander" && _act.kind != "econ_road")) return;
     var _R = sim__route_of(_g);
     var _pts = _R.pts;
     var _t = clamp((_now - _act.start_min) / max(1, _act.eta_min - _act.start_min), 0, 1);
@@ -422,11 +423,12 @@ function sim__body_action(_g, _a, _now) {
 }
 
 /// @function sim_walk_brain(actor)
-/// @description Detailed walking of an agent's `travel` action: local paths towards points along its route.
+/// @description Detailed walking of an agent's `travel` (or Step 50's `econ_road`) action: local paths towards points
+///              along its route.
 /// @returns {Bool} True while the actor is walking (the caller's brain does nothing else)
 function sim_walk_brain(_a) {
     var _g = sim_agent(_a.aid);
-    if (_g == undefined || _g.act == undefined || _g.act.kind != "travel" || _a.map_id != world_maps_current_id()) return false;
+    if (_g == undefined || _g.act == undefined || (_g.act.kind != "travel" && _g.act.kind != "econ_road") || _a.map_id != world_maps_current_id()) return false;
     var _w = _g.walk;
     if (_w == undefined || _w.serial != _g.act.serial) {
         _w = { serial: _g.act.serial, h: -1, pts: [], i: 0, wp: 1, wait: 0, shut: undefined, via: false };

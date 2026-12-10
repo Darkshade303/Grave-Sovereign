@@ -263,6 +263,6 @@ function npc_death__on_fight(_pl) {
         if (npc_get(_c.id) == undefined) continue;
         var _g = sim_agent(_c.id);
         if (_g != undefined && _g.body) continue;
-        npc_apply_casualty(_c.id, "fight", _c.killer_id, { abstract: true });
+        npc_apply_casualty(_c.id, _pl[$ "cause"] ?? "fight", _c.killer_id, { abstract: true });      // Step 50: "ambush"
     }
 }

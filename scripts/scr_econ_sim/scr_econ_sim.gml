@@ -1,7 +1,7 @@
 /// scr_econ_sim (IDE folder Economy) — Step 50 part A: town stockpiles, daily production and consumption, supply-and-demand
 /// prices, scarcity events, the money ledger and the inflation guard. Part B (routes, merchants, caravans, requests,
-/// tariffs, trade score) is not here yet. Docs: docs/systems/economy.md. Python mirror of the daily model:
-/// tools/econ_check.py (keep the two in step).
+/// tariffs, trade score) is scr_econ_trade; its state is saved in this module. Docs: docs/systems/economy.md. Python
+/// mirror of the daily model: tools/econ_check.py (keep the two in step).
 /// Prefix `econ_` (shared with Step 35's currency API in scr_econ_currency). Runtime state: global.__ecs.
 /// No RNG streams: every draw is rng_hash01(region, day, salt), so a split run gives the same numbers.
 
@@ -16,7 +16,8 @@ function econ_sim_init() {
         smooth: data_bal("econ.price.smooth", 0.1), day_move: data_bal("econ.price.max_day_move", 0.3),
         min_frac: data_bal("econ.stock.min_frac", 0.4), max_frac: data_bal("econ.stock.max_frac", 2.5), days: data_bal("econ.stock.days", 10),
         min_target: data_bal("econ.stock.min_target", 4), start_frac: data_bal("econ.stock.start_frac", 1.0), use_smooth: data_bal("econ.stock.use_smooth", 0.2),
-        per_person: data_bal("econ.food.per_person", 1.0), trickle_on: data_bal("econ.trickle.enabled", true),
+        per_person: data_bal("econ.food.per_person", 1.0),
+        trickle_on: data_bal("econ.trickle.enabled", true) && !data_bal("econ.caravan.enabled", true),     // Part B: caravans replace it
         trickle_frac: data_bal("econ.trickle.frac", 0.95), trickle_refill: data_bal("econ.trickle.refill", 0.3),
         spoil_charge: data_bal("econ.spoil_charge", 0.25), ev_p: data_bal("econ.events.per_region_day", 0.025),
         ev_on: data_bal("econ.events.enabled", true), slice: max(1, data_bal("econ.slice_towns", 6)), warm: data_bal("econ.warmup_days", 15),
@@ -29,10 +30,12 @@ function econ_sim_init() {
         ev_defs: [], ev_total_w: 0, itemmap: {}, basket: [],
         towns: {}, order: [], regions: [], by_region: {}, ready: false, warm_pending: false, last_day: -1,
         cpi_ring: [], cpi: 1.0, cpi_base: 1.0, adjusting: false, last_adjust: -999, loot_mult: data_bal("econ.loot_gold_mult", 1.0),
-        sink_rate: data_bal("econ.sink_rate", 1.0), ledger: { f: {}, s: {}, nf: 0, ns: 0, day_f: 0, day_s: 0 }, last_ms: 0, tick_ms: 0, stats: { events: 0, adjusts: 0 }
+        sink_rate: data_bal("econ.sink_rate", 1.0), ledger: { f: {}, s: {}, nf: 0, ns: 0, day_f: 0, day_s: 0 }, last_ms: 0, tick_ms: 0, stats: { events: 0, adjusts: 0 },
+        money0: -1
     };
     econ_sim__load_data();
-    save_register("economy", 1, econ_sim__save, econ_sim__load, undefined, 140, ["towns", "npcs"]);
+    save_register("economy", 2, econ_sim__save, econ_sim__load, econ_sim__migrate, 140, ["towns", "npcs"]);
+    save_register_fixup("economy", econ_trade_fixup);
     sim_hook_register("econ_day", "day", 300, econ_sim__day_hook);
     evt_on("shop_transaction", ECON_OWNER, econ_sim__on_tx);
     evt_on("currency_changed", ECON_OWNER, econ_sim__on_currency);
@@ -41,11 +44,19 @@ function econ_sim_init() {
     sim_metric_register("econ goods in shortage", econ_sim__metric_short);
     sim_metric_register("econ unfed %", econ_sim__metric_unfed);
     sim_metric_register("econ price extreme", econ_sim__metric_extreme);
+    sim_metric_register("econ cpi drift %", function() { var _G = global.__ecs; return round(1000 * (_G.cpi / max(0.01, _G.cpi_base) - 1)) / 10; });
+    sim_metric_register("econ money drift %", econ_sim__metric_money);
+    sim_metric_register("econ max days at a clamp", econ_sim__metric_clamp);
+    econ_trade_init();                                                // Step 50 B
 }
+
+/// Version 1 (Part A) needs nothing: the missing Part B fields take their defaults on load.
+function econ_sim__migrate(_d, _from, _bufs) { return _d; }
 
 /// @function econ_sim_shutdown()
 function econ_sim_shutdown() {
     if (!variable_global_exists("__ecs") || global.__ecs == undefined) return;
+    econ_trade_shutdown();
     evt_off_owner(ECON_OWNER);
     sim_hook_unregister("econ_day");
     global.__ecs = undefined;
@@ -64,9 +75,10 @@ function econ_sim__load_data() {
         var _id = data_get(_r, "id", "");
         if (_id == "" || variable_struct_exists(_G.gix, _id)) { log_error("econ", "goods.json row " + string(_i) + ": missing or duplicate id '" + string(_id) + "'"); continue; }
         var _g = { id: _id, idx: array_length(_G.goods), base: data_get(_r, "base_price", 1), perish: data_get(_r, "perishable", 0) / 100,
-                   bulk: data_get(_r, "bulk", 1), legal: data_get(_r, "legal", true), items: {}, types: {} };
+                   bulk: data_get(_r, "bulk", 1), legal: data_get(_r, "legal", true), items: {}, types: {}, first: undefined };
         var _it = data_get(_r, "items", []);
         for (var _k = 0; _k < array_length(_it); _k++) _g.items[$ _it[_k].item] = data_get(_it[_k], "units", 1);
+        if (array_length(_it) > 0) _g.first = [_it[0].item, data_get(_it[0], "units", 1)];      // Part B: looted cargo becomes this item
         var _ty = data_get(_r, "item_types", []);
         for (var _k2 = 0; _k2 < array_length(_ty); _k2++) _g.types[$ _ty[_k2].type] = data_get(_ty[_k2], "units", 1);
         _G.gix[$ _id] = _g.idx;
@@ -120,6 +132,9 @@ function econ_sim__load_data() {
             }
         }
         if (array_length(_row.outs) == 0) { log_error("econ", "production row '" + _R.id + "' has no outputs"); continue; }
+        // json_parse does not keep key order: the main output (the one that stops the row when its stock is full) is the
+        // largest one, ties by goods order. Without this, hunting stopped when leather was full (KI-049). Mirror: econ_check.py.
+        array_sort(_row.outs, function(_x, _y) { return (_x[1] != _y[1]) ? sign(_y[1] - _x[1]) : sign(_x[0] - _y[0]); });
         array_push(_G.rows, _row);
     }
     var _Ev = data_load_json("data/econ_events.json");
@@ -222,6 +237,8 @@ function econ_sim__new_state(_id) {
         id: _id, region: "", stock: array_create(_n, 0), mult: array_create(_n, 1), use: array_create(_n, 0), short: array_create(_n, 0),
         pm: array_create(_n, 1), ev: [], hist: array_create(_n * _H, 1), hpos: 0, hn: 0, init: false, crash: array_create(_n, -999),
         starved: 0, spoil_val: 0, cons_val: 0, trade: 0,
+        tv: 0, tvr: array_create(max(1, data_bal("econ.trade.days", 7)), 0), tvh: 0, tvn: 0,         // Part B: trade value today, 7-day score ring
+        cd: array_create(_n, 0), cd_max: 0,                                                       // days in a row at a price clamp
         // derived, never saved
         tg: array_create(_n, 0), mn: array_create(_n, 0), mx: array_create(_n, 0), dem: array_create(_n, 0), fw: array_create(_n, 0),
         made: array_create(_n, 0), drawn: array_create(_n, 0), pop: 0
@@ -351,9 +368,14 @@ function econ_sim__limits(_E, _c) {
 function econ_sim__run_row(_E, _r, _cap, _eff) {
     var _x = _cap;
     for (var _i = 0; _i < array_length(_r.ins); _i++) _x = min(_x, _E.stock[_r.ins[_i][0]] / _r.ins[_i][1]);
-    var _first = _r.outs[0][0];
-    var _q0 = _r.outs[0][1] * _eff;
-    if (_q0 > 0) _x = min(_x, max(0, _E.mx[_first] - _E.stock[_first]) / _q0);
+    // the row runs while ANY output has room (KI-052): a mine with full ore still digs for coal, a forge with full
+    // tools still makes armour; every output is capped at its max (the surplus is not made)
+    var _room = 0;
+    for (var _m = 0; _m < array_length(_r.outs); _m++) {
+        var _q = _r.outs[_m][1] * _eff;
+        if (_q > 0) _room = max(_room, max(0, _E.mx[_r.outs[_m][0]] - _E.stock[_r.outs[_m][0]]) / _q);
+    }
+    _x = min(_x, _room);
     if (_x <= 0) return;
     for (var _a = 0; _a < array_length(_r.ins); _a++) {
         var _gi = _r.ins[_a][0];
@@ -362,8 +384,7 @@ function econ_sim__run_row(_E, _r, _cap, _eff) {
     }
     for (var _o = 0; _o < array_length(_r.outs); _o++) {
         var _go = _r.outs[_o][0];
-        var _add = _x * _r.outs[_o][1] * _eff;
-        if (_go != _first) _add = min(_add, max(0, _E.mx[_go] - _E.stock[_go]));
+        var _add = min(_x * _r.outs[_o][1] * _eff, max(0, _E.mx[_go] - _E.stock[_go]));
         _E.stock[_go] += _add;
         _E.made[_go] += _add;
     }
@@ -461,6 +482,11 @@ function econ_sim_step(_E, _c, _season, _live) {
         if (_E.dem[_p] <= 0 && _E.use[_p] < 0.05 && !econ_sim__capable(_c, _p)) _rt = 1;
         _E.mult[_p] = econ_price_step(_E.mult[_p], econ_scarcity(_rt));
         _E.pm[_p] = clamp(_E.mult[_p] * econ_sim__event_factor(_E, "price", _p), _B.sc_min, _B.sc_max);
+        if (_live) {
+            var _at = _E.pm[_p] <= _B.sc_min + 0.0001 || _E.pm[_p] >= _B.sc_max - 0.0001;
+            _E.cd[_p] = _at ? _E.cd[_p] + 1 : 0;
+            _E.cd_max = max(_E.cd_max, _E.cd[_p]);
+        }
         var _was = _E.short[_p];
         _E.short[_p] = (_E.stock[_p] < _E.mn[_p]) ? _was + 1 : 0;
         if (_live) {
@@ -726,6 +752,7 @@ function econ_ensure(_season = -1, _day = -1) {
     for (var _i = 0; _i < array_length(_G.order); _i++) econ_sim__warm_town(_G.order[_i], _s, _d);
     _G.ready = true;
     _G.last_day = _d - 1;
+    if (_G.money0 < 0) _G.money0 = econ_money_supply();
 }
 
 function econ_sim__day_hook(_now, _state) {
@@ -750,6 +777,7 @@ function econ_sim__day_hook(_now, _state) {
         if (_state.i < array_length(_G.order)) { _G.tick_ms += (get_timer() - _t0) / 1000; return false; }
         _G.ready = true;
         _G.last_day = _day - 1;
+        if (_G.money0 < 0) _G.money0 = econ_money_supply();
         _state.ph = 1;
         _state.i = 0;
         _G.tick_ms += (get_timer() - _t0) / 1000;
@@ -765,6 +793,7 @@ function econ_sim__day_hook(_now, _state) {
         _state.ph = 2;
     }
     econ_sim__roll_events(_day);
+    econ_trade_day(_day, _now);                                       // Part B: danger, requests, couriers, new caravans
     econ_sim__cpi_day(_day);
     _G.last_day = _day;
     _G.ledger.day_f = 0;
@@ -786,8 +815,9 @@ function econ_sim__update_town(_id, _day, _season) {
     var _loss = min(max(0, _T.treasury), floor(_E.spoil_val));
     if (_loss > 0) { _T.treasury -= _loss; econ_ledger_post("sink", "spoilage", _loss); }
     econ_sim__record(_E, _day, true);
+    econ_trade_close_day(_E);                                         // Part B: yesterday's trade into the 7-day score
     var _pl = evt_scratch();
-    _pl.town_id = _id; _pl.trade_score = _E.trade; _pl.shortages = econ_shortages(_id);     // trade_score: Part B
+    _pl.town_id = _id; _pl.trade_score = _E.trade; _pl.shortages = econ_shortages(_id);
     evt_emit("econ_day_summary", _pl);
 }
 
@@ -889,7 +919,7 @@ function econ_money_supply() {
 /// are transfers.
 function econ_sim__on_currency(_p) {
     var _r = _p.reason;
-    if (_r == "shop_buy" || _r == "shop_sell" || _r == "shop_buyback") return;
+    if (_r == "shop_buy" || _r == "shop_sell" || _r == "shop_buyback" || _r == "econ_request") return;     // transfers
     if (_p.delta > 0) econ_ledger_post("faucet", (_r == "") ? "other" : _r, _p.delta);
     else if (_p.delta < 0) econ_ledger_post("sink", (_r == "shop_repair") ? "repair_fee" : ((_r == "") ? "other" : _r), -_p.delta);
 }
@@ -904,7 +934,7 @@ function econ_sim__on_tx(_rec) {
     var _h = econ_good_of_item(_rec.def);
     if (_h == undefined) return;
     var _u = _rec.qty * _h[1];
-    if (_rec.side == "sell") _E.stock[_h[0]] += _u;
+    if (_rec.side == "sell") { _E.stock[_h[0]] += _u; econ_trade_on_sale(_rec, _h[0], _u); }      // Part B: an open request pays more
     else _E.stock[_h[0]] = max(0, _E.stock[_h[0]] - _u);              // buy and buyback take units out
 }
 
@@ -949,6 +979,22 @@ function econ_sim__metric_unfed() {
     return round(1000 * _bad / max(1, _pop)) / 10;
 }
 
+function econ_sim__metric_money() {
+    var _G = global.__ecs;
+    if (_G.money0 <= 0) return 0;
+    return round(1000 * (econ_money_supply() / _G.money0 - 1)) / 10;
+}
+
+function econ_sim__metric_clamp() {
+    var _G = global.__ecs;
+    var _hi = 0;
+    for (var _i = 0; _i < array_length(_G.order); _i++) {
+        var _E = _G.towns[$ _G.order[_i]];
+        if (_E != undefined && _E.init) _hi = max(_hi, _E.cd_max);
+    }
+    return _hi;
+}
+
 function econ_sim__metric_extreme() {
     var _G = global.__ecs;
     var _hi = 0;
@@ -961,7 +1007,7 @@ function econ_sim__metric_extreme() {
 }
 
 // =====================================================================================
-// Save module `economy` v1 (order 140, after towns and npcs)
+// Save module `economy` v2 (order 140, after towns and npcs; v2 adds Part B: trade, trade ring, clamp days)
 // =====================================================================================
 
 function econ_sim__r2(_a, _p) {
@@ -983,10 +1029,12 @@ function econ_sim__save() {
         var _ev = [];
         for (var _e = 0; _e < array_length(_E.ev); _e++) array_push(_ev, [_E.ev[_e].type, _E.ev[_e].g, _E.ev[_e].factor, _E.ev[_e].left]);
         _towns[$ _names[_i]] = { s: econ_sim__r2(_E.stock, 3), m: econ_sim__r2(_E.mult, 5), u: econ_sim__r2(_E.use, 4), sh: _E.short, ev: _ev,
-            h: econ_sim__r2(_E.hist, 4), hp: _E.hpos, hn: _E.hn, cr: _E.crash, st: round(_E.starved * 1000) / 1000, cv: round(_E.cons_val * 100) / 100 };
+            h: econ_sim__r2(_E.hist, 4), hp: _E.hpos, hn: _E.hn, cr: _E.crash, st: round(_E.starved * 1000) / 1000, cv: round(_E.cons_val * 100) / 100,
+            tv: round(_E.tv * 100) / 100, tr: econ_sim__r2(_E.tvr, 2), th: _E.tvh, tn: _E.tvn, sc: _E.trade, cd: _E.cd, cm: _E.cd_max };
     }
     return { gids: _ids, towns: _towns, ready: _G.ready, last_day: _G.last_day, cpi: econ_sim__r2(_G.cpi_ring, 5), base: _G.cpi_base,
-             adj: _G.adjusting, last_adj: _G.last_adjust, loot: _G.loot_mult, sink: _G.sink_rate, ledger: util_deep_copy(_G.ledger) };
+             adj: _G.adjusting, last_adj: _G.last_adjust, loot: _G.loot_mult, sink: _G.sink_rate, ledger: util_deep_copy(_G.ledger),
+             money0: _G.money0, trade: econ_trade_save() };
 }
 
 function econ_sim__load(_d, _bufs) {
@@ -1001,7 +1049,8 @@ function econ_sim__load(_d, _bufs) {
     _G.loot_mult = data_bal("econ.loot_gold_mult", 1.0);
     _G.sink_rate = data_bal("econ.sink_rate", 1.0);
     _G.ledger = { f: {}, s: {}, nf: 0, ns: 0, day_f: 0, day_s: 0 };
-    if (!is_struct(_d)) return;                                      // new game: the daily hook builds everything
+    _G.money0 = -1;
+    if (!is_struct(_d)) { econ_trade_load(undefined, []); return; }   // new game: the daily hook builds everything
     var _n = array_length(_G.goods);
     var _H = _G.bal.hist;
     var _map = array_create(_n, -1);                                  // current index -> saved index
@@ -1020,8 +1069,15 @@ function econ_sim__load(_d, _bufs) {
             _E.stock[_k] = _s.s[_o]; _E.mult[_k] = _s.m[_o]; _E.use[_k] = _s.u[_o]; _E.short[_k] = _s.sh[_o]; _E.crash[_k] = _s.cr[_o];
             _E.pm[_k] = _E.mult[_k];
             for (var _h = 0; _h < _H; _h++) _E.hist[_k * _H + _h] = _s.h[_o * _H + _h];
+            var _cd = data_get(_s, "cd", undefined);
+            _E.cd[_k] = (is_array(_cd) && _o < array_length(_cd)) ? _cd[_o] : 0;
         }
         _E.hpos = _s.hp; _E.hn = _s.hn; _E.starved = data_get(_s, "st", 0); _E.cons_val = data_get(_s, "cv", 0);
+        _E.tv = data_get(_s, "tv", 0); _E.tvh = data_get(_s, "th", 0); _E.tvn = data_get(_s, "tn", 0); _E.trade = data_get(_s, "sc", 0);
+        _E.cd_max = data_get(_s, "cm", 0);
+        var _tr = data_get(_s, "tr", undefined);
+        if (is_array(_tr) && array_length(_tr) == array_length(_E.tvr)) array_copy(_E.tvr, 0, _tr, 0, array_length(_tr));
+        else { _E.tvh = 0; _E.tvn = 0; }
         for (var _e = 0; _e < array_length(_s.ev); _e++) {
             var _r = _s.ev[_e];
             var _def = econ_event_def(_r[0]);
@@ -1046,6 +1102,8 @@ function econ_sim__load(_d, _bufs) {
     _G.sink_rate = data_get(_d, "sink", _G.sink_rate);
     var _lg = data_get(_d, "ledger", undefined);
     if (is_struct(_lg)) _G.ledger = util_deep_copy(_lg);
+    _G.money0 = data_get(_d, "money0", -1);
+    econ_trade_load(data_get(_d, "trade", undefined), _map);
 }
 
 /// @function econ_sim_hash()
@@ -1063,6 +1121,8 @@ function econ_sim_hash() {
             _h = rng_hash(_h, round(_E.mult[_g] * 10000), _g + 100);
         }
         for (var _e = 0; _e < array_length(_E.ev); _e++) _h = rng_hash(_h, _E.ev[_e].g * 1000 + _E.ev[_e].left, 7);
+        _h = rng_hash(_h, round(_E.trade * 10), round(_E.tv * 100));
     }
+    _h = econ_trade_hash(_h);
     return rng_hash(_h, _G.ledger.nf, _G.ledger.ns);
 }

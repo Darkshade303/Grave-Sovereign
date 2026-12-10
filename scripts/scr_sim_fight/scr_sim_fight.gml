@@ -97,11 +97,11 @@ function sim_fight_resolve(_ids_a, _ids_b) {
     return _res;
 }
 
-/// @function sim_fight_group(side_a, side_b, seed, announce)
+/// @function sim_fight_group(side_a, side_b, seed, announce, [cause])
 /// @description The same resolver for sides given as [{aid, pw}] (Step 47 trips: some foes are not agents). With
-///              `announce`, emits sim_fight_resolved once.
+///              `announce`, emits sim_fight_resolved once; `cause` (Step 50: "ambush") rides along for Step 48.
 /// @returns {Struct} {sides, winner, casualties, hp_loss}
-function sim_fight_group(_a, _b, _seed, _announce) {
+function sim_fight_group(_a, _b, _seed, _announce, _cause = "") {
     var _res = sim_fight_rounds(_a, _b, _seed, data_bal("sim.fight.exponent", 2), data_bal("sim.fight.rounds", 3));
     var _ids = [array_create(array_length(_a), 0), array_create(array_length(_b), 0)];
     for (var _i = 0; _i < array_length(_a); _i++) _ids[0][_i] = _a[_i].aid;
@@ -109,7 +109,9 @@ function sim_fight_group(_a, _b, _seed, _announce) {
     _res.sides = _ids;
     if (_announce) {
         global.__sim.fights += 1;
-        evt_emit("sim_fight_resolved", { sides: _ids, winner: _res.winner, casualties: _res.casualties });
+        var _pl = { sides: _ids, winner: _res.winner, casualties: _res.casualties };
+        if (_cause != "") _pl[$ "cause"] = _cause;
+        evt_emit("sim_fight_resolved", _pl);
     }
     return _res;
 }

@@ -378,6 +378,7 @@ function sim__dematerialise(_S, _g) {
 /// (led by its AI while it had a body) chooses again.
 function sim__resume_abstract(_g, _now) {
     var _act = _g.act;
+    if (_g.source == "caravan" && _act != undefined) return;     // Step 50 B: a wagon's road action is timed by its caravan
     if (_g.source == "npc" && _act != undefined) {
         if (_act.kind == "travel") sim_action_set(_g, "travel", { x0: _g.px, y0: _g.py, x1: _act.params.x1, y1: _act.params.y1 }, _now);
         else { _act.params.px = _g.px; _act.params.py = _g.py; }
@@ -757,7 +758,7 @@ function sim__hurt_row(_g) {
 /// The action row of an agent. A walking body is saved as a trip from where it stands.
 function sim__action_row(_g) {
     var _act = _g.act;
-    if (_g.body && _g.source != "npc") return [_g.aid, "", _g.serial, "", 0, 0, {}];
+    if (_g.body && _g.source != "npc" && _g.source != "caravan") return [_g.aid, "", _g.serial, "", 0, 0, {}];
     if (_act == undefined) return [_g.aid, _g.last_kind, _g.serial, "", 0, 0, {}];
     var _p = util_struct_copy(_act.params);
     var _start = _act.start_min, _eta = _act.eta_min;

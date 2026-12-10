@@ -238,10 +238,10 @@
     "laborer": 0.05
    },
    "worker_cap": 8,
-   "per_plot": 40,
+   "per_plot": 50,
    "outputs": {
     "ore": 1.0,
-    "coal": 0.4
+    "coal": 0.6
    },
    "season": [
     1,
@@ -355,7 +355,8 @@
    "plots": [],
    "jobs": {
     "laborer": 0.4,
-    "servant": 0.4
+    "servant": 0.4,
+    "farmer": 0.4
    },
    "worker_share": 0.1,
    "per_pop": 0.05,
