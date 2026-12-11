@@ -288,7 +288,7 @@ function npc_look_for(_n, _tier, _culture) {
     return { layers: _layers, tints: _tints };
 }
 
-/// Walk the current trip; stand still otherwise. Anyone stops and looks at the hero when close.
+/// Walk the current trip; stand still otherwise. People only stop and turn to the hero while talking to someone (a dialogue is open) and close.
 function npc__brain_idle(_a, _steps) {
     if (ai_npc_watch(_a, _steps)) return;             // Step 47: a threat
     var _h = actor_player();
@@ -299,10 +299,11 @@ function npc__brain_idle(_a, _steps) {
         _dy = _h.pos_y - _a.pos_y;
         _close = _dx * _dx + _dy * _dy <= 48 * 48;
     }
-    if (!_close && sim_walk_brain(_a)) { _a.clip_ovr = -1; return; }
+    var _talk = _close && dlg_active() != undefined;
+    if (!_talk && sim_walk_brain(_a)) { _a.clip_ovr = -1; return; }
     _a.vel_x = 0;
     _a.vel_y = 0;
-    if (!_close) { npc_life_pose(_a); return; }       // Step 46: sit, sleep, work
+    if (!_talk) { npc_life_pose(_a); return; }       // Step 46: sit, sleep, work (the hero walking past changes nothing)
     _a.clip_ovr = -1;
     var _f = (abs(_dx) > abs(_dy)) ? ((_dx > 0) ? ActorFacing.RIGHT : ActorFacing.LEFT) : ((_dy > 0) ? ActorFacing.DOWN : ActorFacing.UP);
     if (_f != _a.facing) actor_turn(_a, _f);

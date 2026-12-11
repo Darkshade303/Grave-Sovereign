@@ -38,8 +38,8 @@ function story_expr_init() {
     story_expr_register("quest_stage", 1, 1, function(_a) { return quest_stage(string(_a[0])); });
     story_expr_register("quest_ready", 1, 1, function(_a) { return quest_is_ready(string(_a[0])); });
     story_expr_register("quest_outcome", 1, 1, function(_a) { return quest_outcome(string(_a[0])); });
-    story_expr_register("rep", 1, 1, function(_a) { return 0; });                   // TODO(step-52): reputation
-    story_expr_register("disguised", 0, 0, function(_a) { return stats_disguise_active(); });
+    story_expr_register("rep", 1, 1, function(_a) { return crime_rep_value(string(_a[0])); });     // Step 52: faction standing or town reputation
+    story_expr_register("disguised", 0, 0, function(_a) { return stats_disguise_strength() >= 30; });        // Step 52: true at strength >= 30
 }
 
 /// @function story_expr_register(name, min_args, max_args, fn)

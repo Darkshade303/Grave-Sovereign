@@ -12,7 +12,7 @@ function story_prologue_dev_init() {
     con_register("pelt", "pelt <n>: n things thrown at the hero (they all hit)", story_prologue_dev__pelt,
         [{ name: "n", type: "string", optional: true, def: "10" }]);
     con_register("unshackle", "unshackle: take the shackles off", story_prologue_dev__unshackle);
-    con_register("raid", "raid: play the bandit raid (replays the opening up to it)", story_prologue_dev__raid);
+    con_register("raid story", "raid story: play the bandit raid (replays the opening up to it)", story_prologue_dev__raid);
     con_register("fire", "fire <n>: n fires around the hero, 0 puts them out", story_prologue_dev__fire,
         [{ name: "n", type: "string", optional: true, def: "6" }]);
     con_register("burn mournvale", "burn mournvale: Mournvale's buildings burn down", story_prologue_dev__burn);

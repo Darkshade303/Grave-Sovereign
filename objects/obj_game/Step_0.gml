@@ -176,6 +176,7 @@ dev_prof_begin("dialogue");
 dlg_update();                         // Step 38: box input, choices, shop hand-off (before cut_update)
 dlg_bark_update(_play);
 dev_prof_end("dialogue");
+crime_update(_play);                  // Step 52: reports, couriers, warnings, arrest countdown (10 Hz)
 dev_prof_begin("prologue");
 story_prologue_update(state == GameState.PLAYING && !ui_sim_paused, _play);    // Step 40: beats, escort, pelting
 dev_prof_end("prologue");
@@ -185,6 +186,7 @@ dev_prof_end("cutscene");
 ai_update();                          // Step 21: per-frame AI counters
 if (SIM_DEBUG_OFF) { /* temporary freeze test: the Sim manager is skipped */ } else sim_update(_act_tick);   // Step 45: tiers, materialise / dematerialise, Far queue
 if (_act_tick) npc_plan_update();     // Step 47: queued plans (budgeted)
+raid_update(_play);                   // Step 53 B: detailed raids (4 Hz), the evacuation queue, the marker provider
 npc_death_update();                   // Step 48: deaths without actor_killed
 ai_arena_update();                    // Step 47 B2: `npc arena` (dev, only while one runs)
 sim_inspect_update();

@@ -93,6 +93,12 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
     # Step 50 B: road graph validity, ETAs, and the ambush-loss estimate at default danger (3..8 % of trips)
     ("econ-trade", lambda: [str(TOOLS / "econ_trade_check.py")], False,
      lambda: (TOOLS / "econ_trade_check.py").exists()),
+    # Step 53: raids per 100 days (8..25 at Normal), pacing caps and the Peaceful setting in the Python model
+    ("raid-model", lambda: [str(TOOLS / "raid_check.py"), "--days", "100", "--runs", "20"], False,
+     lambda: (TOOLS / "raid_check.py").exists()),
+    # Step 53 B: the tension director gives about 30 events per 100 days, a third of them raids, none at Peaceful
+    ("raid-director", lambda: [str(TOOLS / "raid_check.py"), "--days", "100", "--runs", "30", "--director"], False,
+     lambda: (TOOLS / "raid_check.py").exists()),
 ]
 
 

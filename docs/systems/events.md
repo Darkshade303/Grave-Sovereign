@@ -176,7 +176,7 @@ Test-only events (not part of the game): `selftest_evt_*`, `dev_bench_evt`, `dev
 | `chron_entry_added` | entry_id, type, town_id | `scr_chron` (`chron_add`; reused payload) |
 | `rumour_heard` | rumour_id, town_id | `scr_chron` (`rumour_hear`; reused payload) |
 | `npc_reacted` | npc_id, reaction (flee / fight / report / hide / forgive), event_type, subject_id, town_id | `scr_memory` (reused payload) |
-| `npc_report_filed` | npc_id, town_id, event_type, subject_id, confidence | `scr_memory`; Step 52 (law) consumes it |
+| `npc_report_filed` | npc_id, town_id, event_type, subject_id, confidence | `scr_memory` (informational; the law collects its own witnesses, Step 52) |
 
 Consumed by Step 49: `npc_died` (family_died memories, then the dead forget), `npc_created` / `npc_replaced` (relationship graph
 rebuilds), `npc_level_up` (milestone memories for family and friends), `town_tier_changed` and `town_collapsing` (Chronicle lines),
@@ -208,3 +208,41 @@ Consumed: `shop_transaction` (hero sales add stock, purchases and buybacks take 
 | `town_decline_started` / `town_decline_ended` | town_id | `scr_town_build` (7-day trend under -1.5; ends above -1.0) |
 
 Consumed: `econ_day_summary`, `econ_request_fulfilled` (done), `npc_died`, `quest_completed`, `town_collapsing`.
+
+## Law (Step 52, part A)
+| Event | Payload | Emitted by |
+|---|---|---|
+| `crime_committed` | type, perp (0 = hero), victim, town_id, pos_x, pos_y | `scr_law_crime` (`crime_commit`, once the culture enforces it) |
+| `crime_witnessed` | type, town_id, count, guard (a guard saw it) | `scr_law_crime` |
+| `crime_reported` | type, town_id, cid, amount | `scr_law_crime` (the law registers the case: bounty and heat change) |
+| `npc_reported` | npc_id, town_id, type | `scr_law_crime` (a civilian report was filed) |
+| `bounty_changed` | town_id, bounty, heat | `scr_law` / `scr_law_crime` / `scr_law_guard` |
+| `guard_alert` | town_id, level (0 none, 1 warn, 2 arrest, 3 attack) | `scr_law_guard` (stage change) |
+| `guard_warn_cleared` | town_id | `scr_law_guard` (the hero left before the countdown ended) |
+| `arrested` | town_id, bounty, how | `scr_law_guard` (`crime_arrest`) |
+| `jailed` | town_id, days, bounty | `scr_law_guard` (`crime_jail_serve`) |
+| `released` | town_id, how fine / served / escaped | `scr_law_guard` |
+| `rep_changed` | scope faction / town, id, old, value | `scr_law` (whole-number change of a standing or of a town reputation through deeds) |
+| `infamy_changed` | old, value, tier, tier_old | `scr_law` |
+
+| `caution_paid` | town_id, type, fine | `scr_law_crime` (a first offence settled with a fine to the treasury) |
+| `concealment_changed` | state (0 hidden, 1 suspicious, 2 alerted, 3 exposed) | `scr_law_seen` |
+| `hunters_sent` / `hunters_arrived` | party_id, town_id, members / party_id, hostile | `scr_law_hunt` |
+
+Consumed: `npc_died` (a dead witness report is dropped), `actor_damaged` (the hero strikes a townsperson: assault; a guard: attack stage), `sim_catchup_finished` (the jail term ends).
+Part B also consumes `spell_cast_completed`, `raise_performed` (suspicion bursts) and `equip_changed` (hood disguise sources); minions in town are read from `legion_active_count()` each tick.
+
+
+## Threats and raids (Step 53, part A)
+| Event | Payload | Emitted by |
+|---|---|---|
+| `raid_warned` | raid_id, town_id, eta_min (game minutes left) | `scr_raid` (scouts sight the raid 6-12 h before; the town flag `under_raid` is set) |
+| `raid_started` | raid_id, town_id | `scr_raid` (the raiders reached the gate: the siege begins) |
+| `raid_resolved` | raid_id, town_id, outcome (repelled / narrow / contested / sacked / called_off), casualties {raiders, defenders, civilians}, damage {plots, burnt, ruined, loot} | `scr_raid_resolve` |
+| `town_alarm_changed` | town_id, active | `scr_raid` (on at the alarm bell, off at the all-clear) |
+
+| `director_event_started` / `director_event_ended` | event_id, type (the handler id) | `scr_raid_director` |
+
+Consumed (Part B): `actor_died` (raiders' bodies), `actor_killed` (the hero's credit), `npc_died` (defenders during a detailed siege), `actor_damaged` (the hero hitting defenders).
+Consumed: `zone_kill` (lowers monster pressure), `econ_caravan_ambushed` (stolen cargo goes to the nearest bandit source). Part B adds `director_event_started` / `director_event_ended {event_id, type}`
+and consumes `town_tier_changed`, `npc_died`, `actor_died`, `sim_agent_materialised`, `sim_agent_dematerialised`, `sim_fight_resolved`, `clock_day_changed`, `clock_hour_changed`.

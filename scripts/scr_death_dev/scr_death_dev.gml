@@ -23,7 +23,7 @@ function death_dev_init() {
     con_register("rules set", "rules set <key> <value>: change a rule (learning_intensity, world_aggression, death_penalty; dev: difficulty, ironman, fractures_max, soul_fractures, deaths, run_over)",
         death_dev__cmd_rules_set, [{ name: "key", type: "string" }, { name: "value", type: "string" }]);
     con_register("taint", "taint [n]: show / set the Taint (0-100)", death_dev__cmd_taint, [{ name: "n", type: "float", optional: true, def: -1 }]);
-    con_register("disguise", "disguise on|off [strength]: a dev Disguise source (strength 0-100, default 60)", death_dev__cmd_disguise,
+    con_register("disguise", "disguise <n> | on|off [strength]: a dev Disguise source (strength 0-100, default 60)", death_dev__cmd_disguise,
         [{ name: "state", type: "string" }, { name: "strength", type: "int", optional: true, def: 60 }]);
 }
 
@@ -116,7 +116,9 @@ function death_dev__cmd_taint(_a) {
 }
 
 function death_dev__cmd_disguise(_a) {
-    if (_a.state == "on") stats_disguise_add("dev", _a.strength);
+    if (_a.state != "" && string_digits(_a.state) == _a.state) { stats_disguise_add("dev", real(_a.state)); _a.state = "numeric"; }       // Step 52: a bare number means `on <n>`
+    if (_a.state == "numeric") { }
+    else if (_a.state == "on") stats_disguise_add("dev", _a.strength);
     else if (_a.state == "off") stats_disguise_remove("dev");
     else { con_error("disguise on|off [strength]"); return; }
     con_ok("disguise " + (stats_disguise_active() ? ("on, strength " + string(stats_disguise_strength())) : "off"));

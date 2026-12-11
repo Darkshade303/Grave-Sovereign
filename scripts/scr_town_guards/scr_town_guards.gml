@@ -136,6 +136,7 @@ function town_guard_day(_T, _S, _day, _now) {
     var _prog = (_row == undefined) ? 0 : (_T.points - _row.points) / max(1, _row.band_max - _row.points);
     var _wage = town_guard__avg_wage(_list);
     var _want = town_guard_wanted(_T.tier, _prog, _S.income, _wage);
+    if (raid_reinforce(_T.id)) _want = max(_want, ceil(lerp(_r[0], _r[1], 0.75)));      // Step 53: "reinforce guards" after a raid (the wage cap below still applies)
     var _poor = _T.treasury < _G.reserve_days * _wage * max(1, array_length(_list));
     if (_poor) _want = min(_want, max(_r[0], array_length(_list)));
     _S.g_tgt = _want;

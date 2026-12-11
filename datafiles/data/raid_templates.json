@@ -1,0 +1,172 @@
+{
+ "schema": 1,
+ "notes": "Step 53 raid templates: species by role weight and level; every species id exists in monsters.json. Schema: docs/schemas/raid_templates.md.",
+ "rows": [
+  {
+   "id": "goblin_warband",
+   "family": "goblin",
+   "name_key": "raid.tpl.goblin_warband",
+   "roles": [
+    {
+     "id": "grunt",
+     "w": 60,
+     "min_level": 1,
+     "species": "goblin_grunt",
+     "lvl_off": 0
+    },
+    {
+     "id": "archer",
+     "w": 20,
+     "min_level": 1,
+     "species": "goblin_archer",
+     "lvl_off": 0
+    },
+    {
+     "id": "shaman",
+     "w": 10,
+     "min_level": 1,
+     "species": "goblin_shaman",
+     "lvl_off": 0
+    },
+    {
+     "id": "chief",
+     "w": 10,
+     "min_level": 1,
+     "species": "goblin_grunt",
+     "lvl_off": 3,
+     "leader": true
+    }
+   ]
+  },
+  {
+   "id": "bandit_raid",
+   "family": "bandit",
+   "name_key": "raid.tpl.bandit_raid",
+   "roles": [
+    {
+     "id": "thug",
+     "w": 50,
+     "min_level": 1,
+     "species": "bandit_thug",
+     "lvl_off": 0
+    },
+    {
+     "id": "archer",
+     "w": 30,
+     "min_level": 1,
+     "species": "bandit_archer",
+     "lvl_off": 0
+    },
+    {
+     "id": "cutthroat",
+     "w": 15,
+     "min_level": 1,
+     "species": "bandit_cutthroat",
+     "lvl_off": 0
+    },
+    {
+     "id": "leader",
+     "w": 5,
+     "min_level": 1,
+     "species": "bandit_cutthroat",
+     "lvl_off": 2,
+     "leader": true
+    }
+   ]
+  },
+  {
+   "id": "undead_horde",
+   "family": "undead",
+   "name_key": "raid.tpl.undead_horde",
+   "roles": [
+    {
+     "id": "shambler",
+     "w": 40,
+     "min_level": 1,
+     "species": "zombie",
+     "lvl_off": 0
+    },
+    {
+     "id": "skeleton",
+     "w": 35,
+     "min_level": 1,
+     "species": "skeleton",
+     "lvl_off": 0
+    },
+    {
+     "id": "warrior",
+     "w": 20,
+     "min_level": 10,
+     "species": "skeleton",
+     "lvl_off": 3
+    },
+    {
+     "id": "knight",
+     "w": 5,
+     "min_level": 25,
+     "species": "barrow_warden",
+     "lvl_off": 0,
+     "leader": true
+    }
+   ]
+  },
+  {
+   "id": "beast_pack",
+   "family": "beast",
+   "name_key": "raid.tpl.beast_pack",
+   "roles": [
+    {
+     "id": "wolf",
+     "w": 60,
+     "min_level": 1,
+     "species": "wolf",
+     "lvl_off": 0
+    },
+    {
+     "id": "boar",
+     "w": 20,
+     "min_level": 1,
+     "species": "wild_boar",
+     "lvl_off": 0
+    },
+    {
+     "id": "dire",
+     "w": 20,
+     "min_level": 7,
+     "species": "dire_wolf",
+     "lvl_off": 0,
+     "leader": true
+    }
+   ]
+  },
+  {
+   "id": "rival_party",
+   "family": "bandit",
+   "name_key": "raid.tpl.rival_party",
+   "roles": [
+    {
+     "id": "sellsword",
+     "w": 40,
+     "min_level": 1,
+     "species": "bandit_thug",
+     "lvl_off": 0
+    },
+    {
+     "id": "bowman",
+     "w": 30,
+     "min_level": 1,
+     "species": "bandit_archer",
+     "lvl_off": 0
+    },
+    {
+     "id": "duellist",
+     "w": 30,
+     "min_level": 1,
+     "species": "bandit_cutthroat",
+     "lvl_off": 1,
+     "leader": true
+    }
+   ]
+  }
+ ]
+}

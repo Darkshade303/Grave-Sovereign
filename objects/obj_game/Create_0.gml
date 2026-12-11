@@ -229,8 +229,12 @@ mem_init();                        // Step 49: memories, relationships (save mod
 gossip_init();                     // Step 49: gossip, carriers, notice boards (Sim hooks, order 200)
 econ_sim_init();                   // Step 50: stockpiles, prices, events, ledger; part B caravans, routes, requests (module `economy` v2, Sim hooks order 300)
 town_pros_init();                  // Step 51: prosperity model, construction, guards (save module `prosperity`, Sim hooks order 400 / 410)
+crime_init();                      // Step 52: law, crime, standings, jail (save module `law`, Sim hook order 500)
+raid_init();                       // Step 53: threat sources, raids, defence, abstract siege (save module `threats`, Sim hooks order 600)
 npc_dev_init();
 mem_dev_init();                    // Step 49: `npc mem`, `rep`, `gossip`, `chron`, `rumours`
+crime_dev_init();                  // Step 52: `crime`, `bounty`, `heat`, `rep add`, `infamy`, `jail`, `evidence`, `hunters`, `law`
+raid_dev_init();                   // Step 53: `raid`, `raid list|resolve|log|auto`, `threat list`
 econ_dev_init();                   // Step 50: `econ ...`, `caravan ...` console, `econ inspect`
 town_pros_dev_init();              // Step 51: `town info|mod|build|finish|tick`, `guards`
 npc_life_dev_init();
@@ -273,6 +277,8 @@ if (DEBUG) {
     selftest_register_memory();   // Step 49
     selftest_register_econ();     // Step 50 A
     selftest_register_prosperity(); // Step 51
+    selftest_register_law();        // Step 52
+    selftest_register_raid();       // Step 53
     selftest_register_world();   // Step 11 (the tests that need the loaded world run after the boot load)
     selftest_register_time();    // Step 12
     selftest_register_nav();     // Step 13

@@ -59,8 +59,8 @@ function selftest_dlg_conditions() {
         ["has_item('no_such_item')", false], ["time_hour() >= 0 && time_hour() < 24", true], ["!flag('dlg.met')", true]
     ];
     for (var _i = 0; _i < array_length(_table); _i++) assert_eq(story_expr_test(_table[_i][0]), _table[_i][1], _table[_i][0]);
-    var _b = { hostile: -40, wary: -10, friendly: 10, trusted: 40 };
-    var _bands = [[-90, "hostile"], [-40, "hostile"], [-39, "wary"], [-10, "wary"], [-9, "neutral"], [9, "neutral"], [10, "friendly"], [39, "friendly"], [40, "trusted"]];
+    var _b = { hated: -60, hostile: -30, wary: -10, friendly: 10, trusted: 40, revered: 70 };      // Step 52 bands
+    var _bands = [[-90, "hated"], [-60, "hated"], [-59, "hostile"], [-30, "hostile"], [-29, "wary"], [-10, "wary"], [-9, "neutral"], [9, "neutral"], [10, "friendly"], [39, "friendly"], [40, "trusted"], [69, "trusted"], [70, "revered"]];
     for (var _k = 0; _k < array_length(_bands); _k++) assert_eq(dlg_band(_bands[_k][0], _b), _bands[_k][1], "band " + string(_bands[_k][0]));
     selftest__dlg_end(_st);
     return true;

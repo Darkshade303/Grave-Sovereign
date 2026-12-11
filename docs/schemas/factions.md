@@ -15,9 +15,10 @@ Relation matrix used by the relation hook (`actor_relation`). Each row says how 
 | `relations` | {faction id: `hostile` \| `neutral` \| `friendly`} | yes | keys are faction ids of this file |
 | `note` | string | no | free text |
 
-Current rows: `player`, `monsters`, `wildlife`, `commoners`.
+Current rows: `player`, `monsters`, `wildlife`, `commoners` (Step 15) and `holy_empire`, `adventurers_guild`, `outlaws`, `veiled_hand` (Step 52). Every row lists all eight factions. The Step 15 pairs are unchanged; the new columns follow the numeric matrix of `balance.json law.matrix` (<= -30 hostile, >= 20 friendly, else neutral; everything towards monsters hostile). The standing of the hero with each faction (-100..100, bands hated / hostile / wary / neutral / friendly / trusted / revered) is state of the law module (`rep_standing`, docs/systems/law.md); this file only decides who attacks whom.
 
 ## Changelog
 | Version | Step | Change |
 |---|---|---|
 | 1 | 15 | created |
+| 1 | 52 | four factions added (`holy_empire`, `adventurers_guild`, `outlaws`, `veiled_hand`), written by `tools/law/build_law_data.py` |

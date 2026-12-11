@@ -1,10 +1,110 @@
 {
  "schema": 1,
- "notes": "Faction relation matrix (Step 15): relation of the row's faction towards each listed faction; a missing pair is neutral, a faction towards itself is friendly. Standings and reputation: Step 52. Schema: docs/schemas/factions.md.",
+ "notes": "Faction relation words (Step 15, extended by Step 52). Numeric matrix and standing bands: balance.json law.matrix / law.bands. Schema: docs/schemas/factions.md.",
  "rows": [
-  {"id": "player",    "relations": {"player": "friendly", "monsters": "hostile", "wildlife": "neutral", "commoners": "neutral"}},
-  {"id": "monsters",  "relations": {"player": "hostile", "monsters": "friendly", "wildlife": "neutral", "commoners": "hostile"}},
-  {"id": "wildlife",  "relations": {"player": "neutral", "monsters": "neutral", "wildlife": "neutral", "commoners": "neutral"}},
-  {"id": "commoners", "relations": {"player": "neutral", "monsters": "hostile", "wildlife": "neutral", "commoners": "friendly"}}
+  {
+   "id": "player",
+   "relations": {
+    "player": "friendly",
+    "monsters": "hostile",
+    "wildlife": "neutral",
+    "commoners": "neutral",
+    "holy_empire": "neutral",
+    "adventurers_guild": "neutral",
+    "outlaws": "neutral",
+    "veiled_hand": "neutral"
+   }
+  },
+  {
+   "id": "monsters",
+   "relations": {
+    "player": "hostile",
+    "monsters": "friendly",
+    "wildlife": "neutral",
+    "commoners": "hostile",
+    "holy_empire": "hostile",
+    "adventurers_guild": "hostile",
+    "outlaws": "hostile",
+    "veiled_hand": "hostile"
+   }
+  },
+  {
+   "id": "wildlife",
+   "relations": {
+    "player": "neutral",
+    "monsters": "neutral",
+    "wildlife": "neutral",
+    "commoners": "neutral",
+    "holy_empire": "neutral",
+    "adventurers_guild": "neutral",
+    "outlaws": "neutral",
+    "veiled_hand": "neutral"
+   }
+  },
+  {
+   "id": "commoners",
+   "relations": {
+    "player": "neutral",
+    "monsters": "hostile",
+    "wildlife": "neutral",
+    "commoners": "friendly",
+    "holy_empire": "friendly",
+    "adventurers_guild": "neutral",
+    "outlaws": "hostile",
+    "veiled_hand": "neutral"
+   }
+  },
+  {
+   "id": "holy_empire",
+   "relations": {
+    "player": "neutral",
+    "monsters": "hostile",
+    "wildlife": "neutral",
+    "commoners": "friendly",
+    "holy_empire": "friendly",
+    "adventurers_guild": "friendly",
+    "outlaws": "hostile",
+    "veiled_hand": "hostile"
+   }
+  },
+  {
+   "id": "adventurers_guild",
+   "relations": {
+    "player": "neutral",
+    "monsters": "hostile",
+    "wildlife": "neutral",
+    "commoners": "neutral",
+    "holy_empire": "friendly",
+    "adventurers_guild": "friendly",
+    "outlaws": "hostile",
+    "veiled_hand": "neutral"
+   }
+  },
+  {
+   "id": "outlaws",
+   "relations": {
+    "player": "neutral",
+    "monsters": "hostile",
+    "wildlife": "neutral",
+    "commoners": "hostile",
+    "holy_empire": "hostile",
+    "adventurers_guild": "hostile",
+    "outlaws": "friendly",
+    "veiled_hand": "neutral"
+   }
+  },
+  {
+   "id": "veiled_hand",
+   "relations": {
+    "player": "neutral",
+    "monsters": "hostile",
+    "wildlife": "neutral",
+    "commoners": "neutral",
+    "holy_empire": "hostile",
+    "adventurers_guild": "neutral",
+    "outlaws": "neutral",
+    "veiled_hand": "friendly"
+   }
+  }
  ]
 }

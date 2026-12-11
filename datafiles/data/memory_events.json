@@ -239,6 +239,113 @@
     "job": {}
    },
    "valence": 0.2
+  },
+  {
+   "id": "trespass",
+   "name_key": "mem.type.trespass",
+   "rumour_key": "mem.rumour.trespass",
+   "significance": 0.3,
+   "half_life_days": 20,
+   "public": false,
+   "chron_key": "",
+   "chron_significance": 0.0,
+   "tags": [],
+   "react": {
+    "default": "",
+    "trait": {},
+    "job": {
+     "guard": "report",
+     "captain": "report"
+    }
+   },
+   "valence": -0.3
+  },
+  {
+   "id": "arson",
+   "name_key": "mem.type.arson",
+   "rumour_key": "mem.rumour.arson",
+   "significance": 0.9,
+   "half_life_days": 60,
+   "public": true,
+   "chron_key": "chron.mem.arson",
+   "chron_significance": 0.6,
+   "tags": [],
+   "react": {
+    "default": "report",
+    "trait": {
+     "cowardly": "flee",
+     "brave": "fight"
+    },
+    "job": {
+     "guard": "fight",
+     "captain": "fight"
+    }
+   },
+   "valence": -0.9
+  },
+  {
+   "id": "grave_robbing",
+   "name_key": "mem.type.grave_robbing",
+   "rumour_key": "mem.rumour.grave_robbing",
+   "significance": 0.6,
+   "half_life_days": 45,
+   "public": false,
+   "chron_key": "",
+   "chron_significance": 0.0,
+   "tags": [],
+   "react": {
+    "default": "report",
+    "trait": {
+     "cowardly": "hide"
+    },
+    "job": {
+     "guard": "report",
+     "cleric": "report"
+    }
+   },
+   "valence": 0,
+   "valence_by_culture": {
+    "imperial": -0.6,
+    "cathedral": -0.6,
+    "peasant": -0.4,
+    "frontier": -0.2,
+    "bandit": 0.2,
+    "crypt": 0.2,
+    "default": -0.4
+   }
+  },
+  {
+   "id": "summoning",
+   "name_key": "mem.type.summoning",
+   "rumour_key": "mem.rumour.summoning",
+   "significance": 0.5,
+   "half_life_days": 30,
+   "public": false,
+   "chron_key": "",
+   "chron_significance": 0.0,
+   "tags": [],
+   "react": {
+    "default": "hide",
+    "trait": {
+     "brave": "report",
+     "pious": "report",
+     "cowardly": "flee"
+    },
+    "job": {
+     "guard": "report",
+     "inquisitor": "fight"
+    }
+   },
+   "valence": 0,
+   "valence_by_culture": {
+    "imperial": -0.6,
+    "cathedral": -0.6,
+    "peasant": -0.4,
+    "frontier": -0.2,
+    "bandit": 0.2,
+    "crypt": 0.2,
+    "default": -0.4
+   }
   }
  ]
 }

@@ -145,8 +145,8 @@ function world_travel_refusal(_c) {
 // =====================================================================================
 
 /// @function world_travel_wanted()
-/// @returns {Bool} TODO(step-52): bounties and wanted level
-function world_travel_wanted() { return false; }
+/// @returns {Bool} Wanted: a bounty and heat >= 25 in the jurisdiction the hero stands in (Step 52)
+function world_travel_wanted() { return variable_global_exists("__crime") && global.__crime != undefined && crime_wanted(); }
 
 /// @function world_travel_in_combat()
 /// @description A hostile targets the hero, or damage dealt / taken in the last fast_travel.combat_s seconds.

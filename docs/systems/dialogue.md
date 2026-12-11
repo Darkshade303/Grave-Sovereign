@@ -28,7 +28,7 @@ Cutscene `set_flag` / `set_var` / `give_item` / `take_item` ops call the effect 
 ## Limits
 - Dialogue speed and auto mode are not saved.
 - No key leaves a conversation: every set needs an exit choice.
-- `rep()` is 0 (Step 52), so everyone greets as neutral; `trait()` reads the actor def (Step 44).
+- `rep(id)` is the hero standing with a faction (or the reputation in a town id), Step 52; the actor def faction picks the band: hated <= -60, hostile <= -30, wary <= -10, neutral, friendly >= 10, trusted >= 40, revered >= 70 (no `greeting_hated` falls back to `greeting_hostile`, no `greeting_revered` to `greeting_trusted`); `trait()` reads the actor def (Step 44).
 
 ## Budget
 Dialogue UI ≤ 0.5 ms/frame; bark manager ≤ 0.1 ms with 50 NPCs (scan at 4 Hz). F3 line `dialogue:`. Not measured yet.

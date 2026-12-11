@@ -1,0 +1,172 @@
+{
+ "schema": 1,
+ "notes": "Step 53 B: the event director. effect = handler id (raid_director_register); scope = what a cooldown counts (target: per town / road / region, event: the whole event); major events keep raids.director gaps; marker = map icon. Schema: docs/schemas/events.md.",
+ "rows": [
+  {
+   "id": "raid",
+   "name_key": "raid.event.name.raid",
+   "target": "town",
+   "scope": "target",
+   "weight": 7.0,
+   "cooldown_days": 20,
+   "cost": 40,
+   "major": true,
+   "effect": "raid",
+   "marker": "raid",
+   "days": 0,
+   "alert": true,
+   "elig": {
+    "seasons": [],
+    "no_weather": [],
+    "min_tier": 1,
+    "max_tier": 5
+   }
+  },
+  {
+   "id": "bandit_ambush",
+   "name_key": "raid.event.name.bandit_ambush",
+   "target": "road",
+   "scope": "target",
+   "weight": 2.0,
+   "cooldown_days": 10,
+   "cost": 15,
+   "major": false,
+   "effect": "ambush",
+   "marker": "raid",
+   "days": 3,
+   "alert": true,
+   "elig": {
+    "seasons": [],
+    "no_weather": [],
+    "min_tier": 1,
+    "max_tier": 5
+   }
+  },
+  {
+   "id": "plague",
+   "name_key": "raid.event.name.plague",
+   "target": "town",
+   "scope": "target",
+   "weight": 0.8,
+   "cooldown_days": 30,
+   "cost": 35,
+   "major": true,
+   "effect": "plague",
+   "marker": "plague",
+   "days": 6,
+   "alert": true,
+   "elig": {
+    "seasons": [],
+    "no_weather": [],
+    "min_tier": 2,
+    "max_tier": 5
+   }
+  },
+  {
+   "id": "blood_moon",
+   "name_key": "raid.event.name.blood_moon",
+   "target": "world",
+   "scope": "event",
+   "weight": 1.0,
+   "cooldown_days": 28,
+   "cost": 25,
+   "major": true,
+   "effect": "blood_moon",
+   "marker": "bloodmoon",
+   "days": 1,
+   "alert": true,
+   "elig": {
+    "seasons": [],
+    "no_weather": [],
+    "min_tier": 1,
+    "max_tier": 5
+   }
+  },
+  {
+   "id": "migration",
+   "name_key": "raid.event.name.migration",
+   "target": "region",
+   "scope": "target",
+   "weight": 1.5,
+   "cooldown_days": 15,
+   "cost": 10,
+   "major": false,
+   "effect": "migration",
+   "marker": "raid",
+   "days": 5,
+   "alert": true,
+   "elig": {
+    "seasons": [],
+    "no_weather": [],
+    "min_tier": 1,
+    "max_tier": 5
+   }
+  },
+  {
+   "id": "festival",
+   "name_key": "raid.event.name.festival",
+   "target": "town",
+   "scope": "target",
+   "weight": 2.5,
+   "cooldown_days": 28,
+   "cost": 5,
+   "major": false,
+   "effect": "festival",
+   "marker": "festival",
+   "days": 1,
+   "alert": true,
+   "elig": {
+    "seasons": [],
+    "no_weather": [
+     "storm",
+     "snow"
+    ],
+    "min_tier": 2,
+    "max_tier": 5
+   }
+  },
+  {
+   "id": "market_fair",
+   "name_key": "raid.event.name.market_fair",
+   "target": "town",
+   "scope": "target",
+   "weight": 2.5,
+   "cooldown_days": 28,
+   "cost": 5,
+   "major": false,
+   "effect": "market_fair",
+   "marker": "festival",
+   "days": 1,
+   "alert": true,
+   "elig": {
+    "seasons": [],
+    "no_weather": [
+     "storm",
+     "snow"
+    ],
+    "min_tier": 2,
+    "max_tier": 5
+   }
+  },
+  {
+   "id": "caravan_arrival",
+   "name_key": "raid.event.name.caravan_arrival",
+   "target": "town",
+   "scope": "target",
+   "weight": 3.0,
+   "cooldown_days": 7,
+   "cost": 5,
+   "major": false,
+   "effect": "caravan",
+   "marker": "caravan",
+   "days": 1,
+   "alert": false,
+   "elig": {
+    "seasons": [],
+    "no_weather": [],
+    "min_tier": 1,
+    "max_tier": 5
+   }
+  }
+ ]
+}

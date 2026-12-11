@@ -1,0 +1,82 @@
+{
+ "law": {
+  "crime": {
+   "assault": "Assault",
+   "murder": "Murder",
+   "theft": "Theft",
+   "trespass": "Trespass",
+   "arson": "Arson",
+   "grave_robbing": "Grave-robbing",
+   "heresy": "Heresy",
+   "summoning_in_town": "Summoning in town"
+  },
+  "band": {
+   "hated": "Hated",
+   "hostile": "Hostile",
+   "wary": "Wary",
+   "neutral": "Neutral",
+   "friendly": "Friendly",
+   "trusted": "Trusted",
+   "revered": "Revered"
+  },
+  "faction": {
+   "player": "You",
+   "monsters": "Monsters",
+   "wildlife": "Wildlife",
+   "commoners": "Commoners",
+   "holy_empire": "Holy Empire",
+   "adventurers_guild": "Adventurers' Guild",
+   "outlaws": "Outlaws",
+   "veiled_hand": "Veiled Hand"
+  },
+  "infamy": {
+   "unknown": "Unknown",
+   "known": "Known",
+   "notorious": "Notorious",
+   "feared": "Feared",
+   "calamity": "Calamity"
+  },
+  "warn": "Guard: Stop! You are not allowed here. Leave now!",
+  "warn_minions": "Guard: Put those creatures away, or be arrested!",
+  "arrest": "Guard: In the name of the Empire, surrender!",
+  "attack": "Guard: Resisting! Seize them!",
+  "wanted": "You are wanted in {0}: {1} crowns.",
+  "bounty_set": "A bounty of {0} crowns is posted in {1}.",
+  "cleared": "Your bounty in {0} is cleared.",
+  "arrested": "You are arrested in {0}.",
+  "jail_title": "Arrested",
+  "jail_text": "Bounty {0} crowns. Pay the fine, serve {1} days, or resist?",
+  "jail_pay": "Pay the fine",
+  "jail_serve": "Serve the time",
+  "jail_resist": "Resist",
+  "jail_poor": "You cannot pay {0} crowns.",
+  "released": "You are released from {0}.",
+  "escaped": "You escaped from {0}.",
+  "evidence": "The guards confiscated {0} items.",
+  "caution_title": "Caught stealing",
+  "caution_text": "A guard caught you. Hand back what you took and pay a fine of {0} crowns to the treasury of {1}, or face the law.",
+  "caution_pay": "Pay the fine",
+  "caution_refuse": "Refuse",
+  "caution_done": "You paid {0} crowns to {1}.",
+  "returned": "You hand back {0} stolen items.",
+  "conceal": {
+   "1": "People are staring at you.",
+   "2": "Someone is about to raise the alarm!",
+   "3": "You have been exposed!"
+  },
+  "wanted_travel": "You cannot travel while you are wanted here.",
+  "hud": {
+   "taint": "Taint {0}% ({1}). Dark deeds and necromancy raise it. The higher it is, the farther away people can tell what you are.",
+   "taint_clean": "Taint 0%. You are clean: nobody can tell what you are.",
+   "dis_on": "Disguise {0}%. It hides your taint from onlookers. Fighting or casting necromancy in view breaks it.",
+   "dis_off": "No disguise. A disguise lets you walk through towns without being recognised.",
+   "susp": "Suspicion: {0}. Watchers who notice your taint grow suspicious at {1}, raise the alarm at {2} and expose you at {3}. Out of their sight it fades.",
+   "conceal": {
+    "0": "Hidden",
+    "1": "Suspicious",
+    "2": "Alerted",
+    "3": "Exposed"
+   }
+  }
+ }
+}

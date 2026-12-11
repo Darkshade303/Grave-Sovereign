@@ -105,7 +105,7 @@ function hud_shutdown() {
 /// @returns {Struct}
 function hud_values_create() {
     var _V = {
-        hp: 0, hp_max: 1, mana: 0, mana_max: 1, st: 0, st_max: 1, xp: 0, xp_max: 1, level: 1, taint: 0, taint_band: 0, disguise: 0,
+        hp: 0, hp_max: 1, mana: 0, mana_max: 1, st: 0, st_max: 1, xp: 0, xp_max: 1, level: 1, taint: 0, taint_band: 0, disguise: 0, conceal: 0,
         fr_max: 0, fr_n: 0, rm_show: false, rm_x: 0, rm_y: 0, rm_ang: 0, rm_tiles: 0, rm_far: false,
         buff_n: 0, buff_icon: array_create(HUD_BUFF_MAX, -1), buff_stacks: array_create(HUD_BUFF_MAX, 0),
         buff_frac: array_create(HUD_BUFF_MAX, 1), buff_bad: array_create(HUD_BUFF_MAX, false),
@@ -493,7 +493,7 @@ function hud__prov_minions(_V) {              // replaced by legion_init (Step 2
 }
 
 function hud__prov_taint(_V) {                // replaced by stats_taint_init (Step 29)
-    _V.taint = 0; _V.taint_band = 0; _V.disguise = 0;
+    _V.taint = 0; _V.taint_band = 0; _V.disguise = 0; _V.conceal = 0;
 }
 
 function hud__prov_death(_V) {                // replaced by actor_death_init (Step 29)
@@ -765,6 +765,25 @@ function hud_draw() {
     _H.us_avg = _H.us_avg * 0.95 + (_H.draw_us + _H.upd_us) * 0.05;
 }
 
+/// Hover text over the taint icon, the disguise mask and the suspicion pips (what they mean, the numbers behind them).
+function hud__taint_tip(_H, _V, _tl, _mx, _my) {
+    var _txt;
+    if (_mx >= _tl[0] + 29) {
+        var _sn = global.__crime.sn;
+        _txt = T("law.hud.susp", [T("law.hud.conceal." + string(clamp(_V.conceal, 0, 3))), _sn.t_susp, _sn.t_alert, _sn.t_expose]);
+    } else if (_mx >= _tl[0] + 15) {
+        _txt = (_V.disguise > 0) ? T("law.hud.dis_on", [round(_V.disguise)]) : T("law.hud.dis_off");
+    } else {
+        _txt = (_V.taint > 0) ? T("law.hud.taint", [round(_V.taint), stats_taint_band_name(_V.taint_band)]) : T("law.hud.taint_clean");
+    }
+    if ((_H[$ "tip_key"] ?? "") != _txt) { _H.tip_key = _txt; _H.tip_run = ui_text_build(_txt, FontSize.BODY, 190); }
+    var _r = _H.tip_run;
+    var _w = _r.w + 10, _h = _r.h + 6;
+    var _x = clamp(_mx + 10, 2, max(2, render_gui_w() - _w - 2)), _y = _my + 16;
+    ui_nine_draw("panel_glass", "base", _x, _y, _w, _h, 0.95);
+    ui_text_draw_run(_r, _x + 5, _y + 3, ui_theme_colour("text"), 1);
+}
+
 /// Step 29: taint icon + band bar (hidden at 0), the Disguise mask beside it, Soul Fracture gems, the Remains edge arrow.
 function hud__draw_taint(_H, _V, _L) {
     static _bands = ["good", "accent", "warn", "bad"];
@@ -777,6 +796,12 @@ function hud__draw_taint(_H, _V, _L) {
     }
     var _on = _V.disguise > 0;
     asset_draw(_on ? _H.h_dis_lit : _H.h_dis_dim, _tl[0] + 16, _tl[1], false, c_white, _on ? 1 : 0.55, 1);
+    if (_V.taint > 0 || _on || _V.conceal > 0) {                           // Step 52: concealment, four pips (hidden / suspicious / alerted / exposed)
+        var _col2 = ui_theme_colour(_bands[clamp(_V.conceal, 0, 3)]);
+        for (var _p = 0; _p < 4; _p++) render_rect(_tl[0] + 30, _tl[1] + 9 - _p * 3, 4, 2, (_p <= _V.conceal) ? _col2 : ui_theme_colour("shadow"), (_p <= _V.conceal) ? 1 : 0.6);
+    }
+    var _mx = render_win_to_gui_x(window_mouse_get_x()), _my = render_win_to_gui_y(window_mouse_get_y());
+    if (_mx >= _tl[0] && _mx < _tl[0] + 36 && _my >= _tl[1] - 2 && _my < _tl[1] + 20) hud__taint_tip(_H, _V, _tl, _mx, _my);
     if (_V.fr_max > 0) {
         var _fr = _L.fractures;
         for (var _f = 0; _f < min(_V.fr_max, 3); _f++) asset_draw((_f < _V.fr_n) ? _H.h_fr_cr : _H.h_fr_ok, _fr[0] + _f * 13, _fr[1], false, c_white, 1, 1);

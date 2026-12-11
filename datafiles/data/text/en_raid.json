@@ -1,0 +1,118 @@
+{
+ "raid": {
+  "src": {
+   "src_camp_01": "the Greymoor Marches outlaw camp",
+   "src_camp_02": "the Thornwood outlaw camp",
+   "src_camp_03": "the Brookfen outlaw camp",
+   "src_camp_04": "the Saltcoast outlaw camp",
+   "src_camp_05": "the Saltcoast outlaw camp",
+   "src_camp_06": "the Aurelian Heartlands outlaw camp",
+   "src_camp_07": "the Aurelian Heartlands outlaw camp",
+   "src_camp_08": "the Stonemark Foothills outlaw camp",
+   "src_camp_09": "the Ironvein Mountains outlaw camp",
+   "src_camp_10": "the Sunken Marsh outlaw camp",
+   "src_camp_11": "the Cinder Barrens outlaw camp",
+   "src_camp_12": "the Bonefields outlaw camp",
+   "src_nest_01": "the Greymoor Marches graveyard",
+   "src_nest_02": "the boar pack den of Greymoor Marches",
+   "src_nest_03": "the Greymoor Marches graveyard",
+   "src_nest_05": "the Greymoor Marches graveyard",
+   "src_nest_06": "the crow pack den of Greymoor Marches",
+   "src_nest_07": "the goblin warband den of Thornwood",
+   "src_nest_08": "the wolf pack den of Thornwood",
+   "src_nest_09": "the spider pack den of Thornwood",
+   "src_nest_10": "the boar pack den of Thornwood",
+   "src_nest_11": "the goblin warband den of Thornwood",
+   "src_nest_12": "the wolf pack den of Thornwood",
+   "src_nest_14": "the rat pack den of Brookfen",
+   "src_nest_26": "the bandit pack den of Stonemark Foothills",
+   "src_nest_29": "the Hollow Forest graveyard",
+   "src_nest_31": "the Hollow Forest graveyard",
+   "src_nest_33": "the Hollow Forest graveyard",
+   "src_nest_56": "the Gloamwood graveyard",
+   "src_nest_58": "the Gloamwood graveyard",
+   "src_nest_60": "the Gloamwood graveyard",
+   "src_nest_62": "the Bonefields graveyard",
+   "src_nest_63": "the zombie pack den of Bonefields",
+   "src_nest_64": "the Bonefields graveyard",
+   "src_nest_66": "the Bonefields graveyard",
+   "src_nest_67": "the zombie pack den of Bonefields",
+   "src_nest_75": "the Drowned Coast graveyard",
+   "src_nest_77": "the Drowned Coast graveyard",
+   "src_rival_1": "a rival party out of Saltcoast",
+   "src_rival_2": "a rival party out of Saltcoast",
+   "src_rival_3": "a rival party out of Hollow Forest",
+   "src_rival_4": "a rival party out of Cinder Barrens"
+  },
+  "tpl": {
+   "goblin_warband": "goblin warband",
+   "bandit_raid": "bandit raid",
+   "undead_horde": "undead horde",
+   "beast_pack": "beast pack",
+   "rival_party": "rival party"
+  },
+  "type": {
+   "bandits": "Outlaw camp",
+   "monster_pressure": "Monster pressure",
+   "undead_plague": "Undead plague",
+   "rival_adventurers": "Rival party",
+   "crusade": "Crusade"
+  },
+  "outcome": {
+   "repelled": "repelled",
+   "narrow": "narrowly repelled",
+   "contested": "contested",
+   "sacked": "sacked",
+   "called_off": "called off"
+  },
+  "event": {
+   "name": {
+    "raid": "raid",
+    "bandit_ambush": "bandit ambush",
+    "plague": "plague",
+    "blood_moon": "blood moon",
+    "migration": "migration",
+    "festival": "festival",
+    "market_fair": "market fair",
+    "caravan_arrival": "caravan arrival"
+   },
+   "ambush": "Bandits are watching the road between {0} and {1}.",
+   "plague": "Sickness spreads in {0}.",
+   "blood_moon": "A blood moon rises tonight.",
+   "migration": "Beasts are on the move in {0}.",
+   "festival": "{0} is holding a festival today.",
+   "market_fair": "A market fair opens in {0}.",
+   "caravan": "A caravan from {0} is heading for {1}."
+  },
+  "marker": {
+   "raid": "Raiders near {0} ({1})"
+  },
+  "hero": {
+   "defended": "You helped {0} stand against the raiders.",
+   "share": "The raiders give you {0} crowns."
+  },
+  "toast": {
+   "sighted": "Raiders sighted near {0} - ETA {1}",
+   "alarm": "The alarm bell rings in {0}!",
+   "repelled": "{0} drove off the raiders.",
+   "narrow": "{0} held, barely.",
+   "contested": "{0} was hit hard by raiders.",
+   "sacked": "{0} was sacked by raiders!",
+   "called_off": "The raid on {0} was called off."
+  }
+ },
+ "chron": {
+  "raid": {
+   "repelled": "Raiders from {1} attacked {0} and were driven off.",
+   "narrow": "{0} held against raiders from {1} at a heavy price.",
+   "contested": "Raiders from {1} struck {0}: {2} dead and {3} buildings damaged.",
+   "sacked": "{0} was sacked by raiders from {1}: {2} dead, {3} buildings hit, {4} crowns of goods carried off.",
+   "caravan_loot": "{0}'s stolen cargo ended up with {1}.",
+   "plague": "A sickness struck {0}: {1} died.",
+   "blood_moon": "A blood moon rose over the land.",
+   "migration": "Beasts moved through {0}.",
+   "festival": "{0} held a festival.",
+   "market_fair": "A market fair filled the streets of {0}."
+  }
+ }
+}

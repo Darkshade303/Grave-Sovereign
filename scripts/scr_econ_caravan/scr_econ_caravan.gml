@@ -392,7 +392,7 @@ function econ_trade__ambush(_cv, _side, _t, _seed, _now) {
     }
     _R.stats.lost_value += _lost;
     if (_out != "delivered") _cv.hit = true;
-    // TODO(step-53): the stolen cargo goes to the threat source (outlaw camp, raiders)
+    // Step 53: the stolen cargo goes to the nearest bandit source (raid__on_caravan hears the event below)
     evt_emit("econ_caravan_ambushed", { caravan_id: _cv.id, pos: _pos, outcome: _out, cargo_lost: round(_lost) });
     if (_out != "delivered") {
         var _TH = town_get(_cv.home), _TT = town_get(_cv.to);

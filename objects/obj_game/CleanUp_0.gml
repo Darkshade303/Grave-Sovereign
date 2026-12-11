@@ -29,6 +29,8 @@ if (!is_duplicate) {
     actor_player_shutdown();       // Step 16: GUI pass, device listener
     econ_inspect_shutdown();       // Step 50 B: inspector pass
     econ_sim_shutdown();           // Step 50: listeners, Sim hooks, wagon interactables (before interact / sim)
+    raid_shutdown();               // Step 53: listeners
+    crime_shutdown();              // Step 52: listeners, relation hook
     town_pros_shutdown();          // Step 51: listeners (the Sim hooks go with the Sim)
     actor_interact_shutdown();     // Step 16: interactable registry + cell ds_maps
     spawn_dev_shutdown();   // Step 21 B

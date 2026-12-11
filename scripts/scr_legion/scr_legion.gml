@@ -408,7 +408,7 @@ function legion__create_from_corpse(_a, _uid, _sl, _souls) {
     corpse_set_flag(_uid, CORPSE_F_RAISED);
     combat_corpse_remove(_uid, "raised");
     evt_emit("raise_succeeded", _p);
-    evt_emit("raise_performed", _p);           // TODO(step-52): witness check
+    evt_emit("raise_performed", _p);           // Step 52: scr_law_seen (crime__on_raise) adds suspicion to those who see it
 }
 
 /// A new minion: active (rising at x, y) while the limit has room, else straight into storage.

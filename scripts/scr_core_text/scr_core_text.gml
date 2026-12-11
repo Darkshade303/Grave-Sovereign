@@ -43,6 +43,10 @@ function data_text_init(_lang = "en") {
     if (file_exists(data_path("data/text/" + _lang + "_creator.json"))) array_push(_files, "data/text/" + _lang + "_creator.json");
     // Step 49: memory, gossip, Chronicle (<lang>_memory.json)
     if (file_exists(data_path("data/text/" + _lang + "_memory.json"))) array_push(_files, "data/text/" + _lang + "_memory.json");
+    // Step 52: law, crime, standings (<lang>_law.json)
+    if (file_exists(data_path("data/text/" + _lang + "_law.json"))) array_push(_files, "data/text/" + _lang + "_law.json");
+    // Step 53: raids, threats, the event director (<lang>_raid.json)
+    if (file_exists(data_path("data/text/" + _lang + "_raid.json"))) array_push(_files, "data/text/" + _lang + "_raid.json");
     // Step 44: townspeople (<lang>_npc.json)
     if (file_exists(data_path("data/text/" + _lang + "_npc.json"))) array_push(_files, "data/text/" + _lang + "_npc.json");
     return data_text_load_files(_files);

@@ -117,7 +117,7 @@ only; no per-frame cost. Sim inspector heatmap: 35 rects when open.
 ## Debt
 `TODO(step-51)` builder bodies do not walk to sites; shops do not close; the money loop (tax + levy vs wages) and the healthy-town
 pace (+1.5 .. +3 a day, hamlet 80 -> tier 2 in 40-80 days) are tuned by estimate, not measured: run `simrun 100`;
-`TODO(step-52)` crime and reputation inputs (modifiers `town_mod_add`); `TODO(step-53)` raids call `town_mod_add` and the guards
+`TODO(step-52)` crime and reputation inputs (modifiers `town_mod_add`); ~~`TODO(step-53)` raids call `town_mod_add`~~ done in Step 53 A (`raid` modifier, `reinforce_until` flag read by `town_guard_day`) and the guards
 fight; `TODO(step-54)` fire ruins use the repair / rebuild pipeline (burnt plots are skipped now); `TODO(step-56)` guild halls.
 
 ## Lumberyard, forestry and working people (Steps 51b, 51c)

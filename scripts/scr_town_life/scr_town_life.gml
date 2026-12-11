@@ -309,6 +309,7 @@ function town_life__fill(_v, _now) {
             array_push(_L.queue, { town: _v.town, dead: 0, job: _old_job, cls: _app.cls, work: -1, tier: NpcTier.GENERIC,
                 successor: "", opened: _now, due: _now + 1440, source: "settler", cause: "apprentice" });
         } else {
+            if (raid_under(_v.town)) return false;                    // Step 53: no immigrants or settlers into a town under raid
             var _imm = town_life__immigrant(_T, _v, _now);
             if (_imm != undefined) {
                 _who = _imm;
@@ -398,7 +399,7 @@ function town_life__surge(_town, _pop, _world_low, _now) {
         }
     }
     if (!_S.surging) return;
-    // TODO(step-53), TODO(step-54): no settlers into a town under raid or on fire
+    if (raid_under(_town)) return;                                    // Step 53: no settlers into a town under raid. TODO(step-54): or on fire
     if (_pop >= _min * _L.target) { _S.surging = false; return; }
     for (var _i = 0; _i < _L.surge_n; _i++) {
         var _v = undefined;

@@ -90,5 +90,5 @@ crowd of `radius / 24` of the residents saw it; prints the share that knows, per
 - `memory_events.json` has no validator schema yet (JSON syntax only).
 
 ## Debt / TODO
-TODO(step-50) caravans call `gossip_carrier_send` and price news reuses carriers; TODO(step-52) consume `npc_report_filed`, call `npc_witness` for crimes; TODO(step-55) `murder`, Grudges tab (`quest_ui` has the comment);
+TODO(step-50) caravans call `gossip_carrier_send` and price news reuses carriers; Step 52 (part A, done): the law calls `npc_witness` for crimes (types `trespass`, `arson`, `grave_robbing`, `summoning` appended to `memory_events.json`) and collects its own witnesses, so `npc_report_filed` stays informational; TODO(step-55) `murder`, Grudges tab (`quest_ui` has the comment);
 TODO(step-58) the `veiled_hand_hint` tag has no row yet (the `tags` field and `mem_tags()` exist); immigrants do not carry memories.

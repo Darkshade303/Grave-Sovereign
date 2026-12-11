@@ -69,6 +69,14 @@
    }
   },
   {
+   "id": "evacuate",
+   "place": "shelter",
+   "effects": {
+    "comfort": 2,
+    "purpose": 3
+   }
+  },
+  {
    "id": "walk",
    "place": "home",
    "effects": {

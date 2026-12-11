@@ -121,19 +121,20 @@ function npc_life__minute(_s) {
     return real(string_copy(_s, 1, 2)) * 60 + real(string_copy(_s, 4, 2));
 }
 
-/// @function npc_life_block(job, serial, minute_of_day, weekday)
-/// @description The schedule block that applies. Pure apart from the loaded tables.
+/// @function npc_life_block(job, serial, minute_of_day, weekday, [town_id])
+/// @description The schedule block that applies. Pure apart from the loaded tables. A town id lets Step 53's festivals and market fairs
+///              (director events) apply to that town only.
 /// @returns {Array} [from, to, activity]
-function npc_life_block(_job, _serial, _min, _weekday) {
+function npc_life_block(_job, _serial, _min, _weekday, _town = "") {
     var _L = global.__npclife;
     var _J = global.__npc.job_by[$ _job];
     var _id = _L.job_sched[$ _job] ?? ((_J == undefined) ? "day_worker" : _J.schedule_template);
     var _S = _L.scheds[$ _id] ?? _L.scheds[$ "day_worker"];
     var _b = _S.blocks;
-    if (_weekday == _L.market_day && _S[$ "market_day"] != undefined) _b = _S.market_day;
+    if ((_weekday == _L.market_day || raid_director_flag(_town, "market_day")) && _S[$ "market_day"] != undefined) _b = _S.market_day;
     if (_weekday == _L.rest_day && _S[$ "rest_day"] != undefined) _b = _S.rest_day;
     if ((_serial mod 2) == 1 && _S[$ "night_shift"] != undefined) _b = _S.night_shift;
-    if (_L.festival && _S[$ "festival"] != undefined) _b = _S.festival;     // TODO(step-53): the festival calendar
+    if ((_L.festival || raid_director_flag(_town, "festival")) && _S[$ "festival"] != undefined) _b = _S.festival;     // Step 53: director festivals
     for (var _i = 0; _i < array_length(_b); _i++) if (_min >= _b[_i][0] && _min < _b[_i][1]) return _b[_i];
     return [0, 1440, "sit_rest"];
 }
@@ -253,6 +254,8 @@ function npc_life_indoors(_n) {
             return npc__life_has_door(_T, ["chapel", "temple", "cathedral"]);
         case "socialise":                                            // an evening at the inn
             return npc__life_has_door(_T, ["inn"]);
+        case "evacuate":                                              // Step 53: inside a shelter plot
+            return raid_shelter_door(_T, _n.serial) != undefined;
         case "shelter": case "eat_home": case "sit_rest": case "study":
             return npc_life_has_home(_n);                            // a meal or a rest at home: indoors, not on the doorstep
     }
@@ -335,6 +338,7 @@ function npc_life_place(_n, _place, _now) {
                 if (is_array(_door)) _tile = [_door[0] + ((_n.serial mod 3) - 1), _door[1] + 1];
             }
             break;
+        case "shelter": _tile = raid_shelter_door(_T, _n.serial); break;                        // Step 53: a shelter plot during a raid alarm
         case "social": _tile = npc_life__spread(npc_life__door_of(_T, ["inn"]), _n.serial); break;
         case "altar":  _tile = npc_life__spread(npc_life__door_of(_T, ["chapel", "temple", "cathedral"]), _n.serial); break;
         case "market": _tile = npc_life__spread(npc_life__door_of(_T, ["market_square", "stall", "general_store"]), _n.serial + (_now div 12) * 3); break;   // browsers drift from spot to spot
@@ -497,7 +501,7 @@ function npc_life_think(_g, _n, _now) {
     if (econ_crew_think(_g, _n, _now)) return;                     // Step 50 B: on a caravan, the caravan leads
     var _day = _now div 1440;
     var _min = _now mod 1440;
-    var _b = npc_life_block(_n.job, _n.serial, _min, _day mod 7);
+    var _b = npc_life_block(_n.job, _n.serial, _min, _day mod 7, _n.town);
     var _id = npc_life_choose(_n.needs, _b[2], _L.critical, _n.traits);
     var _chosen = _id;
     var _key = string(_n.npc_id);
@@ -506,7 +510,7 @@ function npc_life_think(_g, _n, _now) {
     if (_owner_id != undefined) {
         var _o = npc_get(_owner_id);
         if (_o != undefined) {
-            var _ob = npc_life_block(_o.job, _o.serial, _min, _day mod 7);
+            var _ob = npc_life_block(_o.job, _o.serial, _min, _day mod 7, _o.town);
             if (_ob[2] == "work") { _id = "work"; _post = _o; _b = _ob; }
         }
     }
@@ -514,6 +518,8 @@ function npc_life_think(_g, _n, _now) {
     var _away = (_L.absent[$ _key] ?? undefined) != undefined && _L.absent[$ _key].end_min > _now;
     if (_away) _id = "shelter";
     if (_id == "work" && npc_mourning_skips(_n, _now)) { _id = "sit_rest"; _away = true; }     // Step 48
+    var _evac = raid_evac_activity(_n);                              // Step 53: a raid alarm: guards patrol, the others take shelter
+    if (_evac != "") { _id = _evac; _chosen = _evac; _away = true; _post = _n; }
     // Step 47: in free time, and in the work hours of people without a station, a goal may take this decision
     if (!_away && _post == _n && ai_action_think(_g, _n, _b, _chosen, _now)) {
         if (_b[2] == "work") npc_life__pay(_n, _now);

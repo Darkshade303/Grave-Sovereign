@@ -21,6 +21,11 @@ TYPES = [
     ("gift", 0.4, 0.6, 20, False, 0.0),
     ("level_milestone", 0.3, 0.3, 20, False, 0.0),
     ("trade_fair", 0.2, 0.2, 10, False, 0.0),
+    # Step 52 (appended: saved type indices never move)
+    ("trespass", 0.3, -0.3, 20, False, 0.0),
+    ("arson", 0.9, -0.9, 60, True, 0.6),
+    ("grave_robbing", 0.6, "culture", 45, False, 0.0),
+    ("summoning", 0.5, "culture", 30, False, 0.0),
 ]
 
 REACT = {
@@ -31,6 +36,10 @@ REACT = {
     "necromancy_seen": {"default": "hide", "trait": {"brave": "report", "pious": "report", "superstitious": "flee", "skeptical": "", "cowardly": "flee"}, "job": {"inquisitor": "fight", "paladin": "fight", "guard": "report"}},
     "raid_survived": {"default": "hide", "trait": {"brave": "fight", "cowardly": "flee"}, "job": {"guard": "fight", "captain": "fight"}},
     "family_died": {"default": "", "trait": {"vengeful": "fight", "forgiving": "forgive"}, "job": {}},
+    "trespass": {"default": "", "trait": {}, "job": {"guard": "report", "captain": "report"}},
+    "arson": {"default": "report", "trait": {"cowardly": "flee", "brave": "fight"}, "job": {"guard": "fight", "captain": "fight"}},
+    "grave_robbing": {"default": "report", "trait": {"cowardly": "hide"}, "job": {"guard": "report", "cleric": "report"}},
+    "summoning": {"default": "hide", "trait": {"brave": "report", "pious": "report", "cowardly": "flee"}, "job": {"guard": "report", "inquisitor": "fight"}},
 }
 
 rows = []
@@ -92,13 +101,15 @@ tx = {
         "type": {
             "murder": "A murder", "family_died": "A death in the family", "raid_survived": "Survived a raid", "necromancy_seen": "Dark magic",
             "help_in_fight": "Help in a fight", "assault": "An attack", "healed": "A healing", "theft": "A theft",
-            "gift": "A kindness", "level_milestone": "A feat", "trade_fair": "A fair trade"
+            "gift": "A kindness", "level_milestone": "A feat", "trade_fair": "A fair trade",
+            "trespass": "Trespassing", "arson": "Arson", "grave_robbing": "Grave-robbing", "summoning": "Summoning"
         },
         "rumour": {
             "murder": "{who} was seen killing somebody.", "family_died": "{who} lost family.", "raid_survived": "{who} lived through a raid.",
             "necromancy_seen": "{who} was seen working dark magic.", "help_in_fight": "{who} stood with others in a fight.",
             "assault": "{who} attacked somebody.", "healed": "{who} healed the hurt.", "theft": "{who} was seen stealing.",
-            "gift": "{who} did a kindness.", "level_milestone": "{who} has grown strong.", "trade_fair": "{who} deals fairly."
+            "gift": "{who} did a kindness.", "level_milestone": "{who} has grown strong.", "trade_fair": "{who} deals fairly.",
+            "trespass": "{who} was seen where they should not be.", "arson": "{who} set a fire.", "grave_robbing": "{who} was seen robbing a grave.", "summoning": "{who} was seen calling up the dead."
         },
         "somebody": "somebody", "you": "You", "hero": "The stranger",
         "conf": "{n}% sure", "hops": "heard through {n} mouths", "firsthand": "seen first-hand",
@@ -106,7 +117,7 @@ tx = {
         "rel": {"family": "family", "friend": "friend", "rival": "rival", "colleague": "colleague"}
     },
     "chron": {
-        "mem": {"murder": "Blood was spilled in {0}."},
+        "mem": {"murder": "Blood was spilled in {0}.", "arson": "Fire was set in {0}."},
         "town": {"grew": "{0} has grown to tier {1}.", "shrank": "{0} has fallen to tier {1}.", "collapsing": "{0} is emptying: its people are leaving."},
         "type": {
             "raid": "Raid", "death": "Death", "promotion": "Promotion", "price_crash": "Price crash", "fire": "Fire", "plague": "Plague",

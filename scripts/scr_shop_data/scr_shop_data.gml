@@ -67,9 +67,14 @@ function shop__seed() {
 }
 
 /// @function shop_rep(shop_id)
-/// @returns {Real} Reputation with this shop, -100..100. TODO(step-52): factions; 0 until then.
+/// @returns {Real} Reputation with this shop, -100..100: a set value (tests, dev) wins, else the hero's reputation in the shop's
+///                  town (Step 49 memories + the deeds of the law, Step 52); 0 for a town that does not exist.
 function shop_rep(_id) {
-    return global.__shop.rep[$ _id] ?? 0;
+    var _o = global.__shop.rep[$ _id];
+    if (_o != undefined) return _o;
+    var _d = shop_def(_id);
+    if (_d != undefined && variable_global_exists("__crime") && global.__crime != undefined && town_get(shop_town(_d)) != undefined) return rep_town_total(shop_town(_d));
+    return 0;
 }
 
 /// @function shop_refuses(shop_id)

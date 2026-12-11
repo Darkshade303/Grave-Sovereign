@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "notes": "Step 52: law strictness per town culture and the plot types that are restricted (trespass). Schema: docs/schemas/law.md.",
+ "restricted_plots": [
+  "guard_post",
+  "barracks",
+  "manor",
+  "watchtower"
+ ],
+ "jail_plots": [
+  "barracks",
+  "guard_post",
+  "watchtower"
+ ],
+ "disguise_items": {
+  "linen_hood": 30,
+  "rag_hood": 30,
+  "leather_hood": 30,
+  "hangmans_hood": 30
+ },
+ "cultures": {
+  "imperial": {
+   "mode": "strict",
+   "detection": 1.5,
+   "summoning": 1.5,
+   "heresy": "enforced"
+  },
+  "cathedral": {
+   "mode": "strict",
+   "detection": 1.5,
+   "summoning": 1.5,
+   "heresy": "enforced"
+  },
+  "peasant": {
+   "mode": "normal",
+   "detection": 1.0,
+   "summoning": 1.0,
+   "heresy": "enforced"
+  },
+  "frontier": {
+   "mode": "tolerant",
+   "detection": 0.8,
+   "summoning": 0.0,
+   "heresy": "inquisitor"
+  },
+  "bandit": {
+   "mode": "lawless",
+   "detection": 0.0,
+   "summoning": 0.0,
+   "heresy": "ignored"
+  },
+  "crypt": {
+   "mode": "lawless",
+   "detection": 0.0,
+   "summoning": 0.0,
+   "heresy": "ignored"
+  },
+  "default": {
+   "mode": "normal",
+   "detection": 1.0,
+   "summoning": 1.0,
+   "heresy": "enforced"
+  }
+ }
+}

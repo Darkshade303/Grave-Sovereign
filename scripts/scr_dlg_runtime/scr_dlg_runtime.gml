@@ -13,7 +13,7 @@ function dlg_init() {
     var _c = data_bal("dialogue", {});
     global.__dlg = {
         conv: undefined, talkers: [], dbg: [], debug: false, pause_world: data_get(_c, "pause_world", true),
-        bands: data_get(_c, "bands", { hostile: -40, wary: -10, friendly: 10, trusted: 40 }),
+        bands: data_get(_c, "bands", { hated: -60, hostile: -30, wary: -10, friendly: 10, trusted: 40, revered: 70 }),
         cam_lean: data_get(_c, "camera_lean", 0.5)
     };
     dlg_data_init();
@@ -47,8 +47,14 @@ function dlg_actor_has_trait(_aid, _trait) {
 }
 
 /// @function dlg_band(rep, bands)
-/// @returns {String} hostile | wary | neutral | friendly | trusted
+/// @description Step 52: bands hated <= -60, hostile <= -30, wary <= -10, neutral, friendly >= 10, trusted >= 40, revered >= 70.
+///              `hated` / `revered` are optional keys of `bands` (older tables without them still work).
+/// @returns {String} hated | hostile | wary | neutral | friendly | trusted | revered
 function dlg_band(_rep, _b) {
+    var _rv = _b[$ "revered"];
+    var _hd = _b[$ "hated"];
+    if (_rv != undefined && _rep >= _rv) return "revered";
+    if (_hd != undefined && _rep <= _hd) return "hated";
     if (_rep <= _b.hostile) return "hostile";
     if (_rep <= _b.wary) return "wary";
     if (_rep >= _b.trusted) return "trusted";
@@ -83,7 +89,10 @@ function dlg__opening(_set, _aid) {
     var _a = (_aid < 0) ? undefined : actor_get(_aid);
     var _def = (_a == undefined) ? undefined : actor_def(_a.def_id);
     var _rep = (_def == undefined) ? 0 : story_expr_eval("rep('" + _def.faction + "')");
-    _node = dlg_situation(_set, "greeting_" + dlg_band(_rep, global.__dlg.bands));
+    var _band = dlg_band(_rep, global.__dlg.bands);
+    _node = dlg_situation(_set, "greeting_" + _band);
+    if (_node == "" && _band == "hated") _node = dlg_situation(_set, "greeting_hostile");      // Step 52: sets without a hated / revered greeting
+    if (_node == "" && _band == "revered") _node = dlg_situation(_set, "greeting_trusted");
     if (_node == "") _node = dlg_situation(_set, "greeting_neutral");
     return (_node == "") ? _set.entry : _node;
 }

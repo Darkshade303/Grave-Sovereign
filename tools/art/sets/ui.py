@@ -816,6 +816,32 @@ for _n, (_ramp, _mask) in PROSPERITY_MASKS.items():
     ICONS[_n] = _auto_icon(_ramp, _mask)
 
 
+# Step 53: event markers for the minimap and world map (10x10 masks, auto-shaded): raid red, plague green, festival gold, caravan blue,
+# blood moon, alarm bell. Used by the director's marker provider (scr_raid_director).
+THREAT_MASKS: dict[str, tuple[str, list[str]]] = {
+    "map_raid": ("cloth_red", [
+        "#........#", "##......##", ".##....##.", "..##..##..", "...####...",
+        "...####...", "..##..##..", ".##....##.", "##......##", "#........#"]),
+    "map_plague": ("necro_green", [
+        "..######..", ".########.", "##########", "##kk##kk##", "##kk##kk##",
+        "##########", ".###kk###.", "..#k##k#..", "..######..", ".........."]),
+    "map_festival": ("holy_gold", [
+        "#.........", "###.......", "#####.....", "#######...", "#########.",
+        "#######...", "#####.....", "###.......", "#.........", "#........."]),
+    "map_caravan": ("water", [
+        "..........", "..######..", ".########.", "##########", "##kkkkkk##",
+        "##########", ".#k.##.k#.", "..##..##..", "..........", ".........."]),
+    "map_bloodmoon": ("cloth_red", [
+        "...####...", "..###.....", ".###......", ".###......", ".###......",
+        ".###......", ".###......", "..###.....", "...####...", ".........."]),
+    "map_alarm": ("holy_gold", [
+        "....##....", "...####...", "..######..", "..######..", ".########.",
+        ".########.", "##########", "..........", "....##....", "....##...."]),
+}
+for _n, (_ramp, _mask) in THREAT_MASKS.items():
+    ICONS[_n] = _auto_icon(_ramp, _mask)
+
+
 # Step 31: the 13 paper-doll silhouettes (24x24), drawn as one dim shape with a darker rim
 def _equip_shape(slot_id: str) -> list[tuple]:
     """Primitives: ("r", x0, y0, x1, y1) rectangle, ("e", ...) ellipse, ("p", [points]) polygon, "-" prefix = cut."""

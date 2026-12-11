@@ -17,9 +17,8 @@ function story_effects_init() {
     story_effect_register("open_shop", ["shop"], story_fx__shop);
     story_effect_register("start_quest", ["quest"], function(_e, _ctx) { cut_quest_request(_e.quest); return true; });
     // `quest_event` and `gold` are registered by quest_init (Step 39)
-    story_effect_register("rep", ["faction", "amount"], function(_e, _ctx) {        // TODO(step-52): reputation
-        log_info("story", "rep hook: " + _e.faction + " " + string(_e.amount));
-        return true;
+    story_effect_register("rep", ["faction", "amount"], function(_e, _ctx) {        // Step 52: faction standing or town deeds
+        return crime_rep_add(string(_e.faction), _e.amount);
     });
     story_effect_register("hear_rumours", [], function(_e, _ctx) {                   // Step 49: the person tells what they know about the hero
         var _c = dlg_active();

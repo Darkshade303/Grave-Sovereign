@@ -717,6 +717,7 @@ def schema_balance(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) ->
     _balance_stats(rel, doc, rep)
     _balance_combat(rel, doc, rep)
     _balance_economy(rel, flat, rep)
+    _balance_raids(rel, flat, rep)
     _balance_worldmap(rel, flat, rep)
 
 
@@ -743,6 +744,59 @@ def _balance_worldmap(rel: str, flat: dict, rep: Report) -> None:
         rep.error(rel, "-", "worldmap.threat_diffs", "must be six ascending integers (green, white, yellow, orange, red, skull)")
     if not isinstance(flat.get("fast_travel.from_anywhere"), bool):
         rep.error(rel, "-", "fast_travel.from_anywhere", "must be true or false")
+
+
+def _balance_raids(rel: str, flat: dict, rep: Report) -> None:
+    """Step 53: the outcome table must be ordered and inside 0..1, the ratio range sane, the caps positive."""
+    def num(v: Any) -> bool:
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+    table = flat.get("raids.outcome_table")
+    if not (isinstance(table, list) and len(table) == 4):
+        rep.error(rel, "-", "raids.outcome_table", "must hold four rows (repelled, narrow, contested, sacked)")
+        return
+    last = 0.0
+    for i, row in enumerate(table):
+        if not isinstance(row, dict) or row.get("id") not in ("repelled", "narrow", "contested", "sacked"):
+            rep.error(rel, "-", f"raids.outcome_table[{i}].id", "repelled, narrow, contested or sacked")
+            continue
+        if not num(row.get("max_r")) or row["max_r"] <= last:
+            rep.error(rel, "-", f"raids.outcome_table[{i}].max_r", "must rise from row to row")
+        else:
+            last = row["max_r"]
+        for fld in ("raiders_lost", "defenders_lost", "civilians", "loot", "severity"):
+            v = row.get(fld)
+            if not (isinstance(v, list) and len(v) == 2 and all(num(x) and 0 <= x <= 1 for x in v) and v[0] <= v[1]):
+                rep.error(rel, "-", f"raids.outcome_table[{i}].{fld}", "must be [lo, hi] inside 0..1")
+        for fld in ("plots", "burnt"):
+            v = row.get(fld)
+            if not (isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) and x >= 0 for x in v) and v[0] <= v[1]):
+                rep.error(rel, "-", f"raids.outcome_table[{i}].{fld}", "must be [lo, hi] whole numbers")
+    ratio = flat.get("raids.ratio")
+    if not (isinstance(ratio, list) and len(ratio) == 2 and all(num(x) for x in ratio) and 0 < ratio[0] <= ratio[1] <= 5):
+        rep.error(rel, "-", "raids.ratio", "must be [lo, hi] with 0 < lo <= hi <= 5")
+    sc = flat.get("raids.scout_hours")
+    if not (isinstance(sc, list) and len(sc) == 2 and all(num(x) for x in sc) and 0 < sc[0] <= sc[1]):
+        rep.error(rel, "-", "raids.scout_hours", "must be [lo, hi] hours")
+    for key, lo, hi in (("source_day_p", 0, 1), ("ratio_power", 0.5, 4), ("sight_tiles", 1, 200), ("march_tiles_per_hour", 1, 500), ("siege_min", 1, 600),
+                        ("caps.active", 1, 20), ("caps.per_region", 1, 20), ("caps.town_days", 1, 365), ("caps.town_max", 1, 20),
+                        ("caps.town_max_hostile", 1, 20), ("caps.first_day", 0, 100), ("caps.near_tiles", 0, 200),
+                        ("defence.min", 1, 1000), ("defence.gate", 1, 3), ("defence.tower", 0, 1), ("defence.tower_cap", 0, 2), ("defence.adventurer", 0, 1),
+                        ("target.wealth_k", 1, 1000000), ("source.share", 0.1, 3), ("source.cap_mult", 1, 10), ("detailed_cap", 1, 250), ("morale", 0, 1)):
+        v = flat.get(f"raids.{key}")
+        if not (num(v) and lo <= v <= hi):
+            rep.error(rel, "-", f"raids.{key}", f"must be a number {lo}..{hi}")
+    for key, lo, hi in (("tension_rise", 0, 100), ("threshold", 1, 100), ("tension_cap", 1, 1000), ("major_gap_days", 0, 30), ("region_gap_days", 0, 100)):
+        v = flat.get(f"director.{key}")
+        if not (num(v) and lo <= v <= hi):
+            rep.error(rel, "-", f"director.{key}", f"must be a number {lo}..{hi}")
+    for key, lo, hi in (("detail.near_tiles", 10, 300), ("detail.far_tiles", 10, 300), ("detail.fight_s", 5, 600), ("detail.max_s", 30, 3600), ("evac.return_min", 0, 120), ("evac.shelter_share", 0, 1)):
+        v = flat.get(f"raids.{key}")
+        if not (num(v) and lo <= v <= hi):
+            rep.error(rel, "-", f"raids.{key}", f"must be a number {lo}..{hi}")
+    for w in ("none", "palisade", "stone"):
+        v = flat.get(f"raids.defence.wall.{w}")
+        if not (num(v) and 1 <= v <= 3):
+            rep.error(rel, "-", f"raids.defence.wall.{w}", "wall factor 1..3")
 
 
 def _balance_economy(rel: str, flat: dict, rep: Report) -> None:
@@ -788,7 +842,7 @@ def _balance_combat(rel: str, doc: dict, rep: Report) -> None:
 
 
 # Step 18: subtrees with data-defined keys (one entry per stat / attribute), validated by _balance_stats.
-BALANCE_DYNAMIC = ("minimap.", "worldmap.", "fast_travel.", "stats.defs.", "stats.per_point.", "combat.colours.", "monsters.", "gear.", "skills.", "craft.", "economy.")
+BALANCE_DYNAMIC = ("minimap.", "worldmap.", "fast_travel.", "stats.defs.", "stats.per_point.", "combat.colours.", "monsters.", "gear.", "skills.", "craft.", "economy.", "raids.", "director.")
 COMBAT_TYPES = ("physical", "fire", "frost", "shock", "poison", "necrotic", "holy")
 STATS_ATTRS = ("might", "vigor", "agility", "intellect", "willpower", "command")
 STATS_GROUPS = ("resources", "offence", "defence", "magic", "legion", "gear")
@@ -4121,7 +4175,7 @@ def schema_npc_ai(rel: str, data: Any, rep: Report, ids: dict[str, set[str]]) ->
     acts = {r["id"] for r in data["rows"]}
     activities = {r["id"] for r in load("activities.json")["rows"]}
     classes = {r["id"] for r in load("npc_classes.json")["rows"]}
-    places = {"work", "bed", "home", "social", "altar", "market", "post", "gate"}
+    places = {"work", "bed", "home", "social", "altar", "market", "post", "gate", "shelter"}
     resolvers = {"none", "work", "hunt", "fight", "gather", "forage", "sell_loot", "buy_gear", "buy_goods", "trade",
                  "sell_goods", "craft", "farm", "perform", "deliver", "heal", "escort"}
     for r in load("npc_classes.json")["rows"]:
@@ -4166,6 +4220,129 @@ def schema_npc_ai(rel: str, data: Any, rep: Report, ids: dict[str, set[str]]) ->
             rep.error(g, r["id"], "want", "unknown fact")
 
 
+# ------------------------------------------------------------------------------------- Step 53: threats and raid templates
+
+THREAT_TYPES = {"bandits", "monster_pressure", "undead_plague", "rival_adventurers", "crusade"}
+
+
+def _monster_ids() -> set[str]:
+    f = DATA / "monsters.json"
+    try:
+        return {r["id"] for r in json.loads(f.read_text(encoding="utf-8-sig")).get("rows", []) if isinstance(r, dict) and "id" in r}
+    except (OSError, ValueError):
+        return set()
+
+
+def schema_raid_templates(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    monsters = _monster_ids()
+    _mrows = json.loads((DATA / "monsters.json").read_text(encoding="utf-8-sig"))
+    _mrows = _mrows if isinstance(_mrows, list) else next((v for v in _mrows.values() if isinstance(v, list)), [])
+    minion_only = {r.get("id") for r in _mrows if isinstance(r, dict) and r.get("minion_only") is True}
+    seen: set[str] = set()
+    for i, r in enumerate(doc.get("rows", []) if isinstance(doc, dict) else []):
+        rid = r.get("id", str(i))
+        if rid in seen:
+            rep.error(rel, rid, "id", "duplicate")
+        seen.add(rid)
+        roles = r.get("roles")
+        if not isinstance(roles, list) or not roles:
+            rep.error(rel, rid, "roles", "must be a non-empty list")
+            continue
+        total = 0
+        role_ids: set[str] = set()
+        for k, role in enumerate(roles):
+            if not isinstance(role, dict):
+                rep.error(rel, rid, f"roles[{k}]", "must be an object")
+                continue
+            if role.get("id") in role_ids:
+                rep.error(rel, rid, f"roles[{k}].id", "duplicate role id")
+            role_ids.add(role.get("id"))
+            if role.get("species") not in monsters:
+                rep.error(rel, rid, f"roles[{k}].species", f"'{role.get('species')}' is not a monsters.json id (never invent species)")
+            elif role.get("species") in minion_only:
+                rep.error(rel, rid, f"roles[{k}].species", f"'{role.get('species')}' is minion_only (no hostile def is compiled)")
+            w = role.get("w")
+            if not isinstance(w, (int, float)) or w <= 0:
+                rep.error(rel, rid, f"roles[{k}].w", "weight must be a positive number")
+            else:
+                total += w
+            if not isinstance(role.get("min_level"), int) or role["min_level"] < 1:
+                rep.error(rel, rid, f"roles[{k}].min_level", "integer >= 1")
+            if not isinstance(role.get("lvl_off"), int):
+                rep.error(rel, rid, f"roles[{k}].lvl_off", "integer")
+        if total != 100:
+            rep.warn(rel, rid, "roles", f"weights add up to {total}, not 100")
+    ids[rel] = seen
+
+
+def schema_threats(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    f = DATA / "raid_templates.json"
+    try:
+        templates = {r["id"] for r in json.loads(f.read_text(encoding="utf-8-sig")).get("rows", [])}
+    except (OSError, ValueError, KeyError):
+        templates = set()
+    text = _text_keys()
+    seen: set[str] = set()
+    for i, r in enumerate(doc.get("rows", []) if isinstance(doc, dict) else []):
+        rid = r.get("id", str(i))
+        if rid in seen:
+            rep.error(rel, rid, "id", "duplicate")
+        seen.add(rid)
+        if r.get("type") not in THREAT_TYPES:
+            rep.error(rel, rid, "type", "one of " + ", ".join(sorted(THREAT_TYPES)))
+        if r.get("template") not in templates:
+            rep.error(rel, rid, "template", f"'{r.get('template')}' is not in raid_templates.json")
+        if r.get("name_key") not in text:
+            rep.error(rel, rid, "name_key", f"unknown text key '{r.get('name_key')}' (run tools/raid/build_raid_data.py)")
+        for fld in ("x", "y"):
+            if not isinstance(r.get(fld), int) or not 0 <= r[fld] < 2048:
+                rep.error(rel, rid, fld, "tile inside the world (0..2047)")
+        lo, hi = r.get("level_lo"), r.get("level_hi")
+        if not (isinstance(lo, int) and isinstance(hi, int) and 1 <= lo <= hi <= 100):
+            rep.error(rel, rid, "level_lo/level_hi", "1 <= lo <= hi <= 100")
+        if not isinstance(r.get("members"), int) or r["members"] < 2:
+            rep.error(rel, rid, "members", "integer >= 2")
+        if not isinstance(r.get("aggression"), (int, float)) or not 0 <= r["aggression"] <= 1:
+            rep.error(rel, rid, "aggression", "0..1")
+        for fld in ("raid_cooldown_days", "radius"):
+            if not isinstance(r.get(fld), int) or r[fld] < 1:
+                rep.error(rel, rid, fld, "integer >= 1")
+        for s in r.get("seasons", []):
+            if s not in ("spring", "summer", "autumn", "winter"):
+                rep.error(rel, rid, "seasons", f"unknown season '{s}'")
+    ids[rel] = seen
+
+
+EVENT_TARGETS = {"town", "road", "region", "world"}
+
+
+def schema_events(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    text = _text_keys()
+    seen: set[str] = set()
+    for i, r in enumerate(doc.get("rows", []) if isinstance(doc, dict) else []):
+        rid = r.get("id", str(i))
+        if rid in seen:
+            rep.error(rel, rid, "id", "duplicate")
+        seen.add(rid)
+        if r.get("name_key") not in text:
+            rep.error(rel, rid, "name_key", f"unknown text key '{r.get('name_key')}' (run tools/raid/build_raid_data.py)")
+        if r.get("target") not in EVENT_TARGETS:
+            rep.error(rel, rid, "target", "one of " + ", ".join(sorted(EVENT_TARGETS)))
+        if r.get("scope") not in ("target", "event"):
+            rep.error(rel, rid, "scope", "target or event")
+        for fld, lo in (("weight", 0.01), ("cooldown_days", 1), ("cost", 0), ("days", 0)):
+            if not isinstance(r.get(fld), (int, float)) or isinstance(r.get(fld), bool) or r[fld] < lo:
+                rep.error(rel, rid, fld, f"number >= {lo}")
+        if not isinstance(r.get("effect"), str) or not r["effect"]:
+            rep.error(rel, rid, "effect", "a handler id (raid_director_register)")
+        el = r.get("elig")
+        if not (isinstance(el, dict) and all(k in el for k in ("seasons", "no_weather", "min_tier", "max_tier"))):
+            rep.error(rel, rid, "elig", "needs seasons, no_weather, min_tier, max_tier")
+        elif not (1 <= el["min_tier"] <= el["max_tier"] <= 5):
+            rep.error(rel, rid, "elig", "1 <= min_tier <= max_tier <= 5")
+    ids[rel] = seen
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "actions": schema_npc_ai, "goals": schema_npc_ai,
     "schedules": schema_npc_life,
@@ -4208,6 +4385,9 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "grudges": schema_grudges,
     "markers": schema_markers,
     "cutscene": schema_cutscene,
+    "raid_templates": schema_raid_templates,
+    "threats": schema_threats,
+    "events": schema_events,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
@@ -4228,7 +4408,7 @@ def schema_for(rel: str) -> str | None:
         return "cutscene"
     if p.parent.name == "dialogue":
         return "dialogue"
-    if p.name in ("flags.json", "barks.json", "backgrounds.json", "grudges.json"):
+    if p.name in ("flags.json", "barks.json", "backgrounds.json", "grudges.json", "raid_templates.json", "threats.json", "events.json"):
         return p.stem
     if p.name == "shops.json":
         return "shops"

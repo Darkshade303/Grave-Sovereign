@@ -11,7 +11,11 @@
    "theft": "A theft",
    "gift": "A kindness",
    "level_milestone": "A feat",
-   "trade_fair": "A fair trade"
+   "trade_fair": "A fair trade",
+   "trespass": "Trespassing",
+   "arson": "Arson",
+   "grave_robbing": "Grave-robbing",
+   "summoning": "Summoning"
   },
   "rumour": {
    "murder": "{who} was seen killing somebody.",
@@ -24,7 +28,11 @@
    "theft": "{who} was seen stealing.",
    "gift": "{who} did a kindness.",
    "level_milestone": "{who} has grown strong.",
-   "trade_fair": "{who} deals fairly."
+   "trade_fair": "{who} deals fairly.",
+   "trespass": "{who} was seen where they should not be.",
+   "arson": "{who} set a fire.",
+   "grave_robbing": "{who} was seen robbing a grave.",
+   "summoning": "{who} was seen calling up the dead."
   },
   "somebody": "somebody",
   "you": "You",
@@ -43,20 +51,15 @@
  },
  "chron": {
   "mem": {
-   "murder": "Blood was spilled in {0}."
+   "murder": "Blood was spilled in {0}.",
+   "arson": "Fire was set in {0}."
   },
   "town": {
    "grew": "{0} has grown to tier {1}.",
    "shrank": "{0} has fallen to tier {1}.",
    "collapsing": "{0} is emptying: its people are leaving."
   },
-  "econ": {
-   "policy": "Prices have drifted {0}% from normal: loot gold is now {1}% and sinks {2}% of their usual size.",
-   "caravan_lost": "Bandits destroyed the caravan from {0} to {1} ({2} crowns of goods lost).",
-   "caravan_raided": "Bandits robbed the caravan from {0} to {1} of {2} crowns of goods."
-  },
   "type": {
-   "econ": "Economy",
    "raid": "Raid",
    "death": "Death",
    "promotion": "Promotion",
@@ -73,7 +76,8 @@
    "replaced": "Succession",
    "selftest": "Test",
    "dev": "Dev",
-   "murder": "Murder"
+   "murder": "Murder",
+   "econ": "Economy"
   },
   "ui": {
    "all": "All",
@@ -100,6 +104,11 @@
    "news_empty": "Nothing is posted.",
    "close": "Close",
    "entries": "{n} entries"
+  },
+  "econ": {
+   "policy": "Prices have drifted {0}% from normal: loot gold is now {1}% and sinks {2}% of their usual size.",
+   "caravan_lost": "Bandits destroyed the caravan from {0} to {1} ({2} crowns of goods lost).",
+   "caravan_raided": "Bandits robbed the caravan from {0} to {1} of {2} crowns of goods."
   }
  },
  "quest": {

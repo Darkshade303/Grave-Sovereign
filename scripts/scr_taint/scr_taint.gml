@@ -3,9 +3,9 @@
 // (0.5 x its tier cost, balance taint.legion_cost_mult), both scaled by the hero stat `taint_gain_mult`; decays 1.5 per
 // game hour (balance taint.decay_per_hour, x the stat `taint_decay_mult`). It persists through death. Bands (data/game_rules.json
 // taint_bands): clean 0-24, tainted 25-49, marked 50-74, defiled 75-100, with hysteresis 3 (a band is left only when
-// the value is 3 below its start). Effects of the bands are TODO(step-52). The HUD meter (hidden at 0) reads the
+// the value is 3 below its start). Effects of the bands: Step 52 (scr_law_seen: suspicion, concealment). The HUD meter (hidden at 0) reads the
 // `taint` provider. Disguise: sources {id, strength 0..100, expires_at (game minutes, -1 = none)}; active while any
-// source is above 0, strength = the maximum; detection and breaking rules are TODO(step-52).
+// source is above 0, strength = the maximum; detection and breaking rules: Step 52 (scr_law_seen).
 // Save module `taint` (order 15). Events: taint_changed (whole-number steps), taint_band_changed, disguise_changed.
 // Docs: docs/systems/death_and_rules.md.
 
@@ -256,6 +256,7 @@ function stats_taint__prov_hud(_V) {
     _V.taint = _T.v;
     _V.taint_band = _T.band;
     _V.disguise = _T.dis_on ? _T.dis_str : 0;
+    _V.conceal = variable_global_exists("__crime") ? crime_conceal() : 0;        // Step 52
 }
 
 function stats_taint__save() {
