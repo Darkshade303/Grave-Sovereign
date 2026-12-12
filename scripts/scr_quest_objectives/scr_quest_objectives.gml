@@ -29,6 +29,7 @@ function quest_objectives_init() {
     evt_on("load_finished", QUEST_OWNER, quest__on_world_changed);
     evt_on("hero_died", QUEST_OWNER, quest__on_hero_died);
     evt_on("actor_died", QUEST_OWNER, quest__on_actor_died);
+    evt_on("npc_died", QUEST_OWNER, quest__on_npc_died);
 }
 
 /// @function quest_subscribe_defs()
@@ -128,6 +129,16 @@ function quest_objective_resolved(_id, _o) {
     for (var _i = 0; _i < array_length(_n); _i++) {
         var _v = _out[$ _n[_i]];
         if (is_string(_v) && string_char_at(_v, 1) == "$") _out[$ _n[_i]] = _args[$ string_delete(_v, 1, 1)] ?? _v;
+    }
+    var _mo = _o.match_on;                           // Step 55: `match` values may be parameters too
+    var _mk = variable_struct_get_names(_mo);
+    if (array_length(_mk) > 0) {
+        var _copy = util_struct_copy(_mo);
+        for (var _j = 0; _j < array_length(_mk); _j++) {
+            var _w = _copy[$ _mk[_j]];
+            if (is_string(_w) && string_char_at(_w, 1) == "$") _copy[$ _mk[_j]] = _args[$ string_delete(_w, 1, 1)] ?? _w;
+        }
+        _out.match_on = _copy;
     }
     return _out;
 }
@@ -339,7 +350,7 @@ function quest__apply(_list, _ev, _p) {
         var _ref = _list[_i];
         var _s = _Q.S[$ _ref.qid];
         if (_s == undefined || _s.state != "active" || _s.stage != _ref.stage) continue;
-        var _o = _ref.o;
+        var _o = quest_objective_resolved(_ref.qid, _ref.o);
         if (_o.hidden && _s.shown[$ _o.oid] != true) continue;
         if (_o.kind == "collect" && _o.mode == "have") {
             if (_s.done[$ _o.oid] != true) quest__set_count(_ref.qid, _o, inv_count_def(inv_backpack(), _o.item));
@@ -386,7 +397,7 @@ function quest__on_event(_ev, _p) {
         for (var _i = 0; _i < array_length(_ids); _i++) {
             var _s = _Q.S[$ _ids[_i]];
             var _d = quest_def(_ids[_i]);
-            if (_s.state != "active" || _d == undefined || _d.turn_in != _key) continue;
+            if (_s.state != "active" || _d == undefined || quest_turn_in(_ids[_i]) != _key) continue;
             _s.talked = true;
             _Q.check[$ _ids[_i]] = true;
         }
@@ -414,12 +425,32 @@ function quest__on_hero_died(_p) {
     }
 }
 
-/// TODO(step-55): essential NPC rules. Until then a quest opts in with failure.giver_dies.
-function quest__on_actor_died(_p) {
-    var _list = quest_list("active");
+function quest__on_actor_died(_p) { quest_giver_died(_p.def_id); }
+
+/// Step 55: a townsperson can also die with no body on screen.
+function quest__on_npc_died(_p) {
+    var _n = npc_get(_p.npc_id);
+    if (_n != undefined && _n.def_id != "") quest_giver_died(_n.def_id);
+}
+
+/// @function quest_giver_died(def_id)
+/// @description Step 55. Essential givers cannot die (they are downed). A quest with an `alt_giver` passes to them;
+///              any other quest of the dead fails, unless it says failure.giver_dies false.
+function quest_giver_died(_def) {
+    if (_def == "") return;
+    var _list = array_concat(quest_list("active"), quest_list("available"));
     for (var _i = 0; _i < array_length(_list); _i++) {
-        var _d = quest_def(_list[_i]);
-        if (_d.giver == _p.def_id && data_get(_d.failure, "giver_dies", false)) quest_fail(_list[_i], "giver_died");
+        var _id = _list[_i];
+        var _d = quest_def(_id);
+        if (_d == undefined || quest_giver(_id) != _def) continue;
+        var _s = quest_get(_id);
+        _s.dead_giver = _def;
+        var _alt = _d.alt_giver;
+        var _an = (_alt == "") ? undefined : npc_by_def(_alt);
+        if (_alt != "" && _alt != _def && (_an == undefined || !_an.dead)) { _s.giver = _alt; global.__quest.ver += 1; continue; }
+        if (!data_get(_d.failure, "giver_dies", true)) continue;
+        if (_s.state == "active") quest_fail(_id, "giver_died");
+        else { _s.state = "failed"; _s.reason = "giver_died"; global.__quest.ver += 1; }
     }
 }
 

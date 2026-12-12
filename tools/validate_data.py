@@ -2030,7 +2030,7 @@ TITLE_FIELDS: dict[str, FieldRule] = {
     "id": ("id", True), "name_key": ("string", True), "source": ("string", True), "level": ("number", False),
     "note": ("string", False),
 }
-TITLE_SOURCES = ("level", "infamy", "fishing", "story", "achievement")
+TITLE_SOURCES = ("level", "infamy", "fishing", "story", "achievement", "grudge", "kills")
 
 
 def _stat_ids() -> set[str]:

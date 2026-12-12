@@ -122,7 +122,7 @@ function shop_price_factors(_s, _d, _rep = 0, _haggle = -1) {
     _f.prosperity = shop_prosperity_mult(town_shop_tier(_d));
     _f.reputation = shop_rep_mult(_rep);
     _f.haggle = (_haggle < 0) ? econ_haggle_mult() : _haggle;
-    _f.price = _f.base * _f.rarity * _f.condition * _f.region * _f.prosperity * _f.reputation * _f.haggle;
+    _f.price = _f.base * _f.rarity * _f.condition * _f.region * _f.prosperity * _f.reputation * _f.haggle * npc_fear_price_mult(shop_town(_d));
     return _f;
 }
 

@@ -715,3 +715,24 @@ function mem_metric_average() {
     }
     return (_p == 0) ? 0 : round(10 * _n / _p) / 10;
 }
+
+/// @function mem_family(dead_npc_id, type_id, significance)
+/// @description Step 55: every living relative remembers something done to (or about) a dead person.
+/// @returns {Real} Relatives who remember it
+function mem_family(_dead_id, _type, _sig) {
+    var _ix = mem_type_index_of(_type);
+    var _row = mem_type_at(_ix);
+    if (_row == undefined) { log_warn("memory", "mem_family: unknown event type '" + _type + "'"); return 0; }
+    var _edges = npc_rel_edges(_dead_id);
+    var _day = clock_day_index();
+    var _n = 0;
+    for (var _i = 0; _i < array_length(_edges); _i++) {
+        if (_edges[_i].k != NpcRel.FAMILY) continue;
+        var _o = npc_get(_edges[_i].o);
+        if (_o == undefined || _o.dead) continue;
+        var _e = mem_add(_o.npc_id, _ix, MEM_HERO, round(100 * _row.valence), round(100 * _sig), 100, true, _o.npc_id, 0, _day, mem_town_index(_o.town));
+        mem__react(_o, _e, _row);
+        _n += 1;
+    }
+    return _n;
+}

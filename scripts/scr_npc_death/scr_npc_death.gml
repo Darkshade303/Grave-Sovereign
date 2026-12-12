@@ -97,7 +97,11 @@ function npc_apply_casualty(_id, _cause, _killer, _ctx = undefined) {
     var _D = global.__npcdeath;
     var _n = npc_get(_id);
     if (_n == undefined || _n.dead) return false;
-    if (npc_essential_locked(_n)) { npc_death__down(_n); return false; }
+    if (npc_essential_locked(_n)) {
+        npc_death__down(_n);
+        if (npc_fallout_is_hero_kill(_id, _killer)) ui_toast(T("grudge.msg.spared", [_n.name]), "warn");       // Step 55: no crime
+        return false;
+    }
     var _abstract = (_ctx != undefined) ? data_get(_ctx, "abstract", false) : false;
     var _g = sim_agent(_id);
     var _a = actor_get(_id);
@@ -110,6 +114,7 @@ function npc_apply_casualty(_id, _cause, _killer, _ctx = undefined) {
         if (_T0 != undefined) { _px = _T0.plan.centre[0] * TILE; _py = _T0.plan.centre[1] * TILE; }
     }
     var _uid = (_ctx != undefined) ? data_get(_ctx, "corpse", -1) : -1;
+    npc_fallout_inherit(_n);                                 // Step 55: a keeper's purse goes to the family first
     if (_a != undefined && _a.alive) actor_destroy(_a);      // killed by rule, not by a blow: the standing body goes
     npc_goal_forget(_n);                                    // leaves a party and drops the plan
     _n.dead = true;
@@ -147,7 +152,8 @@ function npc_death__corpse(_n, _px, _py, _map, _killer) {
 /// Marks the corpse as a person's and puts their crowns (all) and things (half) on it.
 function npc_death__remains(_n, _uid, _px, _py, _map) {
     var _c = global.__npc.class_by[$ _n.cls];
-    corpse_set_npc(_uid, { id: _n.npc_id, cls: _n.cls, level: _n.level, name: _n.name, town: _n.town });
+    corpse_set_npc(_uid, { id: _n.npc_id, cls: _n.cls, level: _n.level, name: _n.name, town: _n.town, def: _n.def_id,
+        job: _n.job, traits: util_deep_copy(_n.traits), bio: npc_fallen_bio_key(_n), tier: _n.tier });       // Step 55
     var _stacks = [];
     var _gear = npc_equipment(_n);
     var _seed = rng_hash(sim_seed(), _n.npc_id, NPCDEATH_SALT);

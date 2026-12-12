@@ -483,3 +483,11 @@ function npc_goal_needs_low(_n) {
     for (var _k = 0; _k < NPCLIFE_NEEDS; _k++) if (_n.needs[_k] < _f[_k]) return global.__npclife.names[_k];
     return "";
 }
+
+/// @function npc_goal_grudge_set(npc_id, on)
+/// @description Step 55: an avenger may pursue `seek_revenge`.
+function npc_goal_grudge_set(_id, _on) {
+    var _G = global.__npcgoal.grudge;
+    if (_on) _G[$ string(_id)] = true;
+    else if (variable_struct_exists(_G, string(_id))) variable_struct_remove(_G, string(_id));
+}

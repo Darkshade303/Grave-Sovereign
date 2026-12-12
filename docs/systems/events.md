@@ -249,3 +249,15 @@ Part B also consumes `spell_cast_completed`, `raise_performed` (suspicion bursts
 Consumed (Part B): `actor_died` (raiders' bodies), `actor_killed` (the hero's credit), `npc_died` (defenders during a detailed siege), `actor_damaged` (the hero hitting defenders).
 Consumed: `zone_kill` (lowers monster pressure), `econ_caravan_ambushed` (stolen cargo goes to the nearest bandit source). Part B adds `director_event_started` / `director_event_ended {event_id, type}`
 and consumes `town_tier_changed`, `npc_died`, `actor_died`, `sim_agent_materialised`, `sim_agent_dematerialised`, `sim_fight_resolved`, `clock_day_changed`, `clock_hour_changed`.
+
+## Step 55 (killing, grudges, the fallen)
+| Event | Payload | Emitter |
+|---|---|---|
+| `npc_murdered` | npc_id, killer_id, witnessed, town_id | `scr_npc_fallout` |
+| `massacre_recorded` | town_id, victims | `scr_npc_fallout` |
+| `town_fear_changed` | town_id, fear | `scr_npc_fallout` |
+| `avenger_created` | npc_id, target | `scr_npc_avenger` |
+| `fallen_raised` | entry_id, npc_id, tier | `scr_npc_fallen` |
+| `grudge_updated` | id, status | `scr_story_grudge` |
+
+Consumed: `npc_died` (priority 10, before Step 49 forgets the dead), `actor_damaged`, `actor_died`, `infamy_changed`, `raise_succeeded`, `save_new_game_started`.

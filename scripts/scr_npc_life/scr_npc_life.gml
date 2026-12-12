@@ -465,6 +465,7 @@ function npc_life__covered(_owner_id) {
 /// @description The best free person of the town without a work place: class fit, then level, then lowest id.
 /// @returns {Struct|Undefined}
 function npc_life_substitute(_o) {
+    if (npc_fallout_closed(_o.town, _o.job)) return undefined;      // Step 55: shut after a killing
     var _L = global.__npclife;
     var _J = global.__npc.job_by[$ _o.job];
     var _list = npc_town_list(_o.town);
@@ -489,6 +490,7 @@ function shop_is_open(_id) {
     var _town = string(data_get(_d, "town", ""));
     if (town_get(_town) == undefined) return true;
     var _job = (data_get(_d, "type", "") == "blacksmith") ? "smith" : "shopkeeper";
+    if (npc_fallout_closed(_town, _job) || npc_fear_shops_shut(_town)) return false;       // Step 55
     var _list = npc_town_list(_town);
     for (var _i = 0; _i < array_length(_list); _i++) {
         var _n = _list[_i];

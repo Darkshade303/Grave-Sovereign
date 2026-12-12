@@ -353,6 +353,17 @@ function legion__draw_world() {
         render_rect(_x, _y, 20, 3, c_black, 0.7);
         render_rect(_x, _y, 20 * clamp(_G.summon_t / max(0.01, _G.cfg.summon_s), 0, 1), 3, c_aqua, 1);
     }
+    // Step 55: the fallen's eyes glow (two pixels on the head; none seen from behind)
+    for (var _g = 0; _g < array_length(_G.entries); _g++) {
+        var _f = _G.entries[_g];
+        if (_f.state != "active" || !is_struct(_f.origin) || _f.origin[$ "kind"] != "fallen") continue;
+        var _b = actor_get(_f.aid);
+        if (_b == undefined || !_b.alive || _b.facing == ActorFacing.UP) continue;
+        var _ex = floor(_b.pos_x), _ey = floor(_b.pos_y) - 16;
+        var _green = make_colour_rgb(122, 232, 140);
+        if (_b.facing != ActorFacing.RIGHT) render_rect(_ex - 2, _ey, 1, 1, _green, 1);
+        if (_b.facing != ActorFacing.LEFT) render_rect(_ex + 1, _ey, 1, 1, _green, 1);
+    }
     if (_G.debug) {
         draw_set_alpha(0.35);
         draw_set_colour(c_aqua);

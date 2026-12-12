@@ -1,0 +1,121 @@
+{
+ "actor": {
+  "fallen_knight": "Fallen Knight",
+  "fallen_ranger": "Fallen Ranger",
+  "fallen_mage": "Fallen Mage",
+  "fallen_cleric": "Fallen Cleric",
+  "fallen_rogue": "Fallen Rogue",
+  "fallen_merchant": "Fallen Merchant",
+  "fallen_blacksmith": "Fallen Blacksmith",
+  "fallen_alchemist": "Fallen Alchemist",
+  "fallen_farmer": "Fallen Farmer",
+  "fallen_bard": "Fallen Bard"
+ },
+ "stats": {
+  "title": {
+   "title_grudge_corwin": "Unshriven",
+   "title_grudge_vane": "Heretic's Answer",
+   "title_grudge_first_rock": "Stone Returned",
+   "title_grudge_butcher": "Butcher's Reckoning",
+   "title_grudge_bakers_wife": "Bitter Bread",
+   "title_grudge_haldane": "Oathbreaker's End",
+   "title_grudge_marek": "The Debt Paid",
+   "title_infamy_100": "The Whispered Name",
+   "title_infamy_300": "Scourge of the Marches",
+   "title_infamy_600": "Terror of the Empire",
+   "title_infamy_1000": "The Pale Sovereign",
+   "title_kills_5": "Bloodied",
+   "title_kills_25": "Reaper of Towns",
+   "title_kills_100": "Gravemaker"
+  }
+ },
+ "mem": {
+  "type": {
+   "desecration": "Desecration of the dead"
+  },
+  "rumour": {
+   "desecration": "They say you raised one of their own dead."
+  }
+ },
+ "chron": {
+  "mem": {
+   "desecration": "A family's dead was raised from the grave."
+  },
+  "npc": {
+   "murder": "{0} was murdered in {1}."
+  },
+  "town": {
+   "massacre": "There was a massacre in {0}."
+  },
+  "grudge": {
+   "other": "{0} died by another hand."
+  }
+ },
+ "legion": {
+  "ui": {
+   "origin": {
+    "fallen": "{0}, once a level {2} {1}. {3}"
+   }
+  }
+ },
+ "grudge": {
+  "msg": {
+   "spared": "{0} is spared by fate.",
+   "massacre": "A massacre in {0}. Nobody will forget this.",
+   "settled": "Grudge settled: {0} (+{1} XP)",
+   "other": "{0} died by another hand (+{1} XP)",
+   "title": "New title: {0}",
+   "avenger_near": "Someone has come to avenge {0}."
+  },
+  "avenger": {
+   "title": "Blood for blood",
+   "text": "{0} has tracked you down for the death of {1}. Silver could settle it, once: {2} crowns.",
+   "pay": "Pay {0} crowns",
+   "refuse": "Refuse",
+   "paid": "They take the money and turn their back on you for good.",
+   "poor": "You do not have {0} crowns."
+  },
+  "quest": {
+   "name": "Settle the grudge",
+   "summary": "Somebody on your list is within reach.",
+   "locate_title": "Find them",
+   "locate": "Go to the town where they were last heard of",
+   "confront_title": "Face them",
+   "confront": "Get close to them",
+   "kill_title": "Make them pay",
+   "kill": "Kill them",
+   "dead_giver": "{0} is dead."
+  },
+  "ui": {
+   "tab": "Grudges",
+   "all": "All",
+   "alive": "Alive",
+   "dead": "Dead",
+   "exiled": "Exiled",
+   "empty": "No grudges here.",
+   "reason": "Why: {0}",
+   "status": "Status: {0}",
+   "heard": "Last heard in {0}, {1} days ago",
+   "heard_today": "Last heard in {0} today",
+   "region": "Somewhere in {0}, {1} days ago",
+   "cold": "The trail is cold.",
+   "sure": "Certainty: {0}%",
+   "reward": "Reward",
+   "reward_xp": "{0} experience",
+   "reward_title": "Title: {0}",
+   "reward_item": "Item: {0}",
+   "by_hero": "Died by your hand",
+   "by_minion": "Killed by your dead",
+   "by_other": "Died by another hand",
+   "damage": "They cost you {0} health.",
+   "footer": "Murders {0}   Massacres {1}   Raised fallen {2}   Avengers defeated {3}",
+   "titles": "Titles: {0}",
+   "no_titles": "No titles earned yet."
+  }
+ },
+ "quest": {
+  "ui": {
+   "tab_grudges": "Grudges"
+  }
+ }
+}

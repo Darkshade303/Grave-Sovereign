@@ -151,6 +151,7 @@ spell_init(data_bal("spells", {}));
 corpse_init(data_bal("corpses", {}));     // Step 24
 legion_init();
 tree_init(data_bal("tree", {}));     // Step 26: skill tree (after spell_init, legion_init; save module `skill_tree`)
+npc_fallen_init();                 // Step 55: fallen.json, the Raise Fallen rite (tree system dominion_raise_fallen)
 spell_ui_init();
 spell_dev_init();
 necro_dev_init();         // Step 24
@@ -236,6 +237,9 @@ fire_world_init();                 // Step 54: flames, thrown fire items
 npc_dev_init();
 mem_dev_init();                    // Step 49: `npc mem`, `rep`, `gossip`, `chron`, `rumours`
 crime_dev_init();                  // Step 52: `crime`, `bounty`, `heat`, `rep add`, `infamy`, `jail`, `evidence`, `hunters`, `law`
+npc_fallout_init();                // Step 55: consequences of a murder, town fear (saved in module `grudge`)
+npc_avenger_init();                // Step 55: avengers
+npc_fallout_dev_init();            // Step 55: `grudge add|set|lead`, `avengers`, `fear`, `raise fallen`
 raid_dev_init();                   // Step 53: `raid`, `raid list|resolve|log|auto`, `threat list`
     fire_dev_init();                // Step 54 console and overlay
 econ_dev_init();                   // Step 50: `econ ...`, `caravan ...` console, `econ inspect`
@@ -284,6 +288,7 @@ if (DEBUG) {
     selftest_register_law();        // Step 52
     selftest_register_raid();       // Step 53
     selftest_register_fire();       // Step 54
+    selftest_register_grudge();     // Step 55
     selftest_register_world();   // Step 11 (the tests that need the loaded world run after the boot load)
     selftest_register_time();    // Step 12
     selftest_register_nav();     // Step 13

@@ -347,6 +347,7 @@
     "default": -0.4
    }
   },
-  {"id": "fire", "name_key": "mem.type.fire", "rumour_key": "mem.rumour.fire", "significance": 0.7, "half_life_days": 40, "public": true, "chron_key": "chron.mem.fire", "chron_significance": 0.5, "tags": [], "react": {"default": "report", "trait": {"cowardly": "flee"}, "job": {}}, "valence": -0.6}
- ]
+  {"id": "fire", "name_key": "mem.type.fire", "rumour_key": "mem.rumour.fire", "significance": 0.7, "half_life_days": 40, "public": true, "chron_key": "chron.mem.fire", "chron_significance": 0.5, "tags": [], "react": {"default": "report", "trait": {"cowardly": "flee"}, "job": {}}, "valence": -0.6},
+    {"id": "desecration", "name_key": "mem.type.desecration", "rumour_key": "mem.rumour.desecration", "significance": 0.9, "half_life_days": 90, "public": true, "chron_key": "chron.mem.desecration", "chron_significance": 0.7, "tags": [], "react": {"default": "report", "trait": {"cowardly": "flee", "brave": "fight", "protective": "fight"}, "job": {"guard": "report"}}, "valence": -1.0}
+  ]
 }

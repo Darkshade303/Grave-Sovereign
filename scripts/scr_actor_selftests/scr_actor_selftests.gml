@@ -448,7 +448,7 @@ function selftest_actor_creature_raise() {
             if (!_r.allowed && _r.requires == "") continue;      // gated rows (bandits) need the undead def too
             assert_true(is_string(_r.undead_def) && actor_def(_r.undead_def) != undefined, _row.id + " undead_def");
             assert_true(asset_anim_exists("creature/" + _r.undead_def + "/rise_down"), _row.id + " rise clip");
-            if (_row.family == "bandit") assert_true(!_r.allowed && _r.requires != "", _row.id + " bandits are gated");
+            if (_row.family == "bandit") assert_true(_r.allowed && _r.requires == "perk_dominion", _row.id + " bandits wait for the Dominion rite (Step 55)");
         }
     }
     var _w = data_row("monsters", "wolf");

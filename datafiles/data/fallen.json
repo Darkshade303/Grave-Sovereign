@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "notes": "Step 55: how a townsperson rises, one row per class. Schema: docs/schemas/fallen.md.",
+ "rows": [
+  {"id": "knight", "raise": {"allowed": true, "undead_def": "fallen_knight", "tier_base": 1, "soul_cost": 0}},
+  {"id": "ranger", "raise": {"allowed": true, "undead_def": "fallen_ranger", "tier_base": 0, "soul_cost": 0}},
+  {"id": "mage", "raise": {"allowed": true, "undead_def": "fallen_mage", "tier_base": 1, "soul_cost": 0}},
+  {"id": "cleric", "raise": {"allowed": true, "undead_def": "fallen_cleric", "tier_base": 1, "soul_cost": 0}},
+  {"id": "rogue", "raise": {"allowed": true, "undead_def": "fallen_rogue", "tier_base": 0, "soul_cost": 0}},
+  {"id": "merchant", "raise": {"allowed": true, "undead_def": "fallen_merchant", "tier_base": 0, "soul_cost": 0}},
+  {"id": "blacksmith", "raise": {"allowed": true, "undead_def": "fallen_blacksmith", "tier_base": 0, "soul_cost": 0}},
+  {"id": "alchemist", "raise": {"allowed": true, "undead_def": "fallen_alchemist", "tier_base": 0, "soul_cost": 0}},
+  {"id": "farmer", "raise": {"allowed": true, "undead_def": "fallen_farmer", "tier_base": 0, "soul_cost": 0}},
+  {"id": "bard", "raise": {"allowed": true, "undead_def": "fallen_bard", "tier_base": 0, "soul_cost": 0}}
+ ]
+}

@@ -298,12 +298,13 @@ function legion__tier_of(_c, _row) {
 function legion_species_check(_a, _uid) {
     var _c = corpse_info(_uid);
     if (_c == undefined) return "corpse";
+    if (npc_fallen_block(_uid) != undefined) return npc_fallen_check(_uid);       // Step 55: a townsperson's body
     var _row = corpse_species_row(_c.def);
     if (_row == undefined) return "norise";
     var _R = _row.raise;
-    if (!_R.allowed && (_c.flags & CORPSE_F_UNLOCKED) == 0) return (_R.requires != "" && !stats_has_flag(_a, _R.requires)) ? "requires" : "norise";
+    if (!_R.allowed && (_c.flags & CORPSE_F_UNLOCKED) == 0) return (_R.requires != "" && !legion_has_requirement(_a, _R.requires)) ? "requires" : "norise";
     if ((_c.flags & CORPSE_F_HARVESTED) != 0 && global.__legion.cfg.blocks) return "harvested";
-    if (_R.requires != "" && !stats_has_flag(_a, _R.requires)) return "requires";      // TODO(step-55): Dominion perk
+    if (_R.requires != "" && !legion_has_requirement(_a, _R.requires)) return "requires";
     if (_R.undead_def == undefined || actor_def(_R.undead_def) == undefined) return "norise";
     return "";
 }
@@ -317,7 +318,7 @@ function legion_raise_check(_a, _uid) {
     if (_why != "") return _why;
     var _G = global.__legion;
     var _c = corpse_info(_uid);
-    var _row = corpse_species_row(_c.def);
+    var _row = legion__row(_uid);
     var _souls = legion__soul_cost(legion__tier_of(_c, _row), _row);
     if (_souls > _G.souls) { _G.need = _souls; return "need_souls"; }
     return "";
@@ -329,7 +330,7 @@ function legion__room_check(_a, _uid) {
     if (_why != "") return _why;
     var _G = global.__legion;
     var _c = corpse_info(_uid);
-    var _cost = legion_tier_cost(legion__tier_of(_c, corpse_species_row(_c.def)));
+    var _cost = legion_tier_cost(legion__tier_of(_c, legion__row(_uid)));
     var _free = legion_capacity_max(_a) - legion_used();
     if (_cost > _free) { _G.need = _cost; _G.free = max(0, _free); return "capacity"; }
     return "";
@@ -373,7 +374,7 @@ function legion_raise(_a, _uid, _sl) {
         evt_emit("raise_failed", _G.ev_raise);
         return "failed";
     }
-    var _row = corpse_species_row(_c.def);
+    var _row = legion__row(_uid);
     var _souls = legion__soul_cost(legion__tier_of(_c, _row), _row);
     soul_spend(_souls);
     legion__create_from_corpse(_a, _uid, _sl, _souls);
@@ -393,13 +394,14 @@ function legion_raise_free(_a, _uid) {
 function legion__create_from_corpse(_a, _uid, _sl, _souls) {
     var _G = global.__legion;
     var _c = corpse_info(_uid);
-    var _row = corpse_species_row(_c.def);
+    var _row = legion__row(_uid);
     var _tier = legion__tier_of(_c, _row);
     var _q = clamp(1 - _c.decay + actor_get_stat(_a, "raise_quality_bonus"), 0, 1);
     var _lv = legion_raise_level(_c.level, _sl, stats_level(_a));
-    var _e = legion__place_new(_a, _row.id, _row.raise.undead_def, _tier, _lv, _q,
-        { kind: "corpse", species: _row.id, corpse_level: _c.level, quality: _q, time: clock_total(), map_id: _c.map },
-        _c.x, _c.y);
+    var _origin = (npc_fallen_block(_uid) != undefined)
+        ? npc_fallen_origin(_uid, _c.level, _q, _c.map)
+        : { kind: "corpse", species: _row.id, corpse_level: _c.level, quality: _q, time: clock_total(), map_id: _c.map };
+    var _e = legion__place_new(_a, _row.id, _row.raise.undead_def, _tier, _lv, _q, _origin, _c.x, _c.y);
     _e.souls_invested = _souls;
     var _p = _G.ev_raise;
     _p.caster = _a.aid; _p.map_id = _c.map; _p.pos_x = _c.x; _p.pos_y = _c.y; _p.def_id = _c.def;
@@ -415,7 +417,7 @@ function legion__create_from_corpse(_a, _uid, _sl, _souls) {
 function legion__place_new(_h, _species, _undead, _tier, _lv, _q, _origin, _x, _y) {
     var _room = (legion_active_count() < legion_active_limit(_h));
     var _e = legion_add_entry(_species, _undead, _tier, _lv, _q, _origin, _room ? "active" : "stored");
-    _e.name = legion_name_default(_species);
+    _e.name = (_origin.kind == "fallen") ? _origin.npc.name : legion_name_default(_species);
     _e.traits = legion_traits_roll_stream(_q);
     if (_room) {
         legion__slots();
@@ -465,7 +467,12 @@ function legion_add_entry(_species, _undead, _tier, _lv, _q, _origin, _state = "
 function legion__spawn(_e, _x, _y, _rise, _rise_s = -1) {
     var _hero = actor_player_hero();
     if (_hero == undefined) return undefined;
-    var _a = actor_create(_e.undead_def, _hero.map_id, _x, _y, { transient: true, kind: ActorKind.MINION });
+    var _opts = { transient: true, kind: ActorKind.MINION };
+    if (is_struct(_e.origin) && _e.origin[$ "kind"] == "fallen") {               // Step 55: their own look, undead
+        var _look = npc_fallen_look(_e.origin.npc);
+        if (_look != undefined) _opts.look = _look;
+    }
+    var _a = actor_create(_e.undead_def, _hero.map_id, _x, _y, _opts);
     if (_a == undefined) return undefined;
     legion__apply(_a, _e, _hero);
     _e.aid = _a.aid;
@@ -747,4 +754,25 @@ function legion__draw_gui() {
     var _x = 8, _y = floor(render_gui_h() * 0.62);
     asset_draw(ui_icon("soul"), _x, _y, false, c_white, 1, 1);
     ui_text_draw_run(ui_text_num_set(_G.nc, _G.souls), _x + 18, _y - 2, ui_theme_colour("text"), 1, 0, 0, UiFx.OUTLINE, ui_theme_colour("shadow"));
+}
+
+/// @function legion_is_minion(actor_id)
+/// @returns {Bool} The actor is an active minion of the hero
+function legion_is_minion(_aid) { return legion__index_of_actor(_aid) >= 0; }
+
+/// @function legion_focus()
+/// @returns {Real} The actor id the hero marked for the legion, -1 none
+function legion_focus() { return global.__legion.focus; }
+
+/// @function legion_has_requirement(actor, requires)
+/// @description A species' raise.requires: the Dominion perk is the Raise Fallen rite (Step 55), others are stat flags.
+/// @returns {Bool}
+function legion_has_requirement(_a, _req) {
+    return (_req == "perk_dominion") ? npc_fallen_unlocked() : stats_has_flag(_a, _req);
+}
+
+/// The species row of a corpse: fallen.json for a townsperson, monsters / animals otherwise.
+function legion__row(_uid) {
+    var _b = npc_fallen_block(_uid);
+    return (_b != undefined) ? npc_fallen_row(_b) : corpse_species_row(global.__combat.c_def[combat_corpse_index(_uid)]);
 }

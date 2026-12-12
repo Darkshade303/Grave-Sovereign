@@ -11,6 +11,20 @@
   {"id": "title_l70",  "name_key": "stats.title.title_l70",  "source": "level", "level": 70},
   {"id": "title_l80",  "name_key": "stats.title.title_l80",  "source": "level", "level": 80},
   {"id": "title_l90",  "name_key": "stats.title.title_l90",  "source": "level", "level": 90},
-  {"id": "title_l100", "name_key": "stats.title.title_l100", "source": "level", "level": 100}
- ]
+  {"id": "title_l100", "name_key": "stats.title.title_l100", "source": "level", "level": 100},
+    {"id": "title_grudge_corwin", "name_key": "stats.title.title_grudge_corwin", "source": "grudge"},
+    {"id": "title_grudge_vane", "name_key": "stats.title.title_grudge_vane", "source": "grudge"},
+    {"id": "title_grudge_first_rock", "name_key": "stats.title.title_grudge_first_rock", "source": "grudge"},
+    {"id": "title_grudge_butcher", "name_key": "stats.title.title_grudge_butcher", "source": "grudge"},
+    {"id": "title_grudge_bakers_wife", "name_key": "stats.title.title_grudge_bakers_wife", "source": "grudge"},
+    {"id": "title_grudge_haldane", "name_key": "stats.title.title_grudge_haldane", "source": "grudge"},
+    {"id": "title_grudge_marek", "name_key": "stats.title.title_grudge_marek", "source": "grudge"},
+    {"id": "title_infamy_100", "name_key": "stats.title.title_infamy_100", "source": "infamy", "at": 100},
+    {"id": "title_infamy_300", "name_key": "stats.title.title_infamy_300", "source": "infamy", "at": 300},
+    {"id": "title_infamy_600", "name_key": "stats.title.title_infamy_600", "source": "infamy", "at": 600},
+    {"id": "title_infamy_1000", "name_key": "stats.title.title_infamy_1000", "source": "infamy", "at": 1000},
+    {"id": "title_kills_5", "name_key": "stats.title.title_kills_5", "source": "kills", "at": 5},
+    {"id": "title_kills_25", "name_key": "stats.title.title_kills_25", "source": "kills", "at": 25},
+    {"id": "title_kills_100", "name_key": "stats.title.title_kills_100", "source": "kills", "at": 100}
+  ]
 }

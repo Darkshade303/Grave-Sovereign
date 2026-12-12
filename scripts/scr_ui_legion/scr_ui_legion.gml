@@ -317,6 +317,9 @@ function ui_legion__refresh_details(_S) {
     if (_kind == "corpse") {
         var _row = corpse_species_row(_o[$ "species"] ?? _e.species);
         ui_widget_set_text(_M.origin_l, T("legion.ui.origin.corpse", [(_row != undefined) ? T(_row.name_key) : _e.species, _o[$ "corpse_level"] ?? 1]));
+    } else if (_kind == "fallen") {
+        var _np = _o.npc;
+        ui_widget_set_text(_M.origin_l, T("legion.ui.origin.fallen", [_np.name, T("npc.class." + _np.cls), _np.level_at_death, _np.bio]));
     } else ui_widget_set_text(_M.origin_l, T("legion.ui.origin.dev"));
     var _why = legion_evolve_reasons(_e);
     ui_widget_set_enabled(_M.b_evolve, array_length(_why) == 0);
@@ -335,7 +338,7 @@ function ui_legion__refresh_fallen(_S) {
         var _r = _H[_i];
         var _row = corpse_species_row(_r.species);
         var _cause = (_r.cause != "") ? T("legion.ui.fallen_cause", [_r.cause]) : T("legion.ui.fallen_unknown");
-        array_push(_items, T("legion.ui.fallen_row", [_r.name, _r.level, (_row != undefined) ? T(_row.name_key) : _r.species, _r.kills, _cause, _r.date]));
+        array_push(_items, T("legion.ui.fallen_row", [_r.name, _r.level, (_row != undefined) ? T(_row.name_key) : ((actor_def(_r.species) != undefined) ? T(actor_def(_r.species).name_key) : _r.species), _r.kills, _cause, _r.date]));
     }
     if (array_length(_items) == 0) array_push(_items, T("legion.ui.fallen_empty"));
     ui_list_set_items(_M.fallen_list, _items);

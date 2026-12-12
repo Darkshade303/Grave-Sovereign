@@ -177,6 +177,8 @@ dlg_update();                         // Step 38: box input, choices, shop hand-
 dlg_bark_update(_play);
 dev_prof_end("dialogue");
 crime_update(_play);                  // Step 52: reports, couriers, warnings, arrest countdown (10 Hz)
+npc_avenger_update(_play);            // Step 55: avengers arrive, blood money (2 Hz)
+story_grudge_update(_play);           // Step 55: targets in sight (1 Hz)
 dev_prof_begin("prologue");
 story_prologue_update(state == GameState.PLAYING && !ui_sim_paused, _play);    // Step 40: beats, escort, pelting
 dev_prof_end("prologue");

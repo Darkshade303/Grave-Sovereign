@@ -17,6 +17,7 @@ function crime__relation(_a, _b) {
     if (_G == undefined || _b.kind != ActorKind.PLAYER || _a.kind != ActorKind.NPC) return _r;
     var _n = npc_get(_a.aid);
     if (_n == undefined || _n.dead) return _r;
+    if (npc_avenger_hostile(_n.npc_id)) return ActorRel.HOSTILE;              // Step 55
     if (_n.town == "" && _n.job != "bounty_hunter") return _r;
     var _S = (_n.town == "") ? undefined : _G.towns[$ _n.town];
     if (_S != undefined && _S.stage == CrimeStage.ATTACK && crime_is_guard(_n)) return ActorRel.HOSTILE;

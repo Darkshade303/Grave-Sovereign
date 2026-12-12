@@ -227,8 +227,8 @@ function quest_ui_places(_id, _map) {
     if (_d == undefined) return _out;
     var _h = quest_ui__icons();
     var _npc = "", _icon = -1;
-    if (_state == "available" && _d.giver != "auto") { _npc = _d.giver; _icon = _h.excl; }
-    if (quest_is_ready(_id)) { _npc = _d.turn_in; _icon = _h.ask; }
+    if (_state == "available" && _d.giver != "auto") { _npc = quest_giver(_id); _icon = _h.excl; }
+    if (quest_is_ready(_id)) { _npc = quest_turn_in(_id); _icon = _h.ask; }
     if (_npc != "") {
         var _list = actor_list_map(_map);
         for (var _i = 0; _i < array_length(_list); _i++) {
@@ -297,8 +297,8 @@ function quest_ui_journal_toggle() {
 /// @returns {Struct} A new Journal screen (modal, pauses the game)
 function quest_ui_journal_screen() {
     var _S = new UiScreen("journal", { modal: true, pauses_game: true, dim: true });
-    // Step 49: Rumours and Chronicle (scr_chron_ui). TODO(step-55): the Grudges tab
-    _S.data = { tab: 0, tabs: ["active", "completed", "failed", "rumours", "chronicle"], ids: [], sel: "", sel_seen: -1, ver: -1,
+    // Step 49: Rumours and Chronicle (scr_chron_ui). Step 55: Grudges (scr_story_grudge_ui)
+    _S.data = { tab: 0, tabs: ["active", "completed", "failed", "rumours", "chronicle", "grudges"], gfilter: 0, gstamp: -1, b_filter: undefined, ids: [], sel: "", sel_seen: -1, ver: -1,
                 list: undefined, rows: [], b_track: undefined, b_map: undefined, b_abandon: undefined,
                 cf: chron_ui_filter_new(), cb: undefined, cshown: false, cstamp: -1 };
     _S.on_push = quest_ui__journal_build;
@@ -325,7 +325,9 @@ function quest_ui__journal_build(_S) {
     for (var _r = 0; _r < QUEST_ROWS; _r++) _M.rows[_r] = ui_label(_det, "", FontSize.BODY, "text", 350);
     var _bar = ui_box(_P, UiLayout.HSTACK, "", 6, 0);
     _M.b_track = ui_button(_bar, T("quest.ui.track"), function(_w) {
-        var _id = _w.screen.data.sel;
+        var _m = _w.screen.data;
+        if (story_grudge_ui_is_tab(_m.tabs[_m.tab])) { story_grudge_ui_track(_m); return; }
+        var _id = _m.sel;
         var _s = quest_get(_id);
         if (_s != undefined && !quest_track(_id, !_s.tracked)) ui_toast(T("quest.ui.track_full"), "warn", 3);
     });
@@ -335,11 +337,14 @@ function quest_ui__journal_build(_S) {
         ui_modal_open(T("quest.ui.abandon"), dlg_text("quest.ui.abandon_ask", { name: quest_title(_id) }), [T("quest.ui.yes"), T("quest.ui.no")],
             method({ qid: _id }, function(_i) { if (_i == 0) quest_abandon(qid); }));
     });
+    story_grudge_ui_build(_bar, _M);                                        // Step 55
     ui_button(_bar, T("quest.ui.close"), function(_w) { ui_pop(_w.screen); });
     quest_ui__journal_update(_S, 0);
 }
 
 function quest_ui__journal_show_map(_w) {
+    var _m = _w.screen.data;
+    if (story_grudge_ui_is_tab(_m.tabs[_m.tab])) { story_grudge_ui_map(_w.screen); return; }
     var _id = _w.screen.data.sel;
     var _places = world_loaded() ? quest_ui_places(_id, WMAPS_OVERWORLD) : [];
     if (array_length(_places) == 0) { ui_toast(T("quest.ui.no_place"), "warn", 3); return; }
@@ -352,6 +357,8 @@ function quest_ui__journal_show_map(_w) {
 function quest_ui__journal_update(_S, _dt) {
     var _M = _S.data;
     var _tab = _M.tabs[_M.tab];
+    if (_M.b_filter != undefined) ui_widget_set_shown(_M.b_filter, story_grudge_ui_is_tab(_tab));
+    if (story_grudge_ui_is_tab(_tab)) { chron_ui_journal_hide(_M); story_grudge_ui_update(_S, _M); return; }      // Step 55
     if (chron_ui_is_tab(_tab)) { chron_ui_journal_update(_S, _M, _tab); return; }      // Step 49
     chron_ui_journal_hide(_M);
     if (_M.ver != global.__quest.ver) {
@@ -408,6 +415,7 @@ function quest_ui__journal_detail(_M) {
         array_push(_lines, [quest_title(_id), "title"]);
         if (_d.level_hint > 0) array_push(_lines, [dlg_text("quest.ui.level", { n: _d.level_hint }), "muted"]);
         array_push(_lines, [dlg_text(_d.summary, _args), "text"]);
+        if (_s[$ "dead_giver"] != undefined) array_push(_lines, [T("grudge.quest.dead_giver", [quest_ui__npc_name(_s.dead_giver)]), "bad"]);
         for (var _h = 0; _h < array_length(_s.history); _h++) {
             var _past = _d.stage_by[$ _s.history[_h]];
             if (_past != undefined && _past.title != "") array_push(_lines, [dlg_text("quest.ui.done_stage", { name: dlg_text(_past.title, _args) }), "muted"]);

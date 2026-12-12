@@ -12,8 +12,9 @@ Player titles. Step 18 grants the rows with `source: "level"` at their level (ev
 |---|---|---|---|
 | `id` | id | yes | unique |
 | `name_key` | text key | yes | key in `text/en.json` |
-| `source` | string | yes | `level` \| `infamy` \| `fishing` \| `story` \| `achievement` |
+| `source` | string | yes | `level` \| `infamy` \| `kills` \| `grudge` \| `fishing` \| `story` \| `achievement` |
 | `level` | number | for `level` | 1–100, one title per level |
+| `at` | number | for `infamy` / `kills` | Infamy or murder count that grants it (Step 55) |
 | `note` | string | no | free text |
 
 ## Changelog

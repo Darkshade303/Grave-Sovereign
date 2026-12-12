@@ -303,13 +303,13 @@ function actor__def_compile(_row) {
         art_group: _row[$ "art_group"] ?? "core", group_core: false,
         layered: (_art.type == "layered"), rig: _art[$ "rig"] ?? "", layers: [], tints: {}, random_look: _art[$ "random_look"] ?? false,
         clip: array_create(ActorState.COUNT, -1), clip_name: array_create(ActorState.COUNT, ""),
-        corpse: -1, corpse_key: "", combat_row: _row[$ "combat"], creature: "", variant: "", damage: 0,   // Step 20
+        corpse: -1, corpse_key: "", combat_row: _row[$ "combat"], creature: "", variant: "", damage: _row[$ "damage"] ?? 0,   // Step 20
         ai_row: _row[$ "ai"], attacks: _row[$ "attacks"] ?? [], limp: _row[$ "limp"] ?? false,             // Step 21
         equipment: _row[$ "equipment"] ?? [],                              // Step 33: item ids this actor wears
         shop: _row[$ "shop"] ?? "",                                       // Step 35: shopkeeper
         dialogue: data_get(_row[$ "dialogue"] ?? {}, "set", ""),           // Step 38: Talk verb + barks
         traits: _row[$ "traits"] ?? [], job: _row[$ "job"] ?? "",           // Step 38; TODO(step-44): NPC records
-        growth_hp: 0, growth_dmg: 0, xp_mult: 1,                           // Step 21 B (creatures)
+        growth_hp: _row[$ "growth_hp"] ?? 0, growth_dmg: _row[$ "growth_dmg"] ?? 0, xp_mult: 1,  // Step 21 B; Step 55 fallen
         dirs: array_create(4, 0), sheet: array_create(ActorState.COUNT * 4, -1), sheet_flip: array_create(ActorState.COUNT * 4, false)
     };
     _D.group_core = (_D.art_group == "core");

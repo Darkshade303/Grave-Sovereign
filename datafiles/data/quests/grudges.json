@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "line": "grudge",
+ "quests": [
+  {
+   "id": "grudge_revenge",
+   "type": "dynamic",
+   "template": true,
+   "params": [
+    "def",
+    "who"
+   ],
+   "name": "grudge.quest.name",
+   "summary": "grudge.quest.summary",
+   "stages": [
+    {
+     "id": "locate",
+     "title": "grudge.quest.locate_title",
+     "objectives": [
+      {
+       "id": "locate",
+       "kind": "event",
+       "event": "quest_signal",
+       "match": {
+        "quest": "$qid",
+        "name": "located"
+       },
+       "text": "grudge.quest.locate"
+      }
+     ]
+    },
+    {
+     "id": "confront",
+     "title": "grudge.quest.confront_title",
+     "objectives": [
+      {
+       "id": "confront",
+       "kind": "event",
+       "event": "quest_signal",
+       "match": {
+        "quest": "$qid",
+        "name": "confronted"
+       },
+       "text": "grudge.quest.confront"
+      }
+     ]
+    },
+    {
+     "id": "kill",
+     "title": "grudge.quest.kill_title",
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "def": "$def",
+       "count": 1,
+       "text": "grudge.quest.kill"
+      }
+     ]
+    }
+   ],
+   "rewards": {}
+  }
+ ]
+}

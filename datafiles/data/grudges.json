@@ -1,30 +1,12 @@
 {
  "schema": 1,
  "rows": [
-  {
-   "id": "brother_corwin",
-   "name_key": "actor.brother_corwin",
-   "role_key": "prologue.grudge.corwin.role",
-   "reason_key": "prologue.grudge.corwin.reason",
-   "status": "alive",
-   "location_hint_key": "prologue.grudge.corwin.where",
-   "reward_hint_key": "prologue.grudge.corwin.reward",
-   "source_step": 40
-  },
-  {
-   "id": "inquisitor_vane",
-   "name_key": "actor.inquisitor_vane",
-   "role_key": "prologue.grudge.vane.role",
-   "reason_key": "prologue.grudge.vane.reason",
-   "status": "alive",
-   "location_hint_key": "prologue.grudge.vane.where",
-   "reward_hint_key": "prologue.grudge.vane.reward",
-   "source_step": 40
-  },
-    {"id": "grudge_first_rock", "name_key": "actor.villager_first_rock", "role_key": "prologue.grudge.first_rock.role", "reason_key": "prologue.grudge.first_rock.reason", "status": "alive", "location_hint_key": "prologue.grudge.first_rock.where", "reward_hint_key": "prologue.grudge.first_rock.reward", "source_step": 41},
-    {"id": "grudge_butcher", "name_key": "actor.villager_butcher", "role_key": "prologue.grudge.butcher.role", "reason_key": "prologue.grudge.butcher.reason", "status": "alive", "location_hint_key": "prologue.grudge.butcher.where", "reward_hint_key": "prologue.grudge.butcher.reward", "source_step": 41},
-    {"id": "grudge_bakers_wife", "name_key": "actor.villager_bakers_wife", "role_key": "prologue.grudge.bakers_wife.role", "reason_key": "prologue.grudge.bakers_wife.reason", "status": "alive", "location_hint_key": "prologue.grudge.bakers_wife.where", "reward_hint_key": "prologue.grudge.bakers_wife.reward", "source_step": 41},
-    {"id": "grudge_haldane", "name_key": "actor.ser_haldane", "role_key": "prologue.grudge.haldane.role", "reason_key": "prologue.grudge.haldane.reason", "status": "alive", "location_hint_key": "prologue.grudge.haldane.where", "reward_hint_key": "prologue.grudge.haldane.reward", "source_step": 41},
-    {"id": "grudge_marek", "name_key": "actor.marek", "role_key": "prologue.grudge.marek.role", "reason_key": "prologue.grudge.marek.reason", "status": "alive", "location_hint_key": "prologue.grudge.marek.where", "reward_hint_key": "prologue.grudge.marek.reward", "source_step": 41}
-  ]
+  {"id": "brother_corwin", "name_key": "actor.brother_corwin", "role_key": "prologue.grudge.corwin.role", "reason_key": "prologue.grudge.corwin.reason", "status": "alive", "location_hint_key": "prologue.grudge.corwin.where", "reward_hint_key": "prologue.grudge.corwin.reward", "source_step": 40, "npc": "brother_corwin", "reward": {"title_id": "title_grudge_corwin", "item_id": "steel_amulet", "xp": 600, "flag": ""}},
+  {"id": "inquisitor_vane", "name_key": "actor.inquisitor_vane", "role_key": "prologue.grudge.vane.role", "reason_key": "prologue.grudge.vane.reason", "status": "alive", "location_hint_key": "prologue.grudge.vane.where", "reward_hint_key": "prologue.grudge.vane.reward", "source_step": 40, "npc": "inquisitor_vane", "reward": {"title_id": "title_grudge_vane", "item_id": "darksteel_ring", "xp": 4000, "flag": ""}},
+  {"id": "grudge_first_rock", "name_key": "actor.villager_first_rock", "role_key": "prologue.grudge.first_rock.role", "reason_key": "prologue.grudge.first_rock.reason", "status": "alive", "location_hint_key": "prologue.grudge.first_rock.where", "reward_hint_key": "prologue.grudge.first_rock.reward", "source_step": 41, "npc": "villager_first_rock", "reward": {"title_id": "title_grudge_first_rock", "item_id": "rag_ring", "xp": 120, "flag": ""}},
+  {"id": "grudge_butcher", "name_key": "actor.villager_butcher", "role_key": "prologue.grudge.butcher.role", "reason_key": "prologue.grudge.butcher.reason", "status": "alive", "location_hint_key": "prologue.grudge.butcher.where", "reward_hint_key": "prologue.grudge.butcher.reward", "source_step": 41, "npc": "villager_butcher", "reward": {"title_id": "title_grudge_butcher", "item_id": "iron_ring", "xp": 200, "flag": ""}},
+  {"id": "grudge_bakers_wife", "name_key": "actor.villager_bakers_wife", "role_key": "prologue.grudge.bakers_wife.role", "reason_key": "prologue.grudge.bakers_wife.reason", "status": "alive", "location_hint_key": "prologue.grudge.bakers_wife.where", "reward_hint_key": "prologue.grudge.bakers_wife.reward", "source_step": 41, "npc": "villager_bakers_wife", "reward": {"title_id": "title_grudge_bakers_wife", "item_id": "leather_amulet", "xp": 160, "flag": ""}},
+  {"id": "grudge_haldane", "name_key": "actor.ser_haldane", "role_key": "prologue.grudge.haldane.role", "reason_key": "prologue.grudge.haldane.reason", "status": "alive", "location_hint_key": "prologue.grudge.haldane.where", "reward_hint_key": "prologue.grudge.haldane.reward", "source_step": 41, "npc": "ser_haldane", "reward": {"title_id": "title_grudge_haldane", "item_id": "steel_ring", "xp": 900, "flag": ""}},
+  {"id": "grudge_marek", "name_key": "actor.marek", "role_key": "prologue.grudge.marek.role", "reason_key": "prologue.grudge.marek.reason", "status": "alive", "location_hint_key": "prologue.grudge.marek.where", "reward_hint_key": "prologue.grudge.marek.reward", "source_step": 41, "npc": "marek", "reward": {"title_id": "title_grudge_marek", "item_id": "iron_amulet", "xp": 500, "flag": ""}}
+ ]
 }

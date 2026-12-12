@@ -47,6 +47,8 @@ function data_text_init(_lang = "en") {
     if (file_exists(data_path("data/text/" + _lang + "_law.json"))) array_push(_files, "data/text/" + _lang + "_law.json");
     // Step 53: raids, threats, the event director (<lang>_raid.json)
     if (file_exists(data_path("data/text/" + _lang + "_raid.json"))) array_push(_files, "data/text/" + _lang + "_raid.json");
+    // Step 55: killing, grudges and the fallen (<lang>_grudge.json)
+    if (file_exists(data_path("data/text/" + _lang + "_grudge.json"))) array_push(_files, "data/text/" + _lang + "_grudge.json");
     // Step 44: townspeople (<lang>_npc.json)
     if (file_exists(data_path("data/text/" + _lang + "_npc.json"))) array_push(_files, "data/text/" + _lang + "_npc.json");
     return data_text_load_files(_files);

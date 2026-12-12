@@ -47,7 +47,10 @@ function story_prologue_dev__grudges(_a) {
     for (var _i = 0; _i < array_length(_l); _i++) {
         var _e = _l[_i];
         con_print(T(_e.name) + " - " + T(_e.role) + " [" + _e.status + "]: " + T(_e.reason)
-            + ((_e.damage_dealt > 0) ? " (" + string(_e.damage_dealt) + " hp)" : ""));
+            + ((_e.damage_dealt > 0) ? " (" + string(_e.damage_dealt) + " hp)" : "")
+            + ((_e.last_known.town != "") ? " - heard in " + _e.last_known.town + " " + string(round(_e.last_known.confidence * 100)) + "%" : "")
+            + ((_e.killed_by != "") ? " - by " + _e.killed_by : "")
+            + " {" + _e[$ "id"] + "}");
     }
 }
 

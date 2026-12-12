@@ -105,6 +105,10 @@ function town_vacancy_open(_n, _cause) {
     var _more = min(_L.spread_days, _open * _L.spread_per) * rng_hash01(rng_hash(sim_seed(), _n.npc_id, TOWNLIFE_SALT), _now, SIM_SALT);
     var _v = { town: _n.town, dead: _n.npc_id, job: _n.job, cls: _n.cls, work: _n.work, tier: _n.tier, successor: _succ,
         opened: _now, due: _now + town_life_delay(_n.tier, _T.tier, _roll) + floor(_more * 1440), source: "", cause: _cause };
+    if (_cause != "emigrated" && npc_fallout_is_shop_job(_n.job)) {                                   // Step 55
+        var _heir = npc_fallout_heir(_n);
+        if (_heir != undefined) _v.heir = _heir.npc_id;
+    }
     array_push(_L.queue, _v);
     var _p = evt_scratch();
     _p.town_id = _n.town; _p.slot_id = _n.work; _p.due_min = _v.due; _p.cause = _cause;
@@ -279,6 +283,13 @@ function town_life__fill(_v, _now) {
     var _S = town_life_state(_v.town);
     var _who = undefined;
     var _source = "";
+    // Step 55: a family heir without work of their own takes over the dead keeper's place
+    var _heir = (_v[$ "heir"] == undefined) ? undefined : npc_get(_v.heir);
+    if (_heir != undefined && !_heir.dead && _heir.work < 0 && _heir.town == _v.town) {
+        _heir.job = _v.job;
+        _heir.work = _v.work;
+        return true;
+    }
     if (_v.tier == NpcTier.NOTABLE) {
         // a named successor, else a new person for the role
         if (_v.successor != "" && variable_struct_exists(global.__npc.named_by, _v.successor) && npc_by_def(_v.successor) == undefined) {

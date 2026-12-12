@@ -221,7 +221,8 @@ function legion_brain(_a, _steps) {
         var _d = point_distance(_a.pos_x, _a.pos_y, _t.pos_x, _t.pos_y);
         if (_think) {
             ai__ray(_a, _m, _t);
-            ai__try_attack(_a, _m, _t, _d, actor_get_hp(_a) / max(1, actor_get_hp_max(_a)));
+            if (!npc_fallen_cast(_a, _m, _e, _t))                    // Step 55: a fallen keeps their class abilities
+                ai__try_attack(_a, _m, _t, _d, actor_get_hp(_a) / max(1, actor_get_hp_max(_a)));
         }
         if (_m.state == AiState.ATTACK) return;
         var _ranged = (_m.profile == "ranged");

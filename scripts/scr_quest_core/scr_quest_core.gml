@@ -101,7 +101,7 @@ function quest_compile_line(_doc, _rel, _errs) {
             qid: _qid, qtype: _type, name: data_get(_r, "name", ""), summary: data_get(_r, "summary", ""),
             tags: data_get(_r, "tags", []), level_hint: data_get(_r, "level_hint", 0),
             template: data_get(_r, "template", false), params: data_get(_r, "params", []),
-            giver: data_get(_r, "giver", ""), turn_in: data_get(_r, "turn_in", "auto"),
+            giver: data_get(_r, "giver", ""), alt_giver: data_get(_r, "alt_giver", ""), turn_in: data_get(_r, "turn_in", "auto"),
             prereq: { quests: data_get(_pr, "quests", []), expr: data_get(_pr, "expr", ""), level_min: data_get(_pr, "level_min", 0) },
             stages: [], stage_by: {}, rewards: data_get(_r, "rewards", {}), failure: data_get(_r, "failure", {}),
             repeatable: data_get(_r, "repeatable", false), cooldown_h: data_get(_r, "cooldown_h", -1),
@@ -668,4 +668,20 @@ function quest__load(_data, _bufs) {
         _s.talked = false;
         _Q.check[$ _id] = true;
     }
+}
+
+/// @function quest_giver(id)
+/// @returns {String} Who gives the quest now (the alt_giver after a death)
+function quest_giver(_id) {
+    var _s = quest_get(_id), _d = quest_def(_id);
+    if (_s != undefined && _s[$ "giver"] != undefined) return _s.giver;
+    return (_d == undefined) ? "" : _d.giver;
+}
+
+/// @function quest_turn_in(id)
+/// @returns {String} Who takes it back: the alt_giver when the dead giver was also the turn-in
+function quest_turn_in(_id) {
+    var _s = quest_get(_id), _d = quest_def(_id);
+    if (_d == undefined) return "";
+    return (_s != undefined && _s[$ "giver"] != undefined && _d.turn_in == _d.giver) ? _s.giver : _d.turn_in;
 }

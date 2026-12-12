@@ -221,6 +221,7 @@ function chron_news_pin(_town, _n, _now) {
 ///              A rumour is kept per (town, type, good or bad); hearing it again refreshes it. Emits rumour_heard.
 /// @returns {Real} Rumours heard now
 function rumour_hear(_npc) {
+    story_grudge_on_rumour(npc_get(_npc));        // Step 55: news of a grudge target
     var _n = npc_get(_npc);
     var _C = mem_container(_npc);
     if (_n == undefined || _C == undefined) return 0;

@@ -217,7 +217,7 @@ function combat_swing_fire(_a) {
         if (_t == _a || !_t.alive || _t.pending) continue;
         if (actor_is_invuln(_t)) continue;
         if ((!_A.ff || _a.kind == ActorKind.MINION) && actor_relation(_a, _t) != ActorRel.HOSTILE && !legion_may_hit(_a, _t)
-            && !(_a.kind == ActorKind.PLAYER && _t.kind == ActorKind.ANIMAL)) continue;   // minions never hit friends; the hero can hunt
+            && !(_a.kind == ActorKind.PLAYER && (_t.kind == ActorKind.ANIMAL || combat_marked_person(_t)))) continue;   // minions never hit friends; the hero can hunt and attack a marked person
         var _seen = false;
         for (var _h = 0; _h < _B.sw_hn; _h++) if (_B.sw_hit[_h] == _t.aid) { _seen = true; break; }
         if (_seen) continue;
@@ -552,7 +552,7 @@ function combat_projectiles_update(_map_id, _M, _only = false) {
                 if (point_distance(_px, _py, _t.pos_x, _t.pos_y - 6) > _P.radius + _t.hit_radius) continue;
                 if (!_S.ff && actor_faction_relation(_S.fac, actor_faction_of(_t)) != ActorRel.HOSTILE
                     && !(_S.kind == CombatCredit.MINION && legion_may_hit(actor_get(_S.att), _t))
-                    && !(_S.kind == CombatCredit.PLAYER && _t.kind == ActorKind.ANIMAL)) continue;
+                    && !(_S.kind == CombatCredit.PLAYER && (_t.kind == ActorKind.ANIMAL || combat_marked_person(_t)))) continue;
                 if (actor_is_invuln(_t)) continue;                                 // dodged: flies on
                 var _seen = false;
                 var _hl = _C.p_hit[_i];
@@ -577,7 +577,8 @@ function combat__proj_home(_i, _P, _S, _x, _y) {
     var _C = global.__combat;
     var _t = actor_query_nearest(_C.p_map[_i], _x, _y + 6, 96, ACTOR_KIND_ALL, _S.att, true);
     _C.queries += 1;
-    if (_t == undefined || actor_faction_relation(_S.fac, actor_faction_of(_t)) != ActorRel.HOSTILE) return;
+    if (_t == undefined || (actor_faction_relation(_S.fac, actor_faction_of(_t)) != ActorRel.HOSTILE
+        && !(_S.kind == CombatCredit.PLAYER && combat_marked_person(_t)))) return;
     var _cur = point_direction(0, 0, _C.p_vx[_i], _C.p_vy[_i]);
     var _want = point_direction(_x, _y, _t.pos_x, _t.pos_y - 6);
     var _d = clamp(angle_difference(_want, _cur), -_P.homing * DT, _P.homing * DT);
@@ -648,4 +649,11 @@ function combat__brain_shooter(_a, _steps) {
         _B.ai_cd = max(0.1, _A.cooldown);
         actor_set_state(_a, ActorState.CAST);
     }
+}
+
+/// @function combat_marked_person(target)
+/// @description Step 55: peaceful people can only be hurt on purpose - the one the hero marked (the legion focus key).
+/// @returns {Bool}
+function combat_marked_person(_t) {
+    return _t.kind == ActorKind.NPC && variable_global_exists("__legion") && global.__legion != undefined && legion_focus() == _t.aid;
 }
