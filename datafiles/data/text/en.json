@@ -1,4 +1,8 @@
 {
+  "fire": {
+    "toast": {"alarm": "Fire in {0}!"},
+    "msg": {"lighting": "Keep holding to set it alight...", "wont_burn": "That will not catch.", "bucket": "You throw a bucket of water.", "no_water": "There is no water nearby.", "not_here": "Not in here."}
+  },
   "schema": 1,
   "chron": {"npc": {"death": "{0} has died.", "level": "{0} has reached level {1}.", "replaced": "{0} has taken up the work."}, "town": {"deaths": "Death has come often to {0} today.", "tier_up": "{0} has grown into a {1}.", "tier_down": "{0} has shrunk to a {1}.", "famine": "Famine grips {0}.", "captain": "{1} is now captain of the guard of {0}."}},
   "pros": {
@@ -618,10 +622,13 @@
       "title": "Grave Sovereign",
       "subtitle": "A necromancer's revenge",
       "new_game": "New Game",
+      "start_game": "Start Game",
       "continue": "Continue",
       "load": "Load",
       "settings": "Settings",
+      "options": "Options",
       "quit": "Quit",
+      "exit": "Exit",
       "version": "Version {0} · {1}",
       "quit_title": "Quit the game?",
       "quit_body": "Unsaved progress will be lost.",

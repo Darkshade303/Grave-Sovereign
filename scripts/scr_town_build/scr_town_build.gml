@@ -103,6 +103,7 @@ function town_build__entry(_T, _p, _kind, _lvl) {
     var _dist = point_distance(_P.def.pos[0], _P.def.pos[1], _c[0], _c[1]);
     var _e = { p: _p, kind: _kind, lvl: _lvl, cls: _cls, need: town_build_need(_cls, _kind), bd: 0, paid: false, stage: 0,
         pr: ((_kind == "repair") ? -1 : town_build__rank(_P.def.type)) * 1000000 + floor(_dist * 100) + _p, crew: 0, stalled: "", started: false };
+    if (_kind == "rebuild") _e.need *= fire_rebuild_mult(_T);                // Step 54: slower in a poor town
     if (_kind != "repair" && (_P.state == PlotState.FOUNDATION || _P.state == PlotState.BUILDING)) {       // resumed after a load
         _e.paid = true;
         _e.stage = (_P.state == PlotState.FOUNDATION) ? 1 : 1 + _P.stage;
@@ -122,7 +123,8 @@ function town_build_scan(_T) {
     var _added = 0;
     for (var _p = 0; _p < array_length(_T.plots); _p++) {
         var _P = _T.plots[_p];
-        if (_P.def.pinned || _P.def.min_tier > _T.tier || _have[$ string(_p)] == true) continue;
+        if ((_P.def.pinned && _P.state != PlotState.RUINED) || _P.def.min_tier > _T.tier || _have[$ string(_p)] == true) continue;
+        if (_S.declining && fire_cleared(_T.id, _p)) continue;          // Step 54: a cleared ruin stays a lot
         var _lvl = town__level(_P.def, _T.tier);
         var _kind = "";
         switch (_P.state) {
@@ -226,9 +228,11 @@ function town_build_tick(_T, _now) {
     for (var _o = 0; _o < array_length(_order); _o++) {
         var _e = _S.queue[_order[_o]];
         _e.crew = 0;
-        if (_w <= 0) continue;
         if (_e.kind != "build" && _S.declining) continue;
+        var _haul = (_e.kind == "rebuild") ? fire_haulers(_T, _e.p) : 0;     // Step 54: its own workers bring materials
+        if (_w <= 0 && _haul <= 0) continue;
         if (!_e.paid) {
+            if (_haul > 0) town_build_hauled(_e, _haul * data_bal("fire.haul_units", 0.5));
             var _miss = town_build__pay(_T, _e);
             _e.stalled = _miss;
             if (_miss != "") { _S.stall = _miss; continue; }
@@ -236,6 +240,7 @@ function town_build_tick(_T, _now) {
         }
         var _c = min(_B.per_site, _w);
         _w -= _c;
+        _e.bd += _haul * data_bal("fire.haul_labour", 0.5) / _hours;          // and lend a hand
         _e.crew = _c;
         if (_hired) {
             var _wage = min(max(0, _T.treasury), floor(_B.hired_wage * _c / _hours));
@@ -249,11 +254,26 @@ function town_build_tick(_T, _now) {
     }
 }
 
+/// @function town_build_hauled(entry, units)
+/// @description Step 54: materials carried in by hand come off what the site still owes (free of charge).
+function town_build_hauled(_e, _units) {
+    if (_e[$ "rem"] == undefined) {
+        _e.rem = [];
+        var _C = town_build_cost(_e.cls, _e.kind);
+        for (var _c = 0; _c < array_length(_C); _c++) array_push(_e.rem, [_C[_c][0], _C[_c][1]]);
+    }
+    for (var _i = 0; _i < array_length(_e.rem) && _units > 0; _i++) {
+        var _take = min(_units, max(0, _e.rem[_i][1]));
+        _e.rem[_i][1] -= _take;
+        _units -= _take;
+    }
+}
+
 /// An entry is stale when the plot no longer needs it (tier fell, repaired by other means, cleared).
 function town_build__valid(_T, _e) {
     if (_e.p < 0 || _e.p >= array_length(_T.plots)) return false;
     var _P = _T.plots[_e.p];
-    if (_P.def.pinned || _P.def.min_tier > _T.tier) return false;
+    if ((_P.def.pinned && _e.kind != "rebuild") || _P.def.min_tier > _T.tier) return false;
     switch (_e.kind) {
         case "repair": return _P.state == PlotState.DAMAGED;
         case "rebuild": return _P.state == PlotState.RUINED || _P.state == PlotState.FOUNDATION || _P.state == PlotState.BUILDING;
@@ -310,7 +330,7 @@ function town_build__advance(_T, _e) {
         return true;
     }
     var _stage = town_build_stage_of(_f);
-    if (_stage == _e.stage) return false;
+    if (_stage == _e.stage || (_P.def.pinned && _stage < 5)) return false;     // Step 54: scripted buildings have no building stages
     _e.stage = _stage;
     _P.level = _e.lvl;
     if (!_e.started) {

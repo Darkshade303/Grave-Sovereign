@@ -440,6 +440,7 @@ function ui__list_build_visible(_w) {
 function ui__layout_screen(_S, _gw = -1, _gh = -1) {
     var _R = _S.root;
     if (_gw <= 0) { _gw = render_gui_w(); _gh = render_gui_h(); }
+    if (is_callable(_S.on_layout)) _S.on_layout(_S, _gw, _gh);
     _R.clip[0] = 0; _R.clip[1] = 0; _R.clip[2] = _gw; _R.clip[3] = _gh;
     ui__measure(_R, _gw, _gh);
     ui__arrange(_R, 0, 0, _gw, _gh, _R.clip);

@@ -198,7 +198,7 @@ function memt__person(_id, _traits = [], _job = "laborer") {
 function memt__unperson(_id) { variable_struct_remove(global.__npc.by_id, string(_id)); }
 
 function memt__data() {
-    assert_eq(mem_type_count(), 15, "15 event types (11 of Step 49 + trespass, arson, grave_robbing, summoning of Step 52)");
+    assert_eq(mem_type_count(), 16, "16 event types (11 of Step 49 + trespass, arson, grave_robbing, summoning of Step 52 + fire of Step 54)");
     var _hl = { murder: 60, family_died: 90, raid_survived: 45, necromancy_seen: 45, help_in_fight: 30, assault: 30, healed: 30, theft: 30, gift: 20, level_milestone: 20, trade_fair: 10 };
     var _ks = variable_struct_get_names(_hl);
     for (var _i = 0; _i < array_length(_ks); _i++) {

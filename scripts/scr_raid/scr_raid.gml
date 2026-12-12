@@ -626,7 +626,7 @@ function raid__day_hook(_now, _state) {
 }
 
 /// @function raid_day(now_minute)
-/// @description One day of the threats: sources grow (monster pressure rises), burnt plots crumble (until Step 54), then
+/// @description One day of the threats: sources grow (monster pressure rises), then
 ///              ready sources may launch (raids.auto). At most one launch a day.
 function raid_day(_now) {
     var _G = global.__threats;
@@ -641,7 +641,6 @@ function raid_day(_now) {
             _S.power = min(_S.power0 * _G.s_cap, _S.power + _S.row.growth * _S.power0);
         }
     }
-    raid_crumble(_today);
     if (!(_G.bal[$ "auto"] ?? true) || _G.epoch < 0 || _today - _G.last_launch < _G.c_gap) return;
     var _mult = data_rules_aggression_mult();
     if (_mult <= 0) return;
@@ -655,26 +654,6 @@ function raid_day(_now) {
         if (_t == undefined) continue;
         var _res = raid_start(_S2.id, _t.town, { reason: "auto" });
         if (_res.ok) { _G.last_launch = _today; break; }
-    }
-}
-
-/// @function raid_crumble(day)
-/// @description TODO(step-54): until the fire simulation exists, a plot burnt by a raid becomes a ruin after `burnt_crumble_days` days
-///              (Step 54 owns "burnt -> ruin after 24 h"; remove this then) so that the builders can rebuild it.
-function raid_crumble(_today) {
-    var _G = global.__threats;
-    var _days = data_bal("raids.consequence.burnt_crumble_days", 1);
-    for (var _i = array_length(_G.burnt) - 1; _i >= 0; _i--) {
-        var _b = _G.burnt[_i];
-        if (_today - _b.day < _days) continue;
-        var _T = town_get(_b.town);
-        if (_T != undefined) {
-            for (var _p = 0; _p < array_length(_T.plots); _p++) {
-                if (_T.plots[_p].def.id == _b.plot && _T.plots[_p].state == PlotState.BURNT) { town_set_plot(_T, _p, PlotState.RUINED, 0); break; }
-            }
-            town_build_scan(_T);
-        }
-        array_delete(_G.burnt, _i, 1);
     }
 }
 

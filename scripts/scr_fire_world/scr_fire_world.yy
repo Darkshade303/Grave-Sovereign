@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_fire_world",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_fire_world",
+  "parent":{
+    "name":"Society",
+    "path":"folders/Scripts/Society.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

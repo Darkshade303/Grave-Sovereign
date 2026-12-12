@@ -84,6 +84,7 @@ function story_prologue_dev__fire(_a) {
 
 function story_prologue_dev__burn(_a) {
     story_flag_set("prologue.mournvale_burned", true);
+    global.__fire.migrated = false;                          // Step 54: burn it again, then hand it to the plots
     con_ok("Mournvale burns (buildings change as their ground is loaded)");
 }
 

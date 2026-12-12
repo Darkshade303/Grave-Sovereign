@@ -538,13 +538,10 @@ function weather_wetness(_region = "") {
 }
 
 /// @function weather_fire_spread_mult([region])
-/// @description Hook stub for Step 54 (fire spread): rain 0.2, storm 0, else 1. TODO(step-54): Step 54 replaces the values.
+/// @description Step 54: how readily fire spreads in this weather (balance fire.weather).
 /// @returns {Real}
 function weather_fire_spread_mult(_region = "") {
-    var _st = weather_state_id(_region);
-    if (_st == WeatherState.STORM) return 0;
-    if (_st == WeatherState.RAIN) return 0.2;
-    return 1;
+    return fire_weather_mult(weather_state_name(weather_state_id(_region)));
 }
 
 /// @function weather_fishing_mod([region])

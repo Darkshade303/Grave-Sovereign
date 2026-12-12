@@ -95,7 +95,8 @@ function npc__sim_allowed(_g) {
     if (_n == undefined || _n.dead) return false;
     var _calm = story_prologue_active();
     if (_n.def_id != "" && (_calm || data_get(global.__npc.named_by[$ _n.def_id], "story", false))) return false;
-    if (npc_life_indoors(_n)) return false;             // Step 46: sheltering at home
+    if (npc_life_indoors(_n)) return npc_life_entering(_g, _n);   // Step 46: indoors, once the body has reached the door
+    _g.enter_t = undefined;
     return !(_calm && _n.town == "mournvale");
 }
 
@@ -299,6 +300,7 @@ function npc__brain_idle(_a, _steps) {
         _dy = _h.pos_y - _a.pos_y;
         _close = _dx * _dx + _dy * _dy <= 48 * 48;
     }
+    if (npc_life_walk_in(_a)) return;                  // going indoors: walk to the door first
     var _talk = _close && dlg_active() != undefined;
     if (!_talk && sim_walk_brain(_a)) { _a.clip_ovr = -1; return; }
     _a.vel_x = 0;

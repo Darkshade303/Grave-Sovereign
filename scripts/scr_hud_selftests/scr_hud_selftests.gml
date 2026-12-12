@@ -16,6 +16,7 @@ function selftest_register_hud() {
     selftest_register("ui.charcreate_model", selftest_ui_charcreate_model);
     selftest_register("ui.slot_text", selftest_ui_slot_text);
     selftest_register("ui.menu_focus", selftest_ui_menu_focus);
+    selftest_register("ui.title_xform", selftest_ui_title_xform);
 }
 
 function selftest_hud_banner_timeline() {

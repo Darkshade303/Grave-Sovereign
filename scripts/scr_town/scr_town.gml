@@ -274,8 +274,9 @@ function town_apply_tier(_T, _tier, _staged = false) {
 /// @description One plot to one state (Steps 51 / 54; console `town burn`).
 /// @returns {Bool}
 function town_set_plot(_T, _i, _state, _stage = 0) {
-    if (_i < 0 || _i >= array_length(_T.plots) || _T.plots[_i].def.pinned) return false;
+    if (_i < 0 || _i >= array_length(_T.plots)) return false;
     var _P = _T.plots[_i];
+    if (_P.def.pinned) fire_pinned_restamp(_T.id, _i, _state);      // Step 54: a scripted building is re-stamped, not recompiled
     var _old = _P.state;
     if (_old == _state && _P.stage == _stage) return false;
     _P.state = _state;

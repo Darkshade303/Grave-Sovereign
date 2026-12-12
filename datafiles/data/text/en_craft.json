@@ -16,6 +16,14 @@
       "name": "Campfire Kit",
       "flavor": "Kindling, stones and patience."
     },
+    "oil_flask": {
+      "name": "Oil Flask",
+      "flavor": "Thrown, it spills and keeps burning."
+    },
+    "fire_bomb": {
+      "name": "Fire Bomb",
+      "flavor": "Even stone minds this one."
+    },
     "bone_charm": {
       "name": "Bone Charm",
       "flavor": "It hums when something dies nearby."

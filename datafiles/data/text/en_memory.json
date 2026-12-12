@@ -14,6 +14,7 @@
    "trade_fair": "A fair trade",
    "trespass": "Trespassing",
    "arson": "Arson",
+   "fire": "A fire",
    "grave_robbing": "Grave-robbing",
    "summoning": "Summoning"
   },
@@ -31,6 +32,7 @@
    "trade_fair": "{who} deals fairly.",
    "trespass": "{who} was seen where they should not be.",
    "arson": "{who} set a fire.",
+   "fire": "There was a fire.",
    "grave_robbing": "{who} was seen robbing a grave.",
    "summoning": "{who} was seen calling up the dead."
   },
@@ -52,7 +54,8 @@
  "chron": {
   "mem": {
    "murder": "Blood was spilled in {0}.",
-   "arson": "Fire was set in {0}."
+   "arson": "Fire was set in {0}.",
+   "fire": "{0} was burning."
   },
   "town": {
    "grew": "{0} has grown to tier {1}.",

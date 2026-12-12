@@ -131,6 +131,7 @@ function story_raid_fire_mode(_stage, _active, _burned) {
 /// One building a frame moves to the state the flag asks for, so at most one stamp re-bakes per frame.
 function story_raid__converge(_burned, _active) {
     if (!_burned && !_active) return;
+    if (fire_migrated()) return;                                      // Step 54: the plots own the village now (builders rebuild it)
     var _R = global.__raid;
     var _l = bld_list();
     var _n = array_length(_l);
@@ -205,7 +206,7 @@ function story_raid_update(_tick) {
         return;
     }
     var _active = story_prologue_active();
-    var _burned = story_flag_get("prologue.mournvale_burned") == true;
+    var _burned = story_flag_get("prologue.mournvale_burned") == true && !fire_migrated();
     var _stage = string(story_flag_get("prologue.stage"));
     story_raid__converge(_burned, _active);
     var _mode = (_R.extra > 0) ? 1 : story_raid_fire_mode(_stage, _active, _burned);

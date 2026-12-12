@@ -336,9 +336,11 @@ function ui_slot_frame(_state) {
 // =====================================================================================
 
 /// @function UiScreen(name, [flags])
-/// @description A screen on the stack. flags: {modal, transparent, pauses_game, input_ctx (default true), closable}.
+/// @description A screen on the stack. flags: {modal, transparent, pauses_game, input_ctx (default true), closable,
+///              focus_ring (default true: the keyboard / pad focus ring is drawn)}.
 ///              Callbacks (all optional, set after construction): on_push(S) build widgets into S.root,
-///              on_focus(S), on_blur(S), on_update(S, dt), on_back(S) -> true if handled, on_pop(S).
+///              on_focus(S), on_blur(S), on_update(S, dt), on_back(S) -> true if handled, on_pop(S),
+///              on_layout(S, gui_w, gui_h) before every layout (title screen: sizes that follow the GUI size).
 function UiScreen(_name, _flags = {}) constructor {
     name = _name;
     modal = data_get(_flags, "modal", false);
@@ -348,6 +350,7 @@ function UiScreen(_name, _flags = {}) constructor {
     closable = data_get(_flags, "closable", true);
     close_outside = data_get(_flags, "close_outside", false);   // a click outside every widget = back (menus)
     dim = data_get(_flags, "dim", modal);
+    focus_ring = data_get(_flags, "focus_ring", true);
     root = ui__make_root(self);
     focus = undefined;
     focus_mem = undefined;
@@ -361,6 +364,7 @@ function UiScreen(_name, _flags = {}) constructor {
     slide = 0;
     data = undefined;
     on_push = undefined; on_focus = undefined; on_blur = undefined; on_update = undefined; on_back = undefined; on_pop = undefined;
+    on_layout = undefined;
 }
 
 /// Root widget of a screen: fills the GUI, layout NONE (children anchor to the screen edges / centre).
@@ -1152,7 +1156,7 @@ function ui_draw() {
         var _S = _s[_j];
         if (_S.dim) { render_rect(0, 0, render_gui_w(), render_gui_h(), ui_theme_colour("dim"), ui_style_get("modal", "dim_alpha", 0.55) * _S.alpha); _U.draws += 1; }
         ui_widget_draw_tree(_S.root, _S.alpha, _S.slide);
-        if (_S == _IS && _U.nav_mode == UiNavMode.NAV && _S.focus != undefined && _S.focus.shown && _U.text_active == undefined) {
+        if (_S == _IS && _S.focus_ring && _U.nav_mode == UiNavMode.NAV && _S.focus != undefined && _S.focus.shown && _U.text_active == undefined) {
             var _F = _S.focus;
             var _c = _F.clip;
             if (_F.wy + _F.wh > _c[1] && _F.wy < _c[3]) ui_nine_draw("focus_ring", "base", _F.wx - 2, _F.wy - 2 + _S.slide, _F.ww + 4, _F.wh + 4, _S.alpha);

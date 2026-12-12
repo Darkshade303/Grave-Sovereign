@@ -970,7 +970,7 @@ function bld_remove(_uid) {
 /// @function bld_set_state(uid, state)
 /// @description BLD_INTACT / BLD_RUIN / BLD_BURNT: re-stamps the footprint (ruin: hash-eroded walls + rubble, no
 ///              roof, no doors; burnt: charred pieces + beams). Ruin/burnt emit `structure_ruined`.
-///              Fire spread is TODO(step-54).
+///              Fire is scr_fire (Step 54).
 /// @returns {Bool}
 function bld_set_state(_uid, _state) {
     var _G = global.__bld;

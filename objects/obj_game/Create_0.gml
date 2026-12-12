@@ -231,10 +231,13 @@ econ_sim_init();                   // Step 50: stockpiles, prices, events, ledge
 town_pros_init();                  // Step 51: prosperity model, construction, guards (save module `prosperity`, Sim hooks order 400 / 410)
 crime_init();                      // Step 52: law, crime, standings, jail (save module `law`, Sim hook order 500)
 raid_init();                       // Step 53: threat sources, raids, defence, abstract siege (save module `threats`, Sim hooks order 600)
+fire_init();                       // Step 54: fire simulation (save module `fire`, Sim hooks 610 / 700)
+fire_world_init();                 // Step 54: flames, thrown fire items
 npc_dev_init();
 mem_dev_init();                    // Step 49: `npc mem`, `rep`, `gossip`, `chron`, `rumours`
 crime_dev_init();                  // Step 52: `crime`, `bounty`, `heat`, `rep add`, `infamy`, `jail`, `evidence`, `hunters`, `law`
 raid_dev_init();                   // Step 53: `raid`, `raid list|resolve|log|auto`, `threat list`
+    fire_dev_init();                // Step 54 console and overlay
 econ_dev_init();                   // Step 50: `econ ...`, `caravan ...` console, `econ inspect`
 town_pros_dev_init();              // Step 51: `town info|mod|build|finish|tick`, `guards`
 npc_life_dev_init();
@@ -246,6 +249,7 @@ sim_dev_init();
 sim_inspect_init();
 dev_playlog_init();
 ui_menu_init();
+ui_title_init();         // main menu title screen (painted key art)
 ui_demo_init();
 ui_character_init();     // Step 18: Character screen (C)
 ui_legion_init();        // Step 25 part B: Legion screen (L)
@@ -279,6 +283,7 @@ if (DEBUG) {
     selftest_register_prosperity(); // Step 51
     selftest_register_law();        // Step 52
     selftest_register_raid();       // Step 53
+    selftest_register_fire();       // Step 54
     selftest_register_world();   // Step 11 (the tests that need the loaded world run after the boot load)
     selftest_register_time();    // Step 12
     selftest_register_nav();     // Step 13

@@ -34,6 +34,11 @@ SPECS = {
     "vfx/spectral_ward/bubble": (4, 40, 40, 8, True),
     "vfx/spectral_ward/break": (5, 40, 40, 16, False),
     "vfx/soul/wisp": (4, 12, 12, 8, True),
+    # Step 54: fire on buildings and ground
+    "fx/flame_s/loop": (4, 10, 14, 10, True),
+    "fx/flame_m/loop": (4, 14, 20, 10, True),
+    "fx/flame_l/loop": (4, 20, 28, 10, True),
+    "fx/smoke/loop": (4, 18, 22, 6, True),
 }
 
 DEFINITIONS = [{"id": k.rsplit("/", 1)[0] + "/" + k.rsplit("/", 1)[1], "key": k} for k in sorted(SPECS)]
@@ -274,6 +279,37 @@ def wisp(cv: Canvas, f: int, n: int, pal: Palette, rng) -> None:
     outline(cv, pal, pal.idx("outline"))
 
 
+def flame(cv: Canvas, f: int, n: int, pal: Palette, rng) -> None:
+    """A licking flame standing on the bottom row: dark outer tongue, bright core, a spark that breaks away."""
+    r = pal.ramp("fire")
+    w, h = cv.w, cv.h
+    cx = w / 2.0
+    sway = (0.0, 1.0, 0.0, -1.0)[f]
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float64)
+    for k, (scale, colour) in enumerate(((1.0, r[0]), (0.74, r[1]), (0.48, r[2]), (0.24, r[3]))):
+        top = h - (h - 2) * (scale * (0.92 if (f + k) % 2 else 1.0))
+        t = np.clip((ys + 0.5 - top) / max(1.0, h - top), 0.0, 1.0)          # 0 tip .. 1 base
+        half = (w / 2.0 - 1.0) * scale * np.sin(t * 2.3).clip(0.0, 1.0)
+        mid = cx + sway * (1.0 - t) * (1.5 + k * 0.3) + np.sin(t * 6.0 + f * 1.6 + k) * 0.6
+        cv.px[(ys + 0.5 >= top) & (np.abs(xs + 0.5 - mid) <= half)] = colour
+    cv.set(int(cx + sway * 2), max(0, 3 - f), r[2])
+
+
+def smoke(cv: Canvas, f: int, n: int, pal: Palette, rng) -> None:
+    """Three puffs rising and spreading; a checker dither keeps it see-through."""
+    dark, mid = pal.idx("shade_2"), pal.idx("shade_3")
+    ys, xs = np.mgrid[0:cv.h, 0:cv.w]
+    for i in range(3):
+        a = (f + i * n / 3.0) % n / n                                       # 0 fresh .. 1 old
+        px = 9 + math.sin((i + a) * 2.4) * 3.0
+        py = cv.h - 4 - a * (cv.h - 9)
+        rad = 2.5 + a * 3.5
+        m = ellipse_mask(cv.w, cv.h, px, py, rad, rad)
+        if a > 0.4:
+            m &= ((xs + ys + f) % 2) == 0
+        cv.px[m] = mid if i % 2 else dark
+
+
 PAINT = {
     "vfx/cast_circle/spin": cast_circle, "vfx/bone_shard/fly": shard_fly, "vfx/bone_shard/trail": shard_trail,
     "vfx/bone_shard/impact": shard_impact, "vfx/life_drain/beam": drain_beam, "vfx/life_drain/cap": drain_cap,
@@ -281,8 +317,10 @@ PAINT = {
     "vfx/bone_spike/erupt": spike_erupt, "vfx/corpse_explosion/blast": blast,
     "vfx/corpse_explosion/shrapnel": shrapnel, "vfx/grave_chill/mist": mist, "vfx/spectral_ward/bubble": bubble,
     "vfx/spectral_ward/break": bubble_break, "vfx/soul/wisp": wisp,
+    "fx/flame_s/loop": flame, "fx/flame_m/loop": flame, "fx/flame_l/loop": flame, "fx/smoke/loop": smoke,
 }
-ORIGINS = {"vfx/bone_spike/erupt": (8, 29)}          # everything else: the centre
+ORIGINS = {"vfx/bone_spike/erupt": (8, 29), "fx/flame_s/loop": (5, 13), "fx/flame_m/loop": (7, 19),
+           "fx/flame_l/loop": (10, 27), "fx/smoke/loop": (9, 21)}                    # everything else: the centre
 
 
 def generate(d: dict, rng: np.random.Generator, pal: Palette) -> tuple[list[Frame], list[Anim]]:

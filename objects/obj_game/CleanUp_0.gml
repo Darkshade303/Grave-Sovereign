@@ -20,6 +20,7 @@ if (!is_duplicate) {
     world_remains_shutdown();   // Step 29
     stats_taint_shutdown();     // Step 29
     data_rules_shutdown();      // Step 29
+    ui_title_shutdown();    // main menu title screen: painting sprites
     ui_menu_shutdown();     // Step 17 part B: flow listeners
     hud_shutdown();         // Step 17 part B: HUD passes + listeners
     ui_settings_shutdown(); // Step 17 part B: settings state
@@ -29,6 +30,7 @@ if (!is_duplicate) {
     actor_player_shutdown();       // Step 16: GUI pass, device listener
     econ_inspect_shutdown();       // Step 50 B: inspector pass
     econ_sim_shutdown();           // Step 50: listeners, Sim hooks, wagon interactables (before interact / sim)
+    fire_shutdown();               // Step 54: listeners, lights, draw pass
     raid_shutdown();               // Step 53: listeners
     crime_shutdown();              // Step 52: listeners, relation hook
     town_pros_shutdown();          // Step 51: listeners (the Sim hooks go with the Sim)

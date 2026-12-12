@@ -62,7 +62,32 @@ function ui_menu_main_screen() {
     return _S;
 }
 
+// Main menu actions (shared by the painted title screen and the plain layout)
+function ui_menu__act_new_game(_w) { ui_push(ui_charcreate_screen()); }
+function ui_menu__act_continue(_w) {
+    var _sl = ui_menu_continue_slot();
+    if (_sl == "") { ui_toast(T("ui.menu.no_save"), "warn"); ui_menu__main_refresh(_w.screen); return; }
+    ui_menu_load_slot(_sl);
+}
+function ui_menu__act_load(_w) { ui_push(ui_menu_slots_screen(false)); }
+function ui_menu__act_settings(_w) { ui_push(ui_settings_screen()); }
+function ui_menu__act_quit(_w) { ui_menu_quit_confirm(); }
+
+/// Builds the main menu: the painted title screen (scr_ui_title) when its art manifest is there, else the plain
+/// Step 17 layout. The painting has 4 buttons (Start Game, Continue, Options, Exit); Load stays in the pause menu.
 function ui_menu__main_build(_S) {
+    if (ui_title_available()) {
+        var _rows = [
+            { id: "start", text: T("ui.menu.start_game"), fn: ui_menu__act_new_game },
+            { id: "continue", text: T("ui.menu.continue"), fn: ui_menu__act_continue },
+            { id: "options", text: T("ui.menu.options"), fn: ui_menu__act_settings },
+            { id: "exit", text: T("ui.menu.exit"), fn: ui_menu__act_quit }
+        ];
+        var _made = ui_title_build(_S, _rows);
+        _S.data.cont = _made[$ "continue"];
+        ui_menu__main_labels(_S, 1);
+        return;
+    }
     var _bg = ui_box(_S.root, UiLayout.NONE, "", 0, 0);       // backdrop (the world may still be drawn below)
     ui_set_size(_bg, -1, -1);
     _bg.on_draw = function(_w, _x, _y) { render_rect(_w.wx, _w.wy, _w.ww, _w.wh, ui_theme_colour("backdrop"), 1); };
@@ -77,25 +102,27 @@ function ui_menu__main_build(_S) {
     _P.ax = 0.5;
     var _bw = 150;
     var _b;
-    _b = ui_button(_P, T("ui.menu.new_game"), function(_w) { ui_push(ui_charcreate_screen()); });
+    _b = ui_button(_P, T("ui.menu.new_game"), ui_menu__act_new_game);
     ui_set_size(_b, _bw, 0);
-    _S.data.cont = ui_button(_P, T("ui.menu.continue"), function(_w) {
-        var _sl = ui_menu_continue_slot();
-        if (_sl == "") { ui_toast(T("ui.menu.no_save"), "warn"); ui_menu__main_refresh(_w.screen); return; }
-        ui_menu_load_slot(_sl);
-    });
+    _S.data.cont = ui_button(_P, T("ui.menu.continue"), ui_menu__act_continue);
     ui_set_size(_S.data.cont, _bw, 0);
-    _b = ui_button(_P, T("ui.menu.load"), function(_w) { ui_push(ui_menu_slots_screen(false)); });
+    _b = ui_button(_P, T("ui.menu.load"), ui_menu__act_load);
     ui_set_size(_b, _bw, 0);
-    _b = ui_button(_P, T("ui.menu.settings"), function(_w) { ui_push(ui_settings_screen()); });
+    _b = ui_button(_P, T("ui.menu.settings"), ui_menu__act_settings);
     ui_set_size(_b, _bw, 0);
-    _b = ui_button(_P, T("ui.menu.quit"), function(_w) { ui_menu_quit_confirm(); });
+    _b = ui_button(_P, T("ui.menu.quit"), ui_menu__act_quit);
     ui_set_size(_b, _bw, 0);
+    ui_menu__main_labels(_S, 0);
+}
+
+/// Version (bottom right) and, in DEBUG, the boot hint (bottom left; top left on the title screen, whose painting
+/// has its own text at the bottom left).
+function ui_menu__main_labels(_S, _hint_top) {
     var _v = ui_label(_S.root, T("ui.menu.version", [GM_version, GM_build_type + (DEBUG ? " (DEBUG)" : "")]), FontSize.SMALL, "muted");
     ui_set_anchor(_v, 1, 1, -6, -4);
     if (DEBUG) {
         var _h = ui_label(_S.root, T("ui.menu.dev_hint"), FontSize.SMALL, "muted");
-        ui_set_anchor(_h, 0, 1, 6, -4);
+        if (_hint_top) ui_set_anchor(_h, 0, 0, 6, 4); else ui_set_anchor(_h, 0, 1, 6, -4);
     }
 }
 

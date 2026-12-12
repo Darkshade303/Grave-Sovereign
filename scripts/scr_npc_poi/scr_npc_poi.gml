@@ -625,6 +625,10 @@ function npc_life_plant_walk(_a, _n, _g, _beat, _Y, _hx, _hy) {
 ///              open site and hammer. Everyone walks on nav paths.
 /// @returns {Bool} True when the body is doing one of these (the caller does not pose it)
 function npc_life_work_walk(_a, _n, _g, _beat) {
+    if (_n.act == "fight_fire") return fire_walk(_a, _n, _g, _beat);        // Step 54
+    if (_n.act == "haul") return fire_haul_walk(_a, _n, _g, _beat);         // Step 54: hauling for their burnt workplace
+    var _hs = _g[$ "hs"];
+    if (_hs != undefined && _hs.carry) { _hs.carry = false; npc_life__carry(_a, false, "woodcutter"); }
     var _builder = (_n.job == "builder");
     if (_n.act != "work" || !(_builder || npc_life_yard_job(_n))) return false;
     var _Y = _g[$ "ys"];

@@ -689,7 +689,7 @@ function nav__map_index(_M) {
 }
 
 // =====================================================================================
-// Dynamic obstacle overlay (doors, structures; later fire TODO(step-54))
+// Dynamic obstacle overlay (doors, structures; fire, Step 54)
 // =====================================================================================
 
 /// Overlay now belongs to map M (cleared). rebuild = re-add the closed doors of the attached structures.

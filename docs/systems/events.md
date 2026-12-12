@@ -241,6 +241,9 @@ Part B also consumes `spell_cast_completed`, `raise_performed` (suspicion bursts
 | `raid_resolved` | raid_id, town_id, outcome (repelled / narrow / contested / sacked / called_off), casualties {raiders, defenders, civilians}, damage {plots, burnt, ruined, loot} | `scr_raid_resolve` |
 | `town_alarm_changed` | town_id, active | `scr_raid` (on at the alarm bell, off at the all-clear) |
 
+| `fire_ignited` | kind (structure / tile), id, pos [tx, ty], source, igniter_id (-1 none) | `scr_fire` |
+| `fire_extinguished` | id (rain, buckets, console; not a fire that burnt out) | `scr_fire` |
+| `town_fire_alarm` | town_id, active | `scr_fire_world` |
 | `director_event_started` / `director_event_ended` | event_id, type (the handler id) | `scr_raid_director` |
 
 Consumed (Part B): `actor_died` (raiders' bodies), `actor_killed` (the hero's credit), `npc_died` (defenders during a detailed siege), `actor_damaged` (the hero hitting defenders).

@@ -361,7 +361,7 @@ def trophy(cv: Canvas, pal: Palette, kind: str) -> None:
 
 
 def supply(cv: Canvas, pal: Palette, kind: str) -> None:
-    """Step 34 crafting supplies: wood, fat, vial, campfire kit, bone charm."""
+    """Step 34 crafting supplies: wood, fat, vial, campfire kit, bone charm; Step 54: oil flask, fire bomb."""
     wood = ramp(pal, "wood")
     if kind == "wood":
         for y in (6, 13):
@@ -387,6 +387,17 @@ def supply(cv: Canvas, pal: Palette, kind: str) -> None:
         paint(cv, stroke([(4, 13), (19, 19)], 3), wood)
         paint(cv, stroke([(20, 13), (5, 19)], 3), wood)
         paint(cv, poly((12, 2), (16, 9), (15, 13), (9, 13), (8, 8), (11, 9)), ramp(pal, "gold"))
+    elif kind == "oilflask":     # a stoppered clay flask with a rag wick
+        paint(cv, poly((10, 7), (15, 7), (16, 10), (19, 14), (18, 20), (15, 22), (9, 22), (6, 20), (5, 14), (9, 10)), ramp(pal, "tan"))
+        paint(cv, box(9, 5, 7, 3), wood)
+        paint(cv, stroke([(12, 5), (16, 2), (19, 3)], 2), ramp(pal, "linen"))
+        flat(cv, stroke([(7, 16), (17, 16)]), pal.idx("brown_2"))
+    elif kind == "firebomb":     # a tarred ball with a lit fuse
+        paint(cv, disc(11, 15, 7, 7), ramp(pal, "grey"))
+        flat(cv, stroke([(5, 14), (17, 17)]), pal.idx("brown_2"))
+        flat(cv, stroke([(9, 9), (13, 21)]), pal.idx("brown_2"))
+        paint(cv, stroke([(14, 9), (17, 6), (19, 6)], 2), ramp(pal, "linen"))
+        paint(cv, poly((19, 1), (22, 5), (20, 8), (18, 5)), ramp(pal, "gold"))
     else:                       # bone charm on a cord
         flat(cv, stroke([(5, 2), (12, 9), (19, 2)]), pal.idx("brown_2"))
         r = ramp(pal, "bone")
@@ -404,7 +415,7 @@ GOODS = {
     "food": (food, ("bread", "cheese", "apple", "meat_raw", "meat_cooked", "fish_raw", "fish_cooked", "stew", "mushroom",
                     "turnip", "carrot", "egg")),
     "bandage": (bandage, ("linen", "salve")),
-    "supply": (supply, ("wood", "fat", "vial", "campfire", "charm")),
+    "supply": (supply, ("wood", "fat", "vial", "campfire", "charm", "oilflask", "firebomb")),
     "ore": (ore, ("iron", "copper", "silver", "gold", "darksteel", "coal")),
     "ingot": (ingot, ("iron", "copper", "silver", "gold", "steel", "darksteel")),
     "hide": (hide, ("scrap", "plain", "thick", "scaled")), "bone": (bone, ("fragment", "long", "skull", "rib")),

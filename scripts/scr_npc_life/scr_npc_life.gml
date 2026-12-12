@@ -244,6 +244,50 @@ function npc_life_has_home(_n) {
     return _s == PlotState.BUILT || _s == PlotState.DAMAGED;
 }
 
+/// @function npc_life_entry_tile(record)
+/// @returns {Array|Undefined} [tx, ty] the doorstep of the building an indoor activity happens in
+function npc_life_entry_tile(_n) {
+    var _T = town_get(_n.town);
+    if (_T == undefined) return undefined;
+    switch (_n.act) {
+        case "pray": return npc_life__door_of(_T, ["chapel", "temple", "cathedral"]);
+        case "socialise": return npc_life__door_of(_T, ["inn"]);
+        case "evacuate":
+            var _s = raid_shelter_door(_T, _n.serial);                  // spread around a door: take the spread off again
+            return (_s == undefined) ? undefined : [_s[0] + 2 - (_n.serial mod 5), _s[1] - ((_n.serial div 5) mod 3)];
+    }
+    if (_n.home < 0 || _n.home >= array_length(_T.plots)) return undefined;
+    var _door = _T.plots[_n.home].def.door;
+    return is_array(_door) ? [_door[0], _door[1] + 1] : undefined;
+}
+
+/// @function npc_life_entering(agent, record)
+/// @description Nobody vanishes in the street: a body whose person is now indoors stays until it stands at the door
+///              (or after 30 real seconds, if it cannot get there).
+/// @returns {Bool} True while the body should stay
+function npc_life_entering(_g, _n) {
+    var _a = actor_get(_g.aid);
+    if (_a == undefined) return false;                          // no body to begin with
+    var _t = npc_life_entry_tile(_n);
+    if (_t == undefined || point_distance(_a.pos_x, _a.pos_y, (_t[0] + 0.5) * TILE, (_t[1] + 0.5) * TILE) <= 12) return false;
+    if (_g[$ "enter_t"] == undefined) _g.enter_t = current_time;
+    return current_time - _g.enter_t < 30000;
+}
+
+/// @function npc_life_walk_in(actor)
+/// @description Brain step: walks a body that is going indoors to its door.
+/// @returns {Bool} True while doing so
+function npc_life_walk_in(_a) {
+    var _n = npc_get(_a.aid);
+    var _g = sim_agent(_a.aid);
+    if (_n == undefined || _g == undefined || !npc_life_indoors(_n)) return false;
+    var _t = npc_life_entry_tile(_n);
+    if (_t == undefined) return false;
+    _a.clip_ovr = -1;
+    npc_life_goto(_a, _g, (_t[0] + 0.5) * TILE, (_t[1] + 0.5) * TILE, 10);
+    return true;
+}
+
 /// @function npc_life_indoors(record)
 /// @returns {Bool} Indoors: sheltering, eating or resting in a house that stands, at prayer in a church, at the inn: no body on the street
 function npc_life_indoors(_n) {
@@ -339,6 +383,8 @@ function npc_life_place(_n, _place, _now) {
             }
             break;
         case "shelter": _tile = raid_shelter_door(_T, _n.serial); break;                        // Step 53: a shelter plot during a raid alarm
+        case "supply": _tile = npc_life__spread(fire_supply_tile(_T), _n.serial); break;       // Step 54: materials for a rebuild
+        case "fire_water": _tile = npc_life__spread(fire_water_tile(_T), _n.serial); break;      // Step 54
         case "social": _tile = npc_life__spread(npc_life__door_of(_T, ["inn"]), _n.serial); break;
         case "altar":  _tile = npc_life__spread(npc_life__door_of(_T, ["chapel", "temple", "cathedral"]), _n.serial); break;
         case "market": _tile = npc_life__spread(npc_life__door_of(_T, ["market_square", "stall", "general_store"]), _n.serial + (_now div 12) * 3); break;   // browsers drift from spot to spot
@@ -352,6 +398,8 @@ function npc_life_place(_n, _place, _now) {
                 : npc_life__roam(_T, _n.serial, _now);
             break;
     }
+    // Step 54: the homeless sleep at the inn, chapel or another shelter
+    if (_tile == undefined && (_place == "bed" || _place == "home") && _n.home >= 0 && !npc_life_has_home(_n)) _tile = raid_shelter_door(_T, _n.serial);
     return _tile ?? npc_life__gather(_T, _n.serial);
 }
 
@@ -520,13 +568,18 @@ function npc_life_think(_g, _n, _now) {
     if (_id == "work" && npc_mourning_skips(_n, _now)) { _id = "sit_rest"; _away = true; }     // Step 48
     var _evac = raid_evac_activity(_n);                              // Step 53: a raid alarm: guards patrol, the others take shelter
     if (_evac != "") { _id = _evac; _chosen = _evac; _away = true; _post = _n; }
+    else {
+        var _fire = fire_activity(_n);                              // Step 54: buckets, or out of a burning home
+        if (_fire != "") { _id = _fire; _chosen = _fire; _away = true; _post = _n; }
+        else if (_id == "work" && fire_ruined_work(_n) >= 0) { _id = "haul"; _chosen = "haul"; _away = true; _post = _n; }
+    }
     // Step 47: in free time, and in the work hours of people without a station, a goal may take this decision
     if (!_away && _post == _n && ai_action_think(_g, _n, _b, _chosen, _now)) {
         if (_b[2] == "work") npc_life__pay(_n, _now);
         return;
     }
     var _A = _L.acts[$ _id] ?? _L.acts[$ "sit_rest"];
-    if (_id == "work" || _id == "patrol") npc_life__pay(_n, _now);
+    if (_id == "work" || _id == "patrol" || _id == "haul") npc_life__pay(_n, _now);
     var _to = npc_life_place((_A.place == "work") ? _post : _n, _A.place, _now);
     // a seat, bench or stall of their own, near where the activity happens (kept while walking to it)
     static _seats = { social: ["seat", "bench"], altar: ["altar", "seat"], market: ["stall"] };

@@ -186,6 +186,7 @@ dev_prof_end("cutscene");
 ai_update();                          // Step 21: per-frame AI counters
 if (SIM_DEBUG_OFF) { /* temporary freeze test: the Sim manager is skipped */ } else sim_update(_act_tick);   // Step 45: tiers, materialise / dematerialise, Far queue
 if (_act_tick) npc_plan_update();     // Step 47: queued plans (budgeted)
+dev_prof_begin("fire"); fire_update(_play); dev_prof_end("fire");                   // Step 54: near fires at 4 Hz, the hero's torch and bucket
 raid_update(_play);                   // Step 53 B: detailed raids (4 Hz), the evacuation queue, the marker provider
 npc_death_update();                   // Step 48: deaths without actor_killed
 ai_arena_update();                    // Step 47 B2: `npc arena` (dev, only while one runs)

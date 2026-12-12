@@ -225,6 +225,7 @@ function raid__detail_tick(_R, _hero) {
             break;
         case RaidDState.FIGHT:
             if (_broken) { raid__retreat(_R); break; }
+            fire_raid_torch(_R);
             _R.push_t += 0.25;
             if (_R.push_t >= 2) { _R.push_t = 0; raid__push(_R); }
             if (_R.dt >= _G.d.fight && _alive > 0) { _R.dstate = RaidDState.LOOT; _R.dt = 0; raid__push(_R); }

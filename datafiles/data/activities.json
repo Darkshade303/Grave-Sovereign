@@ -120,6 +120,8 @@
    "effects": {
     "purpose": 1.5
    }
-  }
+  },
+  {"id": "fight_fire", "place": "fire_water", "effects": {"purpose": 6}},
+  {"id": "haul", "place": "supply", "effects": {"purpose": 6}}
  ]
 }

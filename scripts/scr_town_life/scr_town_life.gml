@@ -399,7 +399,8 @@ function town_life__surge(_town, _pop, _world_low, _now) {
         }
     }
     if (!_S.surging) return;
-    if (raid_under(_town)) return;                                    // Step 53: no settlers into a town under raid. TODO(step-54): or on fire
+    if (raid_under(_town)) return;                                    // Step 53: no settlers into a town under raid
+    if (_T.flags[$ "fire_active"] ?? false) return;                   // Step 54: nor into a burning one
     if (_pop >= _min * _L.target) { _S.surging = false; return; }
     for (var _i = 0; _i < _L.surge_n; _i++) {
         var _v = undefined;

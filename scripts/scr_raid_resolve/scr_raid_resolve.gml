@@ -94,12 +94,11 @@ function raid__hit_plots(_T, _rid, _row) {
     var _n = min(_row.plots, array_length(_order));
     var _burn = min(_row.burnt, _n);
     var _ruin = (_row.id == "sacked") ? floor((_n - _burn) * data_bal("raids.consequence.ruin_share", 0.34)) : 0;
-    var _day = clock_day_index();
     for (var _k = 0; _k < _n; _k++) {
         var _ix = _order[_k].i;
         var _st = (_k < _burn) ? PlotState.BURNT : ((_k < _burn + _ruin) ? PlotState.RUINED : PlotState.DAMAGED);
         if (!town_set_plot(_T, _ix, _st, 0)) continue;
-        if (_st == PlotState.BURNT) { _out.burnt += 1; array_push(global.__threats.burnt, { town: _T.id, plot: _T.plots[_ix].def.id, day: _day }); }
+        if (_st == PlotState.BURNT) { _out.burnt += 1; }           // Step 54: the fire module crumbles the shell
         else if (_st == PlotState.RUINED) _out.ruined += 1;
         else _out.damaged += 1;
     }
