@@ -457,6 +457,15 @@ function town_pros__on_filled(_pl) {
     array_push(town_pros_state(_pl.town_id).filled, clock_day_index());
 }
 
+/// @function town_pros_incident_add(town_id, n)
+/// @description Step 57: n incidents today (an unanswered guild posting) count against the town's safety input.
+function town_pros_incident_add(_town, _n) {
+    if (town_get(_town) == undefined) return;
+    var _S = town_pros_state(_town);
+    var _d = clock_total() div CLOCK_DAY;
+    repeat (max(0, floor(_n))) array_push(_S.viol, _d);
+}
+
 function town_pros__on_died(_pl) {
     if (town_get(_pl.town_id) == undefined) return;
     array_push(town_pros_state(_pl.town_id).viol, clock_total() div CLOCK_DAY);

@@ -285,3 +285,15 @@ Not consumed: `disguise_changed`, `taint_band_changed` (the scans read Taint and
 
 Part B adds `guild_training` {hall, seconds} (`scr_guild_halls`, a paid session started) and consumes `actor_spawned` (staff Talk
 prompts), `dialogue_ended` (a screen queued by `open_guild`), `map_entered` / `map_leaving` (the Great Hall's staff, training ends).
+
+### Step 57 part A (dynamic quests, `scr_quest_post`)
+| Event | Payload | Emitter |
+|---|---|---|
+| `guild_quest_posted` | pid, quest, hall, + `gen` (template id), `town` (payer) for generated postings | `scr_quest_gen` (Step 56's event) |
+| `guild_posting_expired` | pid, quest, hall, gen, town, needed | `scr_quest_post` (final expiry, unanswered) |
+| `guild_posting_failed` | pid, quest, hall, gen, town, needed | `scr_quest_post` (the taker failed at the deadline) |
+| `guild_posting_cancelled` | pid, quest, hall, gen, town, why | `scr_quest_post` (target gone, hall closed, town collapsing) |
+| `guild_target_done` | pid | `scr_quest_post` (a defend posting's raid repelled with the hero there; the quest's `event` objective) |
+`guild_quest_completed` gains `gen`; `econ_caravan_arrived` (Step 50) gains `escorted` (escort postings).
+Consumed: `raid_warned`, `raid_resolved`, `econ_caravan_departed`, `econ_caravan_ambushed`, `econ_request_posted`,
+`econ_request_fulfilled`, `econ_shortage_started`, `npc_died`, `town_collapsing`; `sim_catchup_finished` (console `questsim` report).

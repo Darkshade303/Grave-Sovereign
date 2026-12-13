@@ -4,10 +4,12 @@
 // QUEST SOURCE CONTRACT ("postings for hall H on day D"): guild_board_postings(hall_id, day) refreshes the hall lazily for
 // the days that passed (cap 14) and returns its posting records. Each (hall, day) draws from its own generator seeded by
 // rng_hash(world seed, hash(hall id), day), never from a shared stream, so boards do not depend on visit order. The
-// stubbed source (guild_source_candidates) offers the authored `type: guild` quests of data/quests/guild.json whose
-// target exists near the hall; Step 57 replaces the source, the board keeps this interface.
-// Posting record (saved, ids only): {pid, q (quest id), hall, zone, dest, day, exp (day), st, inst}; st = open | taken |
-// done | failed | expired | abandoned | taken_by_npc (reserved for Step 57).
+// authored source (guild_source_candidates) offers the `type: guild` quests of data/quests/guild.json whose target exists
+// near the hall. Step 57 adds the generator (scr_quest_gen): each day a hall first takes its generated postings (up to
+// its cap: outpost 4, branch 8, HQ 14), then each free slot takes an authored quest with a 30 % chance.
+// Posting record (saved, ids only): {pid, q (quest id), hall, zone, dest, day, exp (day), st, inst} + the Step 57 fields of
+// generated postings (scr_quest_gen header); st = open | taken | done | failed | expired | abandoned | cancelled |
+// taken_by_npc (Step 57 part B). Rank, risk, crowns, level and deadline of any posting: quest_gen_pg(P).
 
 // =====================================================================================
 // Halls
@@ -258,7 +260,11 @@ function guild_board_refresh(_hid, _today = -1) {
     if (_B.last >= _today) return 0;
     var _made = 0;
     if (!_H.built) {
-        for (var _i = 0; _i < array_length(_B.list); _i++) if (_B.list[_i].st == "open") _B.list[_i].st = "expired";
+        for (var _i = 0; _i < array_length(_B.list); _i++) {
+            var _Pc = _B.list[_i];
+            if (quest_gen_is(_Pc) && (_Pc.st == "open" || _Pc.st == "taken")) quest_post_cancel(_Pc, "hall_closed");     // Step 57: escrow refunded
+            else if (_Pc.st == "open") _Pc.st = "expired";
+        }
         _B.last = _today;
         return 0;
     }
@@ -266,27 +272,33 @@ function guild_board_refresh(_hid, _today = -1) {
     for (var _d = _from; _d <= _today; _d++) {
         for (var _i = array_length(_B.list) - 1; _i >= 0; _i--) {
             var _P = _B.list[_i];
-            if (_P.st == "open" && _P.exp <= _d) _P.st = "expired";
-            if (_P.st != "open" && _P.st != "taken" && _P.exp < _d - 2) array_delete(_B.list, _i, 1);   // keep the save small
+            if (_P.st == "open" && _P.exp <= _d) { if (quest_gen_is(_P)) quest_post_expire(_P, _d); else _P.st = "expired"; }
+            if (_P.st != "open" && _P.st != "taken" && _P.st != "taken_by_npc" && _P.exp < _d - 2) {
+                if (quest_gen_is(_P) && _P.inst != "" && _P.st != "done") quest_purge(_P.inst);   // Step 57: expired instances are purged
+                array_delete(_B.list, _i, 1);                                                    // keep the save small
+            }
         }
-        _made += guild__fill(_H, _B, _d);
+        _made += guild__fill(_H, _B, _d, _d == _today);
     }
     _B.last = _today;
     return _made;
 }
 
-/// Fills the open slots of one board for one day.
-function guild__fill(_H, _B, _day) {
+/// Fills the open slots of one board for one day: Step 57's generated postings first (only for today: the signals are
+/// today's), then authored quests, each free slot with settings.authored_fill_chance (30 %).
+function guild__fill(_H, _B, _day, _gen = true) {
     var _G = global.__guild, _S = _G.st;
+    var _made = 0;
+    if (_gen && quest_gen_ready() && !_G.dry && _day == guild_today()) _made += quest_gen_fill(_H, _B, _day).made;   // never in isolated selftests
     var _free = guild_board_slots(_H);
-    for (var _i = 0; _i < array_length(_B.list); _i++) if (_B.list[_i].st == "open") _free -= 1;
-    if (_free <= 0) return 0;
+    for (var _i = 0; _i < array_length(_B.list); _i++) if (_B.list[_i].st == "open" || _B.list[_i].st == "taken_by_npc") _free -= 1;
+    if (_free <= 0) return _made;
     var _cand = guild_source_candidates(_H.id);
-    if (array_length(_cand) == 0) return 0;
+    if (array_length(_cand) == 0) return _made;
     var _r = rng_stream_create("guild_board", guild_board_seed(_H.id, _day));
+    var _fill = quest_gen_ready() ? data_get(quest_gen_settings(), "authored_fill_chance", 0.3) : 1;
     var _wt = data_get(_G.HL, "rank_weight", {});
     var _life = data_get(_G.HL, "lifespan_days", [7, 14]);
-    var _made = 0;
     var _pool = [], _w = [];
     for (var _c = 0; _c < array_length(_cand); _c++) {
         var _open = false;
@@ -295,6 +307,9 @@ function guild__fill(_H, _B, _day) {
         array_push(_pool, _cand[_c]);
         array_push(_w, _wt[$ quest_def(_cand[_c].q).guild.rank] ?? 1);
     }
+    var _slots = _free;
+    _free = 0;
+    for (var _s = 0; _s < _slots; _s++) if (_fill >= 1 || rng_chance(_r, _fill)) _free += 1;
     while (_free > 0 && array_length(_pool) > 0) {
         var _k = rng_pick_weighted(_r, _w);
         if (_k < 0) break;
@@ -302,7 +317,7 @@ function guild__fill(_H, _B, _day) {
         array_delete(_pool, _k, 1);
         array_delete(_w, _k, 1);
         var _P = { pid: _S.next_pid, q: _e.q, hall: _H.id, zone: "", dest: "", day: _day,
-                   exp: _day + rng_int(_r, _life[0], _life[1]), st: "open", inst: "" };
+                   exp: _day + rng_int(_r, _life[0], _life[1]), st: "open", inst: "", gen: "", esc: 0 };
         if (array_length(_e.dests) > 0) _P.dest = rng_pick(_r, _e.dests);
         else _P.zone = spawn_zones()[rng_pick(_r, _e.zones)].id;
         _S.next_pid += 1;
@@ -387,18 +402,24 @@ function guild_posting_place(_P) {
 }
 
 /// @function guild_posting_view(posting)
-/// @description A board row: {pid, q, name, rank, rank_ix, kind, tiles, minutes, crowns, days, state, why, warn}.
+/// @description A board row: {pid, q, name, rank, rank_ix, kind, tiles, minutes, crowns, days, state, why, warn, n, gen,
+///              rpt (repeat pay multiplier of the next completion), reason (why it was posted), payer (who pays)}.
 /// @returns {Struct}
 function guild_posting_view(_P) {
     var _G = global.__guild;
     var _d = quest_def(_P.q);
+    var _g = quest_gen_pg(_P);
     var _H = guild_hall(_P.hall);
     var _t = guild_posting_target(_P, [0, 0]);
     var _tiles = (_H == undefined || _t[0] < 0) ? 0 : round(point_distance(_H.tx, _H.ty, _t[0], _t[1]) * data_get(_G.HL, "distance_mult", 1.25));
     var _chk = guild_accept_check(_P);
-    return { pid: _P.pid, q: _P.q, name: dlg_text(_d.name, guild__params(_P)), rank: _d.guild.rank, rank_ix: guild_rank_index(_d.guild.rank),
-             kind: _d.guild.kind, tiles: _tiles, minutes: max(1, round(_tiles / max(1, data_get(_G.HL, "walk_tiles_per_s", 5)) / 60)),
-             crowns: _d.guild.crowns, days: max(0, _P.exp - guild_today()), state: _P.st, why: _chk.why, warn: _chk.warn, n: _chk.n };
+    var _gen = quest_gen_is(_P);
+    var _payer = "";
+    if (_gen) _payer = T(_P.wrap ? "questgen.board.request" : "questgen.board.funded", { town: quest_sig__town_name(_P.town) });
+    return { pid: _P.pid, q: _P.q, name: dlg_text(_d.name, guild__params(_P)), rank: _g.rank, rank_ix: guild_rank_index(_g.rank),
+             kind: _g.kind, tiles: _tiles, minutes: max(1, round(_tiles / max(1, data_get(_G.HL, "walk_tiles_per_s", 5)) / 60)),
+             crowns: _g.crowns, days: max(0, _P.exp - guild_today()), state: _P.st, why: _chk.why, warn: _chk.warn, n: _chk.n,
+             gen: _gen ? _P.gen : "", rpt: quest_gen_posting_mult(_P), reason: _gen ? quest_gen_why_text(_P) : "", payer: _payer };
 }
 
 // =====================================================================================
@@ -451,7 +472,8 @@ function guild_board_sort(_rows, _key) {
 function guild__params(_P) {
     var _dn = "";
     if (_P.dest != "") { var _T = town_get(_P.dest); _dn = (_T == undefined) ? _P.dest : T(_T.name_key); }
-    return { hall: _P.hall, zone: (_P.zone != "") ? _P.zone : "none", place: guild_posting_place(_P), dest: (_P.dest != "") ? _P.dest : "none", dest_name: _dn };
+    var _out = { hall: _P.hall, zone: (_P.zone != "") ? _P.zone : "none", place: guild_posting_place(_P), dest: (_P.dest != "") ? _P.dest : "none", dest_name: _dn };
+    return quest_gen_params(_P, _out);                           // Step 57: pid, town_name and the template's own params
 }
 
 /// @function guild_accept_check(posting, [ignore_hours])
@@ -459,8 +481,7 @@ function guild__params(_P) {
 function guild_accept_check(_P, _ignore_hours = false) {
     var _G = global.__guild, _S = _G.st;
     var _res = { why: "", warn: false, n: 0 };
-    var _d = quest_def(_P.q);
-    var _qr = guild_rank_index(_d.guild.rank);
+    var _qr = guild_rank_index(quest_gen_pg(_P).rank);
     if (_P.st != "open") { _res.why = (_P.st == "taken_by_npc") ? "taken" : "taken"; return _res; }
     var _ra = guild_rank_allows(_qr, _S.rank, guild_on_probation());
     if (_ra == "needs_rank") { _res.why = "needs_rank"; _res.n = guild_rank_id(_qr - data_get(_G.AC, "above_own", 1)); return _res; }
@@ -486,7 +507,9 @@ function guild_accept(_pid, _ignore_hours = false) {
     var _chk = guild_accept_check(_P, _ignore_hours);
     if (_chk.why != "") return _chk.why;
     var _d = quest_def(_P.q);
-    var _inst = quest_instantiate(_P.q, guild__params(_P), _d.guild.deadline_days * 24);
+    var _hours = _d.guild.deadline_days * 24;
+    if (quest_gen_is(_P)) _hours = max(1, ceil((_P.exp * CLOCK_DAY - clock_total()) / 60));    // Step 57: the posting's own deadline
+    var _inst = quest_instantiate(_P.q, guild__params(_P), _hours);
     if (_inst == "" || !quest_start(_inst)) { log_warn("guild", "accept: could not start " + _P.q); return "taken"; }
     quest_track(_inst, true, true);                 // the player picked it: show it, even over an older side quest
     _P.st = "taken";
@@ -518,7 +541,7 @@ function guild__posting_closed(_P, _st, _reason) {
     if (_d == undefined) return;
     if (_d.guild.trial) { guild_trial_failed(_P); return; }
     var _kind = (_st == "abandoned") ? "abandon" : "fail";
-    var _pts = guild__penalise(_d, _kind);
+    var _pts = guild__penalise(quest_gen_is(_P) ? { qid: _d.qid, guild: quest_gen_pg(_P) } : _d, _kind);
     var _name = quest_title(_P.inst);
     if (_kind == "abandon") {
         _G.stats.abandoned += 1;
@@ -529,6 +552,15 @@ function guild__posting_closed(_P, _st, _reason) {
         ui_toast(T("guild.msg.failed", { name: _name, points: _pts }), "bad", 6);
         guild__emit("guild_quest_failed", { pid: _P.pid, quest: _P.q, points: _pts, reason: _reason });
     }
+    if (quest_gen_is(_P)) quest_post_hero_closed(_P, _st);      // Step 57: back on the board, or the final expiry
+}
+
+/// @function guild_posting_by_inst(inst)
+/// @returns {Struct|Undefined} The posting a running quest instance was taken from
+function guild_posting_by_inst(_inst) {
+    if (!guild_ready()) return undefined;
+    var _pid = global.__guild.st.by_inst[$ _inst];
+    return (_pid == undefined) ? undefined : guild_posting(_pid);
 }
 
 /// @function guild_turn_in_place(inst, tx, ty)
@@ -570,7 +602,9 @@ function guild_turn_in(_pid, _hid) {
     if (_why != "") return _why;
     var _P = guild_posting(_pid);
     var _d = quest_def(_P.q);
-    var _g = _d.guild;
+    var _g = quest_gen_pg(_P);
+    var _gen = quest_gen_is(_P);
+    var _mult = quest_gen_posting_mult(_P);                      // Step 57: repeat x1.0 / 0.7 / 0.5 / 0.35 / 0.25
     for (var _i = 0; _i < array_length(_g.take); _i++) inv_remove_def(inv_backpack(), _g.take[_i].item, _g.take[_i].count);
     var _rec = quest_get(_P.inst);
     var _dl = _g.deadline_days * CLOCK_DAY;
@@ -583,13 +617,20 @@ function guild_turn_in(_pid, _hid) {
     var _h = actor_player_hero();
     var _qr = guild_rank_index(_g.rank);
     var _pts = guild_points_for(_qr, _S.rank, _g.risk, _early, (_h == undefined) ? 1 : stats_level(_h), _g.level);
+    var _crowns = _g.crowns;
+    if (_gen) {
+        // Step 57: generated postings pay from the town's escrow (a transfer); wrapped requests were paid at the sale
+        _pts = max(1, round(_pts * _mult));
+        _crowns = quest_post_payout(_P, _mult);
+        quest_post_hero_reward(_P, _mult);
+        quest_post_complete(_P, guild_registered() ? _S.name : "?");
+    } else econ_add(_crowns, "guild_quest");
     guild_points_add(_pts, "quest " + _P.q);
-    econ_add(_g.crowns, "guild_quest");
     for (var _k = 0; _k < array_length(_g.items); _k++) inv_give(item_create(_g.items[_k].item, _g.items[_k].count));
     guild_standing_add(data_get(data_get(_G.SD, "quest", {}), _g.rank, 1), "quest");
     _G.stats.completed += 1;
-    ui_toast(T("guild.msg.completed", { name: _name, points: _pts, crowns: _g.crowns }), "good", 8);
-    guild__emit("guild_quest_completed", { pid: _P.pid, quest: _P.q, points: _pts, crowns: _g.crowns, hall: _hid, early: _early });
+    ui_toast(T("guild.msg.completed", { name: _name, points: _pts, crowns: _crowns }), "good", 8);
+    guild__emit("guild_quest_completed", { pid: _P.pid, quest: _P.q, points: _pts, crowns: _crowns, hall: _hid, early: _early, gen: _gen ? _P.gen : "" });
     guild_trial_offer_check();
     return "";
 }

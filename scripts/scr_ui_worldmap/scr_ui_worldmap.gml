@@ -560,6 +560,7 @@ function ui_worldmap__draw(_w, _x, _y) {
     for (var _m = 0; _m < array_length(_M.marks); _m++) {
         var _mk = _M.marks[_m];
         if (!ui_worldmap__mark_shown(_M, _mk, _f)) continue;
+        if (hud_marker_draw_area(_ox + _mk.x * _k, _oy + _mk.y * _k, (_mk[$ "r"] ?? 0) * _k)) continue;   // Step 57: search circle
         asset_draw(_mk.icon, _ox + _mk.x * _k - 6, _oy + _mk.y * _k - 6, false, _mk.tint, 1, 1);
     }
     if (_f.pins) {

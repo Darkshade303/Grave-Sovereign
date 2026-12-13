@@ -1,0 +1,541 @@
+{
+ "schema": 1,
+ "settings": {
+  "generated_cap": {
+   "outpost": 4,
+   "branch": 8,
+   "hq": 14
+  },
+  "authored_fill_chance": 0.3,
+  "fee_frac": 0.1,
+  "underfund_min": 0.5,
+  "repost_step": 0.1,
+  "repost_cap": 0.5,
+  "repeat": {
+   "window_days": 14,
+   "mults": [
+    1.0,
+    0.7,
+    0.5,
+    0.35,
+    0.25
+   ],
+   "recover_days": 7
+  },
+  "rank_levels": {
+   "F": 8,
+   "E": 14,
+   "D": 24,
+   "C": 36,
+   "B": 52,
+   "A": 72
+  },
+  "base_crowns": {
+   "F": 40,
+   "E": 90,
+   "D": 200,
+   "C": 450,
+   "B": 1000,
+   "A": 2200,
+   "S": 5000
+  },
+  "risk_crowns_step": 0.1,
+  "risk_crowns_cap": 10,
+  "points_risk": {
+   "per": 0.05,
+   "min": 0.8,
+   "max": 1.5
+  },
+  "hazards": {
+   "night": 1,
+   "storm": 1,
+   "far_tiles": 150,
+   "far": 1,
+   "boss": 4
+  },
+  "urgency": [
+   1.0,
+   1.5
+  ],
+  "reach_tiles": 400,
+  "deliver_reach_tiles": 150,
+  "marker": {
+   "hunt_ring_tiles": 4,
+   "min_ring_tiles": 3
+  },
+  "surplus_frac": 1.25,
+  "defend_topup_max": 0.2,
+  "xp_by_rank": {
+   "F": 60,
+   "E": 140,
+   "D": 320,
+   "C": 700,
+   "B": 1500,
+   "A": 3200,
+   "S": 7000
+  },
+  "item_reward_table": "quest_reward",
+  "item_reward_chance": {
+   "F": 0.15,
+   "E": 0.2,
+   "D": 0.25,
+   "C": 0.3,
+   "B": 0.4,
+   "A": 0.5,
+   "S": 0.6
+  },
+  "levels_per_rank_mid": {
+   "F": 4,
+   "E": 11,
+   "D": 19,
+   "C": 30,
+   "B": 44,
+   "A": 62,
+   "S": 82
+  },
+  "hero_head_start_h": 2,
+  "seasonal": [
+   {
+    "id": "spring_convoy",
+    "season": 0,
+    "days": [
+     1,
+     10
+    ],
+    "count": 8,
+    "level_add": 0
+   },
+   {
+    "id": "harvest_defence",
+    "season": 2,
+    "days": [
+     12,
+     28
+    ],
+    "count": 10,
+    "level_add": 1
+   },
+   {
+    "id": "winter_relief",
+    "season": 3,
+    "days": [
+     1,
+     20
+    ],
+    "count": 8,
+    "level_add": 1
+   },
+   {
+    "id": "blood_moon_hunt",
+    "season": -1,
+    "days": [
+     1,
+     28
+    ],
+    "count": 12,
+    "level_add": 3,
+    "blood_moon": true
+   }
+  ]
+ },
+ "templates": [
+  {
+   "id": "clear_nest",
+   "gone_taken": "keep",
+   "quest": "dyn_clear_nest",
+   "kind": "clear_nest",
+   "trigger": {
+    "signal": "pressure",
+    "threshold": 50,
+    "full": 100
+   },
+   "target": "nest",
+   "base_days": 10,
+   "count": {
+    "per_value": 0.1,
+    "min": 4,
+    "max": 12
+   },
+   "boss": false,
+   "failure_effects": [
+    {
+     "kind": "prosperity",
+     "amount": -20,
+     "days": 10
+    },
+    {
+     "kind": "safety",
+     "n": 2
+    },
+    {
+     "kind": "pressure"
+    }
+   ],
+   "npc_actions": [
+    "travel_to",
+    "fight_monsters"
+   ],
+   "cooldown_days": 3,
+   "max_open": 1,
+   "repeat_key": "zone",
+   "immediate": false,
+   "funding": "town"
+  },
+  {
+   "id": "hunt_rare",
+   "gone_taken": "cancel",
+   "quest": "dyn_hunt_rare",
+   "kind": "hunt",
+   "trigger": {
+    "signal": "elite",
+    "threshold": 1,
+    "full": 1
+   },
+   "target": "elite",
+   "base_days": 12,
+   "count": {
+    "per_value": 0,
+    "min": 1,
+    "max": 1
+   },
+   "boss": false,
+   "failure_effects": [
+    {
+     "kind": "prosperity",
+     "amount": -8,
+     "days": 7
+    }
+   ],
+   "npc_actions": [
+    "travel_to",
+    "fight_monsters"
+   ],
+   "cooldown_days": 2,
+   "max_open": 2,
+   "repeat_key": "zone",
+   "immediate": false,
+   "funding": "town"
+  },
+  {
+   "id": "escort_caravan",
+   "gone_taken": "fail",
+   "quest": "dyn_escort_caravan",
+   "kind": "escort",
+   "trigger": {
+    "signal": "caravan",
+    "threshold": 0.25,
+    "full": 0.6
+   },
+   "target": "caravan",
+   "base_days": 4,
+   "count": {
+    "per_value": 0,
+    "min": 1,
+    "max": 1
+   },
+   "boss": false,
+   "failure_effects": [
+    {
+     "kind": "ambush_risk",
+     "mult": 1.5,
+     "days": 7
+    },
+    {
+     "kind": "prosperity",
+     "amount": -10,
+     "days": 7
+    }
+   ],
+   "npc_actions": [
+    "escort"
+   ],
+   "cooldown_days": 0,
+   "max_open": 2,
+   "repeat_key": "town",
+   "immediate": true,
+   "funding": "town"
+  },
+  {
+   "id": "deliver_goods",
+   "gone_taken": "cancel",
+   "quest": "dyn_deliver_goods",
+   "kind": "deliver",
+   "trigger": {
+    "signal": "request",
+    "threshold": 1,
+    "full": 1
+   },
+   "target": "request_surplus",
+   "base_days": 5,
+   "count": {
+    "per_value": 0,
+    "min": 1,
+    "max": 1
+   },
+   "boss": false,
+   "failure_effects": [
+    {
+     "kind": "prosperity",
+     "amount": -10,
+     "days": 7
+    },
+    {
+     "kind": "stock_shock",
+     "frac": 0.7
+    }
+   ],
+   "npc_actions": [
+    "deliver"
+   ],
+   "cooldown_days": 1,
+   "max_open": 3,
+   "repeat_key": "town",
+   "immediate": false,
+   "funding": "request"
+  },
+  {
+   "id": "gather_materials",
+   "gone_taken": "cancel",
+   "quest": "dyn_gather_materials",
+   "kind": "gather",
+   "trigger": {
+    "signal": "request",
+    "threshold": 1,
+    "full": 1
+   },
+   "target": "request_raw",
+   "base_days": 12,
+   "count": {
+    "per_value": 0,
+    "min": 1,
+    "max": 1
+   },
+   "boss": false,
+   "raw_goods": [
+    "grain",
+    "meat",
+    "fish",
+    "timber",
+    "ore",
+    "coal",
+    "herbs",
+    "leather",
+    "bones"
+   ],
+   "failure_effects": [
+    {
+     "kind": "prosperity",
+     "amount": -8,
+     "days": 7
+    },
+    {
+     "kind": "stock_shock",
+     "frac": 0.8
+    }
+   ],
+   "npc_actions": [
+    "gather"
+   ],
+   "cooldown_days": 1,
+   "max_open": 3,
+   "repeat_key": "town",
+   "immediate": false,
+   "funding": "request"
+  },
+  {
+   "id": "investigate_disappearance",
+   "gone_taken": "keep",
+   "quest": "dyn_investigate",
+   "kind": "investigate",
+   "trigger": {
+    "signal": "missing",
+    "threshold": 2,
+    "full": 6
+   },
+   "target": "missing_npc",
+   "base_days": 8,
+   "count": {
+    "per_value": 0,
+    "min": 1,
+    "max": 1
+   },
+   "boss": false,
+   "failure_effects": [
+    {
+     "kind": "npc_missing"
+    },
+    {
+     "kind": "prosperity",
+     "amount": -6,
+     "days": 7
+    }
+   ],
+   "npc_actions": [
+    "scout"
+   ],
+   "cooldown_days": 1,
+   "max_open": 2,
+   "repeat_key": "town",
+   "immediate": false,
+   "funding": "town"
+  },
+  {
+   "id": "defend",
+   "gone_taken": "keep",
+   "quest": "dyn_defend",
+   "kind": "defend",
+   "trigger": {
+    "signal": "raid_warning",
+    "threshold": 6,
+    "full": 12,
+    "ratio": 0.9
+   },
+   "target": "raid",
+   "base_days": 1,
+   "deadline": "raid_eta",
+   "count": {
+    "per_value": 0,
+    "min": 1,
+    "max": 1
+   },
+   "boss": false,
+   "failure_effects": [
+    {
+     "kind": "raid_unaided"
+    },
+    {
+     "kind": "prosperity",
+     "amount": -15,
+     "days": 10
+    },
+    {
+     "kind": "safety",
+     "n": 3
+    }
+   ],
+   "npc_actions": [
+    "patrol",
+    "fight_monsters"
+   ],
+   "cooldown_days": 0,
+   "max_open": 1,
+   "repeat_key": "town",
+   "immediate": true,
+   "funding": "town",
+   "urgent": true
+  },
+  {
+   "id": "rescue_npc",
+   "gone_taken": "keep",
+   "quest": "dyn_rescue_npc",
+   "kind": "rescue",
+   "trigger": {
+    "signal": "captive",
+    "threshold": 1,
+    "full": 1
+   },
+   "target": "captive",
+   "base_days": 3,
+   "count": {
+    "per_value": 0,
+    "min": 6,
+    "max": 6
+   },
+   "boss": false,
+   "failure_effects": [
+    {
+     "kind": "captive_lost"
+    },
+    {
+     "kind": "prosperity",
+     "amount": -10,
+     "days": 7
+    }
+   ],
+   "npc_actions": [
+    "fight_monsters",
+    "escort"
+   ],
+   "cooldown_days": 0,
+   "max_open": 1,
+   "repeat_key": "town",
+   "immediate": false,
+   "funding": "town",
+   "urgent": true
+  },
+  {
+   "id": "bounty",
+   "gone_taken": "cancel",
+   "quest": "dyn_bounty",
+   "kind": "bounty",
+   "trigger": {
+    "signal": "criminal",
+    "threshold": 200,
+    "full": 1000
+   },
+   "target": "criminal",
+   "base_days": 14,
+   "count": {
+    "per_value": 0,
+    "min": 1,
+    "max": 1
+   },
+   "boss": false,
+   "failure_effects": [
+    {
+     "kind": "safety",
+     "n": 2
+    },
+    {
+     "kind": "prosperity",
+     "amount": -5,
+     "days": 7
+    }
+   ],
+   "npc_actions": [
+    "fight_monsters"
+   ],
+   "cooldown_days": 3,
+   "max_open": 1,
+   "repeat_key": "town",
+   "immediate": false,
+   "funding": "town"
+  },
+  {
+   "id": "seasonal_event",
+   "gone_taken": "keep",
+   "quest": "dyn_seasonal",
+   "kind": "hunt",
+   "trigger": {
+    "signal": "calendar",
+    "threshold": 1,
+    "full": 1
+   },
+   "target": "seasonal",
+   "base_days": 28,
+   "deadline": "season_end",
+   "count": {
+    "per_value": 0,
+    "min": 8,
+    "max": 12
+   },
+   "boss": false,
+   "failure_effects": [
+    {
+     "kind": "prosperity",
+     "amount": -8,
+     "days": 7
+    }
+   ],
+   "npc_actions": [
+    "travel_to",
+    "fight_monsters"
+   ],
+   "cooldown_days": 7,
+   "max_open": 1,
+   "repeat_key": "town",
+   "immediate": false,
+   "funding": "town"
+  }
+ ]
+}

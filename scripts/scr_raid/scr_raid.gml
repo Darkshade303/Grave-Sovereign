@@ -587,6 +587,16 @@ function raid__warn(_R, _now) {
     raid_toast(T("raid.toast.sighted", [raid_dir__town_name(_R.town), raid_eta_text(_p.eta_min)]), "warn");
 }
 
+/// @function raid_warn_now(raid_id)
+/// @description Step 57 dev (`raid warn`): the scouts sight a raid at once (emits raid_warned).
+/// @returns {Bool}
+function raid_warn_now(_rid) {
+    var _R = raid_get(_rid);
+    if (_R == undefined || _R.phase != RaidPhase.APPROACH) return false;
+    if (!_R.warned) raid__warn(_R, clock_total()); else evt_emit("raid_warned", { raid_id: _R.id, town_id: _R.town, eta_min: max(0, _R.eta - clock_total()) });
+    return true;
+}
+
 /// The raiders are inside the towers' sight: the alarm bell rings.
 function raid__alarm(_R, _now) {
     var _G = global.__threats;

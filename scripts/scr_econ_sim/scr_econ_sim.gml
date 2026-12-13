@@ -911,7 +911,7 @@ function econ_ledger_totals() {
 }
 
 /// @function econ_money_supply()
-/// @description Crowns in treasuries, people's purses and the hero's purse.
+/// @description Crowns in treasuries, people's purses, the hero's purse and guild escrow (Step 57).
 /// @returns {Real}
 function econ_money_supply() {
     var _sum = econ_gold();
@@ -922,6 +922,7 @@ function econ_money_supply() {
         var _L = npc_town_list(_ids[_t]);
         for (var _i = 0; _i < array_length(_L); _i++) if (!_L[_i].dead) _sum += _L[_i].gold;
     }
+    if (variable_global_exists("__qgen") && global.__qgen != undefined) _sum += quest_post_escrow_total();    // Step 57: escrow is a transfer
     return _sum;
 }
 
@@ -929,7 +930,7 @@ function econ_money_supply() {
 /// are transfers.
 function econ_sim__on_currency(_p) {
     var _r = _p.reason;
-    if (_r == "shop_buy" || _r == "shop_sell" || _r == "shop_buyback" || _r == "econ_request") return;     // transfers
+    if (_r == "shop_buy" || _r == "shop_sell" || _r == "shop_buyback" || _r == "econ_request" || _r == "guild_escrow") return;     // transfers (Step 57: guild escrow payouts)
     if (_p.delta > 0) econ_ledger_post("faucet", (_r == "") ? "other" : _r, _p.delta);
     else if (_p.delta < 0) econ_ledger_post("sink", (_r == "shop_repair") ? "repair_fee" : ((_r == "") ? "other" : _r), -_p.delta);
 }

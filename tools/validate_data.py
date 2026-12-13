@@ -4514,6 +4514,83 @@ def schema_events(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> 
     ids[rel] = seen
 
 
+# ------------------------------------------------------------------------------------- Step 57: quest templates
+
+QGEN_SIGNALS = {"pressure", "elite", "caravan", "request", "missing", "raid_warning", "captive", "criminal", "calendar"}
+QGEN_TARGETS = {"nest", "elite", "caravan", "request_surplus", "request_raw", "missing_npc", "raid", "captive", "criminal", "seasonal"}
+QGEN_FX = {"prosperity", "safety", "stock_shock", "raid_unaided", "ambush_risk", "captive_lost", "npc_missing", "pressure"}
+QGEN_ACTIONS = {"travel_to", "fight_monsters", "escort", "deliver", "gather", "scout", "patrol"}
+QGEN_TYPES = {"clear_nest", "hunt_rare", "escort_caravan", "deliver_goods", "gather_materials", "investigate_disappearance",
+              "defend", "rescue_npc", "bounty", "seasonal_event"}
+
+
+def schema_quest_templates(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    """quest_templates.json (docs/schemas/quest_templates.md)."""
+    if not isinstance(doc, dict):
+        rep.error(rel, "-", "-", "must be an object")
+        return
+    s = doc.get("settings", {})
+    for fld in ("base_crowns", "xp_by_rank", "item_reward_chance", "levels_per_rank_mid"):
+        if sorted(s.get(fld, {})) != sorted(GUILD_RANKS):
+            rep.error(rel, "settings", fld, "one value for each rank F..S")
+    if sorted(s.get("rank_levels", {})) != sorted(GUILD_RANKS[:-1]):
+        rep.error(rel, "settings", "rank_levels", "upper levels for F..A (S is the rest)")
+    lv = [s.get("rank_levels", {}).get(r, 0) for r in GUILD_RANKS[:-1]]
+    if lv != sorted(lv):
+        rep.error(rel, "settings", "rank_levels", "must rise with the rank")
+    for ht in ("outpost", "branch", "hq"):
+        if not isinstance(s.get("generated_cap", {}).get(ht), int):
+            rep.error(rel, "settings.generated_cap", ht, "whole number")
+    mults = s.get("repeat", {}).get("mults", [])
+    if not mults or mults[0] != 1.0 or mults != sorted(mults, reverse=True):
+        rep.error(rel, "settings.repeat", "mults", "starts at 1.0 and falls")
+    if s.get("item_reward_table") and s["item_reward_table"] not in _ids_of("loot_tables.json"):
+        rep.error(rel, "settings", "item_reward_table", f"unknown loot table '{s['item_reward_table']}'")
+    goods = _ids_of("goods.json")
+    quests = _quest_ids()
+    seen: set[str] = set()
+    for t in doc.get("templates", []):
+        tid = t.get("id", "?")
+        if tid in seen:
+            rep.error(rel, tid, "id", "duplicate template")
+        seen.add(tid)
+        if tid not in QGEN_TYPES:
+            rep.error(rel, tid, "id", "one of the 10 Step 57 template types")
+        q = quests.get(t.get("quest", ""))
+        if q is None or not q.get("template") or q.get("type") != "dynamic":
+            rep.error(rel, tid, "quest", f"'{t.get('quest')}' must be a dynamic template quest")
+        tr = t.get("trigger", {})
+        if tr.get("signal") not in QGEN_SIGNALS:
+            rep.error(rel, tid, "trigger.signal", f"unknown signal '{tr.get('signal')}'")
+        if not isinstance(tr.get("threshold"), (int, float)) or not isinstance(tr.get("full"), (int, float)) or tr["full"] < tr["threshold"]:
+            rep.error(rel, tid, "trigger", "threshold and full are numbers, full >= threshold")
+        if t.get("target") not in QGEN_TARGETS:
+            rep.error(rel, tid, "target", f"unknown target resolver '{t.get('target')}'")
+        if not isinstance(t.get("base_days"), (int, float)) or t["base_days"] < 1:
+            rep.error(rel, tid, "base_days", "number >= 1")
+        if t.get("deadline", "base") not in ("base", "raid_eta", "season_end"):
+            rep.error(rel, tid, "deadline", "base, raid_eta or season_end")
+        if t.get("funding") not in ("town", "request"):
+            rep.error(rel, tid, "funding", "town or request")
+        if t.get("gone_taken") not in ("cancel", "fail", "keep"):
+            rep.error(rel, tid, "gone_taken", "cancel, fail or keep")
+        if t.get("repeat_key") not in ("town", "zone"):
+            rep.error(rel, tid, "repeat_key", "town or zone")
+        for i, fx in enumerate(t.get("failure_effects", [])):
+            if fx.get("kind") not in QGEN_FX:
+                rep.error(rel, tid, f"failure_effects[{i}]", f"unknown effect '{fx.get('kind')}'")
+        if not t.get("npc_actions") or not set(t["npc_actions"]) <= QGEN_ACTIONS:
+            rep.error(rel, tid, "npc_actions", "Step 47 actions: " + ", ".join(sorted(QGEN_ACTIONS)))
+        for g in t.get("raw_goods", []):
+            if g not in goods:
+                rep.error(rel, tid, "raw_goods", f"unknown good '{g}'")
+        for fld in ("cooldown_days", "max_open"):
+            if not isinstance(t.get(fld), int) or t[fld] < 0:
+                rep.error(rel, tid, fld, "whole number >= 0")
+    if seen != QGEN_TYPES:
+        rep.error(rel, "templates", "id", "missing: " + ", ".join(sorted(QGEN_TYPES - seen)))
+
+
 SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "actions": schema_npc_ai, "goals": schema_npc_ai,
     "schedules": schema_npc_life,
@@ -4560,6 +4637,7 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "threats": schema_threats,
     "events": schema_events,
     "guild": schema_guild,
+    "quest_templates": schema_quest_templates,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
@@ -4580,7 +4658,8 @@ def schema_for(rel: str) -> str | None:
         return "cutscene"
     if p.parent.name == "dialogue":
         return "dialogue"
-    if p.name in ("flags.json", "barks.json", "backgrounds.json", "grudges.json", "raid_templates.json", "threats.json", "events.json", "guild.json"):
+    if p.name in ("flags.json", "barks.json", "backgrounds.json", "grudges.json", "raid_templates.json", "threats.json", "events.json", "guild.json",
+                  "quest_templates.json"):
         return p.stem
     if p.name == "shops.json":
         return "shops"

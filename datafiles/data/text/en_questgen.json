@@ -1,0 +1,164 @@
+{
+ "quest": {
+  "dyn_clear_nest": {
+   "name": "Clear the Lair near {place}",
+   "summary": "Monsters breed in {place} and grow bolder each night. {town_name} pays to thin them out.",
+   "s1": {
+    "title": "Clear the Lair near {place}"
+   },
+   "kill": "Slay monsters in {place}"
+  },
+  "dyn_hunt_rare": {
+   "name": "Hunt: {target_name}",
+   "summary": "A rare {target_name} has been seen in {place}. {town_name} wants it dead.",
+   "s1": {
+    "title": "Hunt: {target_name}"
+   },
+   "kill": "Slay the {target_name}"
+  },
+  "dyn_escort_caravan": {
+   "name": "Escort the caravan to {dest_name}",
+   "summary": "A caravan has left {town_name} on a dangerous road. See it safely into {dest_name}.",
+   "s1": {
+    "title": "Escort the caravan to {dest_name}"
+   },
+   "arrive": "Travel with the caravan until it reaches {dest_name}"
+  },
+  "dyn_deliver_goods": {
+   "name": "Deliver {good_name} to {town_name}",
+   "summary": "{town_name} is short of {good_name}. Bring {qty} and sell them there; a nearby town has plenty.",
+   "s1": {
+    "title": "Deliver {good_name} to {town_name}"
+   },
+   "fill": "Sell {qty} {good_name} in {town_name}"
+  },
+  "dyn_gather_materials": {
+   "name": "Gather {good_name} for {town_name}",
+   "summary": "{town_name} needs {qty} {good_name}. Gather or buy them and sell them there.",
+   "s1": {
+    "title": "Gather {good_name} for {town_name}"
+   },
+   "fill": "Sell {qty} {good_name} in {town_name}"
+  },
+  "dyn_investigate": {
+   "name": "Missing: {npc_name}",
+   "summary": "{npc_name} of {town_name} has not been seen for days. Search {place} for any trace.",
+   "s1": {
+    "title": "Missing: {npc_name}"
+   },
+   "reach": "Search {place}"
+  },
+  "dyn_defend": {
+   "name": "Defend {town_name}",
+   "summary": "Scouts have sighted raiders marching on {town_name}. Stand with the defenders until the raid is over.",
+   "s1": {
+    "title": "Defend {town_name}"
+   },
+   "hold": "Help {town_name} repel the raid"
+  },
+  "dyn_rescue_npc": {
+   "name": "Rescue {npc_name}",
+   "summary": "{npc_name} of {town_name} was taken. Break the captors in {place} before it is too late.",
+   "s1": {
+    "title": "Rescue {npc_name}"
+   },
+   "kill": "Defeat the captors in {place}"
+  },
+  "dyn_bounty": {
+   "name": "Bounty: {target_name}",
+   "summary": "{town_name} has put a price on {target_name}, last seen near {place}.",
+   "s1": {
+    "title": "Bounty: {target_name}"
+   },
+   "kill": "Bring down {target_name}"
+  },
+  "dyn_seasonal": {
+   "name": "{event_name}",
+   "summary": "{town_name} calls for hands for the {event_name}: clear {place} while the season lasts.",
+   "s1": {
+    "title": "{event_name}"
+   },
+   "kill": "Slay monsters in {place}"
+  }
+ },
+ "questgen": {
+  "outlaw": "Outlaw #{n}",
+  "good": {
+   "food": "food",
+   "grain": "grain",
+   "meat": "meat",
+   "fish": "fish",
+   "timber": "timber",
+   "ore": "ore",
+   "coal": "coal",
+   "ingots": "ingots",
+   "tools": "tools",
+   "weapons": "weapons",
+   "armour": "armour",
+   "herbs": "herbs",
+   "potions": "potions",
+   "leather": "leather",
+   "cloth": "cloth",
+   "luxuries": "luxuries",
+   "relics": "relics",
+   "bones": "bones"
+  },
+  "seasonal": {
+   "spring_convoy": "Spring Convoy",
+   "harvest_defence": "Harvest Defence",
+   "winter_relief": "Winter Relief",
+   "blood_moon_hunt": "Blood Moon Hunt"
+  },
+  "why": {
+   "pressure": "monster pressure {v} (needs {t})",
+   "elite": "a rare {place} roams nearby",
+   "caravan": "caravan ambush chance {v} % (needs {t} %)",
+   "request": "{town} asks for {qty} {good}",
+   "missing": "{name} missing for {v} days",
+   "raid_warning": "raid on {town} in {v} h, defence ratio {r}",
+   "captive": "{name} held captive",
+   "criminal": "a bounty of {v} crowns",
+   "calendar": "the {event} season"
+  },
+  "board": {
+   "repeat": "(repeat x{m})",
+   "funded": "paid by {town}",
+   "request": "paid on sale by {town}",
+   "reason": "Posted because: {why}"
+  },
+  "msg": {
+   "cancelled": "Guild posting cancelled: {name} ({why})",
+   "beaten": "Beaten to it: {name}",
+   "expired_fx": "{name} expired unanswered.",
+   "unfunded": "{town} cannot fund a posting"
+  },
+  "cancel": {
+   "target_gone": "the target is gone",
+   "nest_quiet": "the lair has gone quiet",
+   "filled": "someone else filled the request",
+   "returned": "they came home",
+   "raid_over": "the raid is over",
+   "caravan_gone": "the caravan is gone",
+   "hall_closed": "the hall closed",
+   "town_destroyed": "the town was destroyed",
+   "freed": "the captive is free"
+  },
+  "chron": {
+   "failed": "{0}: the guild posting \"{1}\" went unanswered.",
+   "completed": "{0} completed the guild posting \"{1}\".",
+   "pressure": "Monsters around {0} grow bolder: nobody cleared the lair.",
+   "ambush_risk": "The road from {0} grows more dangerous: no escort came.",
+   "stock_shock": "{0} ran short of {1}: nobody answered the call.",
+   "npc_missing": "{1} of {0} is now counted among the missing.",
+   "captive_lost": "{1} of {0} was never rescued.",
+   "raid_unaided": "{0} faced the raiders without help from the guild.",
+   "prosperity": "{0} suffers for the unanswered call.",
+   "safety": "{0} feels less safe."
+  }
+ },
+ "guild": {
+  "state": {
+   "cancelled": "Cancelled"
+  }
+ }
+}

@@ -1,0 +1,668 @@
+{
+ "schema": 1,
+ "line": "dynamic",
+ "quests": [
+  {
+   "id": "dyn_clear_nest",
+   "type": "dynamic",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone",
+    "pid",
+    "town_name",
+    "count",
+    "source"
+   ],
+   "name": "quest.dyn_clear_nest.name",
+   "summary": "quest.dyn_clear_nest.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "dynamic",
+    "clear_nest"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.dyn_clear_nest.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "text": "quest.dyn_clear_nest.kill",
+       "kind": "kill",
+       "zone": "$zone",
+       "count": "$count"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": []
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "clear_nest",
+    "level": 1,
+    "level_max": 100,
+    "risk": 1.0,
+    "deadline_days": 1,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      1,
+      100
+     ]
+    },
+    "trial": false,
+    "observed": false,
+    "dynamic": true
+   }
+  },
+  {
+   "id": "dyn_hunt_rare",
+   "type": "dynamic",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone",
+    "pid",
+    "town_name",
+    "def",
+    "target_name"
+   ],
+   "name": "quest.dyn_hunt_rare.name",
+   "summary": "quest.dyn_hunt_rare.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "dynamic",
+    "hunt"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.dyn_hunt_rare.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "text": "quest.dyn_hunt_rare.kill",
+       "kind": "kill",
+       "def": "$def",
+       "zone": "$zone",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": []
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "hunt",
+    "level": 1,
+    "level_max": 100,
+    "risk": 1.0,
+    "deadline_days": 1,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      1,
+      100
+     ]
+    },
+    "trial": false,
+    "observed": false,
+    "dynamic": true
+   }
+  },
+  {
+   "id": "dyn_escort_caravan",
+   "type": "dynamic",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone",
+    "pid",
+    "town_name",
+    "caravan",
+    "dest_name"
+   ],
+   "name": "quest.dyn_escort_caravan.name",
+   "summary": "quest.dyn_escort_caravan.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "dynamic",
+    "escort"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.dyn_escort_caravan.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "arrive",
+       "text": "quest.dyn_escort_caravan.arrive",
+       "kind": "event",
+       "event": "econ_caravan_arrived",
+       "match": {
+        "caravan_id": "$caravan",
+        "escorted": true
+       }
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": []
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "escort",
+    "level": 1,
+    "level_max": 100,
+    "risk": 1.0,
+    "deadline_days": 1,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      1,
+      100
+     ]
+    },
+    "trial": false,
+    "observed": false,
+    "dynamic": true
+   }
+  },
+  {
+   "id": "dyn_deliver_goods",
+   "type": "dynamic",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone",
+    "pid",
+    "town_name",
+    "town",
+    "good",
+    "good_name",
+    "qty"
+   ],
+   "name": "quest.dyn_deliver_goods.name",
+   "summary": "quest.dyn_deliver_goods.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "dynamic",
+    "deliver"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.dyn_deliver_goods.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "fill",
+       "text": "quest.dyn_deliver_goods.fill",
+       "kind": "event",
+       "event": "econ_request_fulfilled",
+       "match": {
+        "town_id": "$town",
+        "good": "$good",
+        "by": "hero",
+        "done": true
+       }
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": []
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "deliver",
+    "level": 1,
+    "level_max": 100,
+    "risk": 1.0,
+    "deadline_days": 1,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      1,
+      100
+     ]
+    },
+    "trial": false,
+    "observed": false,
+    "dynamic": true
+   }
+  },
+  {
+   "id": "dyn_gather_materials",
+   "type": "dynamic",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone",
+    "pid",
+    "town_name",
+    "town",
+    "good",
+    "good_name",
+    "qty"
+   ],
+   "name": "quest.dyn_gather_materials.name",
+   "summary": "quest.dyn_gather_materials.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "dynamic",
+    "gather"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.dyn_gather_materials.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "fill",
+       "text": "quest.dyn_gather_materials.fill",
+       "kind": "event",
+       "event": "econ_request_fulfilled",
+       "match": {
+        "town_id": "$town",
+        "good": "$good",
+        "by": "hero",
+        "done": true
+       }
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": []
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "gather",
+    "level": 1,
+    "level_max": 100,
+    "risk": 1.0,
+    "deadline_days": 1,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      1,
+      100
+     ]
+    },
+    "trial": false,
+    "observed": false,
+    "dynamic": true
+   }
+  },
+  {
+   "id": "dyn_investigate",
+   "type": "dynamic",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone",
+    "pid",
+    "town_name",
+    "npc",
+    "npc_name"
+   ],
+   "name": "quest.dyn_investigate.name",
+   "summary": "quest.dyn_investigate.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "dynamic",
+    "investigate"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.dyn_investigate.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "reach",
+       "text": "quest.dyn_investigate.reach",
+       "kind": "reach",
+       "zone": "$zone",
+       "radius": 8
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": []
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "investigate",
+    "level": 1,
+    "level_max": 100,
+    "risk": 1.0,
+    "deadline_days": 1,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      1,
+      100
+     ]
+    },
+    "trial": false,
+    "observed": false,
+    "dynamic": true
+   }
+  },
+  {
+   "id": "dyn_defend",
+   "type": "dynamic",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone",
+    "pid",
+    "town_name",
+    "raid"
+   ],
+   "name": "quest.dyn_defend.name",
+   "summary": "quest.dyn_defend.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "dynamic",
+    "defend"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.dyn_defend.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "hold",
+       "text": "quest.dyn_defend.hold",
+       "kind": "event",
+       "event": "guild_target_done",
+       "match": {
+        "pid": "$pid"
+       }
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": []
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "defend",
+    "level": 1,
+    "level_max": 100,
+    "risk": 1.0,
+    "deadline_days": 1,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      1,
+      100
+     ]
+    },
+    "trial": false,
+    "observed": false,
+    "dynamic": true
+   }
+  },
+  {
+   "id": "dyn_rescue_npc",
+   "type": "dynamic",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone",
+    "pid",
+    "town_name",
+    "npc",
+    "npc_name",
+    "count"
+   ],
+   "name": "quest.dyn_rescue_npc.name",
+   "summary": "quest.dyn_rescue_npc.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "dynamic",
+    "rescue"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.dyn_rescue_npc.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "text": "quest.dyn_rescue_npc.kill",
+       "kind": "kill",
+       "zone": "$zone",
+       "count": "$count"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": []
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "rescue",
+    "level": 1,
+    "level_max": 100,
+    "risk": 1.0,
+    "deadline_days": 1,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      1,
+      100
+     ]
+    },
+    "trial": false,
+    "observed": false,
+    "dynamic": true
+   }
+  },
+  {
+   "id": "dyn_bounty",
+   "type": "dynamic",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone",
+    "pid",
+    "town_name",
+    "family",
+    "target_name",
+    "count"
+   ],
+   "name": "quest.dyn_bounty.name",
+   "summary": "quest.dyn_bounty.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "dynamic",
+    "bounty"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.dyn_bounty.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "text": "quest.dyn_bounty.kill",
+       "kind": "kill",
+       "family": "$family",
+       "zone": "$zone",
+       "count": "$count"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": []
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "bounty",
+    "level": 1,
+    "level_max": 100,
+    "risk": 1.0,
+    "deadline_days": 1,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      1,
+      100
+     ]
+    },
+    "trial": false,
+    "observed": false,
+    "dynamic": true
+   }
+  },
+  {
+   "id": "dyn_seasonal",
+   "type": "dynamic",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone",
+    "pid",
+    "town_name",
+    "event_name",
+    "count"
+   ],
+   "name": "quest.dyn_seasonal.name",
+   "summary": "quest.dyn_seasonal.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "dynamic",
+    "hunt"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.dyn_seasonal.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "text": "quest.dyn_seasonal.kill",
+       "kind": "kill",
+       "zone": "$zone",
+       "count": "$count"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": []
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "hunt",
+    "level": 1,
+    "level_max": 100,
+    "risk": 1.0,
+    "deadline_days": 1,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      1,
+      100
+     ]
+    },
+    "trial": false,
+    "observed": false,
+    "dynamic": true
+   }
+  }
+ ]
+}

@@ -442,7 +442,10 @@ function econ_trade__arrive(_cv, _now) {
     if (_wg != undefined) sim_action_set(_wg, "idle_at", { px: _at[0], py: _at[1], dur: _B.unload_min }, _now);
     econ_trade__crew_kick(econ_trade__crew_ids(_cv));
     _R.stats.arrived += 1;
-    evt_emit("econ_caravan_arrived", { caravan_id: _cv.id, from: _cv.home, to: _cv.to });
+    // Step 57: `escorted` = the hero is with the wagon (its body is on screen) or waits at the gate (escort postings)
+    var _h = actor_player_hero();
+    var _esc = (_wg != undefined && _wg.body) || (_h != undefined && _h.map_id == WMAPS_OVERWORLD && point_distance(_h.pos_x, _h.pos_y, _at[0], _at[1]) <= 24 * TILE);
+    evt_emit("econ_caravan_arrived", { caravan_id: _cv.id, from: _cv.home, to: _cv.to, escorted: _esc });
 }
 
 /// Unloaded: buy a return cargo for home if the margin rule allows (home pays the destination), then take the road back.
@@ -652,3 +655,18 @@ function econ_trade__loot(_I, _verb, _actor) {
     return T("econ.loot.took", { n: _took });
 }
 
+/// @function econ_caravan_ambush_chance(caravan_id)
+/// @description Step 57 (escort signal): chance that the current leg sees an ambush, from the Step 50 formula
+///              (econ_ambush_p per check, one check per game day on the road): 1 - (1 - p)^checks.
+/// @returns {Real} 0..1
+function econ_caravan_ambush_chance(_id) {
+    var _cv = econ_caravan(_id);
+    if (_cv == undefined) return 0;
+    var _E = econ_route(_cv.from, _cv.dst);
+    if (_E == undefined) return 0;
+    var _side = econ_trade__side(_cv, clock_total());
+    var _gp = 0;
+    for (var _i = 0; _i < array_length(_side); _i++) _gp += _side[_i].pw;
+    var _p = econ_ambush_p(_E.danger, _gp, econ_threat_power(_E.danger, _E.level));
+    return 1 - power(1 - clamp(_p, 0, 1), max(1, _cv.nchk));
+}

@@ -587,3 +587,28 @@ function spawn__restore_list(_list) {
         _Z.living += 1;
     }
 }
+
+/// @function spawn_zone_area(zone_id)
+/// @description Step 57: the circle a spawn zone's monsters appear in (quest markers show it instead of a pin).
+/// @returns {Struct|Undefined} {x, y, r} in tiles
+function spawn_zone_area(_id) {
+    if (!variable_global_exists("__spawn") || global.__spawn == undefined || spawn_zones() == undefined) return undefined;
+    var _Z = spawn__zone(_id);
+    return (_Z == undefined) ? undefined : { x: _Z.x / TILE, y: _Z.y / TILE, r: _Z.r / TILE };
+}
+
+/// @function spawn_elite_list()
+/// @description Step 57 (hunt_rare signal): every living elite zone monster, abstract or on screen (Sim source "spawn").
+/// @returns {Array<Struct>} {aid, def, zone, lv, tx, ty} by agent id (new array)
+function spawn_elite_list() {
+    var _out = [];
+    if (!variable_global_exists("__sim") || global.__sim == undefined) return _out;
+    var _L = sim_agents_of("spawn");
+    for (var _i = 0; _i < array_length(_L); _i++) {
+        var _g = _L[_i];
+        var _m = _g[$ "meta"];
+        if (!is_struct(_m) || !(_m[$ "elite"] ?? false) || _g.map_id != WMAPS_OVERWORLD) continue;
+        array_push(_out, { aid: _g.aid, def: _g.def_id, zone: _m[$ "zone"] ?? "", lv: _g.level, tx: floor(_g.px / TILE), ty: floor(_g.py / TILE) });
+    }
+    return _out;
+}

@@ -1,5 +1,8 @@
 # Adventurers' Guild (Step 56)
 
+> Step 57 (dynamic quests) puts a generator in front of the authored quest source: generated postings (escrow, repeat
+> rates, failure effects) share these boards and the desk. See `docs/systems/dynamic_quests.md`; save module `guild` is v2.
+
 Status: **Part A written 2026-12-12 (KI-063); Part B written 2026-12-13 (KI-064). `check_all --fast` ALL OK, lint 0 errors;
 neither part compiled or played yet.**
 Part A is the guild's model: ranks, points, trials, registration and the card, standing, penalties, the alias and its

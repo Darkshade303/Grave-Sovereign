@@ -42,14 +42,16 @@ function guild_init() {
     guild_expose_init();
     guild_registry_init();
     guild_halls_init();                                           // part B: halls in the world, staff, screens
+    quest_gen_init();                                             // Step 57: the dynamic quest generator (state in st.qg)
     sim_hook_register("guild_day", "day", 800, guild__day_hook);
     if (variable_global_exists("__tree") && global.__tree != undefined) tree_system_register("guild", true);    // planned guild perks go live
-    save_register("guild", 1, guild__save, guild__load, undefined, 172, ["quest", "npcs"]);
+    save_register("guild", 2, guild__save, guild__load, guild__migrate, 172, ["quest", "npcs"]);     // v2: Step 57 postings + st.qg
 }
 
 /// @function guild_shutdown()
 function guild_shutdown() {
     if (!variable_global_exists("__guild") || global.__guild == undefined) return;
+    quest_gen_shutdown();
     guild_halls_shutdown();
     evt_off_owner(GUILD_OWNER);
     sim_hook_unregister("guild_day");
@@ -67,7 +69,8 @@ function guild__state_new() {
         gear_day: -1, gear_added: 0,
         boards: {}, next_pid: 1, by_inst: {},
         npc: {}, npc_built: false,
-        train_day: -1, train_n: 0
+        train_day: -1, train_n: 0,
+        qg: quest_gen__state_new()                               // Step 57: guild fund, repeats, cooldowns, reposts, captives
     };
 }
 
@@ -506,6 +509,7 @@ function guild_day(_day) {
     var _keys = variable_struct_get_names(_S.locks);
     for (var _i = 0; _i < array_length(_keys); _i++) if (_S.locks[$ _keys[_i]] <= _day) variable_struct_remove(_S.locks, _keys[_i]);
     if (_S.reg) guild_rumour_check(_day);
+    if (quest_gen_ready()) quest_post_day(_day);                 // Step 57: every board refreshes (sliced), postings expire
 }
 
 // =====================================================================================
@@ -517,6 +521,7 @@ function guild_day(_day) {
 function guild_update(_play) {
     if (!guild_ready() || !_play) return;
     var _G = global.__guild;
+    quest_post_update();                                          // Step 57: the daily board pass, <= 0.3 ms a frame
     _G.t += 1;
     if (_G.t < 60) return;
     _G.t = 0;
@@ -526,15 +531,31 @@ function guild_update(_play) {
 }
 
 // =====================================================================================
-// Save module `guild` v1 (order 172, after quest and npcs): ids only
+// Save module `guild` v2 (order 172, after quest and npcs): ids only. v2 (Step 57): generated postings carry gen, tgt,
+// town, rank, risk, urg, lv, crowns, esc, fee, wrap, rk, rp, prm, why; st.qg holds the guild fund, repeat counters,
+// cooldowns, repost counts, captives and criminals.
 // =====================================================================================
 
 function guild__save() {
     var _S = global.__guild.st;
     var _out = util_deep_copy(_S);
     _out.rank = guild_rank_id(_S.rank);                     // by id: a removed rank falls back on load
-    _out.format = 1;
+    _out.format = 2;
     return _out;
+}
+
+/// v1 -> v2: every posting is an authored one (gen ""), no escrow; the generator state starts empty.
+function guild__migrate(_data, _from, _bufs) {
+    if (!is_struct(_data) || _from >= 2) return _data;
+    var _B = data_get(_data, "boards", {});
+    var _k = variable_struct_get_names(_B);
+    for (var _h = 0; _h < array_length(_k); _h++) {
+        var _L = data_get(_B[$ _k[_h]], "list", []);
+        for (var _i = 0; _i < array_length(_L); _i++) { _L[_i].gen = ""; _L[_i].esc = 0; }
+    }
+    _data.qg = quest_gen__state_new();
+    _data.format = 2;
+    return _data;
 }
 
 /// A save without the module loads as unregistered; unknown ranks / quests are dropped with one log line.
@@ -559,5 +580,10 @@ function guild__load(_data, _bufs) {
     var _dropped = guild__drop_unknown_postings();
     if (_dropped > 0) log_warn("guild", "save: " + string(_dropped) + " postings of unknown quests dropped");
     if (!is_struct(_S.trial)) _S.trial = undefined;                       // JSON null
+    if (!is_struct(_S.qg)) _S.qg = quest_gen__state_new();
+    var _qn = quest_gen__state_new();                                      // fields added later keep their fresh value
+    var _qk = variable_struct_get_names(_qn);
+    for (var _q = 0; _q < array_length(_qk); _q++) if (_S.qg[$ _qk[_q]] == undefined) _S.qg[$ _qk[_q]] = _qn[$ _qk[_q]];
+    if (quest_gen_ready()) { global.__qgen.queue = []; global.__qgen.queued = {}; global.__qgen.snap_dirty = true; }
     if (_S.trial != undefined && quest_def(_S.trial.q) == undefined) { log_warn("guild", "save: unknown trial dropped"); _S.trial = undefined; }
 }

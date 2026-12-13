@@ -70,7 +70,8 @@ function guild_ui__board_refresh(_M) {
     var _sel = 0;
     for (var _j = 0; _j < array_length(_M.shown); _j++) {
         var _r = _M.shown[_j];
-        var _line = T("guild.board.row", { rank: _r.rank, name: _r.name, kind: T("guild.type." + _r.kind), tiles: _r.tiles, min: _r.minutes,
+        var _nm = (_r.rpt < 1) ? _r.name + " " + T("questgen.board.repeat", { m: string_format(_r.rpt, 1, 2) }) : _r.name;     // Step 57
+        var _line = T("guild.board.row", { rank: _r.rank, name: _nm, kind: T("guild.type." + _r.kind), tiles: _r.tiles, min: _r.minutes,
             crowns: _r.crowns, days: _r.days, state: T("guild.state." + _r.state) });
         if (_r.why != "" && _r.why != "closed" && _r.state == "open") _line = "[c=muted]" + _line + " - " + guild_why_text(_r.why, _r.n) + "[/c]";
         else if (_r.state == "taken") _line = "[c=good]" + _line + "[/c]";
@@ -103,14 +104,18 @@ function guild_ui__board_select(_M, _ix) {
     _M.sel_pid = _r.pid;
     var _P = guild_posting(_r.pid);
     var _d = quest_def(_r.q);
-    var _g = _d.guild;
+    var _g = quest_gen_pg(_P);                                    // Step 57: a generated posting's own rank, risk, level
     var _st = T("guild.state." + _r.state);
     if (_r.why != "" && _r.state == "open") _st += "  " + T("guild.ui.locked", { why: guild_why_text(_r.why, _r.n) });
     else if (_r.warn) _st += "  [c=warn]" + T("guild.msg.warn_above") + "[/c]";
     var _desc = (_d.summary != "") ? dlg_text(_d.summary, guild__params(_P)) : "";
+    if (_r.gen != "") {                                           // Step 57: why it was posted, who pays, the repeat rate
+        _desc += "\n" + T("questgen.board.reason", { why: _r.reason }) + "\n" + _r.payer;
+        if (_r.rpt < 1) _desc += "  " + T("questgen.board.repeat", { m: string_format(_r.rpt, 1, 2) });
+    }
     ui_widget_set_text(_M.detail, T("guild.ui.detail", { name: _r.name, kind: T("guild.type." + _r.kind), rank: _r.rank,
         lv: string(_g.level) + "-" + string(_g.level_max), risk: string_format(_g.risk, 1, 1), desc: _desc, place: guild_posting_place(_P),
-        tiles: _r.tiles, min: _r.minutes, crowns: _r.crowns, points: round(guild_base_points(_r.rank, _g.risk)), days: _r.days, state: _st }));
+        tiles: _r.tiles, min: _r.minutes, crowns: _r.crowns, points: round(guild_base_points(_r.rank, _g.risk) * _r.rpt), days: _r.days, state: _st }));
     _M.i_rank.icon = asset_frame("status/guild_rank/" + string_lower(_r.rank));
     _M.i_type.icon = asset_frame("status/guild_type/" + _r.kind);
     ui_widget_set_enabled(_M.b_accept, _r.state == "open" && _r.why == "");

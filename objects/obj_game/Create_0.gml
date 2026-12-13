@@ -243,6 +243,7 @@ npc_avenger_init();                // Step 55: avengers
 npc_fallout_dev_init();            // Step 55: `grudge add|set|lead`, `avengers`, `fear`, `raise fallen`
 guild_init();                      // Step 56: Adventurers' Guild (save module `guild`, Sim hook order 800)
 guild_dev_init();                  // Step 56: `guild ...` console
+quest_gen_dev_init();              // Step 57: `questgen`, `quest post`, `questsim`, `raid warn`, `quest npc`
 raid_dev_init();                   // Step 53: `raid`, `raid list|resolve|log|auto`, `threat list`
     fire_dev_init();                // Step 54 console and overlay
 econ_dev_init();                   // Step 50: `econ ...`, `caravan ...` console, `econ inspect`
@@ -293,6 +294,7 @@ if (DEBUG) {
     selftest_register_fire();       // Step 54
     selftest_register_grudge();     // Step 55
     selftest_register_guild();      // Step 56
+    selftest_register_questgen();   // Step 57
     selftest_register_world();   // Step 11 (the tests that need the loaded world run after the boot load)
     selftest_register_time();    // Step 12
     selftest_register_nav();     // Step 13

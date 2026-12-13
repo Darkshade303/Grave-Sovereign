@@ -253,8 +253,9 @@ function quest_ui_places(_id, _map) {
     for (var _k = 0; _k < array_length(_objs); _k++) {
         var _o = _objs[_k];
         if (!quest_objective_visible(_id, _o) || quest_objective_done(_id, _o)) continue;
-        var _pl = quest_ui_objective_place(_o, _map);
-        if (_pl != undefined && _pl.map == _map) array_push(_out, { x: _pl.x, y: _pl.y, kind: "quest", icon: _h.diamond, tint: c_white, label: quest_title(_id), aid: -1 });
+        var _pl = quest_post_marker(_id, _o);                                // Step 57: the hunted monster / its spawn-zone circle
+        if (_pl == undefined) _pl = quest_ui_objective_place(_o, _map);
+        if (_pl != undefined && _pl.map == _map) array_push(_out, { x: _pl.x, y: _pl.y, kind: "quest", icon: _h.diamond, tint: c_white, label: quest_title(_id), aid: -1, r: _pl[$ "r"] ?? 0 });
     }
     return _out;
 }

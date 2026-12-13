@@ -148,6 +148,24 @@ function hud_marker_collect(_map_id) {
     return _out;
 }
 
+/// @function hud_marker_draw_area(x, y, radius_px)
+/// @description Step 57: a marker with a radius (`r`, tiles) is an area ("the monster is somewhere in here"): a faint disc
+///              and a double ring in the quest colour. Below 7 px it is too small to read, so the caller draws the icon.
+/// @returns {Bool} True when the area was drawn
+function hud_marker_draw_area(_x, _y, _rp) {
+    if (_rp < 7) return false;
+    var _ca = draw_get_alpha(), _cc = draw_get_colour();
+    draw_set_colour(ui_theme_colour("accent"));
+    draw_set_alpha(0.18);
+    draw_circle(_x, _y, _rp, false);
+    draw_set_alpha(0.9);
+    draw_circle(_x, _y, _rp, true);
+    draw_circle(_x, _y, _rp - 1, true);
+    draw_set_alpha(_ca);
+    draw_set_colour(_cc);
+    return true;
+}
+
 /// @function hud_map_handles()
 /// @returns {Struct} Frame handles of the map icons (shared by the minimap and the world map)
 function hud_map_handles() {
@@ -383,7 +401,10 @@ function hud_minimap_draw(_x, _y, _w, _h) {
     for (var _k = 0; _k < array_length(_marks); _k++) {
         var _mk = _marks[_k];
         var _mx = _ox + _mk.x * _s, _my = _oy + _mk.y * _s;
-        if (_mx < _ix - 6 || _my < _iy - 6 || _mx > _ix + _iw + 6 || _my > _iy + _ih + 6) continue;   // off the minimap (many building markers)
+        var _rp = (_mk[$ "r"] ?? 0) * _s;
+        var _mg = 6 + _rp;
+        if (_mx < _ix - _mg || _my < _iy - _mg || _mx > _ix + _iw + _mg || _my > _iy + _ih + _mg) continue;   // off the minimap (many building markers)
+        if (hud_marker_draw_area(_mx, _my, _rp)) continue;                   // Step 57: a search circle instead of a pin
         asset_draw(_mk.icon, _mx - 6, _my - 6, false, _mk.tint, 1, 1);
     }
     for (var _e = 0; _e < _m.e_n; _e++) {

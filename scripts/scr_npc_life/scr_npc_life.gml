@@ -419,6 +419,19 @@ function npc_life_absent(_id, _minutes) {
     global.__npclife.absent[$ string(_id)] = { npc_id: _id, since: clock_total(), end_min: clock_total() + _minutes };
 }
 
+/// @function npc_life_absences(out)
+/// @description Step 57 (investigate signal): the open absences, oldest first, pushed as {npc_id, since, end_min} copies.
+/// @returns {Array} out
+function npc_life_absences(_out) {
+    if (!variable_global_exists("__npclife") || global.__npclife == undefined) return _out;
+    var _A = global.__npclife.absent;
+    var _k = variable_struct_get_names(_A);
+    array_sort(_k, true);
+    for (var _i = 0; _i < array_length(_k); _i++) { var _e = _A[$ _k[_i]]; array_push(_out, { npc_id: _e.npc_id, since: _e.since, end_min: _e.end_min }); }
+    array_sort(_out, function(_a, _b) { return (_a.since != _b.since) ? sign(_a.since - _b.since) : sign(_a.npc_id - _b.npc_id); });
+    return _out;
+}
+
 /// @function npc_life_reset()
 /// @description Load / new game: forgets absences and substitutes.
 function npc_life_reset() {
