@@ -1,0 +1,158 @@
+{
+ "schema": 1,
+ "id": "guild_master",
+ "speaker": "$npc",
+ "entry": "hub",
+ "faction": "adventurers_guild",
+ "situations": {
+  "busy": [
+   {
+    "node": "talk",
+    "priority": 2,
+    "if": "guild_talk_due()"
+   },
+   {
+    "node": "closed",
+    "priority": 0,
+    "if": "!guild_open()"
+   }
+  ],
+  "greeting_hated": [
+   {
+    "node": "expelled",
+    "priority": 0
+   }
+  ],
+  "greeting_hostile": [
+   {
+    "node": "cold",
+    "priority": 0
+   }
+  ],
+  "greeting_neutral": [
+   {
+    "node": "hub",
+    "priority": 0
+   }
+  ],
+  "greeting_trusted": [
+   {
+    "node": "warm",
+    "priority": 0
+   }
+  ]
+ },
+ "nodes": [
+  {
+   "id": "closed",
+   "text": "guild.dlg.master.closed",
+   "end": true
+  },
+  {
+   "id": "expelled",
+   "text": "guild.dlg.master.expelled",
+   "end": true
+  },
+  {
+   "id": "cold",
+   "text": "guild.dlg.master.cold",
+   "next": "hub"
+  },
+  {
+   "id": "warm",
+   "text": "guild.dlg.master.warm",
+   "next": "hub"
+  },
+  {
+   "id": "talk",
+   "text": "guild.dlg.master.talk",
+   "choices": [
+    {
+     "text": "guild.dlg.master.talk_go",
+     "effects": [
+      {
+       "type": "open_guild",
+       "screen": "talk"
+      }
+     ],
+     "next": "go"
+    }
+   ]
+  },
+  {
+   "id": "hub",
+   "text": "guild.dlg.master.hub",
+   "choices": [
+    {
+     "text": "guild.dlg.master.trial_q",
+     "if": "guild_trial_ready()",
+     "next": "trial"
+    },
+    {
+     "text": "guild.dlg.master.rank_q",
+     "if": "guild_registered() && !guild_trial_ready()",
+     "next": "rank"
+    },
+    {
+     "text": "guild.dlg.master.join_q",
+     "if": "!guild_registered()",
+     "next": "join"
+    },
+    {
+     "text": "guild.dlg.master.roster_q",
+     "effects": [
+      {
+       "type": "open_guild",
+       "screen": "roster"
+      }
+     ],
+     "next": "go"
+    },
+    {
+     "text": "guild.dlg.bye_q",
+     "next": "bye"
+    }
+   ]
+  },
+  {
+   "id": "trial",
+   "text": "guild.dlg.master.trial",
+   "choices": [
+    {
+     "text": "guild.dlg.master.trial_go",
+     "effects": [
+      {
+       "type": "open_guild",
+       "screen": "trial"
+      }
+     ],
+     "next": "go"
+    },
+    {
+     "text": "guild.dlg.clerk.later_q",
+     "next": "hub"
+    }
+   ]
+  },
+  {
+   "id": "rank",
+   "text": "guild.dlg.master.rank",
+   "next": "hub"
+  },
+  {
+   "id": "join",
+   "text": "guild.dlg.master.join",
+   "next": "hub"
+  },
+  {
+   "id": "bye",
+   "text": "guild.dlg.master.bye",
+   "end": true
+  },
+  {
+   "id": "go",
+   "text": "guild.dlg.master.go",
+   "end": true
+  }
+ ]
+}

@@ -71,6 +71,10 @@
   },
     {"id": "mournvale_pelting", "trigger": ["pelting"], "priority": 30, "cond": "flag('prologue.march_done')", "lines": ["dlg.bark.mournvale.0", "dlg.bark.mournvale.1", "dlg.bark.mournvale.2", "dlg.bark.mournvale.3", "dlg.bark.mournvale.4", "dlg.bark.mournvale.5", "dlg.bark.mournvale.6", "dlg.bark.mournvale.7", "dlg.bark.mournvale.8", "dlg.bark.mournvale.9", "dlg.bark.mournvale.10", "dlg.bark.mournvale.11", "dlg.bark.mournvale.12", "dlg.bark.mournvale.13", "dlg.bark.mournvale.14", "dlg.bark.mournvale.15", "dlg.bark.mournvale.16", "dlg.bark.mournvale.17", "dlg.bark.mournvale.18", "dlg.bark.mournvale.19", "dlg.bark.mournvale.20", "dlg.bark.mournvale.21"]},
     {"id": "raid_alarm", "trigger": ["raid_alarm"], "priority": 40, "lines": ["dlg.bark.raid.alarm"]},
-    {"id": "raid_taunt", "trigger": ["raid_taunt"], "priority": 40, "lines": ["dlg.bark.raid.taunt"]}
+    {"id": "raid_taunt", "trigger": ["raid_taunt"], "priority": 40, "lines": ["dlg.bark.raid.taunt"]},
+    {"id": "guild_clerk_see", "trigger": ["see_player"], "priority": 1, "sets": ["guild_clerk"], "lines": ["guild.bark.clerk_see.0", "guild.bark.clerk_see.1"]},
+    {"id": "guild_clerk_idle", "trigger": ["idle"], "priority": 0, "sets": ["guild_clerk"], "lines": ["guild.bark.clerk_idle.0", "guild.bark.clerk_idle.1", "guild.bark.clerk_idle.2"]},
+    {"id": "guild_master_idle", "trigger": ["idle"], "priority": 0, "sets": ["guild_master"], "lines": ["guild.bark.master_idle.0", "guild.bark.master_idle.1"]},
+    {"id": "guild_instr_idle", "trigger": ["idle"], "priority": 0, "sets": ["guild_instructor"], "lines": ["guild.bark.instr_idle.0", "guild.bark.instr_idle.1", "guild.bark.instr_idle.2"]}
   ]
 }

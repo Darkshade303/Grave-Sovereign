@@ -68,13 +68,17 @@ function shop__seed() {
 
 /// @function shop_rep(shop_id)
 /// @returns {Real} Reputation with this shop, -100..100: a set value (tests, dev) wins, else the hero's reputation in the shop's
-///                  town (Step 49 memories + the deeds of the law, Step 52); 0 for a town that does not exist.
+///                  town (Step 49 memories + the deeds of the law, Step 52); 0 for a town that does not exist. A guild shop
+///                  (type "guild", Step 56) adds the guild discount as reputation points (guild_shop_rep): the price formula
+///                  is never forked.
 function shop_rep(_id) {
     var _o = global.__shop.rep[$ _id];
     if (_o != undefined) return _o;
     var _d = shop_def(_id);
-    if (_d != undefined && variable_global_exists("__crime") && global.__crime != undefined && town_get(shop_town(_d)) != undefined) return rep_town_total(shop_town(_d));
-    return 0;
+    var _r = 0;
+    if (_d != undefined && variable_global_exists("__crime") && global.__crime != undefined && town_get(shop_town(_d)) != undefined) _r = rep_town_total(shop_town(_d));
+    if (_d != undefined && _d.type == "guild" && guild_ready()) _r = guild_shop_rep(_r);
+    return _r;
 }
 
 /// @function shop_refuses(shop_id)

@@ -6,6 +6,7 @@
 | `id` | equals the file name |
 | `speaker` | default speaker: `$npc` (default), `$hero`, a text key, or "" (no name plate) |
 | `entry` | node used when no situation matches |
+| `faction` | optional (Step 56): the faction whose standing picks `greeting_<band>` (default: the actor def's faction) |
 | `situations` | name → `[{node, if?, priority?}]`; highest priority whose `if` holds wins |
 | `nodes` | array of nodes |
 

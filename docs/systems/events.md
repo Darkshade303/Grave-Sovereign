@@ -261,3 +261,27 @@ and consumes `town_tier_changed`, `npc_died`, `actor_died`, `sim_agent_materiali
 | `grudge_updated` | id, status | `scr_story_grudge` |
 
 Consumed: `npc_died` (priority 10, before Step 49 forgets the dead), `actor_damaged`, `actor_died`, `infamy_changed`, `raise_succeeded`, `save_new_game_started`.
+
+## Step 56 (Adventurers' Guild, part A)
+| Event | Payload | Emitter |
+|---|---|---|
+| `guild_registered` | alias, hall, fee, reinstated | `scr_guild` (`guild_register`) |
+| `guild_reinstated` | hall, fee | `scr_guild` (registration after an expulsion) |
+| `guild_rank_up` | rank, old_rank, points | `scr_guild` (`guild_set_rank`: trials, dev) |
+| `guild_quest_posted` | pid, quest, hall | `scr_guild_board` (board refresh) |
+| `guild_quest_accepted` | pid, quest, inst, hall | `scr_guild_board` (board or trial) |
+| `guild_quest_completed` | pid, quest, points, crowns, hall, early | `scr_guild_board` (turn-in desk, trial passed) |
+| `guild_quest_failed` | pid, quest, points, reason | `scr_guild_board` (timeout / death / trial failed) |
+| `guild_quest_abandoned` | pid, quest, points | `scr_guild_board` |
+| `guild_suspicion_changed` | old, value, reason | `scr_guild_expose` |
+| `guild_exposed` | reason, hall | `scr_guild_expose` (before `guild_expelled`) |
+| `guild_expelled` | reason, heresy, vault_returned | `scr_guild_expose` |
+
+Consumed: `quest_failed`, `quest_abandoned` (Step 39), `rep_changed` (52: Hated expels), `town_tier_changed`, `town_plot_changed` (43/51: halls rebuilt),
+`spell_cast_completed` (22), `raise_performed` (24), `legion_summoned` (25), `npc_died`, `npc_created`, `npc_replaced`, `npc_level_up` (44/48).
+Daily work is the Sim hook `guild_day` (order 800), not `clock_day_changed`. `npc_died.guild_member` is now real (`guild_npc_is_member`).
+Not consumed: `disguise_changed`, `taint_band_changed` (the scans read Taint and disguise when they run), `actor_killed`, `crime_witnessed`
+(the guild's own witness scan runs on the necromancy events above).
+
+Part B adds `guild_training` {hall, seconds} (`scr_guild_halls`, a paid session started) and consumes `actor_spawned` (staff Talk
+prompts), `dialogue_ended` (a screen queued by `open_guild`), `map_entered` / `map_leaving` (the Great Hall's staff, training ends).

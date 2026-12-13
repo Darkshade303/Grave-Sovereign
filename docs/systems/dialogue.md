@@ -25,6 +25,12 @@
 ## Changes to earlier systems
 Cutscene `set_flag` / `set_var` / `give_item` / `take_item` ops call the effect registry (same behaviour and undo journal; a set flag now also teaches flag-unlocked recipes). `say` / `choice` draw through the new box and resolve text tokens; new op `dialogue`. Input: `ui_nav` is UI-only, new `dlg_nav` (dialogue + cutscene), `dlg_history`, `dlg_auto` (A would clash with `ui_nav` left). Step 37 test flags renamed `test.choice`, `test.had_dagger`. New: `actor_turn`, `world_settlement_at`, `cut_view_bar`. `flags` save v1 → v2.
 
+## Step 56 additions
+- A set may name `faction`: greetings then follow the hero's standing with it (the guild sets use `adventurers_guild`).
+- `dlg_override_set(aid, set, [name])` gives a body without a dialogue def (a townsperson) a set for barks and a name plate;
+  `dlg_actor_set(actor)` reads def first, then the override. Townspeople's name plates show their record name.
+- `open_guild {screen, hall}` opens a guild screen after the talk ends (`guild_open_screen`).
+
 ## Limits
 - Dialogue speed and auto mode are not saved.
 - No key leaves a conversation: every set needs an exit choice.

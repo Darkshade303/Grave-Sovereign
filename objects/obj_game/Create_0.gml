@@ -201,6 +201,7 @@ dlg_dev_init();
 // Step 39: quests (after dlg_init, hud_minimap_init, inv / craft init; save module `quest`), journal, tracker, markers.
 quest_init();
 quest_ui_init();
+town_ui_markers_init();   // Step 56 follow-up: service buildings on the minimap / world map (after quest_ui_init)
 quest_dev_init();
 // Step 40: Grudge List (module `grudge`), pelting, Prologue I (after cut_init, dlg_init, combat_init, actor_interact_init).
 story_grudge_init();
@@ -240,6 +241,8 @@ crime_dev_init();                  // Step 52: `crime`, `bounty`, `heat`, `rep a
 npc_fallout_init();                // Step 55: consequences of a murder, town fear (saved in module `grudge`)
 npc_avenger_init();                // Step 55: avengers
 npc_fallout_dev_init();            // Step 55: `grudge add|set|lead`, `avengers`, `fear`, `raise fallen`
+guild_init();                      // Step 56: Adventurers' Guild (save module `guild`, Sim hook order 800)
+guild_dev_init();                  // Step 56: `guild ...` console
 raid_dev_init();                   // Step 53: `raid`, `raid list|resolve|log|auto`, `threat list`
     fire_dev_init();                // Step 54 console and overlay
 econ_dev_init();                   // Step 50: `econ ...`, `caravan ...` console, `econ inspect`
@@ -289,6 +292,7 @@ if (DEBUG) {
     selftest_register_raid();       // Step 53
     selftest_register_fire();       // Step 54
     selftest_register_grudge();     // Step 55
+    selftest_register_guild();      // Step 56
     selftest_register_world();   // Step 11 (the tests that need the loaded world run after the boot load)
     selftest_register_time();    // Step 12
     selftest_register_nav();     // Step 13

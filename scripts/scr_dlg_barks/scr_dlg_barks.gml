@@ -93,8 +93,7 @@ function dlg_bark_idle_due(_aid, _t0, _t1, _min, _span) {
 function dlg_bark__speaker(_aid) {
     var _a = actor_get(_aid);
     if (_a == undefined || !_a.alive || _a.kind != ActorKind.NPC) return undefined;
-    var _def = actor_def(_a.def_id);
-    return (_def == undefined || _def.dialogue == "") ? undefined : _a;
+    return (dlg_actor_set(_a) == "") ? undefined : _a;           // Step 56: or a dialogue override (guild staff)
 }
 
 /// @function dlg_bark_request(aid, tag)
@@ -127,8 +126,7 @@ function dlg_bark_pick(_aid, _tags) {
     var _B = global.__bark;
     var _a = actor_get(_aid);
     if (_a == undefined) return undefined;
-    var _def = actor_def(_a.def_id);
-    var _set = (_def == undefined) ? "" : _def.dialogue;
+    var _set = dlg_actor_set(_a);
     var _best = undefined;
     for (var _i = 0; _i < array_length(_B.rows); _i++) {
         var _r = _B.rows[_i];

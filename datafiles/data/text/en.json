@@ -19,7 +19,10 @@
     },
     "stall": {"crowns": "no crowns", "economy": "no market yet"}
   },
-  "town": {"load": "Raising the towns..."},
+  "town": {"load": "Raising the towns...",
+    "sign": {"label": "{name} ({town})", "guild": "Adventurers' Guild", "smithy": "Smithy", "store": "General Store", "inn": "Inn",
+      "alchemist": "Alchemist", "bank": "Bank", "temple": "Temple", "mage": "Mage Tower", "library": "Library",
+      "guard": "Guard House", "arena": "Arena"}},
   "item": {
     "barrow_key": {"name": "Barrow Key", "flavor": "Green with age. It turns more than one lock."},
     "tome_leather_scrap": {"name": "Tanner's Notes", "flavor": "Teaches: leather scrap armour."},

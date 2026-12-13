@@ -52,6 +52,7 @@ function sim_hook_register(_name, _period, _order, _fn) {
 
 /// @function sim_hook_unregister(name)
 function sim_hook_unregister(_name) {
+    if (!variable_global_exists("__simcu") || global.__simcu == undefined) return;   // the Sim is already shut down
     var _H = global.__simcu.hooks;
     for (var _i = array_length(_H) - 1; _i >= 0; _i--) if (_H[_i].name == _name) array_delete(_H, _i, 1);
 }

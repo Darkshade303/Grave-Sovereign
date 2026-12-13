@@ -679,7 +679,7 @@
       "materials": {"S": [["timber", 10]], "M": [["timber", 24], ["ingots", 3]], "L": [["timber", 50], ["ingots", 8]]},
       "priority": {"field": 0, "mill": 0, "well": 0, "lumberyard": 0, "home": 1, "manor": 1, "general_store": 2, "smithy": 2, "inn": 2, "alchemist": 2,
                    "mine": 2, "guard_post": 2, "watchtower": 2, "barracks": 2, "bank": 2, "mage_tower": 2, "chapel": 3, "temple": 3,
-                   "guild_hall": 3, "cathedral": 3, "arena": 3, "university": 3, "market_square": 3, "graveyard": 3},
+                   "guild_hall": 3, "guild_hq": 3, "cathedral": 3, "arena": 3, "university": 3, "market_square": 3, "graveyard": 3},
       "priority_default": 4
     },
     "slice_towns": 4

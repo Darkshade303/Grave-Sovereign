@@ -118,7 +118,7 @@ only; no per-frame cost. Sim inspector heatmap: 35 rects when open.
 `TODO(step-51)` builder bodies do not walk to sites; shops do not close; the money loop (tax + levy vs wages) and the healthy-town
 pace (+1.5 .. +3 a day, hamlet 80 -> tier 2 in 40-80 days) are tuned by estimate, not measured: run `simrun 100`;
 `TODO(step-52)` crime and reputation inputs (modifiers `town_mod_add`); ~~`TODO(step-53)` raids call `town_mod_add`~~ done in Step 53 A (`raid` modifier, `reinforce_until` flag read by `town_guard_day`) and the guards
-fight; `TODO(step-54)` fire ruins use the repair / rebuild pipeline (burnt plots are skipped now); `TODO(step-56)` guild halls.
+fight; `TODO(step-54)` fire ruins use the repair / rebuild pipeline (burnt plots are skipped now); ~~`TODO(step-56)` guild halls~~ done in Step 56 B (plot chain outpost T2 -> branch T3, `guild_hq` for the HQ town; construction priority 3).
 
 ## Lumberyard, forestry and working people (Steps 51b, 51c)
 - **Only wooded towns cut timber.** `towns.json` `wood` = trees (oak, pine, birch, willow) within 60 tiles of the town in the baked

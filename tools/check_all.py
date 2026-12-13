@@ -55,6 +55,7 @@ CHECKS: list[tuple[str, Callable[[], list[str]], bool, Callable[[], bool]]] = [
     ("art-icons", lambda: _art_tool("gen_spell_icons.py") + ["--check"], False, lambda: bool(_art_tool("gen_spell_icons.py"))),
     ("art-tree", lambda: _art_tool("gen_skill_tree.py") + ["--check"], False, lambda: bool(_art_tool("gen_skill_tree.py"))),
     ("art-craft", lambda: _art_tool("gen_craft.py") + ["--check"], False, lambda: bool(_art_tool("gen_craft.py"))),
+    ("art-guild", lambda: _art_tool("gen_guild.py") + ["--check"], False, lambda: bool(_art_tool("gen_guild.py"))),     # Step 56
     ("art-portrait", lambda: _art_tool("gen_portrait.py") + ["--check"], False, lambda: bool(_art_tool("gen_portrait.py"))),
     # Step 33 B: every worn item has an icon and a visual layer
     ("gear-visuals", lambda: _art_tool("gear_visual_report.py"), False, lambda: bool(_art_tool("gear_visual_report.py"))),

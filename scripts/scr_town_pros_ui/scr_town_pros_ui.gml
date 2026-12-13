@@ -1,6 +1,62 @@
 // scr_town_pros_ui (IDE folder UI) — Step 51: the "Town" page of the notice board (the board is Step 49's newsboard screen in
 // scr_chron_ui; it now has two tabs). The page reads town_pros_info, the same struct the console `town info` prints, so the two
 // always agree. Widgets are Step 17's: labels, a bar, icons, a button. Docs: docs/systems/prosperity.md.
+// Step 56 follow-up: the "buildings" map marker provider (service buildings of known towns on the minimap and world map,
+// icon status/map_bld/<sign>, label "<building> (<town>)"). Docs: docs/systems/towns.md.
+
+#macro TOWN_UI_OWNER "town_ui"
+
+/// @function town_ui_markers_init()
+/// @description obj_game Create (after quest_ui_init): registers the provider; the list is rebuilt only after a plot
+///              changed, a place was discovered, a load or a new game.
+function town_ui_markers_init() {
+    global.__townui = { marks: [], none: [], dirty: true, icons: {} };
+    var _dirty = function(_p) { global.__townui.dirty = true; };
+    evt_on("town_plot_changed", TOWN_UI_OWNER, _dirty);
+    evt_on("poi_discovered", TOWN_UI_OWNER, _dirty);
+    evt_on("load_finished", TOWN_UI_OWNER, _dirty);
+    evt_on("save_new_game_started", TOWN_UI_OWNER, _dirty);
+    hud_marker_register("buildings", town_ui_markers);
+}
+
+/// @function town_ui_markers_shutdown()
+function town_ui_markers_shutdown() {
+    if (!variable_global_exists("__townui") || global.__townui == undefined) return;
+    evt_off_owner(TOWN_UI_OWNER);
+    if (variable_global_exists("__minimap") && global.__minimap != undefined) hud_marker_unregister("buildings");
+    global.__townui = undefined;
+}
+
+/// @function town_ui_markers(map_id)
+/// @description Marker provider: one marker per standing (built or damaged) plot whose plot type has a `sign`, in towns
+///              the player knows. Kind "building" (the world map shows them from zoom 3).
+/// @returns {Array<Struct>} {x, y (tiles: plot centre), kind, icon, tint, label} (shared: read only)
+function town_ui_markers(_map) {
+    var _U = global.__townui;
+    if (_map != WMAPS_OVERWORLD || !variable_global_exists("__town") || global.__town == undefined) return _U.none;
+    if (!_U.dirty) return _U.marks;
+    _U.dirty = false;
+    _U.marks = [];
+    var _types = global.__town.types;
+    var _ids = town_ids();
+    for (var _i = 0; _i < array_length(_ids); _i++) {
+        var _T = town_get(_ids[_i]);
+        if (_T == undefined || !world_disc_found(_T.id)) continue;
+        var _tn = T(_T.name_key);
+        for (var _p = 0; _p < array_length(_T.plots); _p++) {
+            var _P = _T.plots[_p];
+            if (_P.state != PlotState.BUILT && _P.state != PlotState.DAMAGED) continue;
+            var _row = _types[$ _P.def.type];
+            var _k = (_row == undefined) ? undefined : _row[$ "sign"];
+            if (!is_string(_k)) continue;
+            var _h = _U.icons[$ _k];
+            if (_h == undefined) { _h = asset_frame("status/map_bld/" + _k); _U.icons[$ _k] = _h; }
+            array_push(_U.marks, { x: _P.def.pos[0] + _P.def.w / 2, y: _P.def.pos[1] + _P.def.h / 2, kind: "building", icon: _h,
+                tint: c_white, label: T("town.sign.label", { name: T("town.sign." + _k), town: _tn }) });
+        }
+    }
+    return _U.marks;
+}
 
 /// @function town_pros_ui_lines(town_id)
 /// @description The text of the page as [ [kind, text] ] (shared by the page and the tests): title, points, trend, strengths,

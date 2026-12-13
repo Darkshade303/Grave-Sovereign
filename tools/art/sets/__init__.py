@@ -21,4 +21,5 @@ REGISTRY = [
     "loot",
     "item_icons",
     "prologue",
+    "guild",
 ]

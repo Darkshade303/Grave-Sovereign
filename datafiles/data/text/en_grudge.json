@@ -76,14 +76,14 @@
    "poor": "You do not have {0} crowns."
   },
   "quest": {
-   "name": "Settle the grudge",
+   "name": "Settle the grudge: {who}",
    "summary": "Somebody on your list is within reach.",
    "locate_title": "Find them",
    "locate": "Go to the town where they were last heard of",
    "confront_title": "Face them",
-   "confront": "Get close to them",
+   "confront": "Get close to {who}",
    "kill_title": "Make them pay",
-   "kill": "Kill them",
+   "kill": "Kill {who}",
    "dead_giver": "{0} is dead."
   },
   "ui": {

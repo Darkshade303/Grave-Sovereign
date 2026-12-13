@@ -77,7 +77,8 @@ def build() -> tuple[list, dict]:
         for w in TABLES["weapons"]:
             if not w["tiers"][0] <= n <= w["tiers"][1]:
                 continue
-            row = base_row(g, tier, w["template"], "weapon", w["kind"], "main_hand", f"{w['icon']}_{mat}", wtags, True)
+            necro = ["necro"] if (mat == "bone" and w["kind"] == "staff") else []      # Step 56: guild staff notice it
+            row = base_row(g, tier, w["template"], "weapon", w["kind"], "main_hand", f"{w['icon']}_{mat}", wtags + necro, True)
             dps = B.budget(g, ref, "common", "main_hand", w["hands"]) / g["stat_cost"]["weapon_dps"]
             hit = dps / w["speed"]
             row["weapon"] = {"kind": w["kind"], "hands": w["hands"], "damage_min": round(hit * 0.8, 4),
@@ -120,7 +121,7 @@ def build() -> tuple[list, dict]:
             t = a["template"]
             icon = {"amulet": f"amulet_{icons['gem'][i]}", "ring": f"ring_{icons['gem'][i]}",
                     "vessel": f"soulgem_{icons['vessel'][i]}", "pack": f"bag_{icons['bag'][i]}"}[t]
-            tags = {"vessel": ["undead"], "pack": ["cloth"]}.get(t, ["metal"])
+            tags = {"vessel": ["undead", "necro"], "pack": ["cloth"]}.get(t, ["metal"])     # Step 56: necro tag
             row = base_row(g, tier, t, a["type"], t if t != "pack" else "bag", a["slot"], icon, tags, False)
             if a["split"]:
                 apply_stats(row, stats_from_split(g, a["split"], B.budget(g, ref, "common", a["slot"]), ref))

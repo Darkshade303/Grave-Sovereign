@@ -42,8 +42,8 @@ BLOCK = 15                    # side street spacing
 UNLOCKS = {
     1: [("stall", 1), ("granary", 1), ("field", 2), ("graveyard", 1), ("banner", 1)],
     2: [("smithy", 1), ("inn", 1), ("chapel", 1), ("general_store", 1), ("mill", 1), ("guard_post", 1),
-        ("watchtower", 2), ("stall", 1), ("field", 1)],
-    3: [("guild_hall", 1), ("temple", 1), ("alchemist", 1), ("manor", 1), ("market_square", 1), ("stall", 3),
+        ("watchtower", 2), ("stall", 1), ("field", 1), ("guild_hall", 1)],          # Step 56: guild outpost from tier 2
+    3: [("temple", 1), ("alchemist", 1), ("manor", 1), ("market_square", 1), ("stall", 3),
         ("field", 2), ("banner", 2)],
     4: [("barracks", 1), ("mage_tower", 1), ("bank", 1), ("watchtower", 2), ("stall", 2), ("barracks", 1)],
     5: [("cathedral", 1), ("arena", 1), ("university", 1), ("manor", 2), ("barracks", 1), ("inn", 1)],
@@ -52,6 +52,15 @@ UNLOCKS = {
 
 class PlanError(Exception):
     pass
+
+
+def guild_cfg() -> tuple[str, set[str]]:
+    """Step 56: (HQ town id, cultures without a hall) from guild.json; the HQ town's hall plot is a `guild_hq`."""
+    p = DATA / "guild.json"
+    if not p.exists():
+        return "", {"outlaw"}
+    h = json.loads(p.read_text(encoding="utf-8-sig")).get("halls", {})
+    return str(h.get("hq_town", "")), set(h.get("no_hall_cultures", ["outlaw"]))
 
 
 def read_json(p: Path) -> dict:
@@ -153,6 +162,20 @@ def grow_rect(W: World, s: dict) -> tuple[int, int, int, int]:
     return (x, y, w, h)
 
 
+DOOR_APRON = 2     # rows kept clear of props in front of a door, 3 tiles wide (door x - 1 .. x + 1)
+PROP_AREA = 4      # a plot this small or smaller is a free-standing prop (stall, well, banner, lamp): it keeps off door fronts
+
+
+def is_prop(w: int, h: int) -> bool:
+    return w * h <= PROP_AREA
+
+
+def apron_cells(door: tuple[int, int]) -> tuple[slice, slice]:
+    """The clear patch in front of a door (the door tile itself is the first row)."""
+    dx, dy = door
+    return slice(max(0, dy), dy + DOOR_APRON), slice(max(0, dx - 1), dx + 2)
+
+
 def box_sum(m: np.ndarray, w: int, h: int) -> np.ndarray:
     """Sum of m over every w x h window (top-left indexed)."""
     c = np.zeros((m.shape[0] + 1, m.shape[1] + 1), dtype=np.int32)
@@ -230,6 +253,8 @@ class Town:
         self.built = np.zeros((self.h, self.w), dtype=bool)        # plot footprints
         self.street = np.zeros((self.h, self.w), dtype=np.int8)    # min tier of a street tile (0 = none)
         self.keep = np.zeros((self.h, self.w), dtype=bool)
+        self.apron = np.zeros((self.h, self.w), dtype=bool)        # door fronts (DOOR_APRON): no prop on or right under
+        self.props = np.zeros((self.h, self.w), dtype=bool)        # footprints of props (is_prop)
         for px, py in W.keep_points:
             lx, ly = px - self.x0, py - self.y0
             if 0 <= lx < self.w and 0 <= ly < self.h:
@@ -264,6 +289,10 @@ class Town:
             self.plots.append({"type": kind.get(r["id"], "pinned"), "x": x, "y": y, "w": w, "h": h, "door": door,
                                "min_tier": 1, "pinned": True, "chain": [{"tier": 1, "structure": r["id"], "dx": 0, "dy": 0}]})
             self.built[y:y + h, x:x + w] = True
+            if door is not None:
+                self.apron[apron_cells(door)] = True
+            elif is_prop(w, h):
+                self.props[y:y + h, x:x + w] = True
 
     # ---------------------------------------------------------------- streets
     def lay_main_streets(self) -> None:
@@ -330,18 +359,21 @@ class Town:
         h = max(c["h"] for c in chain)
         gap = 1
         usable = self.land | (self.water == 1) & self.passable if self.wet_ok else self.land
+        prop = is_prop(w, h)
         hard = ~usable | self.built | self.keep | self.edge | (self.street > 0)
+        if prop:
+            hard = hard | self.apron_reach()
         if self.h - h - 2 < 1 or self.w - w - 2 < 1:
             return None
         ok = box_sum(hard, w, h) == 0                                   # footprint cells
         ok &= box_sum(np.pad(self.built, 1), w + 2 * gap, h + 2 * gap)[1 - gap:1 - gap + ok.shape[0],
                                                                         1 - gap:1 - gap + ok.shape[1]] == 0
-        door_free = usable & ~self.built & ~self.keep
-        below = np.zeros_like(ok)
         dc = w // 2
-        rows = ok.shape[0] - 1
-        below[:rows] = door_free[h:h + rows, dc:dc + ok.shape[1]] & door_free[h:h + rows, dc:dc + ok.shape[1]]
-        ok &= below
+        # own door: the door tile is open ground, and no prop stands in the 3-wide patch in front of it or in the row
+        # after it (a stall's awning or a well drawn one tile up would cover the doorway)
+        ok &= self.door_window(~usable | self.keep | self.built, 1, 1, h, dc, ok.shape)
+        if not prop:
+            ok &= self.door_window(self.props, 3, DOOR_APRON + 1, h, dc, ok.shape)
         if ptype == "lumberyard" and self.dist_street is not None:        # best effort: never on an island of its own
             ok &= self.dist_street[np.minimum(np.arange(ok.shape[0]) + h, self.h - 1)[:, None],
                                    np.minimum(np.arange(ok.shape[1]) + dc, self.w - 1)[None, :]] >= 0
@@ -370,7 +402,26 @@ class Town:
              "pinned": False, "chain": steps}
         self.plots.append(p)
         self.built[y:y + h, x:x + w] = True
+        if prop:
+            self.props[y:y + h, x:x + w] = True
+        else:
+            self.apron[apron_cells(p["door"])] = True
         return p
+
+    def apron_reach(self) -> np.ndarray:
+        """Cells a footprint may not use: a door front, or the row right under one (tall props draw a tile upwards)."""
+        m = self.apron.copy()
+        m[1:] |= self.apron[:-1]
+        return m
+
+    @staticmethod
+    def door_window(bad: np.ndarray, ww: int, rows: int, h: int, dc: int, shape: tuple[int, int]) -> np.ndarray:
+        """For every candidate top-left (y, x): no bad cell in the ww x rows window whose top row is the door row y + h,
+        centred on the door column x + dc. Outside the town counts as bad."""
+        side = ww // 2
+        P = np.pad(bad, ((0, rows), (side, side)), constant_values=True)
+        S = box_sum(P, ww, rows)
+        return S[h:h + shape[0], dc:dc + shape[1]] == 0
 
     def place_pier(self, min_tier: int) -> None:
         shore = (self.water > 0)
@@ -419,6 +470,12 @@ class Town:
         out: list[tuple[str, int]] = []
         for tier in range(1, self.max_tier + 1):
             for ptype, n in UNLOCKS[tier]:
+                if ptype == "guild_hall":                                    # Step 56
+                    hq, no_hall = guild_cfg()
+                    if self.row["culture"] in no_hall:
+                        continue
+                    if self.id == hq:
+                        ptype = "guild_hq"
                 have = sum(1 for p in self.plots if p["type"] == ptype and p["pinned"])
                 if self.pinned and have >= n and ptype in ("chapel", "stall"):
                     continue
@@ -509,7 +566,7 @@ class Town:
         near[:-1] |= self.built[1:]
         near[:, 1:] |= self.built[:, :-1]
         near[:, :-1] |= self.built[:, 1:]
-        ys, xs = np.nonzero((self.street == 1) & ~near & ~doors & ~self.keep & ~self.world_road)
+        ys, xs = np.nonzero((self.street == 1) & ~near & ~doors & ~self.keep & ~self.world_road & ~self.apron_reach())
         if ys.size == 0:
             return
         i = int(self.rng.integers(ys.size))
@@ -520,6 +577,7 @@ class Town:
         self.plots.append({"type": "lamp", "x": x, "y": y, "w": 1, "h": 1, "door": None, "min_tier": mt,
                            "pinned": False, "chain": [{"tier": 3, "structure": "lamppost", "dx": 0, "dy": 0}]})
         self.built[y, x] = True
+        self.props[y, x] = True
         self.street[y, x] = 0
 
     # ---------------------------------------------------------------- paths, walls, anchors
@@ -720,6 +778,17 @@ class Town:
             seen[sl] = True
             if not p["pinned"] and p["type"] != "pier" and not usable[sl].all():
                 raise PlanError(f"{self.id}: {p['type']} on unbuildable ground")
+        for p in self.plots:                                        # door fronts stay clear of props (DOOR_APRON)
+            if p["door"] is None or is_prop(p["w"], p["h"]):
+                continue
+            ys, xs = apron_cells(p["door"])
+            reach = slice(ys.start, ys.stop + 1)                   # + the row under it: tall props draw a tile up
+            for q in self.plots:
+                if q is p or not is_prop(q["w"], q["h"]) or (p["pinned"] and q["pinned"]):
+                    continue
+                if q["y"] < reach.stop and reach.start < q["y"] + q["h"] and q["x"] < xs.stop and xs.start < q["x"] + q["w"]:
+                    raise PlanError(f"{self.id}: {q['type']} at ({q['x'] + self.x0}, {q['y'] + self.y0}) blocks the door of "
+                                    f"a {p['type']} at ({p['door'][0] + self.x0}, {p['door'][1] + self.y0})")
         tiers = self.W.balance["tiers"]
         frac = self.W.balance["shelter_fraction"]
         for tier in range(1, self.max_tier + 1):

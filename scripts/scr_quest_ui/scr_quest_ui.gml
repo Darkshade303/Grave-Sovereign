@@ -168,6 +168,7 @@ function quest_ui__build_tracker() {
 }
 
 function quest_ui__npc_name(_def_id) {
+    if (_def_id == GUILD_DESK) return T("guild.desk");             // Step 56: guild quests go back to a hall's desk
     var _D = actor_def(_def_id);
     return (_D == undefined || _D.name_key == "") ? _def_id : T(_D.name_key);
 }
@@ -215,6 +216,10 @@ function quest_ui_objective_place(_o, _map) {
         var _a = quest_ui__actor_of(_map, _o.npc);
         return (_a == undefined) ? undefined : { map: _map, x: _a.pos_x / TILE, y: _a.pos_y / TILE };
     }
+    if (_o.zone != "" && world_loaded()) {                                  // a "reach" of a zone (a town, a hunting ground)
+        var _c = [0, 0];
+        if (world_zone_centre(world_zone_index(_o.zone), _c)) return { map: "overworld", x: _c[0], y: _c[1] };
+    }
     return undefined;
 }
 
@@ -229,6 +234,12 @@ function quest_ui_places(_id, _map) {
     var _npc = "", _icon = -1;
     if (_state == "available" && _d.giver != "auto") { _npc = quest_giver(_id); _icon = _h.excl; }
     if (quest_is_ready(_id)) { _npc = quest_turn_in(_id); _icon = _h.ask; }
+    if (_npc == GUILD_DESK) {                                               // Step 56: back to a hall's desk
+        var _h0 = actor_player_hero();
+        var _pl0 = (_h0 == undefined) ? undefined : guild_turn_in_place(_id, _h0.pos_x / TILE, _h0.pos_y / TILE);
+        if (_pl0 != undefined && _pl0.map == _map) array_push(_out, { x: _pl0.x, y: _pl0.y, kind: "quest", icon: _icon, tint: c_white, label: quest_title(_id), aid: -1 });
+        return _out;
+    }
     if (_npc != "") {
         var _list = actor_list_map(_map);
         for (var _i = 0; _i < array_length(_list); _i++) {

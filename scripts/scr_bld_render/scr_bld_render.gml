@@ -1,5 +1,6 @@
 // scr_bld_render (IDE folder World) — Step 09 structure drawing, debug view and console commands.
-// Passes: GROUND order 10 door leaves (over the baked doorway sill), ABOVE order 10 roofs (alpha = roof fade),
+// Passes: GROUND order 10 door leaves (over the baked doorway sill) and wall signs (Step 56 follow-up), ABOVE order 10
+// roofs (alpha = roof fade),
 // WORLD_UI debug (footprints by state, interior cells, doors, anchors, lights, tracked point), GUI debug line.
 // Walls, floors and furniture are map tiles (baked into the chunk surfaces): nothing to draw here for them.
 // Known limit: walls are baked into the ground, so actors always draw over walls (y-sorted walls: not planned yet, see PROJECT_STATE debt).
@@ -17,7 +18,8 @@ function bld_register_render() {
     render_register(RenderPass.GUI, BLD_OWNER, bld__draw_debug_gui, 10);
 }
 
-/// GROUND: door leaves of intact visible structures (frame 0 closed, 1 half, 2 open, 3 locked).
+/// GROUND: door leaves of intact visible structures (frame 0 closed, 1 half, 2 open, 3 locked), then their wall signs
+/// (shop signs, guild banners: origin bottom-left at the wall tile's bottom; the roof eave covers their empty top rows).
 function bld__draw_doors() {
     var _G = global.__bld;
     if (_G == undefined || _G.R == undefined) return;
@@ -30,6 +32,11 @@ function bld__draw_doors() {
         for (var _d = 0; _d < _nd; _d++) {
             var _D = _C.doors[_d];
             asset_draw(_D.hf[bld__door_frame(_I.doors[_d])], (_I.x + _D.x) * TILE, (_I.y + _D.y + 1) * TILE);
+        }
+        var _ns = array_length(_C.signs);
+        for (var _s = 0; _s < _ns; _s++) {
+            var _Sg = _C.signs[_s];
+            asset_draw(_Sg.f, (_I.x + _Sg.x) * TILE, (_I.y + _Sg.y + 1) * TILE);
         }
     }
     _G.us_draw = get_timer() - _t0;

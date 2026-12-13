@@ -556,6 +556,24 @@ function world_zone(_ix) {
     return (_ix >= 0 && _ix < array_length(_Z)) ? _Z[_ix] : undefined;
 }
 
+/// @function world_zone_index(id)
+/// @returns {Real} Zone index of a zone id, or -1
+function world_zone_index(_id) {
+    var _i = global.__world.zone_ix[$ _id];
+    return (_i == undefined) ? -1 : _i;
+}
+
+/// @function world_zone_centre(index, out)
+/// @description Centre tile of a zone (a rectangle's middle, a circle's centre), written into out[0..1].
+/// @returns {Bool} False for a bad index
+function world_zone_centre(_ix, _out) {
+    var _Z = world_zone(_ix);
+    if (_Z == undefined) return false;
+    _out[@ 0] = (_Z.shape == 0) ? _Z.x + _Z.w / 2 : _Z.x;
+    _out[@ 1] = (_Z.shape == 0) ? _Z.y + _Z.h / 2 : _Z.y;
+    return true;
+}
+
 /// @function world_zone_kind_name(kind)
 /// @returns {String} "settlement" | "spawn" | "resource" | "none"
 function world_zone_kind_name(_k) {

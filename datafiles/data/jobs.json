@@ -236,7 +236,8 @@
     "ranger"
    ],
    "plots": [
-    "guild_hall"
+    "guild_hall",
+    "guild_hq"
    ],
    "min_tier": 3,
    "wage_per_day": 12,
@@ -248,12 +249,43 @@
     "guildmaster",
     "guild_master"
    ],
-   "schedule_template": "day_worker",
+   "schedule_template": "guild_staff",
    "skill": "",
    "level_by_tier": "elite",
    "gold_start": [
     24,
     96
+   ],
+   "needs_place": false
+  },
+  {
+   "id": "guild_instructor",
+   "name_key": "npc.job.guild_instructor",
+   "classes": [
+    "knight",
+    "mage",
+    "ranger",
+    "rogue"
+   ],
+   "plots": [
+    "guild_hall",
+    "guild_hq"
+   ],
+   "min_tier": 3,
+   "wage_per_day": 8,
+   "uniform": "",
+   "guard": false,
+   "resident": false,
+   "priority": 16,
+   "slot_names": [
+    "guild_instructor"
+   ],
+   "schedule_template": "guild_staff",
+   "skill": "",
+   "level_by_tier": "adventurer",
+   "gold_start": [
+    16,
+    64
    ],
    "needs_place": false
   },
@@ -539,9 +571,10 @@
     "bard"
    ],
    "plots": [
-    "guild_hall"
+    "guild_hall",
+    "guild_hq"
    ],
-   "min_tier": 3,
+   "min_tier": 2,
    "wage_per_day": 5,
    "uniform": "",
    "guard": false,
@@ -550,7 +583,7 @@
    "slot_names": [
     "guild_clerk"
    ],
-   "schedule_template": "day_worker",
+   "schedule_template": "guild_staff",
    "skill": "",
    "level_by_tier": "trade",
    "gold_start": [

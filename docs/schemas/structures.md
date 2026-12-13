@@ -55,6 +55,7 @@ Array of prop `family` names (from the art manifests' `tiles.props`). A prop of 
 | `doors` | array | no | [] | one entry per door cell | `{at, facing, locked, key_id, target_map?, style?}` |
 | `anchors` | array | no | [] | inside the interior mask (except `door_out`) | `{type: bed|seat|work|counter|storage|altar|door_in|door_out, at, facing, job?}` (Step 21/45 NPC use) |
 | `lights` | array | no | [] | — | `{type: window|lamp|torch|hearth, at, radius px, colour "#rrggbb", flicker 0–1}` (Step 12) |
+| `signs` | array | no | [] | — | `{at [x, y], frame "ui/sign/<kind>"}`: a sign hung on an exposed south wall cell (not a window), drawn with the door leaves (GROUND pass) while the building is intact. Town service buildings: one sign right of the door, guild halls a `ui/sign/guild_banner` on both sides (Step 56 follow-up, art set `guild`) |
 | `chimney` | array [x, y] | no | — | inside the footprint | chimney drawn on the roof |
 | `note` | string | no | — | — | designer note (ignored) |
 

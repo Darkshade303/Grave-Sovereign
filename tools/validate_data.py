@@ -1164,7 +1164,7 @@ STRUCT_FIELDS: dict[str, FieldRule] = {
     "id": ("id", True), "culture": ("string", True), "tier": ("number", True), "roof_id": ("string", True),
     "mirror": ("bool", False), "material": ("string", True), "flammability": ("number", True), "hp": ("number", True),
     "ruin_id": ("string", True), "burnt_id": ("string", True), "footprint": ("array", True), "legend": ("object", True),
-    "doors": ("array", False), "anchors": ("array", False), "lights": ("array", False), "chimney": ("array", False),
+    "doors": ("array", False), "anchors": ("array", False), "lights": ("array", False), "chimney": ("array", False), "signs": ("array", False),
     "note": ("string", False),
 }
 
@@ -3393,8 +3393,8 @@ def schema_shops(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> N
     def row_check(rel2: str, rid: str, row: dict, rep2: Report) -> None:
         if row.get("name") not in text:
             rep2.error(rel2, rid, "name", f"'{row.get('name')}' is not a text key")
-        if row.get("type") not in ("general", "blacksmith", "alchemist", "frontier_trader"):
-            rep2.error(rel2, rid, "type", "must be general, blacksmith, alchemist or frontier_trader")
+        if row.get("type") not in ("general", "blacksmith", "alchemist", "frontier_trader", "guild"):
+            rep2.error(rel2, rid, "type", "must be general, blacksmith, alchemist, frontier_trader or guild")
         if not num(row.get("town_tier"), 1, 5):
             rep2.error(rel2, rid, "town_tier", "must be 1..5")
         if not num(row.get("restock_days", 3), 1, 100):
@@ -3601,7 +3601,10 @@ def schema_cutscene(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -
 
 EXPR_FUNCTIONS = {"flag", "var", "has_item", "level", "stat", "time_hour", "quest_state", "quest_stage", "quest_ready",
                   "quest_outcome", "rep", "disguised", "trait", "talking", "tut_done", "village_left", "village_far",
-                  "spell_known", "spell_on_hotbar", "unspent_points", "legion_count"}
+                  "spell_known", "spell_on_hotbar", "unspent_points", "legion_count",
+                  # Step 56: the guild's dialogue conditions (scr_guild_halls guild__expr_register)
+                  "guild_registered", "guild_open", "guild_rank", "guild_trial_ready", "guild_talk_due", "guild_expelled",
+                  "guild_can_register", "guild_ready_n", "guild_hall_type"}
 EXPR_PLANNED = {"rep"}                          # stub until Step 52
 EFFECTS = {"flag": {"key"}, "var": {"key"}, "give_item": {"item"}, "take_item": {"item"}, "grant_xp": {"amount"},
            "learn_recipe": {"recipe"}, "open_shop": {"shop"}, "start_quest": {"quest"},
@@ -4009,8 +4012,10 @@ def schema_quests(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> 
         key(qid, "summary", q.get("summary"))
         for who in ("giver", "turn_in"):
             v = q.get(who, "")
-            if v not in ("", "auto") and v not in actors:
+            if v not in ("", "auto") and not (who == "turn_in" and v == "guild_desk") and v not in actors:
                 rep.error(rel, qid, who, f"unknown npc '{v}'")
+        if q.get("type") == "guild" or "guild" in q:
+            _guild_block(rel, qid, q, rep, items)
         prereq = q.get("prereq", {})
         for other in prereq.get("quests", []):
             if other not in quests:
@@ -4101,6 +4106,107 @@ def schema_quests(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> 
                 rep.error(rel, qid, sid, "stage is never reached")
         if not ends:
             rep.error(rel, qid, "stages", "no path ends the quest")
+
+
+# ------------------------------------------------------------------------------------- Step 56: the Adventurers' Guild
+
+GUILD_RANKS = ["F", "E", "D", "C", "B", "A", "S"]
+
+
+def _guild_doc() -> dict:
+    try:
+        return json.loads((DATA / "guild.json").read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _guild_block(rel: str, qid: str, q: dict, rep: Report, items: set[str]) -> None:
+    """The `guild` block of a guild quest (docs/schemas/guild.md)."""
+    g = q.get("guild")
+    if not isinstance(g, dict):
+        rep.error(rel, qid, "guild", "a guild quest needs a guild block")
+        return
+    if q.get("turn_in") != "guild_desk":
+        rep.error(rel, qid, "turn_in", "guild quests turn in at guild_desk")
+    if not q.get("template"):
+        rep.error(rel, qid, "template", "guild quests are templates (the board instantiates them)")
+    if g.get("rank") not in GUILD_RANKS:
+        rep.error(rel, qid, "guild.rank", "F..S")
+    kinds = set(_guild_doc().get("quest_types", []))
+    if kinds and g.get("kind") not in kinds:
+        rep.error(rel, qid, "guild.kind", f"unknown quest type '{g.get('kind')}'")
+    risk = g.get("risk")
+    if not isinstance(risk, (int, float)) or not 0.8 <= risk <= 1.5:
+        rep.error(rel, qid, "guild.risk", "0.8..1.5")
+    for fld, lo in (("deadline_days", 1), ("crowns", 0), ("level", 1), ("level_max", 1)):
+        v = g.get(fld)
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or v < lo:
+            rep.error(rel, qid, f"guild.{fld}", f"number >= {lo}")
+    if g.get("turn_in_hall") not in ("origin", "any"):
+        rep.error(rel, qid, "guild.turn_in_hall", "origin or any")
+    for lst in ("items", "take"):
+        for i, it in enumerate(g.get(lst, [])):
+            if not isinstance(it, dict) or it.get("item") not in items or not isinstance(it.get("count"), int) or it["count"] < 1:
+                rep.error(rel, qid, f"guild.{lst}[{i}]", "{item: known item, count >= 1}")
+    t = g.get("target", {})
+    fams = {r.get("family") for r in _rows("monsters")}
+    if t.get("family") and t["family"] not in fams:
+        rep.error(rel, qid, "guild.target.family", f"no monster has family '{t['family']}'")
+    lv = t.get("levels")
+    if not (isinstance(lv, list) and len(lv) == 2 and lv[0] <= lv[1]):
+        rep.error(rel, qid, "guild.target.levels", "[lo, hi]")
+    if not isinstance(g.get("trial"), bool) or not isinstance(g.get("observed"), bool):
+        rep.error(rel, qid, "guild.trial", "trial and observed are booleans")
+
+
+def schema_guild(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
+    if not isinstance(doc, dict):
+        rep.error(rel, "-", "-", "must be an object")
+        return
+    ranks = doc.get("ranks", [])
+    if [r.get("id") for r in ranks] != GUILD_RANKS:
+        rep.error(rel, "ranks", "id", "exactly F, E, D, C, B, A, S in order")
+    for a, b in zip(ranks, ranks[1:]):
+        if not (b.get("points", 0) > a.get("points", 0) and b.get("level", 0) > a.get("level", 0)):
+            rep.error(rel, b.get("id", "?"), "points", "points and level must rise with the rank")
+    base = doc.get("points", {}).get("base", {})
+    for r in GUILD_RANKS:
+        if not isinstance(base.get(r), (int, float)) or base[r] <= 0:
+            rep.error(rel, "points.base", r, "positive number")
+    quests = _quest_ids()
+    for r, qid in doc.get("trials", {}).get("quests", {}).items():
+        q = quests.get(qid)
+        if q is None:
+            rep.error(rel, "trials", r, f"unknown quest '{qid}'")
+        elif not q.get("guild", {}).get("trial") or q["guild"].get("rank") != r:
+            rep.error(rel, "trials", r, f"'{qid}' is not the rank-{r} trial")
+    if sorted(doc.get("trials", {}).get("quests", {})) != sorted(GUILD_RANKS[1:]):
+        rep.error(rel, "trials", "quests", "one trial for each of E..S")
+    halls = doc.get("halls", {})
+    for ht in ("outpost", "branch", "hq"):
+        if not isinstance(halls.get("slots", {}).get(ht), int):
+            rep.error(rel, "halls.slots", ht, "whole number")
+        if not set(halls.get("ranks", {}).get(ht, [])) <= set(GUILD_RANKS):
+            rep.error(rel, "halls.ranks", ht, "ranks F..S")
+    hq = halls.get("hq_town", "")
+    if hq and hq not in _ids_of("towns.json"):
+        rep.error(rel, "halls", "hq_town", f"unknown town '{hq}'")
+    reg = doc.get("registration", {})
+    if reg.get("card_item") not in {r.get("id") for r in _all_item_rows()}:
+        rep.error(rel, "registration", "card_item", f"unknown item '{reg.get('card_item')}'")
+    if reg.get("default_alias") not in reg.get("aliases", []):
+        rep.error(rel, "registration", "default_alias", "must be one of the aliases")
+    classes = _ids_of("npc_classes.json")
+    for a in reg.get("aliases", []) + doc.get("npc", {}).get("classes", []):
+        if a not in classes:
+            rep.error(rel, "registration", "aliases", f"unknown class '{a}'")
+    jobs = _ids_of("jobs.json")
+    for j in doc.get("staff_jobs", []):
+        if j not in jobs and j != "guild_instructor":   # guild_instructor arrives with the hall staff (Step 56 part B)
+            rep.error(rel, "staff_jobs", j, "unknown job")
+    if "necromancy_seen" not in _ids_of("memory_events.json") or "guild_betrayal" not in _ids_of("memory_events.json"):
+        rep.error(rel, "suspicion", "rumour", "memory types necromancy_seen and guild_betrayal needed (run tools/guild/build_guild_data.py)")
+    ids[rel] = set(GUILD_RANKS)
 
 
 def _npc_schema(rel: str, doc: Any, rep: Report, ids: dict[str, set[str]]) -> None:
@@ -4453,6 +4559,7 @@ SCHEMAS: dict[str, Callable[[str, Any, Report, dict[str, set[str]]], None]] = {
     "raid_templates": schema_raid_templates,
     "threats": schema_threats,
     "events": schema_events,
+    "guild": schema_guild,
 }
 
 # Cross-reference registry: (file, row field, target file). Every value of `field` in `file` (a string or an
@@ -4473,7 +4580,7 @@ def schema_for(rel: str) -> str | None:
         return "cutscene"
     if p.parent.name == "dialogue":
         return "dialogue"
-    if p.name in ("flags.json", "barks.json", "backgrounds.json", "grudges.json", "raid_templates.json", "threats.json", "events.json"):
+    if p.name in ("flags.json", "barks.json", "backgrounds.json", "grudges.json", "raid_templates.json", "threats.json", "events.json", "guild.json"):
         return p.stem
     if p.name == "shops.json":
         return "shops"

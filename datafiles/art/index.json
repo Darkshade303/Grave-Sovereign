@@ -67,6 +67,16 @@
    "set": "gear_layers"
   },
   {
+   "group": "guild",
+   "manifest": "art/guild_manifest.json",
+   "mib": 0.0625,
+   "pages": [
+    "art/guild_atlas_0.png"
+   ],
+   "preload": true,
+   "set": "guild"
+  },
+  {
    "group": "hero",
    "manifest": "art/hero_body_manifest.json",
    "mib": 0.5,

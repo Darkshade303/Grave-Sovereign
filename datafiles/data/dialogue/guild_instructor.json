@@ -1,0 +1,89 @@
+{
+ "schema": 1,
+ "id": "guild_instructor",
+ "speaker": "$npc",
+ "entry": "hub",
+ "faction": "adventurers_guild",
+ "situations": {
+  "busy": [
+   {
+    "node": "closed",
+    "priority": 0,
+    "if": "!guild_open()"
+   }
+  ],
+  "greeting_hated": [
+   {
+    "node": "expelled",
+    "priority": 0
+   }
+  ],
+  "greeting_neutral": [
+   {
+    "node": "hub",
+    "priority": 0
+   }
+  ]
+ },
+ "nodes": [
+  {
+   "id": "closed",
+   "text": "guild.dlg.instr.closed",
+   "end": true
+  },
+  {
+   "id": "expelled",
+   "text": "guild.dlg.instr.expelled",
+   "end": true
+  },
+  {
+   "id": "hub",
+   "text": "guild.dlg.instr.hub",
+   "choices": [
+    {
+     "text": "guild.dlg.instr.train_q",
+     "if": "guild_registered()",
+     "effects": [
+      {
+       "type": "open_guild",
+       "screen": "training"
+      }
+     ],
+     "next": "go"
+    },
+    {
+     "text": "guild.dlg.instr.trial_q",
+     "next": "trials"
+    },
+    {
+     "text": "guild.dlg.instr.tip_q",
+     "next": "tip"
+    },
+    {
+     "text": "guild.dlg.bye_q",
+     "next": "bye"
+    }
+   ]
+  },
+  {
+   "id": "trials",
+   "text": "guild.dlg.instr.trials",
+   "next": "hub"
+  },
+  {
+   "id": "tip",
+   "text": "guild.dlg.instr.tip",
+   "next": "hub"
+  },
+  {
+   "id": "bye",
+   "text": "guild.dlg.instr.bye",
+   "end": true
+  },
+  {
+   "id": "go",
+   "text": "guild.dlg.instr.go",
+   "end": true
+  }
+ ]
+}

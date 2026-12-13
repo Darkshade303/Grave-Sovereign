@@ -12,6 +12,7 @@
 #macro UI_WMAP_SIDE_W    168
 #macro UI_WMAP_DRAG_PX   4
 #macro UI_WMAP_PICK_PX   9
+#macro UI_WMAP_BLD_ZOOM  3                   // Step 56 follow-up: building markers (kind "building") from this zoom
 
 /// @function ui_worldmap_init()
 /// @description Boot, after ui_init, world_disc_init and hud_minimap_init.
@@ -223,7 +224,8 @@ function ui_worldmap__zoom(_M, _dir, _gx, _gy) {
 // Selection, route, travel
 // =====================================================================================
 
-/// The thing under a canvas point: a shown place, shrine or pin within the pick radius, else the spot itself.
+/// The thing under a canvas point: the nearest shown place, shrine or labelled marker (a tie keeps the place), a pin
+/// within the pick radius, else the spot itself.
 function ui_worldmap__pick(_M, _gx, _gy) {
     var _cv = _M.canvas;
     var _px = _M.cx + (_gx - (_cv.wx + _cv.ww * 0.5)) / _M.zoom, _py = _M.cy + (_gy - (_cv.wy + _cv.wh * 0.5)) / _M.zoom;
@@ -247,10 +249,24 @@ function ui_worldmap__pick(_M, _gx, _gy) {
         var _ds = point_distance(_tx, _ty, _sh.tx, _sh.ty);
         if (_ds <= _bd) { _bd = _ds; _best = { kind: "shrine", id: _sh.id, tx: _sh.tx, ty: _sh.ty, name: _sh.name }; }
     }
+    for (var _m = 0; _m < array_length(_M.marks); _m++) {     // markers with a label (quests, events, buildings): the nearest wins
+        var _mk = _M.marks[_m];
+        if (!ui_worldmap__mark_shown(_M, _mk, _f) || !is_string(_mk[$ "label"]) || _mk.label == "") continue;
+        var _dm = point_distance(_tx, _ty, _mk.x, _mk.y);
+        if (_dm < _bd) { _bd = _dm; _best = { kind: "mark", id: "", tx: _mk.x, ty: _mk.y, name: _mk.label }; }
+    }
     if (_best != undefined) return _best;
     var _pin = _f.pins ? world_pin_at(_tx, _ty, _bd) : -1;
     if (_pin >= 0) { var _q = world_pins()[_pin]; return { kind: "pin", id: "", tx: _q.x, ty: _q.y, name: T("worldmap.pin") }; }
     return { kind: "spot", id: "", tx: floor(_tx), ty: floor(_ty), name: T("worldmap.spot") };
+}
+
+/// A marker drawn (and pickable) under the filters and zoom: quests need the quest filter, buildings the town filter
+/// and zoom >= UI_WMAP_BLD_ZOOM (below that a town's icons would pile up on the town).
+function ui_worldmap__mark_shown(_M, _mk, _f) {
+    if (_mk.kind == "quest") return _f.quests;
+    if (_mk.kind == "building") return _f.towns && _M.zoom >= UI_WMAP_BLD_ZOOM;
+    return true;
 }
 
 /// @function ui_worldmap_select(model, target)
@@ -543,7 +559,7 @@ function ui_worldmap__draw(_w, _x, _y) {
     }
     for (var _m = 0; _m < array_length(_M.marks); _m++) {
         var _mk = _M.marks[_m];
-        if (_mk.kind == "quest" && !_f.quests) continue;
+        if (!ui_worldmap__mark_shown(_M, _mk, _f)) continue;
         asset_draw(_mk.icon, _ox + _mk.x * _k - 6, _oy + _mk.y * _k - 6, false, _mk.tint, 1, 1);
     }
     if (_f.pins) {

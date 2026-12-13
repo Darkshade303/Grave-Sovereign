@@ -431,6 +431,8 @@ function inv_drop(_c, _i, _n = -1) {
     var _s = inv_get(_c, _i);
     if (_s == undefined) return "empty";
     if (inv_is_locked(_s)) return "locked";
+    var _dd = item_def(_s.def_id);
+    if (_dd != undefined && array_contains(data_get(_dd, "tags", []), "bound")) return "bound";    // Step 56: the guild card
     var _out = inv_take_slot(_c, _i, _n);
     if (_out == undefined) return "empty";
     inv__emit_dropped(_out);

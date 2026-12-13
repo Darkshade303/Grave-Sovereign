@@ -1,0 +1,2424 @@
+{
+ "schema": 1,
+ "line": "guild",
+ "quests": [
+  {
+   "id": "guild_f_slime",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_f_slime.name",
+   "summary": "quest.guild_f_slime.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "slay"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_f_slime.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "slime",
+       "zone": "$zone",
+       "count": 6,
+       "text": "quest.guild_f_slime.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 60
+     }
+    ]
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "slay",
+    "level": 1,
+    "level_max": 6,
+    "risk": 0.9,
+    "deadline_days": 3,
+    "crowns": 18,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      1,
+      6
+     ],
+     "family": "slime"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_f_vermin",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_f_vermin.name",
+   "summary": "quest.guild_f_vermin.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "slay"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_f_vermin.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "vermin",
+       "zone": "$zone",
+       "count": 8,
+       "text": "quest.guild_f_vermin.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 70
+     }
+    ]
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "slay",
+    "level": 1,
+    "level_max": 6,
+    "risk": 1.0,
+    "deadline_days": 3,
+    "crowns": 20,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      1,
+      6
+     ],
+     "family": "vermin"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_f_gel",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_f_gel.name",
+   "summary": "quest.guild_f_gel.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "gather"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_f_gel.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "have",
+       "kind": "collect",
+       "mode": "have",
+       "item": "slime_gel",
+       "count": 5,
+       "text": "quest.guild_f_gel.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 60
+     }
+    ]
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "gather",
+    "level": 1,
+    "level_max": 6,
+    "risk": 0.8,
+    "deadline_days": 4,
+    "crowns": 22,
+    "items": [],
+    "take": [
+     {
+      "item": "slime_gel",
+      "count": 5
+     }
+    ],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      1,
+      6
+     ],
+     "family": "slime",
+     "item": "slime_gel"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_f_crows",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_f_crows.name",
+   "summary": "quest.guild_f_crows.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "hunt"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_f_crows.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "bird",
+       "zone": "$zone",
+       "count": 5,
+       "text": "quest.guild_f_crows.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 70
+     }
+    ]
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "hunt",
+    "level": 1,
+    "level_max": 6,
+    "risk": 1.0,
+    "deadline_days": 3,
+    "crowns": 20,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      1,
+      6
+     ],
+     "family": "bird"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_f_letter",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone",
+    "dest",
+    "dest_name"
+   ],
+   "name": "quest.guild_f_letter.name",
+   "summary": "quest.guild_f_letter.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "deliver"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_f_letter.s1.title",
+     "on_enter": [
+      {
+       "type": "give_item",
+       "item": "sealed_letter",
+       "count": 1
+      }
+     ],
+     "objectives": [
+      {
+       "id": "carry",
+       "kind": "collect",
+       "mode": "have",
+       "item": "sealed_letter",
+       "count": 1,
+       "text": "quest.guild_f_letter.carry"
+      },
+      {
+       "id": "reach",
+       "kind": "reach",
+       "zone": "$dest",
+       "radius": 6,
+       "text": "quest.guild_f_letter.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 60
+     }
+    ]
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "deliver",
+    "level": 1,
+    "level_max": 6,
+    "risk": 0.8,
+    "deadline_days": 4,
+    "crowns": 25,
+    "items": [],
+    "take": [
+     {
+      "item": "sealed_letter",
+      "count": 1
+     }
+    ],
+    "turn_in_hall": "any",
+    "target": {
+     "levels": [
+      1,
+      6
+     ],
+     "deliver": true
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_f_scout",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_f_scout.name",
+   "summary": "quest.guild_f_scout.summary",
+   "level_hint": 1,
+   "tags": [
+    "guild",
+    "investigate"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_f_scout.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "reach",
+       "kind": "reach",
+       "zone": "$zone",
+       "radius": 8,
+       "text": "quest.guild_f_scout.s1.obj"
+      },
+      {
+       "id": "watch",
+       "kind": "survive",
+       "seconds": 30,
+       "count": 30,
+       "text": "quest.guild_f_scout.watch"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 70
+     }
+    ]
+   },
+   "guild": {
+    "rank": "F",
+    "kind": "investigate",
+    "level": 1,
+    "level_max": 6,
+    "risk": 1.0,
+    "deadline_days": 3,
+    "crowns": 24,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      1,
+      6
+     ],
+     "family": "vermin"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_e_wolves",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_e_wolves.name",
+   "summary": "quest.guild_e_wolves.summary",
+   "level_hint": 5,
+   "tags": [
+    "guild",
+    "hunt"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_e_wolves.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "beast",
+       "zone": "$zone",
+       "count": 6,
+       "text": "quest.guild_e_wolves.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 160
+     }
+    ]
+   },
+   "guild": {
+    "rank": "E",
+    "kind": "hunt",
+    "level": 5,
+    "level_max": 12,
+    "risk": 1.1,
+    "deadline_days": 4,
+    "crowns": 45,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      5,
+      12
+     ],
+     "family": "beast"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_e_silk",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_e_silk.name",
+   "summary": "quest.guild_e_silk.summary",
+   "level_hint": 5,
+   "tags": [
+    "guild",
+    "gather"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_e_silk.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "have",
+       "kind": "collect",
+       "mode": "have",
+       "item": "spider_silk",
+       "count": 4,
+       "text": "quest.guild_e_silk.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 140
+     }
+    ]
+   },
+   "guild": {
+    "rank": "E",
+    "kind": "gather",
+    "level": 5,
+    "level_max": 12,
+    "risk": 1.0,
+    "deadline_days": 5,
+    "crowns": 40,
+    "items": [],
+    "take": [
+     {
+      "item": "spider_silk",
+      "count": 4
+     }
+    ],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      5,
+      12
+     ],
+     "family": "vermin",
+     "item": "spider_silk"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_e_goblins",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_e_goblins.name",
+   "summary": "quest.guild_e_goblins.summary",
+   "level_hint": 5,
+   "tags": [
+    "guild",
+    "slay"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_e_goblins.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "goblin",
+       "zone": "$zone",
+       "count": 8,
+       "text": "quest.guild_e_goblins.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 170
+     }
+    ]
+   },
+   "guild": {
+    "rank": "E",
+    "kind": "slay",
+    "level": 5,
+    "level_max": 12,
+    "risk": 1.1,
+    "deadline_days": 4,
+    "crowns": 48,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      5,
+      12
+     ],
+     "family": "goblin"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_e_restless",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_e_restless.name",
+   "summary": "quest.guild_e_restless.summary",
+   "level_hint": 5,
+   "tags": [
+    "guild",
+    "slay"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_e_restless.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "undead",
+       "zone": "$zone",
+       "count": 6,
+       "text": "quest.guild_e_restless.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 180
+     }
+    ]
+   },
+   "guild": {
+    "rank": "E",
+    "kind": "slay",
+    "level": 5,
+    "level_max": 12,
+    "risk": 1.2,
+    "deadline_days": 4,
+    "crowns": 50,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      5,
+      12
+     ],
+     "family": "undead"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_e_bounty",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_e_bounty.name",
+   "summary": "quest.guild_e_bounty.summary",
+   "level_hint": 5,
+   "tags": [
+    "guild",
+    "bounty"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_e_bounty.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "bandit",
+       "zone": "$zone",
+       "count": 5,
+       "text": "quest.guild_e_bounty.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 180
+     }
+    ]
+   },
+   "guild": {
+    "rank": "E",
+    "kind": "bounty",
+    "level": 5,
+    "level_max": 12,
+    "risk": 1.2,
+    "deadline_days": 5,
+    "crowns": 55,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      5,
+      12
+     ],
+     "family": "bandit"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_e_courier",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone",
+    "dest",
+    "dest_name"
+   ],
+   "name": "quest.guild_e_courier.name",
+   "summary": "quest.guild_e_courier.summary",
+   "level_hint": 5,
+   "tags": [
+    "guild",
+    "deliver"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_e_courier.s1.title",
+     "on_enter": [
+      {
+       "type": "give_item",
+       "item": "sealed_letter",
+       "count": 1
+      }
+     ],
+     "objectives": [
+      {
+       "id": "carry",
+       "kind": "collect",
+       "mode": "have",
+       "item": "sealed_letter",
+       "count": 1,
+       "text": "quest.guild_e_courier.carry"
+      },
+      {
+       "id": "reach",
+       "kind": "reach",
+       "zone": "$dest",
+       "radius": 6,
+       "text": "quest.guild_e_courier.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 140
+     }
+    ]
+   },
+   "guild": {
+    "rank": "E",
+    "kind": "deliver",
+    "level": 5,
+    "level_max": 12,
+    "risk": 0.9,
+    "deadline_days": 5,
+    "crowns": 45,
+    "items": [],
+    "take": [
+     {
+      "item": "sealed_letter",
+      "count": 1
+     }
+    ],
+    "turn_in_hall": "any",
+    "target": {
+     "levels": [
+      5,
+      12
+     ],
+     "deliver": true
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_d_nest",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_d_nest.name",
+   "summary": "quest.guild_d_nest.summary",
+   "level_hint": 10,
+   "tags": [
+    "guild",
+    "clear_nest"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_d_nest.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "beast",
+       "zone": "$zone",
+       "count": 15,
+       "text": "quest.guild_d_nest.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 380
+     }
+    ]
+   },
+   "guild": {
+    "rank": "D",
+    "kind": "clear_nest",
+    "level": 10,
+    "level_max": 22,
+    "risk": 1.3,
+    "deadline_days": 5,
+    "crowns": 95,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      10,
+      22
+     ],
+     "family": "beast"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_d_bandits",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_d_bandits.name",
+   "summary": "quest.guild_d_bandits.summary",
+   "level_hint": 10,
+   "tags": [
+    "guild",
+    "bounty"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_d_bandits.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "bandit",
+       "zone": "$zone",
+       "count": 10,
+       "text": "quest.guild_d_bandits.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 400
+     }
+    ]
+   },
+   "guild": {
+    "rank": "D",
+    "kind": "bounty",
+    "level": 10,
+    "level_max": 22,
+    "risk": 1.2,
+    "deadline_days": 5,
+    "crowns": 100,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      10,
+      22
+     ],
+     "family": "bandit"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_d_barrow",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_d_barrow.name",
+   "summary": "quest.guild_d_barrow.summary",
+   "level_hint": 10,
+   "tags": [
+    "guild",
+    "slay"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_d_barrow.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "undead",
+       "zone": "$zone",
+       "count": 12,
+       "text": "quest.guild_d_barrow.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 420
+     }
+    ]
+   },
+   "guild": {
+    "rank": "D",
+    "kind": "slay",
+    "level": 10,
+    "level_max": 22,
+    "risk": 1.3,
+    "deadline_days": 5,
+    "crowns": 105,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      10,
+      22
+     ],
+     "family": "undead"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_d_hides",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_d_hides.name",
+   "summary": "quest.guild_d_hides.summary",
+   "level_hint": 10,
+   "tags": [
+    "guild",
+    "gather"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_d_hides.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "have",
+       "kind": "collect",
+       "mode": "have",
+       "item": "thick_hide",
+       "count": 5,
+       "text": "quest.guild_d_hides.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 340
+     }
+    ]
+   },
+   "guild": {
+    "rank": "D",
+    "kind": "gather",
+    "level": 10,
+    "level_max": 22,
+    "risk": 1.0,
+    "deadline_days": 6,
+    "crowns": 85,
+    "items": [],
+    "take": [
+     {
+      "item": "thick_hide",
+      "count": 5
+     }
+    ],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      10,
+      22
+     ],
+     "family": "beast",
+     "item": "thick_hide"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_d_hold",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_d_hold.name",
+   "summary": "quest.guild_d_hold.summary",
+   "level_hint": 10,
+   "tags": [
+    "guild",
+    "defend"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_d_hold.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "hold",
+       "kind": "survive",
+       "seconds": 60,
+       "count": 60,
+       "text": "quest.guild_d_hold.hold"
+      },
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "goblin",
+       "zone": "$zone",
+       "count": 8,
+       "text": "quest.guild_d_hold.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 440
+     }
+    ]
+   },
+   "guild": {
+    "rank": "D",
+    "kind": "defend",
+    "level": 10,
+    "level_max": 22,
+    "risk": 1.4,
+    "deadline_days": 4,
+    "crowns": 110,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      10,
+      22
+     ],
+     "family": "goblin"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_d_patrol",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_d_patrol.name",
+   "summary": "quest.guild_d_patrol.summary",
+   "level_hint": 10,
+   "tags": [
+    "guild",
+    "investigate"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_d_patrol.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "reach",
+       "kind": "reach",
+       "zone": "$zone",
+       "radius": 8,
+       "text": "quest.guild_d_patrol.s1.obj"
+      },
+      {
+       "id": "watch",
+       "kind": "survive",
+       "seconds": 30,
+       "count": 30,
+       "text": "quest.guild_d_patrol.watch"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 360
+     }
+    ]
+   },
+   "guild": {
+    "rank": "D",
+    "kind": "investigate",
+    "level": 10,
+    "level_max": 22,
+    "risk": 1.1,
+    "deadline_days": 5,
+    "crowns": 90,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      10,
+      22
+     ],
+     "family": "undead"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_c_horde",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_c_horde.name",
+   "summary": "quest.guild_c_horde.summary",
+   "level_hint": 20,
+   "tags": [
+    "guild",
+    "slay"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_c_horde.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "undead",
+       "zone": "$zone",
+       "count": 20,
+       "text": "quest.guild_c_horde.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 900
+     }
+    ]
+   },
+   "guild": {
+    "rank": "C",
+    "kind": "slay",
+    "level": 20,
+    "level_max": 34,
+    "risk": 1.3,
+    "deadline_days": 6,
+    "crowns": 200,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      20,
+      34
+     ],
+     "family": "undead"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_c_warband",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_c_warband.name",
+   "summary": "quest.guild_c_warband.summary",
+   "level_hint": 20,
+   "tags": [
+    "guild",
+    "bounty"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_c_warband.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "bandit",
+       "zone": "$zone",
+       "count": 15,
+       "text": "quest.guild_c_warband.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 950
+     }
+    ]
+   },
+   "guild": {
+    "rank": "C",
+    "kind": "bounty",
+    "level": 20,
+    "level_max": 34,
+    "risk": 1.3,
+    "deadline_days": 6,
+    "crowns": 210,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      20,
+      34
+     ],
+     "family": "bandit"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_c_beasts",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_c_beasts.name",
+   "summary": "quest.guild_c_beasts.summary",
+   "level_hint": 20,
+   "tags": [
+    "guild",
+    "hunt"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_c_beasts.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "beast",
+       "zone": "$zone",
+       "count": 12,
+       "text": "quest.guild_c_beasts.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 860
+     }
+    ]
+   },
+   "guild": {
+    "rank": "C",
+    "kind": "hunt",
+    "level": 20,
+    "level_max": 34,
+    "risk": 1.2,
+    "deadline_days": 6,
+    "crowns": 190,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      20,
+      34
+     ],
+     "family": "beast"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_b_crypt",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_b_crypt.name",
+   "summary": "quest.guild_b_crypt.summary",
+   "level_hint": 32,
+   "tags": [
+    "guild",
+    "clear_nest"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_b_crypt.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "undead",
+       "zone": "$zone",
+       "count": 25,
+       "text": "quest.guild_b_crypt.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 2200
+     }
+    ]
+   },
+   "guild": {
+    "rank": "B",
+    "kind": "clear_nest",
+    "level": 32,
+    "level_max": 50,
+    "risk": 1.4,
+    "deadline_days": 7,
+    "crowns": 420,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      32,
+      50
+     ],
+     "family": "undead"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_b_lords",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_b_lords.name",
+   "summary": "quest.guild_b_lords.summary",
+   "level_hint": 32,
+   "tags": [
+    "guild",
+    "bounty"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_b_lords.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "bandit",
+       "zone": "$zone",
+       "count": 20,
+       "text": "quest.guild_b_lords.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 2100
+     }
+    ]
+   },
+   "guild": {
+    "rank": "B",
+    "kind": "bounty",
+    "level": 32,
+    "level_max": 50,
+    "risk": 1.3,
+    "deadline_days": 7,
+    "crowns": 400,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      32,
+      50
+     ],
+     "family": "bandit"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_b_pack",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_b_pack.name",
+   "summary": "quest.guild_b_pack.summary",
+   "level_hint": 32,
+   "tags": [
+    "guild",
+    "hunt"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_b_pack.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "beast",
+       "zone": "$zone",
+       "count": 18,
+       "text": "quest.guild_b_pack.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 2000
+     }
+    ]
+   },
+   "guild": {
+    "rank": "B",
+    "kind": "hunt",
+    "level": 32,
+    "level_max": 50,
+    "risk": 1.3,
+    "deadline_days": 7,
+    "crowns": 380,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      32,
+      50
+     ],
+     "family": "beast"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_a_legion",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_a_legion.name",
+   "summary": "quest.guild_a_legion.summary",
+   "level_hint": 48,
+   "tags": [
+    "guild",
+    "slay"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_a_legion.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "undead",
+       "zone": "$zone",
+       "count": 30,
+       "text": "quest.guild_a_legion.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 5200
+     }
+    ]
+   },
+   "guild": {
+    "rank": "A",
+    "kind": "slay",
+    "level": 48,
+    "level_max": 70,
+    "risk": 1.4,
+    "deadline_days": 8,
+    "crowns": 900,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      48,
+      70
+     ],
+     "family": "undead"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_a_wilds",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_a_wilds.name",
+   "summary": "quest.guild_a_wilds.summary",
+   "level_hint": 48,
+   "tags": [
+    "guild",
+    "hunt"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_a_wilds.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "beast",
+       "zone": "$zone",
+       "count": 25,
+       "text": "quest.guild_a_wilds.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 5000
+     }
+    ]
+   },
+   "guild": {
+    "rank": "A",
+    "kind": "hunt",
+    "level": 48,
+    "level_max": 70,
+    "risk": 1.4,
+    "deadline_days": 8,
+    "crowns": 850,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      48,
+      70
+     ],
+     "family": "beast"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_a_hold",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_a_hold.name",
+   "summary": "quest.guild_a_hold.summary",
+   "level_hint": 48,
+   "tags": [
+    "guild",
+    "defend"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_a_hold.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "hold",
+       "kind": "survive",
+       "seconds": 60,
+       "count": 60,
+       "text": "quest.guild_a_hold.hold"
+      },
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "goblin",
+       "zone": "$zone",
+       "count": 25,
+       "text": "quest.guild_a_hold.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 5400
+     }
+    ]
+   },
+   "guild": {
+    "rank": "A",
+    "kind": "defend",
+    "level": 48,
+    "level_max": 70,
+    "risk": 1.5,
+    "deadline_days": 6,
+    "crowns": 950,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      48,
+      70
+     ],
+     "family": "goblin"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_s_calamity",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_s_calamity.name",
+   "summary": "quest.guild_s_calamity.summary",
+   "level_hint": 68,
+   "tags": [
+    "guild",
+    "slay"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_s_calamity.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "undead",
+       "zone": "$zone",
+       "count": 40,
+       "text": "quest.guild_s_calamity.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 12000
+     }
+    ]
+   },
+   "guild": {
+    "rank": "S",
+    "kind": "slay",
+    "level": 68,
+    "level_max": 100,
+    "risk": 1.5,
+    "deadline_days": 10,
+    "crowns": 2200,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      68,
+      100
+     ],
+     "family": "undead"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_s_apex",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_s_apex.name",
+   "summary": "quest.guild_s_apex.summary",
+   "level_hint": 68,
+   "tags": [
+    "guild",
+    "hunt"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_s_apex.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "beast",
+       "zone": "$zone",
+       "count": 35,
+       "text": "quest.guild_s_apex.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 11500
+     }
+    ]
+   },
+   "guild": {
+    "rank": "S",
+    "kind": "hunt",
+    "level": 68,
+    "level_max": 100,
+    "risk": 1.5,
+    "deadline_days": 10,
+    "crowns": 2000,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      68,
+      100
+     ],
+     "family": "beast"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_s_warlord",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_s_warlord.name",
+   "summary": "quest.guild_s_warlord.summary",
+   "level_hint": 68,
+   "tags": [
+    "guild",
+    "bounty"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_s_warlord.s1.title",
+     "on_enter": [],
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "bandit",
+       "zone": "$zone",
+       "count": 35,
+       "text": "quest.guild_s_warlord.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 11800
+     }
+    ]
+   },
+   "guild": {
+    "rank": "S",
+    "kind": "bounty",
+    "level": 68,
+    "level_max": 100,
+    "risk": 1.5,
+    "deadline_days": 10,
+    "crowns": 2100,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "origin",
+    "target": {
+     "levels": [
+      68,
+      100
+     ],
+     "family": "bandit"
+    },
+    "trial": false,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_trial_e",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_trial_e.name",
+   "summary": "quest.guild_trial_e.summary",
+   "level_hint": 3,
+   "tags": [
+    "guild",
+    "trial"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_trial_e.s1.title",
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "beast",
+       "zone": "$zone",
+       "count": 8,
+       "text": "quest.guild_trial_e.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 240
+     }
+    ]
+   },
+   "guild": {
+    "rank": "E",
+    "kind": "trial",
+    "level": 3,
+    "level_max": 10,
+    "risk": 1.0,
+    "deadline_days": 7,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "any",
+    "target": {
+     "family": "beast",
+     "levels": [
+      3,
+      10
+     ]
+    },
+    "trial": true,
+    "observed": false
+   }
+  },
+  {
+   "id": "guild_trial_d",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_trial_d.name",
+   "summary": "quest.guild_trial_d.summary",
+   "level_hint": 8,
+   "tags": [
+    "guild",
+    "trial"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_trial_d.s1.title",
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "goblin",
+       "zone": "$zone",
+       "count": 10,
+       "text": "quest.guild_trial_d.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 480
+     }
+    ]
+   },
+   "guild": {
+    "rank": "D",
+    "kind": "trial",
+    "level": 8,
+    "level_max": 18,
+    "risk": 1.0,
+    "deadline_days": 7,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "any",
+    "target": {
+     "family": "goblin",
+     "levels": [
+      8,
+      18
+     ]
+    },
+    "trial": true,
+    "observed": true
+   }
+  },
+  {
+   "id": "guild_trial_c",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_trial_c.name",
+   "summary": "quest.guild_trial_c.summary",
+   "level_hint": 18,
+   "tags": [
+    "guild",
+    "trial"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_trial_c.s1.title",
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "undead",
+       "zone": "$zone",
+       "count": 14,
+       "text": "quest.guild_trial_c.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 960
+     }
+    ]
+   },
+   "guild": {
+    "rank": "C",
+    "kind": "trial",
+    "level": 18,
+    "level_max": 30,
+    "risk": 1.0,
+    "deadline_days": 7,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "any",
+    "target": {
+     "family": "undead",
+     "levels": [
+      18,
+      30
+     ]
+    },
+    "trial": true,
+    "observed": true
+   }
+  },
+  {
+   "id": "guild_trial_b",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_trial_b.name",
+   "summary": "quest.guild_trial_b.summary",
+   "level_hint": 30,
+   "tags": [
+    "guild",
+    "trial"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_trial_b.s1.title",
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "bandit",
+       "zone": "$zone",
+       "count": 18,
+       "text": "quest.guild_trial_b.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 1800
+     }
+    ]
+   },
+   "guild": {
+    "rank": "B",
+    "kind": "trial",
+    "level": 30,
+    "level_max": 46,
+    "risk": 1.0,
+    "deadline_days": 7,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "any",
+    "target": {
+     "family": "bandit",
+     "levels": [
+      30,
+      46
+     ]
+    },
+    "trial": true,
+    "observed": true
+   }
+  },
+  {
+   "id": "guild_trial_a",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_trial_a.name",
+   "summary": "quest.guild_trial_a.summary",
+   "level_hint": 46,
+   "tags": [
+    "guild",
+    "trial"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_trial_a.s1.title",
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "undead",
+       "zone": "$zone",
+       "count": 24,
+       "text": "quest.guild_trial_a.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 3600
+     }
+    ]
+   },
+   "guild": {
+    "rank": "A",
+    "kind": "trial",
+    "level": 46,
+    "level_max": 66,
+    "risk": 1.0,
+    "deadline_days": 7,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "any",
+    "target": {
+     "family": "undead",
+     "levels": [
+      46,
+      66
+     ]
+    },
+    "trial": true,
+    "observed": true
+   }
+  },
+  {
+   "id": "guild_trial_s",
+   "type": "guild",
+   "template": true,
+   "params": [
+    "hall",
+    "place",
+    "zone"
+   ],
+   "name": "quest.guild_trial_s.name",
+   "summary": "quest.guild_trial_s.summary",
+   "level_hint": 66,
+   "tags": [
+    "guild",
+    "trial"
+   ],
+   "giver": "",
+   "turn_in": "guild_desk",
+   "stages": [
+    {
+     "id": "s1",
+     "title": "quest.guild_trial_s.s1.title",
+     "objectives": [
+      {
+       "id": "kill",
+       "kind": "kill",
+       "family": "beast",
+       "zone": "$zone",
+       "count": 30,
+       "text": "quest.guild_trial_s.s1.obj"
+      }
+     ]
+    }
+   ],
+   "rewards": {
+    "effects": [
+     {
+      "type": "grant_xp",
+      "amount": 7200
+     }
+    ]
+   },
+   "guild": {
+    "rank": "S",
+    "kind": "trial",
+    "level": 66,
+    "level_max": 100,
+    "risk": 1.0,
+    "deadline_days": 7,
+    "crowns": 0,
+    "items": [],
+    "take": [],
+    "turn_in_hall": "any",
+    "target": {
+     "family": "beast",
+     "levels": [
+      66,
+      100
+     ]
+    },
+    "trial": true,
+    "observed": true
+   }
+  }
+ ]
+}

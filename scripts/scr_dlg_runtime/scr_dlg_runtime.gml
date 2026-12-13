@@ -14,7 +14,8 @@ function dlg_init() {
     global.__dlg = {
         conv: undefined, talkers: [], dbg: [], debug: false, pause_world: data_get(_c, "pause_world", true),
         bands: data_get(_c, "bands", { hated: -60, hostile: -30, wary: -10, friendly: 10, trusted: 40, revered: 70 }),
-        cam_lean: data_get(_c, "camera_lean", 0.5)
+        cam_lean: data_get(_c, "camera_lean", 0.5),
+        over: {}                                                    // Step 56: aid -> {set, name} (dlg_override_set)
     };
     dlg_data_init();
     story_expr_register("trait", 1, 1, function(_a) { return dlg_actor_has_trait(story_ctx_actor(), string(_a[0])); });
@@ -88,7 +89,8 @@ function dlg__opening(_set, _aid) {
     }
     var _a = (_aid < 0) ? undefined : actor_get(_aid);
     var _def = (_a == undefined) ? undefined : actor_def(_a.def_id);
-    var _rep = (_def == undefined) ? 0 : story_expr_eval("rep('" + _def.faction + "')");
+    var _fac = (_set[$ "faction"] ?? "") != "" ? _set.faction : ((_def == undefined) ? "" : _def.faction);   // Step 56: set faction first
+    var _rep = (_fac == "") ? 0 : story_expr_eval("rep('" + _fac + "')");
     var _band = dlg_band(_rep, global.__dlg.bands);
     _node = dlg_situation(_set, "greeting_" + _band);
     if (_node == "" && _band == "hated") _node = dlg_situation(_set, "greeting_hostile");      // Step 52: sets without a hated / revered greeting
@@ -102,6 +104,31 @@ function dlg__town_of(_a) {
     if (_a == undefined || _a.map_id != "overworld" || !world_loaded()) return "";
     var _s = world_settlement_at(_a.pos_x / TILE, _a.pos_y / TILE);
     return (_s == undefined) ? "" : _s.id;
+}
+
+/// @function dlg_override_set(aid, set, [name])
+/// @description Step 56: gives an actor without a dialogue def (a generic townsperson) a dialogue set for barks and a name
+///              plate; set "" removes it. The Talk prompt itself is registered by the owner (handler "talk").
+function dlg_override_set(_aid, _set, _name = "") {
+    if (!variable_global_exists("__dlg") || global.__dlg == undefined) return;
+    if (_set == "") variable_struct_remove(global.__dlg.over, string(_aid));
+    else global.__dlg.over[$ string(_aid)] = { set: _set, name: _name };
+}
+
+/// @function dlg_override_get(aid)
+/// @returns {Struct|Undefined} {set, name}
+function dlg_override_get(_aid) {
+    if (!variable_global_exists("__dlg") || global.__dlg == undefined) return undefined;
+    return global.__dlg.over[$ string(_aid)];
+}
+
+/// @function dlg_actor_set(actor)
+/// @returns {String} The actor's dialogue set: its def's, else an override ("" = none)
+function dlg_actor_set(_a) {
+    var _def = actor_def(_a.def_id);
+    if (_def != undefined && _def.dialogue != "") return _def.dialogue;
+    var _ov = dlg_override_get(_a.aid);
+    return (_ov == undefined) ? "" : _ov.set;
 }
 
 /// @function dlg_active()

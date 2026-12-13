@@ -25,6 +25,16 @@ decoration and only noted); a missing plan file -> that town is skipped with an 
 - Gates are openings with posts, not door objects. Roads reuse the world roads already ending at each town (no new A*).
 - Mournvale: every added plot has `min_tier` 3, so its starting look is the authored village.
 - All building doors face south.
+- Door fronts stay clear (Step 56 follow-up): no prop plot (stall, well, banner, lamp; any plot of 4 tiles or less) stands in
+  the 3-wide, 2-deep patch in front of a door or in the row right under it (props draw a tile upwards). `town_planner.py`
+  enforces it while placing (`DOOR_APRON`, `PROP_AREA`) and `validate` fails a plan that breaks it.
+- Signs (Step 56 follow-up): service buildings (`town_catalogue.SIGN_OF_KIND`: store, smithy, inn, chapel / temple /
+  cathedral, alchemist, bank, mage tower, university, barracks / guard post, arena) hang a sign with their pictogram on the
+  wall tile right of the door; guild halls hang a blue guild banner on both sides. Structure field `signs`, drawn by
+  `bld__draw_doors` (GROUND, 1 draw per sign of a visible intact building). The wall tiles next to a signed door are never windows.
+- Map markers: `town_ui_markers` (scr_town_pros_ui, provider "buildings") puts one icon per standing service building of a
+  known town on the minimap and the world map (from zoom 3); hovering one on the world map shows "<building> (<town>)",
+  clicking it routes there. The list is rebuilt only after `town_plot_changed`, `poi_discovered`, a load or a new game.
 
 ## Public API
 `town_init()`, `town_shutdown()`, `town_get(id)`, `town_ids()`, `town_at(tx, ty)`, `town_tier_for(points)`,

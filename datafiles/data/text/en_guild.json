@@ -1,0 +1,627 @@
+{
+ "quest": {
+  "guild_f_slime": {
+   "name": "Gel in the Furrows",
+   "summary": "Slimes are fouling the fields near {place}. Clear them out.",
+   "s1": {
+    "title": "Gel in the Furrows",
+    "obj": "Slay slimes in {place}"
+   }
+  },
+  "guild_f_vermin": {
+   "name": "Rat Catcher",
+   "summary": "Giant vermin breed in {place}. Thin their numbers.",
+   "s1": {
+    "title": "Rat Catcher",
+    "obj": "Slay vermin in {place}"
+   }
+  },
+  "guild_f_gel": {
+   "name": "Alchemist's Order",
+   "summary": "An alchemist wants fresh slime gel from {place}.",
+   "s1": {
+    "title": "Alchemist's Order",
+    "obj": "Gather slime gel"
+   }
+  },
+  "guild_f_crows": {
+   "name": "Crows over the Graves",
+   "summary": "Carrion crows harry travellers near {place}.",
+   "s1": {
+    "title": "Crows over the Graves",
+    "obj": "Hunt crows in {place}"
+   }
+  },
+  "guild_f_letter": {
+   "name": "Sealed Letter",
+   "summary": "Carry a sealed letter to the guild at {dest_name}.",
+   "s1": {
+    "title": "Sealed Letter",
+    "obj": "Bring the letter to {dest_name}"
+   },
+   "carry": "Keep the sealed letter"
+  },
+  "guild_f_scout": {
+   "name": "Strange Tracks",
+   "summary": "Farmers report tracks in {place}. Look around and report back.",
+   "s1": {
+    "title": "Strange Tracks",
+    "obj": "Look around {place}"
+   },
+   "watch": "Keep watch (30 s)"
+  },
+  "guild_e_wolves": {
+   "name": "Wolf Moon",
+   "summary": "Beasts are taking livestock near {place}.",
+   "s1": {
+    "title": "Wolf Moon",
+    "obj": "Hunt beasts in {place}"
+   }
+  },
+  "guild_e_silk": {
+   "name": "Silk for the Weavers",
+   "summary": "The weavers pay well for spider silk from {place}.",
+   "s1": {
+    "title": "Silk for the Weavers",
+    "obj": "Gather spider silk"
+   }
+  },
+  "guild_e_goblins": {
+   "name": "Goblin Raiders",
+   "summary": "Goblins have been raiding carts near {place}.",
+   "s1": {
+    "title": "Goblin Raiders",
+    "obj": "Slay goblins in {place}"
+   }
+  },
+  "guild_e_restless": {
+   "name": "The Restless",
+   "summary": "The dead walk near {place}. Put them back in the ground.",
+   "s1": {
+    "title": "The Restless",
+    "obj": "Destroy the undead in {place}"
+   }
+  },
+  "guild_e_bounty": {
+   "name": "Highway Bounty",
+   "summary": "A bounty is posted on the bandits near {place}.",
+   "s1": {
+    "title": "Highway Bounty",
+    "obj": "Defeat bandits in {place}"
+   }
+  },
+  "guild_e_courier": {
+   "name": "Guild Courier",
+   "summary": "Guild papers must reach {dest_name} unopened.",
+   "s1": {
+    "title": "Guild Courier",
+    "obj": "Bring the papers to {dest_name}"
+   },
+   "carry": "Keep the sealed letter"
+  },
+  "guild_d_nest": {
+   "name": "Den Clearing",
+   "summary": "A den of beasts near {place} must be cleared.",
+   "s1": {
+    "title": "Den Clearing",
+    "obj": "Clear the beasts from {place}"
+   }
+  },
+  "guild_d_bandits": {
+   "name": "Bandit Camp",
+   "summary": "The bandits near {place} have grown bold.",
+   "s1": {
+    "title": "Bandit Camp",
+    "obj": "Defeat bandits in {place}"
+   }
+  },
+  "guild_d_barrow": {
+   "name": "Barrow Watch",
+   "summary": "Something stirs the barrows near {place}.",
+   "s1": {
+    "title": "Barrow Watch",
+    "obj": "Destroy the undead in {place}"
+   }
+  },
+  "guild_d_hides": {
+   "name": "Thick Hides",
+   "summary": "The tannery needs thick hides from {place}.",
+   "s1": {
+    "title": "Thick Hides",
+    "obj": "Gather thick hides"
+   }
+  },
+  "guild_d_hold": {
+   "name": "Hold the Line",
+   "summary": "Goblins test the road near {place}. Hold it, then break them.",
+   "s1": {
+    "title": "Hold the Line",
+    "obj": "Defeat goblins in {place}"
+   },
+   "hold": "Hold your ground (60 s)"
+  },
+  "guild_d_patrol": {
+   "name": "Night Patrol",
+   "summary": "Lights were seen in {place}. Find out what is there.",
+   "s1": {
+    "title": "Night Patrol",
+    "obj": "Look around {place}"
+   },
+   "watch": "Keep watch (30 s)"
+  },
+  "guild_c_horde": {
+   "name": "The Grey Horde",
+   "summary": "A horde of the dead gathers near {place}.",
+   "s1": {
+    "title": "The Grey Horde",
+    "obj": "Destroy the undead in {place}"
+   }
+  },
+  "guild_c_warband": {
+   "name": "Warband",
+   "summary": "A bandit warband holds the roads near {place}.",
+   "s1": {
+    "title": "Warband",
+    "obj": "Defeat bandits in {place}"
+   }
+  },
+  "guild_c_beasts": {
+   "name": "Great Hunt",
+   "summary": "Beasts of unusual size roam {place}.",
+   "s1": {
+    "title": "Great Hunt",
+    "obj": "Hunt beasts in {place}"
+   }
+  },
+  "guild_b_crypt": {
+   "name": "Crypt Breach",
+   "summary": "A crypt near {place} has broken open.",
+   "s1": {
+    "title": "Crypt Breach",
+    "obj": "Destroy the undead in {place}"
+   }
+  },
+  "guild_b_lords": {
+   "name": "Bandit Lords",
+   "summary": "The bandit lords near {place} must fall.",
+   "s1": {
+    "title": "Bandit Lords",
+    "obj": "Defeat bandits in {place}"
+   }
+  },
+  "guild_b_pack": {
+   "name": "Alpha Pack",
+   "summary": "An alpha pack terrorises {place}.",
+   "s1": {
+    "title": "Alpha Pack",
+    "obj": "Hunt beasts in {place}"
+   }
+  },
+  "guild_a_legion": {
+   "name": "Legion of Bones",
+   "summary": "An army of the dead rises near {place}.",
+   "s1": {
+    "title": "Legion of Bones",
+    "obj": "Destroy the undead in {place}"
+   }
+  },
+  "guild_a_wilds": {
+   "name": "Wild Kings",
+   "summary": "The oldest beasts of {place} hunt men now.",
+   "s1": {
+    "title": "Wild Kings",
+    "obj": "Hunt beasts in {place}"
+   }
+  },
+  "guild_a_hold": {
+   "name": "Siege Breakers",
+   "summary": "A goblin host besieges the road near {place}.",
+   "s1": {
+    "title": "Siege Breakers",
+    "obj": "Defeat goblins in {place}"
+   },
+   "hold": "Hold your ground (60 s)"
+  },
+  "guild_s_calamity": {
+   "name": "Calamity",
+   "summary": "Death itself walks in {place}.",
+   "s1": {
+    "title": "Calamity",
+    "obj": "Destroy the undead in {place}"
+   }
+  },
+  "guild_s_apex": {
+   "name": "Apex",
+   "summary": "Apex beasts gather in {place}.",
+   "s1": {
+    "title": "Apex",
+    "obj": "Hunt beasts in {place}"
+   }
+  },
+  "guild_s_warlord": {
+   "name": "The Warlord",
+   "summary": "A warlord's army camps near {place}.",
+   "s1": {
+    "title": "The Warlord",
+    "obj": "Defeat bandits in {place}"
+   }
+  },
+  "guild_trial_e": {
+   "name": "Trial of the E Rank",
+   "summary": "Prove you can hunt: slay beasts in {place}, then report.",
+   "s1": {
+    "title": "Trial of the E Rank",
+    "obj": "Slay beasts in {place}"
+   }
+  },
+  "guild_trial_d": {
+   "name": "Trial of the D Rank",
+   "summary": "An instructor will watch you clear goblins in {place}.",
+   "s1": {
+    "title": "Trial of the D Rank",
+    "obj": "Slay goblins in {place}"
+   }
+  },
+  "guild_trial_c": {
+   "name": "Trial of the C Rank",
+   "summary": "Destroy the undead in {place} under the instructor's eye.",
+   "s1": {
+    "title": "Trial of the C Rank",
+    "obj": "Destroy the undead in {place}"
+   }
+  },
+  "guild_trial_b": {
+   "name": "Trial of the B Rank",
+   "summary": "Break the bandits of {place} while the instructor watches.",
+   "s1": {
+    "title": "Trial of the B Rank",
+    "obj": "Defeat bandits in {place}"
+   }
+  },
+  "guild_trial_a": {
+   "name": "Trial of the A Rank",
+   "summary": "Hold back the dead of {place}. The guild is watching.",
+   "s1": {
+    "title": "Trial of the A Rank",
+    "obj": "Destroy the undead in {place}"
+   }
+  },
+  "guild_trial_s": {
+   "name": "Trial of the S Rank",
+   "summary": "Only legends pass this trial: the apex beasts of {place}.",
+   "s1": {
+    "title": "Trial of the S Rank",
+    "obj": "Hunt beasts in {place}"
+   }
+  }
+ },
+ "guild": {
+  "desk": "the guild desk",
+  "rank": {
+   "f": "Rank F",
+   "e": "Rank E",
+   "d": "Rank D",
+   "c": "Rank C",
+   "b": "Rank B",
+   "a": "Rank A",
+   "s": "Rank S"
+  },
+  "alias": {
+   "knight": "Knight",
+   "ranger": "Ranger",
+   "mage": "Mage",
+   "cleric": "Cleric",
+   "rogue": "Rogue"
+  },
+  "type": {
+   "slay": "Slay",
+   "hunt": "Hunt",
+   "clear_nest": "Clear nest",
+   "gather": "Gather",
+   "deliver": "Deliver",
+   "escort": "Escort",
+   "investigate": "Investigate",
+   "rescue": "Rescue",
+   "defend": "Defend",
+   "bounty": "Bounty",
+   "trial": "Trial"
+  },
+  "hall": {
+   "outpost": "Guild outpost",
+   "branch": "Guild branch",
+   "hq": "Guild headquarters",
+   "planned": "planned",
+   "closed": "closed"
+  },
+  "state": {
+   "open": "Open",
+   "taken": "Taken",
+   "done": "Done",
+   "failed": "Failed",
+   "expired": "Expired",
+   "abandoned": "Abandoned",
+   "taken_by_npc": "Taken by another adventurer"
+  },
+  "why": {
+   "not_registered": "You are not registered with the guild.",
+   "closed": "The guild is closed (open 08:00-20:00).",
+   "no_hall": "There is no guild hall here.",
+   "needs_rank": "Needs rank {rank}.",
+   "probation": "On probation: no quests of your rank or above.",
+   "max_active": "You already carry {n} guild quests.",
+   "locked": "You abandoned this one recently.",
+   "taken": "Somebody already took it.",
+   "not_ready": "The work is not finished yet.",
+   "wrong_hall": "Hand this one in at the hall that posted it.",
+   "missing_items": "You do not have the items.",
+   "fee": "The registration fee is {n} crowns.",
+   "bounty": "There is a bounty on you in this town.",
+   "standing": "The guild will not have you.",
+   "cooldown": "You were expelled. Come back in {n} days.",
+   "registered": "You are already registered.",
+   "reinstate": "Reinstatement costs {n} crowns.",
+   "alias": "Unknown class.",
+   "no_trial": "No trial is open to you yet.",
+   "needs_level": "Needs level {n}.",
+   "needs_points": "Needs {n} guild points.",
+   "trial_wait": "You may retry the trial in {n} days.",
+   "trial_active": "Your trial is already under way.",
+   "no_zone": "No suitable place for this trial is known.",
+   "exposed": "The guild knows what you are."
+  },
+  "msg": {
+   "registered": "Registered with the Adventurers' Guild as a {alias}.",
+   "rank_up": "Guild rank {rank}!",
+   "accepted": "Guild quest accepted: {name}",
+   "warn_above": "This quest is above your rank. Take care.",
+   "completed": "Guild quest done: {name} (+{points} points, {crowns} crowns)",
+   "failed": "Guild quest failed: {name} (-{points} points)",
+   "abandoned": "Guild quest abandoned: {name} (-{points} points)",
+   "probation": "Guild probation: no quests of your rank or above for {n} days.",
+   "trial_offered": "The guildmaster offers you the trial of rank {rank}.",
+   "trial_failed": "Trial failed. You may retry in {n} days.",
+   "suspected": "The guild has questions about you.",
+   "exposed": "Your secret is out. The guild has expelled you.",
+   "expelled": "You have been expelled from the Adventurers' Guild.",
+   "reinstated": "The guild takes you back.",
+   "card_reissued": "A new guild card is issued.",
+   "member_died": "{name}, a rank {rank} adventurer, has died.",
+   "denied": "The guildmaster seems satisfied.",
+   "deny_failed": "The guildmaster does not believe you."
+  },
+  "talk": {
+   "title": "A word in private",
+   "body": "The guildmaster closes the door. \"People say things about you. Necromancy. Tell me it is not true.\"",
+   "deny": "Deny it",
+   "confess": "Confess"
+  },
+  "board": {
+   "title": "Quest board",
+   "accept": "Accept",
+   "abandon": "Abandon",
+   "turn_in": "Turn in",
+   "close": "Close",
+   "empty": "No postings.",
+   "row": "[{rank}] {name}  {kind}  {tiles} tiles (~{min} min)  {crowns} cr  {days} d  {state}"
+  },
+  "card": {
+   "line": "{name} - {alias} - rank {rank} - {points}/{next} points - {standing}"
+  },
+  "chron": {
+   "registered": "{0} joined the Adventurers' Guild at {1}.",
+   "rank_up": "{0} rose to guild rank {1}.",
+   "exposed": "The guild at {0} exposed {1} as a necromancer.",
+   "expelled": "{0} was expelled from the Adventurers' Guild."
+  },
+  "shop": {
+   "name": "Guild Supply Table"
+  },
+  "good": {
+   "food": "Food",
+   "grain": "Grain",
+   "meat": "Meat",
+   "fish": "Fish",
+   "timber": "Timber",
+   "ore": "Ore",
+   "coal": "Coal",
+   "ingots": "Ingots",
+   "tools": "Tools",
+   "weapons": "Weapons",
+   "armour": "Armour",
+   "herbs": "Herbs",
+   "potions": "Potions",
+   "leather": "Leather",
+   "cloth": "Cloth",
+   "luxuries": "Luxuries",
+   "relics": "Relics",
+   "bones": "Bones"
+  },
+  "verb": {
+   "board": "Read the quest board",
+   "desk": "Guild desk",
+   "vault": "Open the guild vault",
+   "train": "Train at the dummy",
+   "roster": "Read the roster",
+   "broker": "Ask the broker",
+   "hq": "Enter the Great Hall"
+  },
+  "ui": {
+   "board_title": "Quest board - {hall}",
+   "rank": "Rank: {v}",
+   "type": "Type: {v}",
+   "dist": "Distance: {v}",
+   "reward": "Min reward: {v}",
+   "sort": "Sort: {v}",
+   "search": "Search",
+   "any": "any",
+   "own": "own +/-1",
+   "tiles": "{n} tiles",
+   "detail_none": "Pick a posting.",
+   "accept": "Accept",
+   "abandon": "Abandon",
+   "abandon_q": "Abandon this quest? You lose a quarter of its points, 1 standing, and it is locked for a day.",
+   "close": "Close",
+   "shown": "{n} of {m} postings",
+   "closed_note": "The desk is closed (08:00-20:00): you can read, not accept.",
+   "sort_by": {
+    "rank": "rank",
+    "distance": "distance",
+    "reward": "reward",
+    "days": "days left"
+   },
+   "detail": "{name}\n[c=muted]{kind} - rank {rank} - level {lv} - risk x{risk}[/c]\n{desc}\nTarget: {place}, {tiles} tiles (~{min} min)\nReward: {crowns} crowns, {points} points\n{days} days left. {state}",
+   "locked": "[c=bad]{why}[/c]",
+   "desk_title": "{hall}",
+   "desk_status": "{line}",
+   "not_member": "Not registered.",
+   "b_register": "Register",
+   "b_turnin": "Turn in work",
+   "b_card": "Guild card",
+   "b_board": "Quest board",
+   "b_vault": "Vault",
+   "b_broker": "Information broker",
+   "b_train": "Training ({price} cr, {left} left today)",
+   "b_roster": "Roster",
+   "b_shop": "Supply table",
+   "b_repair": "Repair",
+   "b_reissue": "Re-issue card ({n} cr)",
+   "b_trial": "Ask for the trial",
+   "outpost_note": "An outpost: board and desk only. Branches and the headquarters have more.",
+   "reg_title": "Registration",
+   "reg_name": "Name",
+   "reg_alias": "Class: {v}",
+   "reg_fee": "Fee: {n} crowns",
+   "reg_alias_note": "The guild knows you only by this class.",
+   "reg_go": "Sign",
+   "turnin_title": "Turn in",
+   "turnin_none": "Nothing is ready to hand in.",
+   "turnin_go": "Hand in",
+   "card_title": "Guild card",
+   "card_rank": "Rank {rank}",
+   "card_points": "{points} / {next} points",
+   "card_alias": "{alias}",
+   "card_standing": "Standing: {band} ({v})",
+   "card_vault": "Vault: {n} slots",
+   "card_discount": "Discount: {n}%",
+   "card_probation": "[c=bad]Probation until day {n}[/c]",
+   "card_trial": "Trial running: rank {rank}{obs}",
+   "card_observed": " (observed by {name})",
+   "card_none": "You hold no guild card.",
+   "roster_title": "Roster - {hall}",
+   "roster_row": "[{rank}] {name} - {cls} level {lv}{dead}",
+   "roster_dead": " [c=bad](dead)[/c]",
+   "roster_empty": "No adventurers are registered here.",
+   "broker_title": "Information broker",
+   "broker_market": "Market report",
+   "broker_danger": "Region danger",
+   "broker_rumours": "Rumour digest",
+   "broker_price": "{good}: {p} cr at {town}",
+   "broker_no_market": "No market news.",
+   "broker_region": "{region}: monsters of level {lo}-{hi}; {zones} known lairs ({fams}).",
+   "broker_no_rumours": "Nothing worth repeating.",
+   "train_title": "Training",
+   "train_body": "A dummy session of two minutes costs {price} crowns. Spells used on the dummy learn at half the usual rate. ({left} sessions left today.)",
+   "train_go": "Pay",
+   "train_no": "Not now",
+   "train_started": "Training session: two minutes. Use your spells on the dummy.",
+   "train_over": "Training session over.",
+   "train_limit": "No more training today.",
+   "train_hall": "Training needs a branch or the headquarters.",
+   "train_fee": "You cannot afford the training fee.",
+   "vault_outpost": "Outposts have no vault.",
+   "hq_closed": "The Great Hall is closed (08:00-20:00).",
+   "trial_started": "Trial of rank {rank} begun. Check your quest log."
+  },
+  "dlg": {
+   "bye_q": "Goodbye.",
+   "board_q": "Let me see the board.",
+   "clerk": {
+    "closed": "We are closed until eight in the morning. The board is there if you want to read it.",
+    "expelled": "Your name is struck from our books. I have nothing for you.",
+    "reinstate_q": "I want to be reinstated.",
+    "cold": "Hm. You again. Keep it short.",
+    "warm": "Good to see you! Plenty of work today.",
+    "hub": "Adventurers' Guild. Postings, cards, hand-ins: what will it be?",
+    "register_q": "I want to join the guild.",
+    "turnin_q": "I have work to hand in.",
+    "card_q": "About my card.",
+    "services_q": "What else does the guild offer?",
+    "about": "Membership is fifty crowns. You give a name and your fighting class, you get a card. Ranks go from F to S; points from quests, trials to climb.",
+    "sign_q": "Where do I sign?",
+    "later_q": "Later.",
+    "bye": "Mind the deadlines.",
+    "go": "Here you are."
+   },
+   "master": {
+    "closed": "The hall is closed. Come back in the morning.",
+    "expelled": "Out. You know why.",
+    "cold": "Your record is not one I am proud of. Speak.",
+    "warm": "Ah, one of our best. What do you need?",
+    "talk": "A word, {player_name}. In private.",
+    "talk_go": "Of course.",
+    "hub": "I keep this hall running. Trials, ranks and the roster go through me.",
+    "trial_q": "I am ready for my trial.",
+    "rank_q": "How do I rise in rank?",
+    "join_q": "How do I join?",
+    "roster_q": "Who is registered here?",
+    "trial": "You have earned the chance. Complete the task I set and come back alive. From rank D on, an instructor watches.",
+    "trial_go": "I accept.",
+    "rank": "Earn points from postings until you reach the next rank's mark, and the level for it. Then come to me for the trial.",
+    "join": "See the clerk at the counter. Fifty crowns and a name.",
+    "bye": "Good hunting.",
+    "go": "Very well."
+   },
+   "instr": {
+    "closed": "The yard is shut for the night.",
+    "expelled": "I do not train traitors.",
+    "hub": "Want to sharpen your skills? The dummies never complain.",
+    "train_q": "I want to train.",
+    "trial_q": "Tell me about trials.",
+    "tip_q": "Any advice?",
+    "trials": "Every rank has a trial. From D on, one of us goes along to watch. Mind what you show us.",
+    "tip": "Read the risk on a posting. Two ranks above you is how good people die.",
+    "bye": "Keep your guard up.",
+    "go": "To the yard, then."
+   }
+  },
+  "bark": {
+   "clerk_see": {
+    "0": "Postings are on the board!",
+    "1": "Hand-ins at the counter."
+   },
+   "clerk_idle": {
+    "0": "Another nest in the marshes...",
+    "1": "Where did I put the stamps?",
+    "2": "Next!"
+   },
+   "master_idle": {
+    "0": "Too many quests, too few hands.",
+    "1": "Someone check on the instructors."
+   },
+   "instr_idle": {
+    "0": "Feet apart. Again.",
+    "1": "That dummy has seen better days.",
+    "2": "Who is next on the yard?"
+   }
+  }
+ },
+ "mem": {
+  "type": {
+   "guild_betrayal": "Betrayed the guild"
+  },
+  "rumour": {
+   "guild_betrayal": "{name} lied to the Adventurers' Guild."
+  }
+ },
+ "inv": {
+  "reason": {
+   "bound": "That cannot be dropped"
+  }
+ },
+ "item": {
+  "guild_card": {
+   "name": "Guild Card",
+   "flavor": "Proof of membership in the Adventurers' Guild. Cannot be dropped or sold."
+  }
+ }
+}

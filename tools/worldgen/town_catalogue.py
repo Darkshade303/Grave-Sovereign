@@ -47,8 +47,11 @@ BUILDINGS = {
     "lumberyard": (8, 5, [("crate", 1, 1), ("crate", 1, 1), ("tool_rack", 1, 1), ("barrel", 1, 1)], 0, 0,
                    ["woodcutter", "woodcutter", "forester"], "shingle"),
     "granary": (8, 5, [], 0, 0, [], "none"),
-    "guild_hall": (11, 8, [("counter", 2, 1), ("notice_board", 1, 1), ("table_long", 2, 1), ("bookshelf", 1, 1),
-                           ("weapon_rack", 1, 1)], 0, 6, ["guild_clerk", "guild_master"], "slate"),
+    # Step 56: the guild halls have hand-placed layouts (GUILD_LAYOUTS below); sizes / jobs here only for reference
+    "guild_outpost": (9, 6, [], 0, 2, ["guild_clerk"], "shingle"),
+    "guild_hall": (13, 9, [], 0, 2, ["guild_clerk", "guild_master", "guild_instructor", "guild_instructor"], "slate"),
+    "guild_hq": (15, 10, [], 0, 4, ["guild_clerk", "guild_clerk", "guild_master", "guild_instructor", "guild_instructor",
+                                    "guild_instructor"], "slate_dark"),
     "temple": (11, 10, [("altar", 2, 1), ("candle_stand", 1, 1), ("candle_stand", 1, 1), ("bench", 2, 1),
                         ("bench", 2, 1), ("bench", 2, 1)], 0, 12, ["priest", "priest"], "slate_blue"),
     "alchemist": (7, 6, [("alchemy_table", 2, 1), ("cauldron", 1, 1), ("bookshelf", 1, 1), ("shelf", 1, 1)], 0, 0, ["alchemist"], "slate"),
@@ -63,6 +66,25 @@ BUILDINGS = {
     "university": (13, 9, [("bookshelf", 1, 1), ("bookshelf", 1, 1), ("bookshelf", 1, 1), ("table_long", 2, 1),
                            ("table_long", 2, 1), ("alchemy_table", 2, 1)], 0, 10, ["scholar", "scholar", "scholar"], "slate"),
 }
+# Step 56 follow-up: service buildings hang a sign on the south wall, right of the door (art set `guild`: ui/sign/<k>,
+# map icon status/map_bld/<k>); guild halls hang a banner on both sides instead. The plot type carries the sign kind
+# (plot_types.json "sign") for the map markers. The wall tiles next to the door stay plain wall (no window).
+SIGN_OF_KIND = {"store": "store", "smithy": "smithy", "inn": "inn", "chapel": "temple", "temple": "temple",
+                "cathedral": "temple", "alchemist": "alchemist", "bank": "bank", "mage_tower": "mage",
+                "university": "library", "barracks": "guard", "guard_post": "guard", "arena": "arena",
+                "guild_outpost": "guild", "guild_hall": "guild", "guild_hq": "guild"}
+
+
+def _signs(kind: str, door_x: int, h: int) -> list[dict]:
+    k = SIGN_OF_KIND.get(kind)
+    if k is None:
+        return []
+    if k == "guild":
+        return [{"at": [door_x - 1, h - 1], "frame": "ui/sign/guild_banner"},
+                {"at": [door_x + 1, h - 1], "frame": "ui/sign/guild_banner"}]
+    return [{"at": [door_x + 1, h - 1], "frame": f"ui/sign/{k}"}]
+
+
 # existing Step 09 rows used as a chain step instead of a generated one
 REUSE = {("peasant", "hut"): "peasant_hut", ("peasant", "house"): "peasant_house",
          ("imperial", "house"): "imperial_house"}
@@ -84,7 +106,8 @@ TYPES = {
     "mine": ("outskirts", 2, 0, [(2, "mine")]),
     "lumberyard": ("outskirts", 1, 0, [(1, "lumberyard")]),
     "granary": ("farms", 1, 0, [(1, "granary")]),
-    "guild_hall": ("civic", 3, 0, [(3, "guild_hall")]),
+    "guild_hall": ("civic", 2, 0, [(2, "guild_outpost"), (3, "guild_hall")]),          # Step 56: outpost T2 -> branch T3+
+    "guild_hq": ("civic", 2, 0, [(2, "guild_outpost"), (3, "guild_hall"), (4, "guild_hq")]),   # only the HQ town (guild.json)
     "temple": ("civic", 3, 40, [(3, "temple")]),
     "alchemist": ("craft", 3, 0, [(3, "alchemist")]),
     "manor": ("residential", 3, 6, [(3, "manor")]),
@@ -128,7 +151,7 @@ def _row(culture: str, kind: str) -> dict:
     door_x = w // 2
     g[h - 1][door_x] = "D"
     for x in range(2, w - 2, 3):
-        if x != door_x:
+        if abs(x - door_x) > (1 if kind in SIGN_OF_KIND else 0):
             g[h - 1][x] = "O"
     for y in range(2, h - 2, 3):
         g[y][0] = g[y][w - 1] = "O"
@@ -175,7 +198,7 @@ def _row(culture: str, kind: str) -> dict:
             "mirror": False, "material": st["material"], "flammability": st["flam"], "hp": 300 + w * h * 8,
             "ruin_id": st["ruin"], "burnt_id": st["burnt"], "footprint": ["".join(r) for r in g], "legend": legend,
             "doors": [{"at": [door_x, h - 1], "facing": "down", "locked": False, "key_id": ""}],
-            "anchors": anchors, "lights": lights}
+            "anchors": anchors, "lights": lights, **({"signs": _signs(kind, door_x, h)} if kind in SIGN_OF_KIND else {})}
 
 
 def _yard_row(culture: str) -> dict:
@@ -265,6 +288,92 @@ def _granary_row(culture: str) -> dict:
             "footprint": ["".join(r) for r in g], "legend": legend, "doors": [], "anchors": anchors, "lights": []}
 
 
+# Step 56: guild halls. Props: (piece, x, y) anchored at the bottom-left cell of their footprint; yard = floor_b rect
+# (x0, y0, x1, y1) inclusive; anchors (type, x, y, facing[, job]). The runtime finds the board, counter, vault, dummies
+# and rug by their furniture ids (scr_guild_halls), so keep those names.
+GUILD_LAYOUTS = {
+    "guild_outpost": {
+        "size": (9, 6), "roof": "shingle", "yard": None,
+        "props": [("notice_board", 1, 1), ("guild_banner", 7, 1), ("counter", 2, 2), ("crate", 6, 2), ("bench", 5, 4)],
+        "anchors": [("work", 2, 1, "down", "guild_clerk"), ("seat", 5, 4, "up"), ("seat", 6, 4, "up"),
+                    ("storage", 6, 1, "down")],
+    },
+    "guild_hall": {
+        "size": (13, 9), "roof": "slate", "yard": (8, 1, 11, 3),
+        "props": [("notice_board", 1, 1), ("roster_wall", 3, 1), ("guild_banner", 4, 1), ("vault_chest", 5, 1),
+                  ("training_dummy", 9, 1), ("training_dummy", 11, 1), ("arena_mat", 10, 3), ("counter", 2, 3),
+                  ("table", 9, 6), ("bookshelf", 11, 5), ("bench", 2, 6)],
+        "anchors": [("work", 2, 2, "down", "guild_clerk"), ("work", 10, 6, "left", "guild_master"),
+                    ("work", 9, 2, "up", "guild_instructor"), ("work", 11, 2, "up", "guild_instructor"),
+                    ("seat", 2, 6, "up"), ("seat", 3, 6, "up"), ("storage", 7, 1, "down")],
+    },
+    "guild_hq": {
+        "size": (15, 10), "roof": "slate_dark", "yard": (9, 1, 13, 4),
+        "props": [("notice_board", 1, 1), ("roster_wall", 3, 1), ("guild_banner", 4, 1), ("vault_chest", 5, 1),
+                  ("rug", 6, 1), ("training_dummy", 9, 1), ("training_dummy", 11, 1), ("training_dummy", 13, 1),
+                  ("arena_mat", 11, 4), ("counter", 2, 3), ("counter", 4, 3), ("table", 11, 7), ("bookshelf", 13, 6),
+                  ("bench", 2, 7), ("bench", 4, 7)],
+        "anchors": [("work", 2, 2, "down", "guild_clerk"), ("work", 4, 2, "down", "guild_clerk"),
+                    ("work", 12, 7, "left", "guild_master"), ("work", 9, 2, "up", "guild_instructor"),
+                    ("work", 11, 2, "up", "guild_instructor"), ("work", 13, 2, "up", "guild_instructor"),
+                    ("seat", 2, 7, "up"), ("seat", 3, 7, "up"), ("seat", 4, 7, "up"), ("seat", 5, 7, "up"),
+                    ("storage", 8, 1, "down")],
+    },
+}
+GUILD_FOOT = {"counter": (2, 1), "bench": (2, 1), "rug": (2, 1)}
+
+
+def _guild_row(culture: str, kind: str) -> dict:
+    """A guild hall: walls, windows, a south door, the layout's yard floor, props and anchors."""
+    st = STYLES[culture]
+    L = GUILD_LAYOUTS[kind]
+    w, h = L["size"]
+    g = [["." for _ in range(w)] for _ in range(h)]
+    for x in range(w):
+        g[0][x] = g[h - 1][x] = "W"
+    for y in range(h):
+        g[y][0] = g[y][w - 1] = "W"
+    door_x = w // 2
+    g[h - 1][door_x] = "D"
+    for x in range(2, w - 2, 3):
+        if abs(x - door_x) > (1 if kind in SIGN_OF_KIND else 0):
+            g[h - 1][x] = "O"
+    for y in range(2, h - 2, 3):
+        g[y][0] = g[y][w - 1] = "O"
+    legend = {"W": {"wall": "wall"}, "O": {"wall": "window"}, "D": {"door": "door"},
+              ".": {"floor": st["floor"], "interior": True}}
+    yard = L["yard"]
+    if yard:
+        legend[","] = {"floor": "floor_b", "interior": True}
+        for y in range(yard[1], yard[3] + 1):
+            for x in range(yard[0], yard[2] + 1):
+                g[y][x] = ","
+    letters = iter("abcdefghijklmnopqrstuvxyz")
+    key_of: dict[tuple[str, bool], str] = {}
+    for prop, x, y in L["props"]:
+        fw, fh = GUILD_FOOT.get(prop, (1, 1))
+        on_yard = g[y + fh - 1][x] == ","
+        k = (prop, on_yard)
+        if k not in key_of:
+            key_of[k] = next(letters)
+            legend[key_of[k]] = {"floor": "floor_b" if on_yard else st["floor"], "furniture": prop, "interior": True}
+        g[y + fh - 1][x] = key_of[k]
+    anchors = []
+    for a in L["anchors"]:
+        r = {"type": a[0], "at": [a[1], a[2]], "facing": a[3]}
+        if len(a) > 4:
+            r["job"] = a[4]
+        anchors.append(r)
+    anchors.append({"type": "door_in", "at": [door_x, h - 2], "facing": "down"})
+    anchors.append({"type": "door_out", "at": [door_x, h], "facing": "down"})
+    lights = [{"type": "lamp", "at": [door_x, 2], "radius": 52, "colour": "#f2d48a", "flicker": 0.2}]
+    return {"id": f"tw_{culture}_{kind}", "culture": culture, "tier": 1, "roof_id": L["roof"],
+            "mirror": False, "material": st["material"], "flammability": st["flam"], "hp": 300 + w * h * 8,
+            "ruin_id": st["ruin"], "burnt_id": st["burnt"], "footprint": ["".join(r) for r in g], "legend": legend,
+            "doors": [{"at": [door_x, h - 1], "facing": "down", "locked": False, "key_id": ""}],
+            "anchors": anchors, "lights": lights, **({"signs": _signs(kind, door_x, h)} if kind in SIGN_OF_KIND else {})}
+
+
 def structure_rows() -> list[dict]:
     out = []
     for culture in ("imperial", "peasant"):
@@ -275,6 +384,8 @@ def structure_rows() -> list[dict]:
                 out.append(_mine_row(culture))
             elif kind == "granary":
                 out.append(_granary_row(culture))
+            elif kind in GUILD_LAYOUTS:
+                out.append(_guild_row(culture, kind))
             elif (culture, kind) not in REUSE:
                 out.append(_row(culture, kind))
     for sid, prop in OUTDOOR_ROWS:
@@ -326,6 +437,8 @@ def plot_types_doc(struct_text: str) -> str:
 
     for tid, (district, mt, shelter, chain) in TYPES.items():
         row = {"id": tid, "district": district, "min_tier": mt, "shelter": shelter, "chain": {}}
+        if chain[-1][1] in SIGN_OF_KIND:
+            row["sign"] = SIGN_OF_KIND[chain[-1][1]]
         for culture in ("imperial", "peasant"):
             steps = []
             for tier, kind in chain:

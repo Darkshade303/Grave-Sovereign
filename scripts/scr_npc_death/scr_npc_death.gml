@@ -128,7 +128,7 @@ function npc_apply_casualty(_id, _cause, _killer, _ctx = undefined) {
     _p.npc_id = _id; _p.reason = "killed";
     evt_emit("npc_removed", _p);                            // the Sim forgets the agent
     var _q = { npc_id: _id, town_id: _n.town, npc_tier: _n.tier, cause: _cause, killer_id: _killer,
-        pos: [_px, _py], guild_member: false };             // TODO(step-56): guild_member
+        pos: [_px, _py], guild_member: guild_npc_is_member(_id) };   // Step 56: registered at a guild hall
     _q[$ "abstract"] = _abstract;
     evt_emit("npc_died", _q);
     npc_death__mourn(_n);

@@ -2,7 +2,7 @@
 // (39). An effect is {type, ...fields}. run(e, ctx) returns true on success; a failure is logged and never blocks the
 // caller. ctx = {label, vars (run-local, for expr), undo (journal array or undefined), shop (set by open_shop)}.
 // Undo entries are the ones cut__undo understands: {kind: "flag"|"var"|"give"|"take", key, was, scope}.
-// quest_event / gold come from quest_init. Hooks until their steps: rep (52), open_guild (56). Docs: docs/systems/dialogue.md.
+// quest_event / gold come from quest_init. open_guild {screen, hall} opens a guild screen (Step 56). Docs: docs/systems/dialogue.md.
 
 /// @function story_effects_init()
 /// @description Boot, after story_init.
@@ -27,8 +27,9 @@ function story_effects_init() {
         if (_n != undefined) rumour_hear(_n.npc_id);
         return true;
     });
-    story_effect_register("open_guild", [], function(_e, _ctx) {                     // TODO(step-56): guild screen
-        log_info("story", "open_guild hook");
+    story_effect_register("open_guild", [], function(_e, _ctx) {                     // Step 56: a guild screen (default the board)
+        if (!variable_global_exists("__guild") || global.__guild == undefined) return true;
+        guild_open_screen(data_get(_e, "screen", "board"), data_get(_e, "hall", ""));  // "" = the hall the hero is in / nearest
         return true;
     });
 }

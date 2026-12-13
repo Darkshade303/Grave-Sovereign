@@ -3,7 +3,13 @@
  "actor": {
   "npc_person": "Townsperson",
   "guildmaster_halvern": "Guildmaster Roswen",
-  "guildmaster_solenne": "Guildmaster Aurand"
+  "guildmaster_solenne": "Guildmaster Aurand",
+  "guildmaster_goldmere": "Grandmaster Ilse Varrow",
+  "guild_clerk_goldmere_1": "Clerk Penrick",
+  "guild_clerk_goldmere_2": "Clerk Tamsin",
+  "guild_instructor_goldmere_1": "Instructor Brannoc",
+  "guild_instructor_goldmere_2": "Instructor Odile",
+  "guild_instructor_goldmere_3": "Instructor Sable"
  },
  "npc": {
   "class": {
@@ -28,6 +34,7 @@
    "priest": "Priest",
    "smith": "Smith",
    "guildmaster": "Guild Master",
+   "guild_instructor": "Guild Instructor",
    "apothecary": "Apothecary",
    "miller": "Miller",
    "farmer": "Farmer",
@@ -165,7 +172,9 @@
     "wounded_traveller": "A traveller who took the wrong road.",
     "frontier_trader": "He sells to anyone whose coin is good.",
     "maera": "What is left of a mage who refused to leave.",
-    "guildmaster": "Master of the local Adventurers' Guild."
+    "guildmaster": "Master of the local Adventurers' Guild.",
+    "guild_clerk": "Keeps the guild's ledgers, cards and quest board in order.",
+    "guild_instructor": "Trains the guild's members and watches their trials."
    }
   }
  }

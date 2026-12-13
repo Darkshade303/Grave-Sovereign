@@ -229,7 +229,7 @@ function bld__compile(_row, _mir) {
         wcul: array_create(_n, ""), wall: array_create(_n, ""), wall_ids: array_create(_n, undefined),
         floor: array_create(_n, ""), floor_t: array_create(_n, -1), floor_tr: array_create(_n, -1), floor_tb: array_create(_n, -1),
         furn: array_create(_n, ""), furn_ids: array_create(_n, undefined), furn_ax: array_create(_n, -1),
-        door_of: array_create(_n, -1), doors: [], anchors: [], lights: [],
+        door_of: array_create(_n, -1), doors: [], anchors: [], lights: [], signs: [],
         roof_h: -1, roof_key: "", ruin_id: data_get(_row, "ruin_id", ""), burnt_id: data_get(_row, "burnt_id", ""),
         hp: data_get(_row, "hp", 100), tier: data_get(_row, "tier", 1), material: data_get(_row, "material", ""),
         flammability: data_get(_row, "flammability", 0), cells: 0
@@ -332,6 +332,13 @@ function bld__compile(_row, _mir) {
         var _col = string(data_get(_lr, "colour", "#ffffff"));
         array_push(_C.lights, { type: string(data_get(_lr, "type", "lamp")), x: _mir ? (_w - 1 - _lr.at[0]) : _lr.at[0], y: _lr.at[1],
             radius: data_get(_lr, "radius", 32), colour: bld__hex_colour(_col), flicker: data_get(_lr, "flicker", 0) });
+    }
+    // signs (Step 56 follow-up): a frame hung on a south wall tile, drawn by scr_bld_render with the door leaves
+    var _sg = data_get(_row, "signs", []);
+    if (is_array(_sg)) for (var _g = 0; _g < array_length(_sg); _g++) {
+        var _sr = _sg[_g];
+        if (!is_struct(_sr) || !is_array(_sr[$ "at"]) || array_length(_sr.at) != 2) continue;
+        array_push(_C.signs, { x: _mir ? (_w - 1 - _sr.at[0]) : _sr.at[0], y: _sr.at[1], f: asset_frame(string(data_get(_sr, "frame", ""))) });
     }
     // roof
     var _rid = string(data_get(_row, "roof_id", "none"));

@@ -4,136 +4,136 @@
  "towns": [
   {
    "id": "city_aurelian_heartlands_1",
-   "sha256": "1d7621af6d86ea1c847424d84c9e07150e3d2674fb2104eaef286ac0e1565152",
-   "plots_by_tier": [
-    13,
-    25,
-    45,
-    71,
-    95
-   ]
-  },
-  {
-   "id": "city_aurelian_heartlands_2",
-   "sha256": "930020e1f1cbb51c3ae749c25ee572f5030ffb81e7cb73bda0494beaea036acd",
-   "plots_by_tier": [
-    13,
-    25,
-    46,
-    70,
-    94
-   ]
-  },
-  {
-   "id": "city_ironvein_mountains_1",
-   "sha256": "6bc87caec4fc5357a14cf811de1106bc04e7ddbb08142a9d4108d892025f4967",
-   "plots_by_tier": [
-    13,
-    26,
-    46,
-    71,
-    97
-   ]
-  },
-  {
-   "id": "city_saltcoast_1",
-   "sha256": "55154e582fbe6598ef4c67a2981274671e87b3e8da2187f8ced2f84f596c0dae",
+   "sha256": "125f89808ebc13ea477e4d08ec080c09362c0168b9c6f5feb876b71acae231b1",
    "plots_by_tier": [
     13,
     26,
     47,
     73,
-    100
+    96
+   ]
+  },
+  {
+   "id": "city_aurelian_heartlands_2",
+   "sha256": "f8a00adf104d894f775d3b840b1a68c4da3ebdaa8c920c1f79c8e3cc0c1f3000",
+   "plots_by_tier": [
+    13,
+    26,
+    47,
+    71,
+    97
+   ]
+  },
+  {
+   "id": "city_ironvein_mountains_1",
+   "sha256": "3c59b30dd6e0deb3bba2fd7d09cb7e9ee6decf063f489a83730979a145524923",
+   "plots_by_tier": [
+    13,
+    27,
+    47,
+    74,
+    98
+   ]
+  },
+  {
+   "id": "city_saltcoast_1",
+   "sha256": "3a002bef846db3a9b38f09cc0148e89d849a072be533359cfd340ba72b9157c1",
+   "plots_by_tier": [
+    13,
+    27,
+    48,
+    73,
+    96
    ]
   },
   {
    "id": "city_stonemark_foothills_1",
-   "sha256": "675a226ddd9618fc3da6c6ec09c70c1c0af2a454bebcad8c477864ed84e341b6",
+   "sha256": "4243335c912d91271c1ce5728bc3eb9a6c1de9dcbad02154aeef2178e30c699b",
    "plots_by_tier": [
     13,
-    26,
-    45,
+    27,
+    46,
     70,
-    93
+    96
    ]
   },
   {
    "id": "halvern",
-   "sha256": "aeefb08e702422e079e08026dfdae4845fbf7221ba61d9a26aa68f2241b81de3",
+   "sha256": "d59a6caff96de0b9fa09c05e540b831e65e9db2c4324c9e8c8ae37604f464989",
    "plots_by_tier": [
     13,
-    25,
-    45,
-    70
+    26,
+    42,
+    67
    ]
   },
   {
    "id": "hamlet_brookfen_1",
-   "sha256": "b41e3aee5416c83d08e70b5831c6e2ca253b7f50344e504429e920502cb26445",
+   "sha256": "bce09bcc9dfc0dbc091b260932d7b7c5bd42e0e66408f8c8035360f662ba8081",
    "plots_by_tier": [
     9,
-    20
+    21
    ]
   },
   {
    "id": "hamlet_drowned_coast_1",
-   "sha256": "65ee603cc25a70c08aded984197d45d904f2d5575470b528734f2844478f350b",
+   "sha256": "93af6daedec480d0f2507dcf9256a3a6aaeefeeabe824b9b01fb68fdb74b67b5",
    "plots_by_tier": [
     13,
-    24
+    25
    ]
   },
   {
    "id": "hamlet_frostmarch_1",
-   "sha256": "002673992de85a70ec3217b113e6fe73405f1b3463e0f98dc0fb03adf6d077b1",
+   "sha256": "b0665be737c56cc2a5970a0c606701191c6bafa512f34f8ebf9c63c73f50ddba",
    "plots_by_tier": [
     12,
-    23
+    24
    ]
   },
   {
    "id": "hamlet_greymoor_marches_1",
-   "sha256": "f736ec6c0723887bf801d908af11e9e0e3c362f3176812d07caff14f2e166a4b",
+   "sha256": "11b9a30bbe6ec054d13f2a6d5db166ac7f47d8c2b9a27f25eb71df613979bbd7",
    "plots_by_tier": [
-    11,
-    22
+    12,
+    24
    ]
   },
   {
    "id": "hamlet_greymoor_marches_2",
-   "sha256": "525371a3f9e1dbc04dbac9e9becbb3f4680f16fa676d4b7e2c2c90fc716d76f6",
+   "sha256": "5ccdc2efe8500c867bf69e02d5f9fd07ff124460dac7858b3e26d7f1d8c00def",
    "plots_by_tier": [
-    13,
+    12,
     24
    ]
   },
   {
    "id": "hamlet_hollow_forest_1",
-   "sha256": "a3b37128d911ed4de71b5b912aa0a46f8c185495b87861ae37edb6d34eec7c0f",
+   "sha256": "8b0e16bf6bc9aa2de451b063ec0aa78714576276581f1f2bc4f56f96ca4e8d71",
    "plots_by_tier": [
-    11,
+    10,
     22
    ]
   },
   {
    "id": "hamlet_void_reach_1",
-   "sha256": "f15afc39cd01f90ce28209c151f97bab86ea00de3e5ea3d383be3bfe0dfb49b0",
-   "plots_by_tier": [
-    12,
-    24
-   ]
-  },
-  {
-   "id": "hamlet_wyrmspine_peaks_1",
-   "sha256": "78cfa166f895838ee0a4845c7a54e3b5373f904a1489445b50c4fef5ced642c6",
+   "sha256": "5518e64c83a32bb7fda4e680d1cd7b90ed5d576f65ebe00f1c01df150d3e9324",
    "plots_by_tier": [
     11,
     23
    ]
   },
   {
+   "id": "hamlet_wyrmspine_peaks_1",
+   "sha256": "a1d9b0c21a0c0a240d376e20b3c2c3aaadca25fcab52b888c1f8fd7fcf748e41",
+   "plots_by_tier": [
+    11,
+    24
+   ]
+  },
+  {
    "id": "mournvale",
-   "sha256": "9bb889bbcb599c5a06dd20de0ad4fa9a0b39da710d698c260aacad16db3992dc",
+   "sha256": "35feb5255cb109e7fd0677f4bd6097b58319205765e315d96fa163f324f342e7",
    "plots_by_tier": [
     23,
     23,
@@ -142,78 +142,28 @@
   },
   {
    "id": "solenne",
-   "sha256": "10b74e74204e4caa798d7c280021b5cd13cfeaed73c91e684cc13715689ef4e9",
+   "sha256": "95124e13362ae697c568acb5e073883c6b967d45d9c70c93e018e47ccc1838c9",
    "plots_by_tier": [
     13,
-    25,
-    44,
-    68,
-    93
+    26,
+    46,
+    72,
+    96
    ]
   },
   {
    "id": "town_aurelian_heartlands_1",
-   "sha256": "1899f90681fff33e7c65bf7ee9781e6ad25f28def3a5d3c0abd3f8eedea4bd8e",
+   "sha256": "485b54840738d86a6e940bf201da2628cc45cb2b7fedfd726e4e50396258ae07",
    "plots_by_tier": [
     13,
-    25,
-    44,
-    69
+    26,
+    45,
+    72
    ]
   },
   {
    "id": "town_aurelian_heartlands_2",
-   "sha256": "0bb2da6ac52affae846f1300fa2b4a228125e69f44ce0013394c0bc015dcb005",
-   "plots_by_tier": [
-    13,
-    25,
-    43,
-    68
-   ]
-  },
-  {
-   "id": "town_brookfen_1",
-   "sha256": "e7ffd7bd1426c57586029a88415c730b34f5fbbe20c504ef4db41f25b1640340",
-   "plots_by_tier": [
-    13,
-    26,
-    44,
-    70
-   ]
-  },
-  {
-   "id": "town_cinder_barrens_1",
-   "sha256": "c02472935b422cdce6d7ae3ec349ebce0ef7ae3efa1d8b759a8b3ba6d5b19675",
-   "plots_by_tier": [
-    13,
-    26,
-    44,
-    70
-   ]
-  },
-  {
-   "id": "town_frostmarch_1",
-   "sha256": "d44187e732ef4732139b90c5d06f6697c29a799622ae7b4c6d809bbbc63b24d1",
-   "plots_by_tier": [
-    13,
-    26,
-    47,
-    73
-   ]
-  },
-  {
-   "id": "town_saltcoast_1",
-   "sha256": "29e7e28593ed165cfab8491c31ff346cf21f1245d38760faf3be8befb13d46b1",
-   "plots_by_tier": [
-    13,
-    26,
-    47,
-    71
-   ]
-  },
-  {
-   "id": "town_sunken_marsh_1",
-   "sha256": "de3bcca9a34578edaaa90dc292ab57b97bac2fc7fd8ed507985a612f075ee8c5",
+   "sha256": "6352a262791b2651fd6aeb7dd5b173415c13cd5a5b8787d8eae9923b4fb2fa43",
    "plots_by_tier": [
     13,
     26,
@@ -222,99 +172,68 @@
    ]
   },
   {
-   "id": "town_thornwood_1",
-   "sha256": "6afa7881744658409198a22304c291cda9825eb0de3195767a1cbcac066dcbdb",
+   "id": "town_brookfen_1",
+   "sha256": "c5e9de008acc01aff6a4fd66f1b0d6d5f2afe4b50199a9d4723e992ec779e1c4",
    "plots_by_tier": [
     13,
-    25,
+    27,
     44,
+    70
+   ]
+  },
+  {
+   "id": "town_cinder_barrens_1",
+   "sha256": "5d2e533c08e99482c5c119031115ba736330efe98cde7f079a56f194343db797",
+   "plots_by_tier": [
+    13,
+    27,
+    47,
+    73
+   ]
+  },
+  {
+   "id": "town_frostmarch_1",
+   "sha256": "1e58d16d4eaab7e1d78db1a2c38655270e2dde5d45dac41976b1d55a5e1f5ad2",
+   "plots_by_tier": [
+    13,
+    27,
+    46,
+    71
+   ]
+  },
+  {
+   "id": "town_saltcoast_1",
+   "sha256": "3f0738235b48ff1b0490645bf4d2722c8023b24e40eed77541df7feab4d6c86d",
+   "plots_by_tier": [
+    13,
+    27,
+    45,
+    69
+   ]
+  },
+  {
+   "id": "town_sunken_marsh_1",
+   "sha256": "9997dd383390b1794606515cba93f4ec0f3c66858e738b9fcca42068687474d3",
+   "plots_by_tier": [
+    13,
+    27,
+    45,
     68
    ]
   },
   {
-   "id": "village_aurelian_heartlands_1",
-   "sha256": "b467ad23da7173192cbbd61ddadacb722e6141322f005a6374daba368e8c914a",
-   "plots_by_tier": [
-    13,
-    25,
-    44
-   ]
-  },
-  {
-   "id": "village_aurelian_heartlands_2",
-   "sha256": "33dee24744936c8d299fdaaaa100ee3c622ba59938d5fe18ef77640f8319957f",
-   "plots_by_tier": [
-    13,
-    25,
-    45
-   ]
-  },
-  {
-   "id": "village_bonefields_1",
-   "sha256": "14ab56689c13f17bc5558b04f7e0b4262a9cf4706029aae2112661dcc9159295",
-   "plots_by_tier": [
-    13,
-    25,
-    44
-   ]
-  },
-  {
-   "id": "village_brookfen_1",
-   "sha256": "873288f3682a39c21788055ca5a34220ccfadf79e67950eda0d9d3ba450f1394",
-   "plots_by_tier": [
-    15,
-    27,
-    47
-   ]
-  },
-  {
-   "id": "village_gloamwood_1",
-   "sha256": "26666d1e9eb8c555d3171f6553adeb525328af9410f188a20fad4dc700c9574b",
-   "plots_by_tier": [
-    15,
-    27,
-    45
-   ]
-  },
-  {
-   "id": "village_greymoor_marches_1",
-   "sha256": "f68371bfca707f19a42c9e179a8940dfc0d34d25bf7470235e42e2605f65ad63",
-   "plots_by_tier": [
-    13,
-    25,
-    45
-   ]
-  },
-  {
-   "id": "village_hollow_forest_1",
-   "sha256": "dc9d4c6f374f3cd02f43b820c956a28b653d771e7c248ae4c3dcbd6928f76582",
-   "plots_by_tier": [
-    15,
-    27,
-    47
-   ]
-  },
-  {
-   "id": "village_ironvein_mountains_1",
-   "sha256": "49a27c2fb14b8397def82c6e3779ca3bab2658e3ed15f0702ab881be517ad105",
+   "id": "town_thornwood_1",
+   "sha256": "784c83d9d863da9a9725bb9c44e0957146e34017b517d88ba65f862a3de6b588",
    "plots_by_tier": [
     13,
     26,
-    44
+    46,
+    69
    ]
   },
   {
-   "id": "village_saltcoast_1",
-   "sha256": "bbed7a0363d9ca2c4d00ce29a2bd98ae42ea78299c6161db9d70b5f30a0e3eac",
-   "plots_by_tier": [
-    13,
-    25,
-    44
-   ]
-  },
-  {
-   "id": "village_stonemark_foothills_1",
-   "sha256": "f8ff5648517a91a58189275b51a8b3290a5a2cdf160b746cba72c1480bc7d558",
+   "id": "village_aurelian_heartlands_1",
+   "sha256": "cee45e1f40c2b59c4dd9381b7c3ee26cc4cb1d73dc659c29a82d45abc3acfab9",
    "plots_by_tier": [
     13,
     26,
@@ -322,12 +241,93 @@
    ]
   },
   {
-   "id": "village_thornwood_1",
-   "sha256": "c5fdb57d689d62b29982141fb4eb59b08d93cbf0f9774fdc32c31fe228f4d7a2",
+   "id": "village_aurelian_heartlands_2",
+   "sha256": "370638cc050c19a32e2a535d51174755c4cfb26e8a134f577aa0179e3fc78241",
+   "plots_by_tier": [
+    13,
+    26,
+    42
+   ]
+  },
+  {
+   "id": "village_bonefields_1",
+   "sha256": "43fdbbf5306416cd35ee3d871b18550f59b28a31652775ab3cc4fe75ec7953d7",
+   "plots_by_tier": [
+    13,
+    26,
+    43
+   ]
+  },
+  {
+   "id": "village_brookfen_1",
+   "sha256": "60dde26d3906d5eb29a95e4927a200e412342ff8b5d8ee5b90d2b03f58c15e8b",
    "plots_by_tier": [
     15,
+    28,
+    44
+   ]
+  },
+  {
+   "id": "village_gloamwood_1",
+   "sha256": "3b45b10b0b3809386959a8fed968469049e1c36465dd0e0fae8bfc856b74f083",
+   "plots_by_tier": [
+    15,
+    28,
+    46
+   ]
+  },
+  {
+   "id": "village_greymoor_marches_1",
+   "sha256": "49bfb8bf7d84be326245b20d32c6b2ebe267dc255b7f1bdfe1ee3bc7734613d9",
+   "plots_by_tier": [
+    13,
+    26,
+    43
+   ]
+  },
+  {
+   "id": "village_hollow_forest_1",
+   "sha256": "7004105a536a060e4807ee18555df595c2ad41cf61ec18862878f2379d16217e",
+   "plots_by_tier": [
+    15,
+    28,
+    49
+   ]
+  },
+  {
+   "id": "village_ironvein_mountains_1",
+   "sha256": "2767107838a1a5034dd67dc19d036b191c2ae7d55dadf816fec9e0f38ea5e99a",
+   "plots_by_tier": [
+    13,
     27,
+    44
+   ]
+  },
+  {
+   "id": "village_saltcoast_1",
+   "sha256": "f559e0d379c7f2b66afb6f26998365f79ddffc28cc943e62f3870d6ca39847c3",
+   "plots_by_tier": [
+    13,
+    26,
     45
+   ]
+  },
+  {
+   "id": "village_stonemark_foothills_1",
+   "sha256": "00c0ec7ea80c642e0a173e025487620749e5818e75ee813ad1057e2487d21220",
+   "plots_by_tier": [
+    13,
+    27,
+    46
+   ]
+  },
+  {
+   "id": "village_thornwood_1",
+   "sha256": "7a69d917b42a6a44db9b20e987ddaf103a03342266a56d6b2dd06217948dadfa",
+   "plots_by_tier": [
+    15,
+    28,
+    46
    ]
   }
  ]

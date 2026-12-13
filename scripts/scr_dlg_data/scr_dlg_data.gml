@@ -32,6 +32,10 @@ function dlg_token_register(_name, _fn) { global.__dlgdata.tokens[$ _name] = _fn
 function dlg_actor_name(_aid) {
     var _a = (_aid < 0) ? undefined : actor_get(_aid);
     if (_a == undefined) return "";
+    var _ov = dlg_override_get(_aid);                             // Step 56: guild staff (HQ hall bodies) carry their record's name
+    if (_ov != undefined && _ov.name != "") return _ov.name;
+    var _n = npc_get(_aid);                                        // Step 56: townspeople are named by their record
+    if (_n != undefined && _a.def_id == NPC_DEF && is_string(_n.name) && _n.name != "") return _n.name;
     var _def = actor_def(_a.def_id);
     return (_def == undefined || _def.name_key == "") ? _a.def_id : T(_def.name_key);
 }
@@ -129,7 +133,8 @@ function dlg__check_target(_set, _to, _at, _errs) {
 /// @description Pure: document -> set struct with defaults filled; problems are pushed to errors as "node :: field :: text".
 /// @returns {Struct}
 function dlg_compile(_doc, _sid, _errs) {
-    var _set = { id: _sid, speaker: data_get(_doc, "speaker", "$npc"), entry: data_get(_doc, "entry", ""), situations: {}, nodes: {} };
+    var _set = { id: _sid, speaker: data_get(_doc, "speaker", "$npc"), entry: data_get(_doc, "entry", ""), situations: {}, nodes: {},
+                 faction: data_get(_doc, "faction", "") };      // Step 56: greetings by this faction instead of the actor def's
     var _rows = data_get(_doc, "nodes", []);
     for (var _i = 0; is_array(_rows) && _i < array_length(_rows); _i++) {
         var _r = _rows[_i];

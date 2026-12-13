@@ -738,12 +738,64 @@ def draw_prop(d: dict, pal: Palette, rng) -> Canvas:
     elif k == "counter":
         _box(cv, 0, H - 14, W, 14, 5, wood, wood)
         _plank_lines(cv, 0, H - 9, W, 9, wood[0], 8)
-    elif k == "notice_board":
+    elif k == "notice_board":                    # Step 56: fill 0 (empty) / 1 (a few notes) / 2 (full, the original)
         _legs(cv, [2, 13], H - 12, H, wood[0])
         _box(cv, 1, H - 22, 14, 12, 1, wood, wood)
-        for (x, y, w_, h_) in ((3, H - 20, 4, 5), (8, H - 19, 5, 4), (4, H - 14, 6, 3)):
+        notes = ((3, H - 20, 4, 5), (8, H - 19, 5, 4), (4, H - 14, 6, 3))[:{0: 0, 1: 1}.get(d.get("fill", 2), 3)]
+        for (x, y, w_, h_) in notes:
             cv.px[y:y + h_, x:x + w_] = linen[3]
             cv.px[y + 1, x + 1:x + w_ - 1] = linen[1]
+        if d.get("fill", 2) == 0:                 # bare pins
+            for x, y in ((4, H - 19), (10, H - 18), (6, H - 14)):
+                cv.set(x, y, iron[3])
+    elif k == "guild_banner":                    # Step 56: crossed sword and quill on the guild's blue
+        cv.px[H - 30:H, 3] = wood[2]
+        cv.px[H - 30, 2:14] = gold[2]
+        cv.px[H - 29:H - 10, 5:13] = cloth[2]
+        cv.px[H - 29:H - 10, 5] = cloth[3]
+        cv.px[H - 29:H - 10, 12] = cloth[1]
+        for x in range(5, 13, 2):
+            cv.set(x, H - 10, cloth[1])
+        line(cv, 6, H - 27, 11, H - 14, iron[3])     # sword: top-left to bottom-right; quill the other way
+        line(cv, 11, H - 27, 6, H - 14, linen[3])
+        cv.px[H - 24, 6:10] = gold[3]                 # cross-guard
+        cv.px[H - 16:H - 14, 8:10] = gold[2]
+    elif k == "roster_wall":                     # Step 56: a board of name plates
+        _box(cv, 0, H - 24, 16, 20, 1, wood, wood)
+        for r_ in range(4):
+            y = H - 22 + r_ * 4
+            for x0 in (2, 9):
+                cv.px[y:y + 2, x0:x0 + 5] = gold[1] if (r_ + x0) % 3 else linen[2]
+                cv.px[y, x0:x0 + 5] = gold[3] if (r_ + x0) % 3 else linen[3]
+        _legs(cv, [2, 13], H - 4, H, wood[0])
+    elif k == "vault_chest":                     # Step 56: iron-bound strongbox
+        _box(cv, 1, H - 13, 14, 13, 5, wood, wood)
+        cv.px[H - 13:H, 1] = iron[2]
+        cv.px[H - 13:H, 14] = iron[2]
+        cv.px[H - 9, 1:15] = iron[1]
+        cv.px[H - 8, 1:15] = iron[3]
+        cv.px[H - 8:H - 4, 7:9] = gold[2]
+        cv.set(7, H - 6, o)
+        cv.set(8, H - 6, gold[0])
+    elif k == "training_dummy":                  # Step 56: a straw man on a post
+        cv.px[H - 6:H, 7:9] = wood[1]
+        cv.px[H - 6:H, 7] = wood[3]
+        cv.px[H - 2:H, 4:12] = wood[0]
+        hay = R(pal, ["gold_0", "gold_1", "gold_2", "gold_3"])
+        body = ellipse_mask(W, H, 8, H - 11, 4.5, 6)
+        cv.px[body] = hay[1]
+        cv.px[body & (np.arange(W)[None, :] < 7)] = hay[2]
+        cv.px[H - 17:H - 15, 3:13] = hay[0]
+        head = ellipse_mask(W, H, 8, H - 20, 3, 3)
+        cv.px[head] = cloth[1]
+        cv.px[head & (np.arange(W)[None, :] < 7)] = cloth[2]
+        cv.px[H - 11, 5:11] = wood[0]           # rope belt
+        cv.set(6, H - 9, cloth[3])              # target patch
+        cv.set(9, H - 13, cloth[3])
+    elif k == "arena_mat":                       # Step 56: chalked sparring ring (walkable floor decal)
+        mk = ellipse_mask(W, H, 8, H / 2, 7, H / 2 - 1) & ~ellipse_mask(W, H, 8, H / 2, 5.5, H / 2 - 2.5)
+        cv.px[mk] = linen[2]
+        cv.px[H // 2, 6:11] = linen[1]
     elif k == "cell_bars":
         cv.px[1, 0:16] = iron[2]
         cv.px[H - 2, 0:16] = iron[2]

@@ -105,7 +105,8 @@ function quest_compile_line(_doc, _rel, _errs) {
             prereq: { quests: data_get(_pr, "quests", []), expr: data_get(_pr, "expr", ""), level_min: data_get(_pr, "level_min", 0) },
             stages: [], stage_by: {}, rewards: data_get(_r, "rewards", {}), failure: data_get(_r, "failure", {}),
             repeatable: data_get(_r, "repeatable", false), cooldown_h: data_get(_r, "cooldown_h", -1),
-            abandonable: (_type == "main") ? false : data_get(_r, "abandonable", true)
+            abandonable: (_type == "main") ? false : data_get(_r, "abandonable", true),
+            guild: data_get(_r, "guild", undefined)                     // Step 56: rank, risk, deadline, desk rewards (docs/schemas/guild.md)
         };
         if (!data_text_has(_d.name)) array_push(_errs, _at + "name :: unknown text key '" + _d.name + "'");
         if (!data_text_has(_d.summary)) array_push(_errs, _at + "summary :: unknown text key '" + _d.summary + "'");
@@ -532,13 +533,17 @@ function quest__auto_track(_id) {
     else if (!_full) _Q.S[$ _id].tracked = true;
 }
 
-/// @function quest_track(id, on)
-/// @returns {Bool} False when the tracker is full or the quest is not active
-function quest_track(_id, _on) {
+/// @function quest_track(id, on, [make_room])
+/// @param {String} id Quest id
+/// @param {Bool} on Track or untrack
+/// @param {Bool} [make_room] When the tracker is full, drop the oldest tracked non-main quest first (Step 56: a quest the player just took)
+/// @returns {Bool} False when the tracker is full (and no room could be made) or the quest is not active
+function quest_track(_id, _on, _make_room = false) {
     var _Q = global.__quest;
     var _s = _Q.S[$ _id];
     if (_s == undefined || _s.state != "active") return false;
-    if (_on && !_s.tracked && array_length(quest_tracked()) >= _Q.cfg.track_max) return false;
+    if (_on && !_s.tracked && array_length(quest_tracked()) >= _Q.cfg.track_max
+        && !(_make_room && quest__untrack_one(_id))) return false;
     _s.tracked = _on;
     _Q.ver += 1;
     return true;

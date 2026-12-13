@@ -2,7 +2,10 @@
  "schema": 1,
  "jobs": {
   "innkeeper": "innkeeper",
-  "barmaid": "innkeeper"
+  "barmaid": "innkeeper",
+  "guild_clerk": "guild_staff",
+  "guildmaster": "guild_staff",
+  "guild_instructor": "guild_staff"
  },
  "rows": [
   {
@@ -290,6 +293,41 @@
      "from": "16:00",
      "to": "24:00",
      "activity": "work"
+    }
+   ]
+  },
+  {
+   "id": "guild_staff",
+   "blocks": [
+    {
+     "from": "00:00",
+     "to": "06:30",
+     "activity": "sleep"
+    },
+    {
+     "from": "06:30",
+     "to": "07:30",
+     "activity": "eat_home"
+    },
+    {
+     "from": "07:30",
+     "to": "20:00",
+     "activity": "work"
+    },
+    {
+     "from": "20:00",
+     "to": "21:00",
+     "activity": "eat_home"
+    },
+    {
+     "from": "21:00",
+     "to": "22:30",
+     "activity": "socialise"
+    },
+    {
+     "from": "22:30",
+     "to": "24:00",
+     "activity": "sleep"
     }
    ]
   }

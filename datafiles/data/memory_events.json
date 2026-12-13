@@ -348,6 +348,7 @@
    }
   },
   {"id": "fire", "name_key": "mem.type.fire", "rumour_key": "mem.rumour.fire", "significance": 0.7, "half_life_days": 40, "public": true, "chron_key": "chron.mem.fire", "chron_significance": 0.5, "tags": [], "react": {"default": "report", "trait": {"cowardly": "flee"}, "job": {}}, "valence": -0.6},
-    {"id": "desecration", "name_key": "mem.type.desecration", "rumour_key": "mem.rumour.desecration", "significance": 0.9, "half_life_days": 90, "public": true, "chron_key": "chron.mem.desecration", "chron_significance": 0.7, "tags": [], "react": {"default": "report", "trait": {"cowardly": "flee", "brave": "fight", "protective": "fight"}, "job": {"guard": "report"}}, "valence": -1.0}
+    {"id": "desecration", "name_key": "mem.type.desecration", "rumour_key": "mem.rumour.desecration", "significance": 0.9, "half_life_days": 90, "public": true, "chron_key": "chron.mem.desecration", "chron_significance": 0.7, "tags": [], "react": {"default": "report", "trait": {"cowardly": "flee", "brave": "fight", "protective": "fight"}, "job": {"guard": "report"}}, "valence": -1.0},
+    {"id": "guild_betrayal", "name_key": "mem.type.guild_betrayal", "rumour_key": "mem.rumour.guild_betrayal", "significance": 0.6, "half_life_days": 60, "public": false, "chron_key": "", "chron_significance": 0.0, "tags": [], "react": {"default": "", "trait": {}, "job": {}}, "valence": -0.3}
   ]
 }

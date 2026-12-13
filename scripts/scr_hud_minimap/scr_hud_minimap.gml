@@ -382,7 +382,9 @@ function hud_minimap_draw(_x, _y, _w, _h) {
     var _marks = _m.markers;
     for (var _k = 0; _k < array_length(_marks); _k++) {
         var _mk = _marks[_k];
-        asset_draw(_mk.icon, _ox + _mk.x * _s - 6, _oy + _mk.y * _s - 6, false, _mk.tint, 1, 1);
+        var _mx = _ox + _mk.x * _s, _my = _oy + _mk.y * _s;
+        if (_mx < _ix - 6 || _my < _iy - 6 || _mx > _ix + _iw + 6 || _my > _iy + _ih + 6) continue;   // off the minimap (many building markers)
+        asset_draw(_mk.icon, _mx - 6, _my - 6, false, _mk.tint, 1, 1);
     }
     for (var _e = 0; _e < _m.e_n; _e++) {
         var _band = _m.e_band[_e];

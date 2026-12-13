@@ -346,6 +346,18 @@ def validate_row(row: dict, styles: dict[str, dict], art: dict | None) -> list[t
     if len(errs) > n_before:
         return errs
     g = grid_of(row)
+    # signs (Step 56 follow-up): hung on an exposed south wall cell, a ui/sign/<kind> frame
+    for i, sg in enumerate(row.get("signs") or []):
+        at = sg.get("at") if isinstance(sg, dict) else None
+        if not (isinstance(at, list) and len(at) == 2 and all(_is_int(v) for v in at)):
+            E(f"signs[{i}].at", "must be [x, y] integers")
+            continue
+        c = g.at(at[0], at[1])
+        if c is None or c.kind not in WALL_KINDS or not exposed(g, at[0], at[1]):
+            E(f"signs[{i}].at", f"({at[0]},{at[1]}) is not an exposed (south) wall cell")
+        fr = sg.get("frame")
+        if not (isinstance(fr, str) and fr.startswith("ui/sign/")):
+            E(f"signs[{i}].frame", "must be a ui/sign/<kind> frame key (art set guild)")
     # doors: on the perimeter, facing out, one entry per door cell
     door_cells = {(x, y) for y in range(g.h) for x in range(g.w) if g.at(x, y) and g.at(x, y).kind == "door"}
     listed = set()

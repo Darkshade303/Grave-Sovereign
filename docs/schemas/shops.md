@@ -6,7 +6,7 @@
 |---|---|---|
 | `id` | id | shop id |
 | `name` | text key | screen title |
-| `type` | string | general, blacksmith, alchemist, frontier_trader |
+| `type` | string | general, blacksmith, alchemist, frontier_trader, guild (Step 56: `shop_rep` adds the guild discount as reputation) |
 | `town_tier` | 1..5 | prosperity multiplier, rarity cap (1-2 uncommon, 3 rare, 4-5 epic), budget |
 | `town`, `region` | string | trade log and stash id; world region (price index). Defaults `test_town`, `greymoor_marches` |
 | `level` | number | level used for loot-table rolls (default 5) |

@@ -112,6 +112,13 @@ FURNITURE = [
     F("stove", "stove", (1, 1), 24, flammable=0.0),
     F("counter", "counter", (2, 1), 16),
     F("notice_board", "notice_board", (1, 1), 24),
+    F("notice_board_empty", "notice_board", (1, 1), 24, fill=0),         # Step 56: the guild board's fill states
+    F("notice_board_few", "notice_board", (1, 1), 24, fill=1),
+    F("guild_banner", "guild_banner", (1, 1), 32, cloth=["cool_0", "cool_1", "cool_2", "cool_3"]),
+    F("roster_wall", "roster_wall", (1, 1), 26),
+    F("vault_chest", "vault_chest", (1, 1), 16, flammable=0.2),
+    F("training_dummy", "training_dummy", (1, 1), 26, flammable=0.9, cloth=["brown_0", "brown_1", "brown_2", "brown_3"]),
+    F("arena_mat", "arena_mat", (1, 1), 12, walkable=True, flammable=0.0),
     F("cell_bars", "cell_bars", (1, 1), 24, flammable=0.0),
     F("weapon_rack", "weapon_rack", (1, 1), 22),
     F("shackles", "shackles", (1, 1), 8, walkable=True, flammable=0.0),

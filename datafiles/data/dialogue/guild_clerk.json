@@ -1,0 +1,193 @@
+{
+ "schema": 1,
+ "id": "guild_clerk",
+ "speaker": "$npc",
+ "entry": "hub",
+ "faction": "adventurers_guild",
+ "situations": {
+  "busy": [
+   {
+    "node": "closed",
+    "priority": 0,
+    "if": "!guild_open()"
+   }
+  ],
+  "greeting_hated": [
+   {
+    "node": "expelled",
+    "priority": 0
+   }
+  ],
+  "greeting_hostile": [
+   {
+    "node": "cold",
+    "priority": 0
+   }
+  ],
+  "greeting_wary": [
+   {
+    "node": "cold",
+    "priority": 0
+   }
+  ],
+  "greeting_neutral": [
+   {
+    "node": "hub",
+    "priority": 0
+   }
+  ],
+  "greeting_friendly": [
+   {
+    "node": "warm",
+    "priority": 0
+   }
+  ],
+  "greeting_trusted": [
+   {
+    "node": "warm",
+    "priority": 0
+   }
+  ]
+ },
+ "nodes": [
+  {
+   "id": "closed",
+   "text": "guild.dlg.clerk.closed",
+   "choices": [
+    {
+     "text": "guild.dlg.board_q",
+     "effects": [
+      {
+       "type": "open_guild",
+       "screen": "board"
+      }
+     ],
+     "next": "go"
+    },
+    {
+     "text": "guild.dlg.bye_q",
+     "next": "bye"
+    }
+   ]
+  },
+  {
+   "id": "expelled",
+   "text": "guild.dlg.clerk.expelled",
+   "choices": [
+    {
+     "text": "guild.dlg.clerk.reinstate_q",
+     "if": "guild_can_register()",
+     "effects": [
+      {
+       "type": "open_guild",
+       "screen": "register"
+      }
+     ],
+     "next": "go"
+    },
+    {
+     "text": "guild.dlg.bye_q",
+     "next": "bye"
+    }
+   ]
+  },
+  {
+   "id": "cold",
+   "text": "guild.dlg.clerk.cold",
+   "next": "hub"
+  },
+  {
+   "id": "warm",
+   "text": "guild.dlg.clerk.warm",
+   "next": "hub"
+  },
+  {
+   "id": "hub",
+   "text": "guild.dlg.clerk.hub",
+   "choices": [
+    {
+     "text": "guild.dlg.clerk.register_q",
+     "if": "!guild_registered()",
+     "next": "about"
+    },
+    {
+     "text": "guild.dlg.clerk.turnin_q",
+     "if": "guild_registered() && guild_ready_n() > 0",
+     "effects": [
+      {
+       "type": "open_guild",
+       "screen": "turnin"
+      }
+     ],
+     "next": "go"
+    },
+    {
+     "text": "guild.dlg.board_q",
+     "effects": [
+      {
+       "type": "open_guild",
+       "screen": "board"
+      }
+     ],
+     "next": "go"
+    },
+    {
+     "text": "guild.dlg.clerk.card_q",
+     "if": "guild_registered()",
+     "effects": [
+      {
+       "type": "open_guild",
+       "screen": "card"
+      }
+     ],
+     "next": "go"
+    },
+    {
+     "text": "guild.dlg.clerk.services_q",
+     "if": "guild_registered()",
+     "effects": [
+      {
+       "type": "open_guild",
+       "screen": "desk"
+      }
+     ],
+     "next": "go"
+    },
+    {
+     "text": "guild.dlg.bye_q",
+     "next": "bye"
+    }
+   ]
+  },
+  {
+   "id": "about",
+   "text": "guild.dlg.clerk.about",
+   "choices": [
+    {
+     "text": "guild.dlg.clerk.sign_q",
+     "effects": [
+      {
+       "type": "open_guild",
+       "screen": "register"
+      }
+     ],
+     "next": "go"
+    },
+    {
+     "text": "guild.dlg.clerk.later_q",
+     "next": "hub"
+    }
+   ]
+  },
+  {
+   "id": "bye",
+   "text": "guild.dlg.clerk.bye",
+   "end": true
+  },
+  {
+   "id": "go",
+   "text": "guild.dlg.clerk.go",
+   "end": true
+  }
+ ]
+}
